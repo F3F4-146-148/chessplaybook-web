@@ -11,7 +11,9 @@
  * route-meta.json like every other article.
  */
 
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { reasonBrushes } from '@/features/openings/reasonBoardMarks';
 import { DraftRecapHead } from '@/features/world-championship/recaps/DraftRecapHead';
 import type { Key } from '@lichess-org/chessground/types';
 import SeoHead, { type RouteMetaKey } from '@/components/SeoHead';
@@ -21,7 +23,7 @@ import { MatchVideo } from '@/features/world-championship/MatchVideo';
 import { RecapShort } from '@/features/world-championship/RecapShort';
 import { MATCH_PATH, gamePath } from '@/features/world-championship/match';
 import { recapBySlug, recapPath } from '@/features/world-championship/recaps/recaps';
-import type { BakedMoment, GameRecap, RecapMoment, RecapPhoto } from '@/features/world-championship/recaps/types';
+import type { BakedMoment, GameRecap, RecapDiagram, RecapMoment, RecapPhoto } from '@/features/world-championship/recaps/types';
 import NotFound from './NotFound';
 
 const H2 = 'text-2xl font-playfair font-bold text-foreground mb-4 border-b border-primary/30 pb-2';
@@ -35,6 +37,31 @@ function Photo({ photo, className = 'mb-10' }: { photo: RecapPhoto; className?: 
     <figure className={className}>
       <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} className="w-full h-auto rounded-lg" decoding="async" />
       <figcaption className="mt-2 text-xs text-muted-foreground">{photo.alt}. PHOTO: {photo.credit}</figcaption>
+    </figure>
+  );
+}
+
+/* The badge in a square's corner, drawn by chessground in the square's own 0-100 box (the wrong-move cross's way). */
+function badgeSvg(text: string): string {
+  const safe = text.replace(/[^!?+=#]/g, '');
+  return '<circle class="recap-badge" cx="76" cy="24" r="27" stroke-width="5"/>'
+    + `<text class="recap-badge-text" x="76" y="35" text-anchor="middle" font-size="32" font-weight="800">${safe}</text>`;
+}
+
+/* A board in the story: in the section's corner with the text wrapping around it in an L (owner, 2026-11-28). On a
+   phone a floated board would leave a column of two or three words, so it stands alone between the paragraphs. */
+function Diagram({ diagram }: { diagram: RecapDiagram }) {
+  // The opening trainer's marks (owner, 2026-11-18): White's arrows blue, Black's red, a knight's move drawn as an L
+  const brushes = useMemo(() => reasonBrushes(), []);
+  const mover = diagram.fen.split(' ')[1] === 'b' ? 'black' : 'white';
+  const shapes = [
+    ...(diagram.arrows ?? []).map(([from, to]) => ({ orig: from as Key, dest: to as Key, brush: `mark-${mover}` })),
+    ...(diagram.badge ? [{ orig: diagram.badge.square as Key, brush: '', customSvg: { html: badgeSvg(diagram.badge.text) } }] : []),
+  ];
+  return (
+    <figure className="mx-auto mb-5 w-full max-w-[320px] sm:float-right sm:ml-6 sm:mb-3 sm:w-[260px]">
+      <ChessBoard fen={diagram.fen} lastMove={diagram.lastMove as Key[] | undefined} shapes={shapes} brushes={brushes} viewOnly coordinates={false} className="w-full aspect-square" />
+      <figcaption className="mt-2 text-center text-xs text-muted-foreground">{diagram.caption}</figcaption>
     </figure>
   );
 }
@@ -96,10 +123,13 @@ function RecapBody({ recap }: { recap: GameRecap }) {
 
           {/* The story, in words */}
           {recap.sections.map((s) => (
-            <section key={s.heading} className="mb-10">
+            <section key={s.heading} className="mb-10 flow-root">
               <h2 className={H2}>{s.heading}</h2>
-              {s.paragraphs.map((p) => (
-                <p key={p.slice(0, 40)} className="text-muted-foreground leading-relaxed mb-4">{p}</p>
+              {s.paragraphs.map((p, i) => (
+                <div key={p.slice(0, 40)} className="contents">
+                  {s.diagram?.atParagraph === i && <Diagram diagram={s.diagram} />}
+                  <p className="text-muted-foreground leading-relaxed mb-4">{p}</p>
+                </div>
               ))}
               {s.photo && <Photo photo={s.photo} className="mt-6" />}
             </section>

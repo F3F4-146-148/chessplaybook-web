@@ -55,9 +55,29 @@ export interface RecapPhoto {
   credit: string;
 }
 
+/**
+ * A board inside the story, beside the paragraph that explains it (owner, 2026-11-28, game 4's trap): the board sits in
+ * the section's corner and the text wraps around it in an L, beside it then under it, as in a chess book. It may show a
+ * line that was NOT played (the caption says so). Every square and move in it is checked like any other chess claim.
+ */
+export interface RecapDiagram {
+  fen: string;
+  /** The paragraph (0-based) the board floats beside. */
+  atParagraph: number;
+  /** Arrows, from and to, e.g. ['c3', 'd5'], in the side to move's colour (White blue, Black red; a knight's an L). */
+  arrows?: Array<[string, string]>;
+  /** A mark in the corner of a square, e.g. { square: 'd5', text: '!!' } for a brilliant move. */
+  badge?: { square: string; text: string };
+  lastMove?: [string, string];
+  /** Under the board, e.g. "If 9...O-O, then 10.Nxd5!!". */
+  caption: string;
+}
+
 export interface RecapSection {
   heading: string;
   paragraphs: string[];
+  /** A board in the story, the text wrapping around it. */
+  diagram?: RecapDiagram;
   /** A photo under the section's text. */
   photo?: RecapPhoto;
 }

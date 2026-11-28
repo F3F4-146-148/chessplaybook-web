@@ -156,6 +156,9 @@
 .chess-board-wrapper cg-board square.wrong-move { background-color: hsl(var(--board-mark) / 0.35); }
 .chess-board-wrapper .cg-custom-svgs .wrong-move-badge { fill: hsl(var(--board-mark)); stroke: #fff; }
 .chess-board-wrapper .cg-custom-svgs .wrong-move-cross { stroke: #fff; }
+/* A brilliant move's "!!" in a recap diagram (owner, 2026-11-28), in the teal readers know from move reviews. */
+.chess-board-wrapper .cg-custom-svgs .recap-badge { fill: hsl(178 73% 36%); stroke: #fff; }
+.chess-board-wrapper .cg-custom-svgs .recap-badge-text { fill: #fff; font-family: Inter, system-ui, sans-serif; }
 
 /* The squares a centralised knight now sees (owner, 2026-11-18): the same colour, light and without an edge. */
 .chess-board-wrapper cg-board square.reason-mark-soft-black { background-color: hsl(var(--board-mark) / 0.2); }

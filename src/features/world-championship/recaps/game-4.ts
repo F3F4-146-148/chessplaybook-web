@@ -44,6 +44,13 @@ export const GAME_4_RECAP: GameRecap = {
   sections: [
     {
       heading: 'The Petroff',
+      /* The position after the moves the paragraph names, 1.e4 e5 2.Nf3 Nf6 3.d4 Nxe4 4.dxe5 d5 5.Be2 Nc6. */
+      diagram: {
+        fen: 'r1bqkb1r/ppp2ppp/2n5/3pP3/4n3/5N2/PPP1BPPP/RNBQK2R w KQkq - 2 6',
+        atParagraph: 0,
+        lastMove: ['b8', 'c6'],
+        caption: 'After 5...Nc6',
+      },
       paragraphs: [
         'In game 2 Gukesh opened with 1.d4 and the London. This time he played 1.e4, and Sindarov answered with the ' +
           'Petroff, 2...Nf6, a defence known as one of the most solid in chess. Gukesh went for 3.d4, and after 3...Nxe4 ' +
@@ -61,11 +68,20 @@ export const GAME_4_RECAP: GameRecap = {
     },
     {
       heading: 'The queen goes to b1',
+      /* The trap, a line not played: 9...O-O 10.Nxd5!! (+1.08). FEN from the game after 9.Qb1 and 9...O-O. */
+      diagram: {
+        fen: 'r2q1rk1/1pp1bppp/p1n1b3/3pP3/4n3/2N1BN2/PPP1BPPP/RQ3RK1 w - - 6 10',
+        atParagraph: 1,
+        lastMove: ['e8', 'g8'],
+        arrows: [['c3', 'd5']],
+        badge: { square: 'd5', text: '!!' },
+        caption: 'If 9...O-O, then 10.Nxd5!! wins a pawn',
+      },
       paragraphs: [
         'On move 9 Gukesh put his queen on b1, in a matter of seconds. At first sight it looked like the silliest move of ' +
           'the match, the queen tucked into the corner behind its own pieces, a move nobody would have guessed.',
         'Appearances were deceptive. It was a wicked trap. From b1 the queen eyes Black’s knight on e4 along the ' +
-          'diagonal. Had Sindarov castled, the devilish 10.Nxd5 would have won a pawn. After 10...Bxd5 11.c4 the bishop on d5 is attacked, ' +
+          'diagonal. Had Sindarov castled, the devilish 10.Nxd5!! would have won a pawn. After 10...Bxd5 11.c4 the bishop on d5 is attacked, ' +
           'and that bishop is the knight’s only guard. The engine gave White more than a pawn after the ' +
           'castling.',
         'There was method in the madness, too. The engine rated 9.Qb1 as highly as the natural 9.h3.',
