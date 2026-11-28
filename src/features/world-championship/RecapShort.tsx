@@ -56,6 +56,15 @@ export const GAME_SHORTS: Record<number, GameShort> = {
     uploaded: '2026-11-26',
     duration: 'PT53S',
   },
+  4: {
+    id: 'jTALPx-64OI',
+    title: 'Gukesh vs Sindarov Game 4: the silliest move ever, or a wicked trap? | World Chess Championship 2026',
+    description:
+      'Game 4 of the 2026 World Chess Championship in Geneva: Gukesh puts his queen in the corner with 9.Qb1, a move that looks silly but hides a trap. If Sindarov castles, 10.Nxd5 wins a pawn. He saw it, and the game was drawn by repetition in 34 moves.',
+    poster: '/assets/shorts/wch-2026-game-4-poster.webp',
+    uploaded: '2026-11-28',
+    duration: 'PT51S',
+  },
 };
 
 export function RecapShort({ game, className = 'mb-10' }: { game: number; className?: string }) {
