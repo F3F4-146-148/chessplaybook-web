@@ -528,6 +528,9 @@ type GA4Event =
   | { name: 'nav_play_menu_clicked'; params: { item: 'master' | 'online' | 'friend'; surface: 'desktop' | 'mobile' } }
   /* The Puzzles list in the nav, the same shape as Play's: `puzzles` is the trainer, `my_games` the own-game puzzles. */
   | { name: 'nav_puzzles_menu_clicked'; params: { item: 'puzzles' | 'my_games'; surface: 'desktop' | 'mobile' } }
+  /* Any link pressed in the nav (owner, 2026-11-29): `to` the path it goes to, `from` the page it was pressed on.
+     For the improver campaign: a visitor who lands on `/` and chooses from the nav, not a chooser card, is counted. */
+  | { name: 'nav_link_clicked'; params: { to: string; from: string } }
   /* #510: puzzles made from a Game report, and how many; side_known false means both colours (R3). */
   | { name: 'report_puzzles_made'; params: { puzzles: number; side_known: boolean } }
   | { name: 'report_puzzles_solve_clicked'; params: { puzzles: number } }

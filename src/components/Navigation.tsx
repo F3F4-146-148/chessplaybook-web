@@ -4,6 +4,7 @@ import { NavThemeButton, MenuThemeChoice } from '@/components/ThemeToggle';
 import { Home, Users, ChevronLeft, Radio, Swords, Newspaper, BarChart3, Menu, X, Crown, BookOpen, MessageSquare } from 'lucide-react';
 import { contactHref } from '@/components/support/ReportProblemLink';
 import { logGA4Event } from '@/services/analytics';
+import { reportNavClick } from '@/components/nav/navClick';
 import { MdPsychology } from 'react-icons/md';
 import { MATCH_LAST_DAY, MATCH_PATH, calendarState, gamePath, genevaDate } from '@/features/world-championship/match';
 import { startTransition, Suspense, useState, useEffect, useRef, type CSSProperties } from 'react';
@@ -163,6 +164,7 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
 
   return (
     <nav
+      onClick={(e) => reportNavClick(e.nativeEvent, location.pathname)}
       className="bg-background/80 backdrop-blur-xl border-b border-border/50 sticky top-0 z-50"
       data-chrome-hidden={hidden || undefined}
       {...(hidden ? { inert: '' as unknown as boolean } : {})}

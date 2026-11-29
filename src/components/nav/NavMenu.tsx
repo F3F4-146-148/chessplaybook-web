@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { markNavOpenOnly } from './navClick';
 
 /*
   A NAV ITEM WITH A LIST UNDER IT: the behaviour Play got in #308 (owner, 2026-11-17), shared so Puzzles has the same
@@ -148,6 +149,7 @@ export function NavMenu({ menuId, to, label, icon, items, groupLabel, isActive, 
           lastPointer.current = null;
           if ((pointer === 'touch' || pointer === 'pen') && !open) {
             e.preventDefault();
+            markNavOpenOnly(e.nativeEvent);
             setOpen(true);
             return;
           }
