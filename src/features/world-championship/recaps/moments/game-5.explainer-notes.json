@@ -1,0 +1,473 @@
+{
+  "pipelineVersion": "4.9.6",
+  "notes": [
+    {
+      "ply": 26,
+      "san": "Nd5",
+      "fen": "r1br2k1/pq2ppbp/2n3p1/1ppnP3/2N2B2/2P2NP1/PP2QPBP/R4RK1 w - - 1 14",
+      "action": "White is maneuvering to strengthen the advantage.",
+      "structured": {
+        "verdict": {
+          "eval": "White has a clear advantage",
+          "phase": "middlegame"
+        },
+        "action": "White is maneuvering to strengthen the advantage.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "White's pawn on e5 controls a square in Black's king zone: long-term pressure, not an immediate threat.",
+            "items": [
+              {
+                "text": "White's pawn on e5 controls a square in Black's king zone: long-term pressure, not an immediate threat.",
+                "side": "black",
+                "priority": 65
+              },
+              {
+                "text": "Both kings are castled kingside; with the kings on the same flank, advancing pawns at one king loosens the other's own shelter, so an attack here has to be built with pieces.",
+                "side": "neutral",
+                "priority": 50
+              },
+              {
+                "text": "The pawns in front of White's king are intact.",
+                "side": "white",
+                "priority": 45
+              }
+            ]
+          },
+          "material": {
+            "summary": "The material is even.",
+            "items": [
+              {
+                "text": "The material is even.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's bishop on f4, knight on f3, bishop on g2, and rook on f1 give it the heavier presence on the kingside.",
+            "items": [
+              {
+                "text": "White's bishop on f4, knight on f3, bishop on g2, and rook on f1 give it the heavier presence on the kingside.",
+                "side": "white",
+                "priority": 62
+              },
+              {
+                "text": "White has a tiny bit more space in the centre.",
+                "side": "white",
+                "priority": 60
+              },
+              {
+                "text": "The initiative belongs to White. The ability to create immediate threats puts the opponent under pressure.",
+                "side": "white",
+                "priority": 58
+              },
+              {
+                "text": "White's fianchettoed bishop on g2 eyes the centre along the long diagonal.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "White's rooks are coordinated on the back rank.",
+                "side": "white",
+                "priority": 40
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "White's pawn on e5 gives a firm grip on the centre.",
+            "items": [
+              {
+                "text": "White's pawn on e5 gives a firm grip on the centre.",
+                "side": "white",
+                "priority": 70
+              },
+              {
+                "text": "Black's b5-c5 phalanx controls the squares ahead and can advance as a unit.",
+                "side": "black",
+                "priority": 48
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 62,
+      "san": "Qd2",
+      "fen": "3rk3/5p1p/p3p1pP/1p2P1P1/P1p5/2P1QPK1/1P1q4/R7 w - - 1 32",
+      "action": "White must deal with Black's threat of Qxe3, winning the undefended queen on e3.",
+      "structured": {
+        "verdict": {
+          "eval": "White has a decisive advantage",
+          "phase": "middlegame"
+        },
+        "action": "White must deal with Black's threat of Qxe3, winning the undefended queen on e3.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White is to move and has the initiative.",
+            "items": [
+              {
+                "text": "White is to move and has the initiative.",
+                "side": "white",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Neither king has been exposed.",
+            "items": [
+              {
+                "text": "Neither king has been exposed.",
+                "side": "both",
+                "priority": 35
+              }
+            ]
+          },
+          "material": {
+            "summary": "The material is even.",
+            "items": [
+              {
+                "text": "The material is even.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's rook on a1 doesn't need to move: the a-pawn pushed to a4 is doing the work for it.",
+            "items": [
+              {
+                "text": "White's rook on a1 doesn't need to move: the a-pawn pushed to a4 is doing the work for it.",
+                "side": "white",
+                "priority": 55
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "With so few pawn moves available, the position is essentially closed. Knights may be stronger than bishops here.",
+            "items": [
+              {
+                "text": "With so few pawn moves available, the position is essentially closed. Knights may be stronger than bishops here.",
+                "side": "neutral",
+                "priority": 55
+              },
+              {
+                "text": "Black's pawns are connected on the e6-f7-g6-h7 chain, with no weak link.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's f-pawn on f7 is backward, creating a long-term target for the opponent to pressure.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's h-pawn on h7 is backward: it cannot advance safely and is a long-term weakness.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 67,
+      "san": "Ra8+",
+      "fen": "R3k3/5p1p/4p1pP/1p2P1P1/2p5/2P2PK1/1P1r4/8 b - - 1 34",
+      "action": "Black is in check, and that comes first. Black's best try is Rd8.",
+      "structured": {
+        "verdict": {
+          "eval": "White has a decisive advantage",
+          "phase": "endgame"
+        },
+        "action": "Black is in check, and that comes first. Black's best try is Rd8.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Black has a threat to answer first.",
+            "items": [
+              {
+                "text": "Black has a threat to answer first.",
+                "side": "black",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Neither king is in danger; in this endgame, central kings are an asset, not a liability.",
+            "items": [
+              {
+                "text": "Neither king is in danger; in this endgame, central kings are an asset, not a liability.",
+                "side": "both",
+                "priority": 35
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "The Black rook on d8 is immobilised by a pin against its king.",
+            "items": [
+              {
+                "text": "The Black rook on d8 is immobilised by a pin against its king.",
+                "side": "black",
+                "priority": 82
+              },
+              {
+                "text": "White's rook on a? controls the open a-file, a clear lane toward the back rank.",
+                "side": "white",
+                "priority": 60
+              },
+              {
+                "text": "The a-file has no pawns on it, a natural avenue for rook activity.",
+                "side": "white",
+                "priority": 35
+              },
+              {
+                "text": "The open d-file is a potential source of pressure for whoever can make use of it first.",
+                "side": "white",
+                "priority": 35
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "White has a central presence with a pawn on e5, influencing the surrounding squares.",
+            "items": [
+              {
+                "text": "White has a central presence with a pawn on e5, influencing the surrounding squares.",
+                "side": "white",
+                "priority": 70
+              },
+              {
+                "text": "The two-weaknesses principle applies here: White can pressure both flanks.",
+                "side": "white",
+                "priority": 62
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 77,
+      "san": "f5",
+      "fen": "3r1k2/5pR1/4p1pP/1p2PPP1/2p5/2P3K1/1P6/8 b - - 0 39",
+      "action": "White's passed pawn on h6 is close to promotion. This is the key battle. Black's best try is gxf5.",
+      "structured": {
+        "verdict": {
+          "eval": "White is winning",
+          "phase": "endgame"
+        },
+        "action": "White's passed pawn on h6 is close to promotion. This is the key battle. Black's best try is gxf5.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Black must deal with White's threat of f6.",
+            "items": [
+              {
+                "text": "Black must deal with White's threat of f6.",
+                "side": "white",
+                "priority": 86,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Five pieces converge on Black's king: the pawn on e5, the pawn on f5, the pawn on g5, the pawn on h6, and the rook on g7 are pressing in.",
+            "items": [
+              {
+                "text": "Five pieces converge on Black's king: the pawn on e5, the pawn on f5, the pawn on g5, the pawn on h6, and the rook on g7 are pressing in.",
+                "side": "black",
+                "priority": 80
+              },
+              {
+                "text": "Black's king is the one in tighter trouble: fewer escape squares, more pieces aimed at its zone than White's.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "The pawn cover in front of both kings is gone. King safety factors into every calculation, not just the distant ones.",
+                "side": "both",
+                "priority": 60
+              }
+            ]
+          },
+          "material": {
+            "summary": "After the exchanges on f5 and g6, the material is even.",
+            "items": [
+              {
+                "text": "After the exchanges on f5 and g6, the material is even.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's rook has infiltrated to the seventh rank, a classic positional achievement.",
+            "items": [
+              {
+                "text": "White's rook has infiltrated to the seventh rank, a classic positional achievement.",
+                "side": "white",
+                "priority": 65
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "White's outside passed pawn on h6 is a king-deflection theme: the opposing king must consider chasing it.",
+            "items": [
+              {
+                "text": "White's outside passed pawn on h6 is a king-deflection theme: the opposing king must consider chasing it.",
+                "side": "white",
+                "priority": 75
+              },
+              {
+                "text": "White has pawns on both sides of the board, a structural asset in the endgame.",
+                "side": "white",
+                "priority": 62
+              },
+              {
+                "text": "White holds a three vs two pawn majority on the kingside. Mobilizing these pawns is a key long-term plan.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "Central tension on f5 and e6; capturing, advancing, or maintaining each gives a different structure.",
+                "side": "both",
+                "priority": 55
+              },
+              {
+                "text": "Black's b-pawn on b5 is backward, creating a long-term target for the opponent to pressure.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's f-pawn on f7 is backward: it cannot advance safely and is a long-term weakness.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black has built the pawn chain e6-f7-g6, defining the character of the position.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 79,
+      "san": "g6",
+      "fen": "3r1k2/5pR1/4p1PP/1p2Pp2/2p5/2P3K1/1P6/8 b - - 0 40",
+      "action": "A pawn break is available, and this is the moment to change the structure. White controls more central squares with a pawn on e5. Black's best try is fxg6.",
+      "structured": {
+        "verdict": {
+          "eval": "White is winning",
+          "phase": "endgame"
+        },
+        "action": "A pawn break is available, and this is the moment to change the structure. White controls more central squares with a pawn on e5. Black's best try is fxg6.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White has a concrete rook check that wins a piece; Black's move must neutralize this first.",
+            "items": [
+              {
+                "text": "White has a concrete rook check that wins a piece; Black's move must neutralize this first.",
+                "side": "white",
+                "priority": 92,
+                "tag": "asset"
+              },
+              {
+                "text": "White's g6-h6 pawn phalanx anchors the attack on Black's king.",
+                "side": "white",
+                "priority": 75,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "The pawn on e5, the pawn on g6, the pawn on h6, and the rook on g7 are aimed at Black's king, four attackers in the zone.",
+            "items": [
+              {
+                "text": "The pawn on e5, the pawn on g6, the pawn on h6, and the rook on g7 are aimed at Black's king, four attackers in the zone.",
+                "side": "black",
+                "priority": 80
+              },
+              {
+                "text": "Black's king is noticeably more pressured than White's. The imbalance shapes who has to defend and who has the freer hand.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Both kings are exposed. Checks and pins are part of the fabric of this endgame.",
+                "side": "both",
+                "priority": 60
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is level.",
+            "items": [
+              {
+                "text": "Material is level.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's rook on the seventh rank is a menace: it ties down the opponent's pieces to defensive duties.",
+            "items": [
+              {
+                "text": "White's rook on the seventh rank is a menace: it ties down the opponent's pieces to defensive duties.",
+                "side": "white",
+                "priority": 65
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "White's outside passed pawn on h6 is a king-deflection theme: the opposing king must consider chasing it.",
+            "items": [
+              {
+                "text": "White's outside passed pawn on h6 is a king-deflection theme: the opposing king must consider chasing it.",
+                "side": "white",
+                "priority": 75
+              },
+              {
+                "text": "The outside passer on the g-file sits far from the main play, pulling defensive resources toward the wing.",
+                "side": "white",
+                "priority": 75
+              },
+              {
+                "text": "The two-weaknesses principle applies here: White can pressure both flanks.",
+                "side": "white",
+                "priority": 62
+              },
+              {
+                "text": "Black has built the pawn chain e6-f5-f7, defining the character of the position. The base is the natural target for the opponent.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's f-pawn on f7 is backward: it cannot advance safely and is a long-term weakness.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's pawn on b5 lags behind its neighbors and cannot push forward, a structural liability.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

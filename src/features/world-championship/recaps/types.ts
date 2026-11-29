@@ -44,6 +44,10 @@ export interface RecapMoment {
   ply: number;
   heading: string;
   paragraphs: string[];
+  /** More arrows on the moment's board; the move played is always drawn. */
+  arrows?: Array<[string, string]>;
+  /** A corner badge on the moment's board, as on a story board ('!!', 'gift'). */
+  badge?: { square: string; text: string };
 }
 
 export interface RecapPhoto {
@@ -94,6 +98,8 @@ export interface GameRecap {
   game: number | null;
   kicker: string;
   title: string;
+  /** An icon drawn in the title right after its word (game 5: 'gift' after "gift", owner); the text title stays plain. */
+  titleIcon?: 'gift';
   subtitle: string;
   /** 2-3 sentences: what decided the game. */
   lead: string;

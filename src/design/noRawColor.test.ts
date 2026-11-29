@@ -55,6 +55,8 @@ const EXEMPT_FILES: Record<string, string> = {
   'src/features/auth/pages/LoginPage.tsx': "Google's logo colours (its brand rules)",
   'src/features/auth/pages/SignupPage.tsx': "Google's logo colours (its brand rules)",
   'src/components/ui/chart.tsx': "shadcn selectors matching the chart library's default colours",
+  // Owner, 2026-11-29: the gift icon of game 5's recap is a drawing (a gold box, a red bow), the same in every theme.
+  'src/features/world-championship/recaps/giftIcon.ts': 'an illustration, its colours fixed by design',
 };
 const EXEMPT_DIRS: Record<string, string> = {
 };
