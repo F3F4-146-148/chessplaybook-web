@@ -1787,6 +1787,13 @@
    (Fable S4). An outline in the ring's colour sits outside every box-shadow (redesign plan B2).
    `:root` raises it over the card's own `focus:outline-none`, a utility that comes later. */
 :root .v2-card-glass:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+/* The homepage's Live strip (HomeLiveStrip): lighter glass, so the photo shows through it (owner, 2026-11-29). The
+   text keeps a soft shadow so it stays readable over the brighter parts of the photo. */
+.v2-card-glass.v2-glass-light {
+  background-image: linear-gradient(to bottom, hsl(var(--card) / 0.10), hsl(var(--card) / 0.22));
+  -webkit-backdrop-filter: blur(2px) saturate(1.1); backdrop-filter: blur(2px) saturate(1.1);
+  text-shadow: 0 1px 3px hsl(var(--background) / 0.9);
+}
 /* The Journey card's call to action and its two stats (JourneyCard): in one row, each block as wide as its
    content and the spacing even, only when the card's left half is wide enough for all three (needs ~400px with
    12px gaps, measured); narrower, the button takes a row of its own and the two stats, as wide as their content,

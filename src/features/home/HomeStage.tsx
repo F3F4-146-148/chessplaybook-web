@@ -1,5 +1,6 @@
 import { RouteHeading } from '@/components/RouteHeading';
 import { ChooserGrid } from './ChooserGrid';
+import { HomeLiveStrip } from './HomeLiveStrip';
 import { HERO, heroSizes, heroSrc, heroSrcSet } from './homeAssets';
 
 /** The homepage's page width: the nav and footer's 1680px in v2 (index.css). */
@@ -51,6 +52,7 @@ export function HomeStage() {
           />
         </div>
         <RouteHeading routeKey="" variant="hero" className="flex-1 flex flex-col justify-between pt-1.5 md:block md:flex-none md:pt-0" />
+        <HomeLiveStrip />
       </div>
 
       <ChooserGrid className={`${HOME_WRAP} pb-4 md:pb-6`} />

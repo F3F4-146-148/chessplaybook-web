@@ -5,7 +5,7 @@
  * route-meta's, with the accent drawn from its own words.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { HomeStage } from './HomeStage';
 import { featureCards } from '@/config/featureCards';
@@ -17,20 +17,22 @@ vi.mock('@/services/analytics', () => ({
 }));
 
 const renderStage = () => render(<MemoryRouter><HomeStage /></MemoryRouter>);
+// The chooser's own links: during a match the Live strip is a link on the stage too (HomeLiveStrip).
+const chooserLinks = (container: HTMLElement) => within(container.querySelector('.grid') as HTMLElement).getAllByRole('link');
 beforeEach(() => logGA4Event.mockClear());
 
 describe('HomeStage (design v2 homepage)', () => {
   it('renders the six chooser destinations in featureCards order', () => {
-    renderStage();
-    const links = screen.getAllByRole('link');
+    const { container } = renderStage();
+    const links = chooserLinks(container);
     expect(links.map((a) => a.getAttribute('href'))).toEqual(featureCards.map((c) => c.href));
   });
 
   it('logs home_choice_click exactly as today, position included', () => {
-    renderStage();
+    const { container } = renderStage();
     const last = featureCards.length - 1;
-    fireEvent.click(screen.getAllByRole('link')[last]);
-    fireEvent.click(screen.getAllByRole('link')[0]);
+    fireEvent.click(chooserLinks(container)[last]);
+    fireEvent.click(chooserLinks(container)[0]);
     expect(logGA4Event).toHaveBeenCalledWith({ name: 'home_choice_click', params: { to: featureCards[last].href, position: last } });
     expect(logGA4Event).toHaveBeenCalledWith({ name: 'home_choice_click', params: { to: featureCards[0].href, position: 0 } });
     expect(logGA4Event).toHaveBeenCalledTimes(2);

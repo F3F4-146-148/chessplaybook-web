@@ -130,7 +130,7 @@ type GA4Event =
   // measured). A separate event, so `home_choice_click` keeps measuring exactly the six cards and its series
   // stays comparable; `section` is a GA4 custom dimension (registered 2026-11-13). `position` is the link's
   // 0-based index within its section, or -1 for the section's "see all" link.
-  | { name: 'home_section_click'; params: { section: 'journey' | 'featured' | 'strip' | 'news'; to: string; position: number } }
+  | { name: 'home_section_click'; params: { section: 'journey' | 'featured' | 'strip' | 'news' | 'live'; to: string; position: number } }
   // `explain_onward_click` and `feature_strip_click` were removed on 2026-08-02
   // together with `FeatureStrip`, their only emitter. They measured whether that
   // strip routed mismatched intent or cannibalised each page's own CTA — a
