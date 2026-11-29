@@ -22,7 +22,7 @@ export interface GameShort {
   description: string;
   /** Our poster, under public/assets/shorts (a new name for a new picture: assets are immutable for a year) */
   poster: string;
-  /** When it went up, ISO date */
+  /** When it went up, as YouTube's own uploadDate: an ISO datetime WITH its offset (Google rejects a bare date or no zone) */
   uploaded: string;
   /** Its length, ISO 8601 */
   duration: string;
@@ -35,7 +35,7 @@ export const GAME_SHORTS: Record<number, GameShort> = {
     description:
       'Game 1 of the 2026 World Chess Championship, Sindarov vs Gukesh in Geneva: a Berlin, a battle on the clock, and the one move that held.',
     poster: '/assets/shorts/wch-2026-game-1-poster.webp',
-    uploaded: '2026-11-25',
+    uploaded: '2026-11-25T02:13:19-08:00',
     duration: 'PT55S',
   },
   2: {
@@ -44,7 +44,7 @@ export const GAME_SHORTS: Record<number, GameShort> = {
     description:
       "Game 2 of the 2026 World Chess Championship in Geneva: Gukesh's London System, Sindarov's queen on b2 by move seven, and a draw in 20 moves.",
     poster: '/assets/shorts/wch-2026-game-2-poster.webp',
-    uploaded: '2026-11-25',
+    uploaded: '2026-11-25T10:42:01-08:00',
     duration: 'PT48S',
   },
   3: {
@@ -53,7 +53,7 @@ export const GAME_SHORTS: Record<number, GameShort> = {
     description:
       'Game 3 of the 2026 World Chess Championship in Geneva: Gukesh avoids the Berlin endgame with 5...Be7, Sindarov makes move 40 with seven seconds left, and a draw in 60 moves.',
     poster: '/assets/shorts/wch-2026-game-3-poster.webp',
-    uploaded: '2026-11-26',
+    uploaded: '2026-11-26T12:14:53-08:00',
     duration: 'PT53S',
   },
   4: {
@@ -62,7 +62,7 @@ export const GAME_SHORTS: Record<number, GameShort> = {
     description:
       'Game 4 of the 2026 World Chess Championship in Geneva: Gukesh puts his queen in the corner with 9.Qb1, a move that looks silly but hides a trap. If Sindarov castles, 10.Nxd5 wins a pawn. He saw it, and the game was drawn by repetition in 34 moves.',
     poster: '/assets/shorts/wch-2026-game-4-poster.webp',
-    uploaded: '2026-11-28',
+    uploaded: '2026-11-28T13:26:10-08:00',
     duration: 'PT51S',
   },
 };
