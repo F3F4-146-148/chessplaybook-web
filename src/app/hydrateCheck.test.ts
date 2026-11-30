@@ -1,3 +1,4 @@
+import { LIMIT_KEY } from '@/features/play/guided/useGuidedGame';
 import { describe, expect, it } from 'vitest';
 import { shouldHydrate } from './hydrateCheck.js';
 import { LAST_REPERTOIRE_KEY } from '@/features/openings/welcome';
@@ -18,6 +19,9 @@ function storageWith(entries: Record<string, string>) {
 const REMEMBERED: Record<string, string[]> = {
   openings: [LAST_REPERTOIRE_KEY, MASTER_VOICE_KEY, OPENINGS_VOICE_KEY, VOLUME_KEY, BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
   puzzles: [FILTERS_KEY, PROGRESS_STORAGE_KEY, BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
+  // /play (2026-11-30): what its first render reads (the keys as each module names them).
+  play: ['cp_guided_on', 'cp_guided_moves_open', 'chessplaybook_sounds_enabled', MASTER_VOICE_KEY, VOLUME_KEY, LIMIT_KEY,
+    'cp_master_lines', BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
   // E0: the round recaps' game viewer (its board theme; the analysis card left 2026-11-30).
   'news/candidates-2026-round-1': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
   'news/candidates-2026-round-3': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],

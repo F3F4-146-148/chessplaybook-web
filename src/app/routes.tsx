@@ -7,7 +7,7 @@ import { WorkspaceKindLayout } from "@/app/WorkspaceKindLayout";
 // `lazyRetry` (a chunk that fails on a flaky connection retries) and the prerendered pages, defined once with their
 // loaders (prerender plan A5): see prerenderRoutes.tsx.
 import {
-  lazyRetry, Terms, Privacy, RefundPolicy, OpeningTrainer, PuzzleTrainer,
+  lazyRetry, Terms, Privacy, RefundPolicy, OpeningTrainer, PuzzleTrainer, PlayComputer,
   ChampionsGallery, ChampionsList, ChampionGames, ChampionBestGames,
   // Phase E: the articles, hubs and fixed-text pages.
   News, CandidatesArticle2026, CandidatesArticleWomen2026, CandidatesRound1Recap2026, CandidatesRound3Recap2026,
@@ -36,7 +36,6 @@ const Reminders = lazy(() => lazyRetry(() => import("@/pages/Reminders")));
 const SetPassword = lazy(() => lazyRetry(() => import("@/pages/SetPassword")));
 /* #467: the account's Premium, managed, and the plans for a free account. Personal: noindex, not built. */
 const Membership = lazy(() => lazyRetry(() => import("@/pages/Membership")));
-const Play = lazy(() => lazyRetry(() => import("@/features/play/pages/PlayComputer")));
 const PlayOnline = lazy(() => lazyRetry(() => import("@/features/online/pages/PlayOnline")));
 const PuzzleProgress = lazy(() => lazyRetry(() => import("@/features/puzzles/pages/PuzzleProgress")));
 const PuzzlePlan = lazy(() => lazyRetry(() => import("@/features/puzzles/pages/PuzzlePlan")));
@@ -210,7 +209,7 @@ export function AppRoutes() {
         */}
         <Route path="/puzzles" element={<PuzzleTrainer />} />
         {/* D1: `/play` on the Workspace, the second page after `/puzzles`. */}
-        <Route path="/play" element={<Play />} />
+        <Route path="/play" element={<PlayComputer />} />
         {/* D2a: `/play-online`, the third. */}
         <Route path="/play-online" element={<PlayOnline />} />
         {/* D3b: `/analysis`, the fourth; its review mode since E6, on the shared

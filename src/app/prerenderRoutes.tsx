@@ -41,6 +41,8 @@ export const RefundPolicy = prerenderable(() => lazyRetry(() => import('@/pages/
 // Phase B, the flagships (2026-11-19): a first visit with a plain address is built; what each one remembers is in
 // hydrateCheck.js. Their trainers' data stays the API's.
 export const OpeningTrainer = prerenderable(() => lazyRetry(() => import('@/features/openings/pages/OpeningTrainer')));
+// /play (2026-11-30, SEO audit finding 7): its text came only after its JavaScript, LCP 4.5-7 s on a slow phone.
+export const PlayComputer = prerenderable(() => lazyRetry(() => import('@/features/play/pages/PlayComputer')));
 export const PuzzleTrainer = prerenderable(() => lazyRetry(() => import('@/features/puzzles/components/TrainerLayoutSkeleton')));
 // Phase D, the champion pages (2026-11-19): their written content, and the roster bundled. The games come from the API
 // after load, into a table-sized frame; a query string (?eco=, filters) is built from scratch by the head check.
@@ -79,6 +81,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/privacy', Component: Privacy, source: 'src/pages/Privacy.tsx' },
   { path: '/refund-policy', Component: RefundPolicy, source: 'src/pages/RefundPolicy.tsx' },
   { path: '/openings', Component: OpeningTrainer, source: 'src/features/openings/pages/OpeningTrainer.tsx' },
+  { path: '/play', Component: PlayComputer, source: 'src/features/play/pages/PlayComputer.tsx' },
   { path: '/puzzles', Component: PuzzleTrainer, source: 'src/features/puzzles/components/TrainerLayoutSkeleton.tsx' },
   { path: '/champions', Component: ChampionsGallery, source: 'src/pages/Champions.tsx' },
   { path: '/champions/list', Component: ChampionsList, source: 'src/pages/ChampionsList.tsx' },

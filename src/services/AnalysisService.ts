@@ -1466,6 +1466,8 @@ export class AnalysisService {
    * Load preferences from localStorage
    */
   private loadPreferences(): void {
+    // The build renders pages in Node, which has no localStorage (/play since 2026-11-30): the default, without an error.
+    if (typeof localStorage === 'undefined') { this.isEnabled = true; return; }
     try {
       const saved = localStorage.getItem(ANALYSIS_CONFIG_KEY);
       if (saved) {
