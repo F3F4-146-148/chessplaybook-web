@@ -17,6 +17,10 @@ import { logHomeSection } from './homeEvents';
  * in the band of photo between the headline and the cards, the one free space on every phone's first screen
  * (measured: y 137-289 at every phone size), so nothing moves and the cookie banner never covers it.
  *
+ * UPRIGHT TABLETS TOO (owner, 2026-11-30): the nav row needs a landscape window, so every portrait tablet, an iPad
+ * Pro included, hides Live as well. There the strip sits left under the subtitle, one card wide, in the ~100px of
+ * photo above the cards. It is hidden exactly where the nav row shows Live (`navrow`), so no window has it twice.
+ *
  * Shown only while an event is on (owner): during the match, rest days included; hidden after it, because a Live
  * link that leads to an empty page teaches visitors to ignore it. It depends on the clock and the homepage is
  * built at deploy time, so it renders after the page is taken over (as the nav's Live state does), never in the
@@ -71,7 +75,7 @@ export function HomeLiveStrip() {
     <Link
       to={state.to}
       onClick={() => logHomeSection('live', state.to, 0)}
-      className="md:hidden v2-card-glass v2-glass-light absolute inset-x-4 bottom-3 flex items-center gap-3 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px"
+      className="navrow:hidden v2-card-glass v2-glass-light absolute inset-x-4 bottom-3 md:right-auto md:left-6 lg:left-[3.5vw] md:bottom-6 md:w-[26rem] flex items-center gap-3 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px"
     >
       <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
         {state.live && <span className="absolute inline-flex h-full w-full rounded-full bg-live opacity-75 animate-ping" />}
