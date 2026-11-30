@@ -77,6 +77,7 @@ export const GAME_STREAMS: Partial<Record<number, string>> = {
   3: 'AejT5f8bDgM',
   4: 'FTA2RC71GgA',
   5: 'eQTmpq8rhLA',
+  6: 'Ez4Ii3u3zko',
 };
 
 /**
