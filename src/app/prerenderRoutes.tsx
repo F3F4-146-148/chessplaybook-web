@@ -33,6 +33,11 @@ export interface PrerenderRoute {
    * painted without it and moved by 0.92 when it came. A test checks it against the loader.
    */
   source: string;
+  /**
+   * Images the built page's head preloads, each for the screens that show it (`media`). /play's Master half body
+   * (2026-11-30): lazy in the page, so a phone, which hides it, never fetches it; preloaded where columns show it.
+   */
+  preloadImages?: { href: string; media: string }[];
 }
 
 export const Terms = prerenderable(() => lazyRetry(() => import('@/pages/Terms')));
@@ -81,7 +86,13 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/privacy', Component: Privacy, source: 'src/pages/Privacy.tsx' },
   { path: '/refund-policy', Component: RefundPolicy, source: 'src/pages/RefundPolicy.tsx' },
   { path: '/openings', Component: OpeningTrainer, source: 'src/features/openings/pages/OpeningTrainer.tsx' },
-  { path: '/play', Component: PlayComputer, source: 'src/features/play/pages/PlayComputer.tsx' },
+  {
+    path: '/play', Component: PlayComputer, source: 'src/features/play/pages/PlayComputer.tsx',
+    // The Workspace's columns rule (760 x 400 and landscape, layout.tokens.ts) as a media query on the window: the
+    // workspace is the window less the nav (~60 px). Near the edge it may preload a picture not shown or skip one shown;
+    // either costs only time.
+    preloadImages: [{ href: '/assets/master-v4/master-presenting-half-600.webp', media: '(min-width: 760px) and (min-height: 460px) and (min-aspect-ratio: 1/1)' }],
+  },
   { path: '/puzzles', Component: PuzzleTrainer, source: 'src/features/puzzles/components/TrainerLayoutSkeleton.tsx' },
   { path: '/champions', Component: ChampionsGallery, source: 'src/pages/Champions.tsx' },
   { path: '/champions/list', Component: ChampionsList, source: 'src/pages/ChampionsList.tsx' },

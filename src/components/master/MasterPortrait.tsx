@@ -52,6 +52,11 @@ export interface MasterPortraitProps {
   speech?: MasterSpeech | null;
   /** Fetch his picture first: where it is the largest thing on the first screen (/play's half body, 2026-11-30). */
   priority?: boolean;
+  /**
+   * Load his picture only when it is shown: /play's half body is in the built page on a phone too, hidden by CSS until
+   * React knows the mode, and a lazy image that is not displayed is never fetched (37 KB saved on every phone).
+   */
+  lazy?: boolean;
   className?: string;
 }
 
@@ -100,7 +105,7 @@ function useMouthShape(speech: MasterSpeech | null | undefined): MouthShape {
   return shape;
 }
 
-export function MasterPortrait({ expression, variant, facing, size, show = true, instant = false, fluid = false, speech, priority = false, className }: MasterPortraitProps) {
+export function MasterPortrait({ expression, variant, facing, size, show = true, instant = false, fluid = false, speech, priority = false, lazy = false, className }: MasterPortraitProps) {
   const [current, setCurrent] = useState(expression);
   const [previous, setPrevious] = useState<MasterExpression | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -132,6 +137,7 @@ export function MasterPortrait({ expression, variant, facing, size, show = true,
         height={size}
         decoding="async"
         {...highFetchPriority(priority && !fading)}
+        loading={lazy ? 'lazy' : undefined}
         draggable={false}
         data-master-base={name}
         className={`absolute inset-0 h-full w-full select-none object-contain object-bottom ${fading ? '' : 'animate-[master-fade-in_200ms_ease-out] motion-reduce:animate-none'}`}

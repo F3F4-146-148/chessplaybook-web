@@ -109,6 +109,11 @@ async function renderBuilt(url: string, pathname: string): Promise<string> {
   return html;
 }
 
+/** The images a built page preloads (the registry's `preloadImages`), for the generator's head. */
+export function pagePreloadImages(pathname: string): { href: string; media: string }[] {
+  return prerenderRouteFor(pathname)?.preloadImages ?? [];
+}
+
 /** The source module of a built page (the registry's `source`), so the generator can link its stylesheets (B4). */
 export function pageSource(pathname: string): string {
   const route = prerenderRouteFor(pathname);

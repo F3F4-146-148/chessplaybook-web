@@ -481,9 +481,10 @@ async function generate() {
   let renderPage = null;
   let pageSource = null;
   let renderedHeadScripts = null;
+  let pagePreloadImages = null;
   if (allow.size) {
     if (!fs.existsSync(SSR_ENTRY)) throw new Error(`prerender: ${SSR_ENTRY} not found (vite build --ssr runs before this)`);
-    ({ render: renderPage, pageSource, renderedHeadScripts } = await import(pathToFileURL(SSR_ENTRY).href));
+    ({ render: renderPage, pageSource, renderedHeadScripts, pagePreloadImages } = await import(pathToFileURL(SSR_ENTRY).href));
   }
   const builtAt = new Date().toISOString();
   const rendered = [];
@@ -563,6 +564,11 @@ async function generate() {
       built = injectPrerendered(withMeta(rawTemplate), await renderPage(`/${route.key}`, builtAt), route.key, builtAt);
       built = withRenderedJsonLd(built, renderedHeadScripts());
       built = withPageStylesheets(built, pageSource(`/${route.key}`));
+      // A page's own image preloads, each for the screens that show it (prerenderRoutes.tsx `preloadImages`).
+      const images = pagePreloadImages(`/${route.key}`)
+        .map((i) => `<link rel="preload" as="image" href="${i.href}" media="${i.media}" fetchpriority="high">`);
+      if (images.length) built = built.replace('</head>', () => `    ${images.join('')}
+  </head>`);
       built = await criticalize(built);
       if (preload) built = built.replace('</head>', `    ${preload}\n  </head>`);
       built = built.replace('</head>', `    ${hydrateHeadScript(route.key)}\n  </head>`);

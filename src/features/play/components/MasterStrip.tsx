@@ -97,7 +97,7 @@ function HalfBody({ expression }: { expression: MasterExpression }) {
     <div className="relative aspect-square h-full max-h-full max-w-full" style={{ containerType: 'size' }}>
       {/* /play's largest element once the page is built into its HTML (2026-11-30): fetched first, or it came at 2.6 s
           on a slow phone behind the scripts and fonts. */}
-      <MasterPortrait expression={expression} variant="half" facing="left" size={600} priority className="!h-full !w-full" />
+      <MasterPortrait expression={expression} variant="half" facing="left" size={600} priority lazy className="!h-full !w-full" />
     </div>
   );
 }

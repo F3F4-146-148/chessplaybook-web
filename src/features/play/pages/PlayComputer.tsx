@@ -577,6 +577,7 @@ export function PlayComputer() {
     if (endPaused && !endReady && !voice.speaking) setEndReady(true);
   }, [endPaused, endReady, voice.speaking]);
   const stacked = workspaceMode?.mode === 'stacked';
+  const modeKnown = workspaceMode !== null;
   const master: { expression: MasterExpression; line: string } = (() => {
     if (gameState.gameStatus === 'idle') return { expression: 'presenting', line: 'Shall we play a game?' };
     if (gameState.gameStatus === 'playing') {
@@ -674,14 +675,19 @@ export function PlayComputer() {
                   <>
                   {/* #428: the switch at the top of the card, above his invitation (owner, 2026-11-26) */}
                   {guidedAvailable && <GuidedSwitchRow checked={guidedOn && masterHere} onChange={switchGuided} limit={guidedLimit} />}
-                  {masterHere && !stacked && <MasterStrip variant="invitation" stacked={false} expression={master.expression} line={guidedActive && !guidedLimit ? GUIDED_INVITATION : master.line} />}
+                  {/* BOTH ARRANGEMENTS UNTIL THE MODE IS KNOWN (2026-11-30): /play is built into its HTML, and the mode comes
+                      from the Workspace's container query only after the first render. Each arrangement sits in a wrapper
+                      CSS shows only in its own mode, so a phone draws its strip from the first paint (the desktop half body
+                      first, then the strip, moved the buttons 321 px: CLS 0.034). Once known, only that one is rendered;
+                      the wrapper stays, so the visible one is never remounted. */}
+                  {masterHere && (!modeKnown || !stacked) && <div className="ws-columns-only"><MasterStrip variant="invitation" stacked={false} expression={master.expression} line={guidedActive && !guidedLimit ? GUIDED_INVITATION : master.line} /></div>}
                   <div className="ws-push-end flex flex-col" style={{ gap: 'calc(var(--card-air) * 2)' }}>
                     <button type="button" onClick={() => startGame()} disabled={!gameState.isEngineReady} className="card-btn card-btn-primary w-full disabled:opacity-50">
                       {!gameState.isEngineReady ? 'Loading engine…' : fromPosition ? 'Play from this position' : 'New game'}
                     </button>
                     {otherWays}
                   </div>
-                  {masterHere && stacked && <MasterStrip variant="invitation" stacked expression={master.expression} line={guidedActive && !guidedLimit ? GUIDED_INVITATION : master.line} />}
+                  {masterHere && (!modeKnown || stacked) && <div className="ws-stacked-only"><MasterStrip variant="invitation" stacked expression={master.expression} line={guidedActive && !guidedLimit ? GUIDED_INVITATION : master.line} /></div>}
                   </>
                 ) : (
                   <>
