@@ -169,8 +169,8 @@ export const GAME_5_RECAP: GameRecap = {
           'set the b- and c-pawns rolling, with a likely draw.',
         'Sindarov found 34.Ra8+ in six seconds. The rook swung round to h8 and took the pawn on h7, and from then ' +
           'on the writing was on the wall.',
-        'With half a minute left on his clock before move 40, Gukesh could not stop the breakthrough 39.f5 and ' +
-          '40.g6. The pawns came off, the e-pawn ran, and after 47.e7 Gukesh resigned.',
+        'Gukesh had half a minute left before move 40 when the breakthrough came, 39.f5 and 40.g6, but by then the ' +
+          'ending was lost whatever the clock said. The pawns came off, the e-pawn ran, and after 47.e7 Gukesh resigned.',
       ],
     },
     {

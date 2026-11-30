@@ -65,6 +65,15 @@ export const GAME_SHORTS: Record<number, GameShort> = {
     uploaded: '2026-11-28T13:26:10-08:00',
     duration: 'PT51S',
   },
+  5: {
+    id: 'NtUqWuJj5as',
+    title: 'Sindarov vs Gukesh, Game 5: was this a gift? | World Chess Championship 2026',
+    description:
+      'Game 5 of the 2026 World Chess Championship in Geneva: for hours the game was dead level, then Gukesh, short of time, offered a queen trade nothing forced. One small detail, the pawn on h7, decided it. Sindarov found the only winning move, 34.Ra8+, and leads 3-2.',
+    poster: '/assets/shorts/wch-2026-game-5-poster.webp',
+    uploaded: '2026-11-29T11:44:00-08:00',
+    duration: 'PT60S',
+  },
 };
 
 export function RecapShort({ game, className = 'mb-10' }: { game: number; className?: string }) {
