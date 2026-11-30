@@ -1,5 +1,6 @@
 import { ArticleGameViewer, type ArticleGame } from '@/components/game-viewer/ArticleGameViewer';
 import SeoHead from '@/components/SeoHead';
+import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 
 // ---------------------------------------------------------------------------
 // PGN Data — all 8 games from Round 1 (Open + Women's)
@@ -171,19 +172,16 @@ function FidePhoto({
   // articles' Photo component (audit P2 #11): without width/height every photo
   // shifted the article as it loaded, and phones downloaded the 1400-1600px
   // originals for a 600px column.
-  const small = src.replace(/\.webp$/, '-600.webp');
   return (
     <figure className={`my-6 ${className}`}>
-      <img
+      <ResponsivePhoto
         src={src}
-        srcSet={`${small} 600w, ${src} ${width}w`}
         sizes="(max-width: 896px) 100vw, 896px"
         alt={alt}
         width={width}
         height={height}
         className="w-full h-auto rounded-lg border border-border"
         loading="lazy"
-        decoding="async"
       />
       <figcaption className="text-xs text-muted-foreground mt-2 text-right italic">
         Photo: FIDE / Michal Walusza
@@ -524,7 +522,7 @@ const CandidatesRound1Recap2026 = () => {
             </section>
 
             {/* ── Game Viewer ─────────────────────────────────────── */}
-            <ArticleGameViewer games={ROUND1_GAMES} />
+            <ArticleGameViewer games={ROUND1_GAMES} backLabel="Round 1 recap" />
 
             {/* ── Women's Candidates ───────────────────────────────── */}
             <section className="mb-16">

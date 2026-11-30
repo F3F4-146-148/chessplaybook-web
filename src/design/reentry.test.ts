@@ -52,7 +52,6 @@ const WIDTH_GATES_ALLOWED: Record<string, string> = {
   'src/components/analysis/useEngineAnalysis.ts': 'one engine line on a narrow window (pre-Workspace, the engine card)',
   'src/pages/GameList.tsx': 'a Document list: table or cards',
   'src/pages/Explain.tsx': 'a Document page: its mobile arrangement',
-  'src/components/game-viewer/ArticleGameViewer.tsx': 'mounts ONE engine panel, beside or below the board (E7)',
 };
 
 const DELETED_FILES = [

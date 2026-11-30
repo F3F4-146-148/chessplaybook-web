@@ -5,6 +5,7 @@ import { Trophy, Calendar, ChevronRight, Clock, MapPin, Users, Radio, ArrowRight
 import { useState, useEffect } from 'react';
 import SeoHead from '@/components/SeoHead';
 import { MATCH_LAST_DAY, MATCH_PATH, SCHEDULED_GAMES, calendarState, genevaDate } from '@/features/world-championship/match';
+import { stripState } from '@/features/home/HomeLiveStrip';
 
 interface EventStatus {
   isLive: boolean;
@@ -39,6 +40,41 @@ function getMatchStatus(): EventStatus {
   };
 }
 
+/**
+ * THE LIVE GAME, FIRST (SEO audit 2026-11-30, owner): /live-events used to redirect in the browser to the day's game
+ * page, which is noindex, so on every game day Google read this sitemapped URL as noindex. It is always this page
+ * now, and the day's game is its first link, in the homepage strip's words (one source: `stripState`).
+ */
+function TodayInTheMatch() {
+  // Worked out on the first render (the page is not built into HTML, so nothing to match): appearing after it pushed
+  // the page down by ~90 px on every match day (Fable, 2026-11-30).
+  const [state, setState] = useState<ReturnType<typeof stripState>>(() => stripState(new Date()));
+  useEffect(() => {
+    const tick = () => setState(stripState(new Date()));
+    const id = setInterval(tick, 60_000);
+    return () => clearInterval(id);
+  }, []);
+  if (!state) return null;
+  return (
+    <Link
+      to={state.to}
+      className={`mb-8 flex items-center gap-4 rounded-lg border-2 px-5 py-4 transition-colors hover:bg-card ${
+        state.live ? 'border-live/50' : 'border-primary/40'
+      }`}
+    >
+      <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
+        {state.live && <span className="absolute inline-flex h-full w-full rounded-full bg-live opacity-75 animate-ping" />}
+        <span className={`relative inline-flex h-3 w-3 rounded-full ${state.live ? 'bg-live' : 'bg-muted-foreground'}`} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs uppercase tracking-wider text-muted-foreground">World Championship 2026</span>
+        <span className="block text-lg sm:text-xl font-semibold text-foreground">{state.text}</span>
+      </span>
+      <ArrowRight className="h-5 w-5 shrink-0 text-link" aria-hidden />
+    </Link>
+  );
+}
+
 export default function LiveEventsHub() {
   const [status, setStatus] = useState<EventStatus>(getMatchStatus);
 
@@ -55,6 +91,8 @@ export default function LiveEventsHub() {
           "@context": "https://schema.org",
           "@type": "SportsEvent",
           "name": "FIDE World Championship Match 2026",
+          "description": "Gukesh Dommaraju defends the World Chess Championship against Javokhir Sindarov over fourteen classical games in Geneva.",
+          "image": "https://www.chessplaybook.com/assets/share/geneva-jet-deau.jpg",
           "startDate": "2026-11-24T15:00:00+01:00",
           "endDate": "2026-12-12",
           "eventStatus": "https://schema.org/EventScheduled",
@@ -62,6 +100,10 @@ export default function LiveEventsHub() {
           "location": { "@type": "Place", "name": "Fondation Martin Bodmer", "address": { "@type": "PostalAddress", "addressLocality": "Cologny", "addressRegion": "Geneva", "addressCountry": "CH" } },
           "organizer": { "@type": "Organization", "name": "FIDE", "url": "https://www.fide.com" },
           "competitor": [
+            { "@type": "Person", "name": "Gukesh Dommaraju" },
+            { "@type": "Person", "name": "Javokhir Sindarov" }
+          ],
+          "performer": [
             { "@type": "Person", "name": "Gukesh Dommaraju" },
             { "@type": "Person", "name": "Javokhir Sindarov" }
           ],
@@ -87,6 +129,8 @@ export default function LiveEventsHub() {
                 Follow the journey from qualifier to World Champion.
               </p>
             </div>
+
+            <TodayInTheMatch />
 
             {/* Featured Event: the 2026 World Championship match */}
             <Card className={`mb-8 overflow-hidden border-2 ${

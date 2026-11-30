@@ -3,6 +3,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Clock, ArrowRight } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
 import { newsArticles } from '@/config/newsArticles';
+import { photoSrcSet } from '@/components/ResponsivePhoto';
+
+const NEWS_CARD_SIZES = '(min-width: 640px) 192px, calc(100vw - 32px)';
 
 const articles = newsArticles;
 
@@ -39,10 +42,16 @@ const News = () => {
                   <Card className="border-border/50 hover:border-primary/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/10 overflow-hidden">
                     <div className="flex flex-col sm:flex-row">
                       {article.image && (
-                        <div className="w-full aspect-video sm:aspect-auto sm:w-48 flex-shrink-0 sm:self-stretch">
+                        <div className="w-full aspect-[3/2] sm:aspect-auto sm:w-48 flex-shrink-0 sm:self-stretch">
+                          {/* 3:2 on a phone, the FIDE photos' own shape, so none of the photo is cut (owner, 2026-11-30); the
+                              16:9 frame cut about 8% off the top and bottom. From `sm` the column is tall: the card picture. */}
                           <picture>
                             {/* The card's image column is narrow and tall from `sm` up: a tall version there, if any. */}
                             {article.cardImage && <source media="(min-width: 640px)" srcSet={article.cardImage} />}
+                            {/* The photo in the width the card needs, AVIF first (ResponsivePhoto's standard): a phone
+                                card is the screen's width, the `sm` column 192px. */}
+                            {photoSrcSet(article.image, 'avif') && <source type="image/avif" srcSet={photoSrcSet(article.image, 'avif')} sizes={NEWS_CARD_SIZES} />}
+                            {photoSrcSet(article.image, 'webp') && <source type="image/webp" srcSet={photoSrcSet(article.image, 'webp')} sizes={NEWS_CARD_SIZES} />}
                             <img
                               src={article.image}
                               alt={article.title}

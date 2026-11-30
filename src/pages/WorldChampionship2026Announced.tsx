@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { MATCH_DAYS, MATCH_PATH, SCHEDULED_GAMES } from '@/features/world-championship/match';
 import { downloadMatchCalendar, googleCalendarUrl, matchCalendarEvents } from '@/features/world-championship/matchCalendar';
 import { logGA4Event } from '@/services/analytics';
+import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 
 /* The article has no live data: the published schedule, so game 1 is timed and the
    others are all-day entries until their times are announced (matchCalendar.ts). */
@@ -101,20 +102,17 @@ function Photo({
   sizes?: string;
   className?: string;
 }) {
-  const small = src.replace(/\.webp$/, '-600.webp');
   return (
     <figure className={`my-6 ${className}`}>
-      <img
+      <ResponsivePhoto
         src={src}
-        srcSet={`${small} 600w, ${src} ${width}w`}
         sizes={sizes}
         alt={alt}
         width={width}
         height={height}
         className="w-full h-auto rounded-lg border border-border"
         loading={priority || eager ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : undefined}
-        decoding={priority ? 'sync' : 'async'}
+        priority={priority}
       />
       <figcaption className="text-xs text-muted-foreground mt-2 text-right italic">
         Photo: {credit}

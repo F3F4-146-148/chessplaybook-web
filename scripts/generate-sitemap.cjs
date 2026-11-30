@@ -104,8 +104,8 @@ const LASTMOD = {
     adaptive selection, bounded runs, a training plan and a progress record.
     Sharing `core` would have meant one of the two dates was always wrong.
   */
-  puzzles: '2026-08-16',
-  openings: '2026-11-13', // the opening trainer released (plan F2)
+  puzzles: '2026-11-28', // the new arrangement (26 Nov), 5 free a day and the ask (27-28 Nov); audit 2026-11-30
+  openings: '2026-11-26', // the opening principles first in the list, shown by example (26 Nov); audit 2026-11-30
   /*
     THE SAME KEY WENT STALE THE SAME WAY, and this is the second time.
 
@@ -128,7 +128,7 @@ const LASTMOD = {
     Workspace (layout redesign D1/D2), so one key is still right for the pair -
     and it moves when the redesign merges, since both pages change then.
   */
-  play: '2026-11-16', // the Master launches on /play (#186)
+  play: '2026-11-27', // guided games against the Master released (#428, 27 Nov); audit 2026-11-30
   /*
     /analysis, 2026-08-09 (42584789): the board is sized to the window instead of
     a constant 600px, the move list below the board was removed, and the wheel
@@ -162,6 +162,26 @@ const LASTMOD = {
   articleVaishaliJu: '2026-07-27',
   legal: '2026-11-27',
 };
+
+/*
+  DERIVED DATES (SEO audit 2026-11-30). The hand-kept keys went stale three times (08-06, 08-20, 11-30): /news read
+  11-11 with five recaps added since, the match hub 11-20 with a game played every other day. A page whose content IS
+  its newest article takes that article's date, so it can never fall behind again:
+    /news                    = the newest article (the LASTMOD article keys and every route-meta article)
+    /world-championship-2026 = the newest game recap during the match (each finished game brings one), never older
+                               than its own key
+*/
+const ROUTE_META = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'config', 'route-meta.json'), 'utf-8'));
+const newest = (dates) => dates.filter(Boolean).sort().pop();
+const RECAP_DATES = Object.entries(ROUTE_META)
+  .filter(([key]) => key.startsWith('news/world-championship-2026/'))
+  .map(([, meta]) => meta.datePublished);
+const ARTICLE_DATES = [
+  ...Object.entries(LASTMOD).filter(([key]) => key.startsWith('article')).map(([, date]) => date),
+  ...Object.entries(ROUTE_META).filter(([key, meta]) => key.startsWith('news/') && meta.datePublished).map(([, meta]) => meta.datePublished),
+];
+const NEWS_LASTMOD = newest([LASTMOD.news, ...ARTICLE_DATES]);
+const MATCH_HUB_LASTMOD = newest([LASTMOD.worldChampionship2026, ...RECAP_DATES]);
 
 /*
   NOT the build date, despite what the old name said.
@@ -246,7 +266,7 @@ function generateSitemap() {
   // games. Its game pages (/world-championship-2026/game-N) are noindex.
   urls.push(createUrlEntry(
     DOMAIN + '/world-championship-2026',
-    LASTMOD.worldChampionship2026,
+    MATCH_HUB_LASTMOD,
     'daily',
     0.9
   ));
@@ -262,7 +282,7 @@ function generateSitemap() {
   // News pages
   urls.push(createUrlEntry(
     DOMAIN + '/news',
-    LASTMOD.news,
+    NEWS_LASTMOD,
     'weekly',
     0.8
   ));

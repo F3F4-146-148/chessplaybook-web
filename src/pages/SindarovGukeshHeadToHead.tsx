@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import SeoHead from '@/components/SeoHead';
+import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 
 /**
  * Sindarov–Gukesh: the head-to-head, and the trajectory question.
@@ -81,20 +82,17 @@ function Photo({
   sizes?: string;
   className?: string;
 }) {
-  const small = src.replace(/\.webp$/, '-600.webp');
   return (
     <figure className={`my-6 ${className}`}>
-      <img
+      <ResponsivePhoto
         src={src}
-        srcSet={`${small} 600w, ${src} ${width}w`}
         sizes={sizes}
         alt={alt}
         width={width}
         height={height}
         className="w-full h-auto rounded-lg border border-border"
         loading={priority || eager ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : undefined}
-        decoding={priority ? 'sync' : 'async'}
+        priority={priority}
       />
       <figcaption className="text-xs text-muted-foreground mt-2 text-right italic">
         Photo: {credit}

@@ -221,7 +221,7 @@
     "body": "Game 1 of the 2026 World Chess Championship in Geneva ended in a draw after 38 moves. Gukesh chose the Berlin Defence, Sindarov answered with an older line, and the game became a battle on the clock. With under six minutes left, Gukesh found the one move that held, 32...Kg8.",
     "articleType": "NewsArticle",
     "datePublished": "2026-11-24",
-    "dateModified": "2026-11-24"
+    "dateModified": "2026-11-29"
   },
   "news/world-championship-2026/game-2": {
     "title": "World Championship Game 2: Sindarov Neutralises Gukesh",
@@ -234,7 +234,7 @@
     "body": "Game 2 of the 2026 World Chess Championship in Geneva ended in a draw by repetition after 20 moves. Gukesh chose the London System with White, Sindarov answered quickly with a solid set-up, used less than 40 minutes for the game, and was never in danger.",
     "articleType": "NewsArticle",
     "datePublished": "2026-11-25",
-    "dateModified": "2026-11-25"
+    "dateModified": "2026-11-29"
   },
   "news/world-championship-2026/game-3": {
     "title": "World Championship Game 3: Gukesh's Berlin Surprise",
@@ -247,7 +247,7 @@
     "body": "Game 3 of the 2026 World Chess Championship in Geneva ended in a draw. Sindarov opened with 1.e4 and Gukesh chose the older 5...Be7 in the Berlin, which he knew by heart. Gukesh asked the questions in the middlegame, Sindarov looked for complications in the endgame, and Gukesh answered each of them precisely before a draw in 60 moves.",
     "articleType": "NewsArticle",
     "datePublished": "2026-11-26",
-    "dateModified": "2026-11-26"
+    "dateModified": "2026-11-29"
   },
   "news/world-championship-2026/game-4": {
     "title": "World Championship Game 4: Gukesh's Wicked Qb1 Trap",
@@ -260,11 +260,11 @@
     "body": "Game 4 of the 2026 World Chess Championship in Geneva ended in a draw. Gukesh opened with 1.e4 and met Sindarov's Petroff with 9.Qb1, a strange-looking queen move that hid a trap, since castling would have lost a pawn to 10.Nxd5. Sindarov saw it, traded knights, and the game ended in a draw by repetition after 34 moves.",
     "articleType": "NewsArticle",
     "datePublished": "2026-11-28",
-    "dateModified": "2026-11-28"
+    "dateModified": "2026-11-29"
   },
   "news/world-championship-2026/game-5": {
     "title": "World Championship Game 5: Gukesh's Gift to Sindarov",
-    "description": "Level for hours, Gukesh offered a queen trade nothing forced him to make. Sindarov found the only winning move and won game 5 of the 2026 World Chess Championship.",
+    "description": "Level for hours, Gukesh offered a queen trade nothing forced. Sindarov found the only winning move and won game 5 of the 2026 World Chess Championship.",
     "ogTitle": "World Championship Game 5: Gukesh's Gift to Sindarov",
     "ogDescription": "The engine showed 0.00 for eleven moves. Then Gukesh offered the queens, and the rook ending was lost. Sindarov leads 3-2.",
     "ogImage": "https://www.chessplaybook.com/assets/share/wch-2026-game-5.jpg",
@@ -273,7 +273,7 @@
     "body": "Sindarov won game 5 of the 2026 World Chess Championship in Geneva and leads 3-2. He opened with 1.Nf3 and a King's Indian Attack, the position stayed balanced for hours, and then Gukesh, short of time, offered a queen trade that nothing forced. The rook ending was lost, Sindarov found the only winning move, 34.Ra8+, and Gukesh resigned after 47 moves.",
     "articleType": "NewsArticle",
     "datePublished": "2026-11-29",
-    "dateModified": "2026-11-29"
+    "dateModified": "2026-11-30"
   },
   "news/sindarov-gukesh-head-to-head": {
     "title": "Sindarov vs Gukesh: The Champion Is Ranked 26th",
@@ -334,7 +334,7 @@
   },
   "privacy": {
     "title": "Privacy Policy | Chess Playbook",
-    "description": "Privacy Policy for Chess Playbook. Learn how we collect and use data.",
+    "description": "What data Chess Playbook collects and why, the cookies we set, how payments are handled, and how to delete your account.",
     "ogTitle": "Privacy Policy | Chess Playbook",
     "ogDescription": "Privacy Policy for Chess Playbook.",
     "keywords": "privacy policy, chess playbook",
@@ -379,7 +379,7 @@
   },
   "terms": {
     "title": "Terms of Service | Chess Playbook",
-    "description": "Terms of Service for Chess Playbook. Read our terms and conditions.",
+    "description": "The rules for using Chess Playbook. Your account, the free plan and Premium, and how payments, renewals and refunds work.",
     "ogTitle": "Terms of Service | Chess Playbook",
     "ogDescription": "Terms of Service for Chess Playbook.",
     "keywords": "terms of service, chess playbook",

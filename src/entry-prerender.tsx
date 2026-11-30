@@ -82,16 +82,31 @@ export async function render(url: string, builtAt: string = new Date().toISOStri
   }
 }
 
-function renderBuilt(url: string, pathname: string): Promise<string> {
-  return renderElement(
+/*
+ * THE PAGE'S OWN STRUCTURED DATA, AS REACT RENDERS IT (SEO audit 2026-11-30). The pages add their JSON-LD through
+ * Helmet (breadcrumbs, events, the FAQ, a recap's Short), and the build used to throw Helmet's context away, so the
+ * served HTML carried none of it and Google saw it only after rendering. The generator now writes these scripts into
+ * the built page's head: the same tags React renders, so served and rendered cannot differ.
+ */
+let lastHeadScripts = '';
+export function renderedHeadScripts(): string {
+  return lastHeadScripts;
+}
+
+async function renderBuilt(url: string, pathname: string): Promise<string> {
+  const helmetContext: { helmet?: { script?: { toString(): string } } } = {};
+  lastHeadScripts = '';
+  const html = await renderElement(
     <AppTree
       router={(content) => <StaticRouter location={url}>{content}</StaticRouter>}
       queryClient={new QueryClient()}
-      helmetContext={{}}
+      helmetContext={helmetContext}
       initialPath={pathname}
     />,
     pathname,
   );
+  lastHeadScripts = helmetContext.helmet?.script?.toString() ?? '';
+  return html;
 }
 
 /** The source module of a built page (the registry's `source`), so the generator can link its stylesheets (B4). */

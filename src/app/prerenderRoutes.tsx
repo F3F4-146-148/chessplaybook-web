@@ -48,8 +48,8 @@ export const ChampionsGallery = prerenderable(() => lazyRetry(() => import('@/pa
 export const ChampionsList = prerenderable(() => lazyRetry(() => import('@/pages/ChampionsList')));
 export const ChampionGames = prerenderable(() => lazyRetry(() => import('@/pages/GameList')));
 export const ChampionBestGames = prerenderable(() => lazyRetry(() => import('@/pages/BestGames')));
-// Phase E, the articles, hubs and fixed-text pages (2026-11-20): their written content. `/live-events` stays off (it
-// redirects from today's date).
+// Phase E, the articles, hubs and fixed-text pages (2026-11-20): their written content. `/live-events` is not built:
+// it no longer redirects (2026-11-30), but its featured card and live link follow today's date.
 export const News = prerenderable(() => lazyRetry(() => import('@/pages/News')));
 export const CandidatesArticle2026 = prerenderable(() => lazyRetry(() => import('@/pages/CandidatesArticle2026')));
 export const CandidatesArticleWomen2026 = prerenderable(() => lazyRetry(() => import('@/pages/CandidatesArticleWomen2026')));

@@ -1,4 +1,5 @@
 import { RouteHeading } from '@/components/RouteHeading';
+import { highFetchPriority } from '@/lib/fetchPriority';
 import { ChooserGrid } from './ChooserGrid';
 import { HomeLiveStrip } from './HomeLiveStrip';
 import { HERO, heroSizes, heroSrc, heroSrcSet } from './homeAssets';
@@ -48,7 +49,7 @@ export function HomeStage() {
             alt=""
             className="v2-stage-img v2-kenburns w-full h-full object-cover"
             style={{ objectPosition: `${HERO.fx * 100}% ${HERO.fy * 100}%` }}
-            fetchPriority="high"
+            {...highFetchPriority(true)}
           />
         </div>
         <RouteHeading routeKey="" variant="hero" className="flex-1 flex flex-col justify-between pt-1.5 md:block md:flex-none md:pt-0" />

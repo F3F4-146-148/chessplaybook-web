@@ -29,10 +29,14 @@ export function shouldHydrate(search, routeKey, storage) {
     openings: ['cp_openings_repertoire', 'cp_master_voice', 'cp_master_voice_openings', 'cp_master_volume',
       'chessplaybook_board_theme', 'boardTheme'],
     puzzles: ['chessplaybook_puzzle_filters', 'chessplaybook_puzzle_progress', 'chessplaybook_board_theme', 'boardTheme'],
-    // The two round recaps hold a game viewer: its board theme, and the analysis card's on/off and line count (E0).
-    'news/candidates-2026-round-1': ['chessplaybook_board_theme', 'boardTheme', 'analysis_config', 'chessPvCount'],
-    'news/candidates-2026-round-3': ['chessplaybook_board_theme', 'boardTheme', 'analysis_config', 'chessPvCount']
+    // The two round recaps hold a game viewer: its board theme (E0). Its analysis card left on 2026-11-30 (owner: the
+    // viewer is for stepping through; analysis opens the game on /analysis), and its saved settings with it.
+    'news/candidates-2026-round-1': ['chessplaybook_board_theme', 'boardTheme'],
+    'news/candidates-2026-round-3': ['chessplaybook_board_theme', 'boardTheme']
   };
+  // The World Championship recaps hold the same game viewer (every game's recap, so by prefix). Missing until
+  // 2026-11-30 (SEO audit): a visitor with a chosen board theme saw the default board on every recap.
+  if (/^news\/world-championship-2026\/game-\d+$/.test(routeKey)) remembered[routeKey] = ['chessplaybook_board_theme', 'boardTheme'];
   var keys = remembered[routeKey] || [];
   for (var k = 0; k < keys.length; k++) {
     try { if (storage && storage.getItem(keys[k]) !== null) return false; } catch (e) { return false; }

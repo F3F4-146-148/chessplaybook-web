@@ -289,6 +289,28 @@ function injectPrerendered(html, body, routeKey, builtAt) {
  * marker) builds the page from scratch as before: the built text never shows and then disappears. Without JavaScript
  * nothing is hidden, which is what a crawler that does not run it reads.
  */
+/**
+ * A BUILT PAGE CARRIES THE STRUCTURED DATA REACT RENDERS FOR IT (SEO audit 2026-11-30). The pages add their JSON-LD
+ * through Helmet (breadcrumbs, events, the FAQ, a recap's Short, the article itself), and until then the served HTML had
+ * only the generator's copies (an article's schema, index.html's WebSite), so the rest reached Google only after it
+ * rendered the page. The build render's Helmet scripts (`renderedHeadScripts`, entry-prerender.tsx) replace the
+ * generator's own `data-rh` JSON-LD, so served and rendered are the same tags. index.html's WebSite (no `data-rh`,
+ * the homepage's alone) is untouched. A page the build does not render keeps the generator's copy.
+ * `renderedHeadScripts` holds the LAST render's scripts: right only because pages are rendered one at a time, here.
+ * On staging the scripts carry the production origin, as the rendered page does too (staging is noindex throughout).
+ */
+function withRenderedJsonLd(html, helmetScripts) {
+  const jsonLd = (helmetScripts || '').match(/<script[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/g) || [];
+  if (!jsonLd.length) return html;
+  for (const tag of jsonLd) {
+    const body = tag.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, '');
+    JSON.parse(body); // a script that is not valid JSON fails the build rather than shipping
+  }
+  const ours = /<script data-rh="true" type="application\/ld\+json">[\s\S]*?<\/script>/g;
+  // A function, not a string: a `$&` or `$'` in a description would otherwise be read as a pattern (Fable, 2026-11-30).
+  return html.replace(ours, '').replace('</head>', () => `${jsonLd.join('')}</head>`);
+}
+
 const HYDRATE_CHECK_PATH = path.join(__dirname, '../src/app/hydrateCheck.js');
 function hydrateHeadScript(routeKey) {
   const source = fs.readFileSync(HYDRATE_CHECK_PATH, 'utf-8')
@@ -458,9 +480,10 @@ async function generate() {
   const allow = prerenderAllowlist();
   let renderPage = null;
   let pageSource = null;
+  let renderedHeadScripts = null;
   if (allow.size) {
     if (!fs.existsSync(SSR_ENTRY)) throw new Error(`prerender: ${SSR_ENTRY} not found (vite build --ssr runs before this)`);
-    ({ render: renderPage, pageSource } = await import(pathToFileURL(SSR_ENTRY).href));
+    ({ render: renderPage, pageSource, renderedHeadScripts } = await import(pathToFileURL(SSR_ENTRY).href));
   }
   const builtAt = new Date().toISOString();
   const rendered = [];
@@ -538,6 +561,7 @@ async function generate() {
     let built = null;
     if (building) {
       built = injectPrerendered(withMeta(rawTemplate), await renderPage(`/${route.key}`, builtAt), route.key, builtAt);
+      built = withRenderedJsonLd(built, renderedHeadScripts());
       built = withPageStylesheets(built, pageSource(`/${route.key}`));
       built = await criticalize(built);
       if (preload) built = built.replace('</head>', `    ${preload}\n  </head>`);
@@ -639,6 +663,7 @@ async function generate() {
     // Prerender plan F1: the homepage built like any other page when its key ('') is allowlisted.
     if (allow.has('')) {
       homePage = injectPrerendered(withHomeMeta(rawTemplate), await renderPage('/', builtAt), '', builtAt);
+      homePage = withRenderedJsonLd(homePage, renderedHeadScripts()); // its Organization (Fable and Codex, 2026-11-30)
       // No page stylesheets to link: the homepage is in the main bundle, whose stylesheet every page has.
       homePage = await criticalize(homePage);
       if (preload) homePage = homePage.replace('</head>', `    ${preload}\n  </head>`);

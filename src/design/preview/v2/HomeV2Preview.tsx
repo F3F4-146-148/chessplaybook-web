@@ -16,6 +16,7 @@
  * labelled as sample on screen.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { highFetchPriority } from '@/lib/fetchPriority';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUp, Crown } from 'lucide-react';
 import { FaFire, FaTrophy } from 'react-icons/fa';
@@ -152,7 +153,7 @@ function Stage({ hero, fit, hues, cardStyle }: { hero: (typeof HEROES)[number]; 
               alt=""
               className="v2-stage-img v2-kenburns w-full h-full object-cover"
               style={{ objectPosition: `${hero.fx * 100}% ${hero.fy * 100}%` }}
-              fetchPriority="high"
+              {...highFetchPriority(true)}
             />
           </picture>
         </div>
@@ -167,7 +168,7 @@ function Stage({ hero, fit, hues, cardStyle }: { hero: (typeof HEROES)[number]; 
           <picture>
             <source media="(max-width: 767px)" srcSet={`${IMG}/hero-${hero.id}-1200.webp`} />
             <source srcSet={`${IMG}/hero-${hero.id}-2400.webp`} />
-            <img src={`${IMG}/hero-${hero.id}-1200.webp`} alt="" className="v2-stage-img w-full h-full object-cover" fetchPriority="high" />
+            <img src={`${IMG}/hero-${hero.id}-1200.webp`} alt="" className="v2-stage-img w-full h-full object-cover" {...highFetchPriority(true)} />
           </picture>
         </div>
       )}

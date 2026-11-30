@@ -9,6 +9,7 @@
  * Its VideoObject goes in the page's head, so search engines can list the video with the recap.
  */
 import { useState } from 'react';
+import recapShorts from './recapShorts.json';
 import { Helmet } from 'react-helmet-async';
 import { Play } from 'lucide-react';
 import { logGA4Event } from '@/services/analytics';
@@ -28,59 +29,13 @@ export interface GameShort {
   duration: string;
 }
 
-export const GAME_SHORTS: Record<number, GameShort> = {
-  1: {
-    id: 'dvbzXsDrzIU',
-    title: 'Gukesh had 6 minutes. One move saved him. | World Championship 2026, Game 1',
-    description:
-      'Game 1 of the 2026 World Chess Championship, Sindarov vs Gukesh in Geneva: a Berlin, a battle on the clock, and the one move that held.',
-    poster: '/assets/shorts/wch-2026-game-1-poster.webp',
-    uploaded: '2026-11-25T02:13:19-08:00',
-    duration: 'PT55S',
-  },
-  2: {
-    id: 'fobpyy0YWjY',
-    title: "Gukesh vs Sindarov, Game 2: who's guarding b2? | World Chess Championship 2026",
-    description:
-      "Game 2 of the 2026 World Chess Championship in Geneva: Gukesh's London System, Sindarov's queen on b2 by move seven, and a draw in 20 moves.",
-    poster: '/assets/shorts/wch-2026-game-2-poster.webp',
-    uploaded: '2026-11-25T10:42:01-08:00',
-    duration: 'PT48S',
-  },
-  3: {
-    id: 'Bc-KnmOkc-c',
-    title: 'Sindarov vs Gukesh, Game 3: a stress-free way to play the Berlin? | World Chess Championship 2026',
-    description:
-      'Game 3 of the 2026 World Chess Championship in Geneva: Gukesh avoids the Berlin endgame with 5...Be7, Sindarov makes move 40 with seven seconds left, and a draw in 60 moves.',
-    poster: '/assets/shorts/wch-2026-game-3-poster.webp',
-    uploaded: '2026-11-26T12:14:53-08:00',
-    duration: 'PT53S',
-  },
-  4: {
-    id: 'jTALPx-64OI',
-    title: 'Gukesh vs Sindarov Game 4: the silliest move ever, or a wicked trap? | World Chess Championship 2026',
-    description:
-      'Game 4 of the 2026 World Chess Championship in Geneva: Gukesh puts his queen in the corner with 9.Qb1, a move that looks silly but hides a trap. If Sindarov castles, 10.Nxd5 wins a pawn. He saw it, and the game was drawn by repetition in 34 moves.',
-    poster: '/assets/shorts/wch-2026-game-4-poster.webp',
-    uploaded: '2026-11-28T13:26:10-08:00',
-    duration: 'PT51S',
-  },
-  5: {
-    id: 'NtUqWuJj5as',
-    title: 'Sindarov vs Gukesh, Game 5: was this a gift? | World Chess Championship 2026',
-    description:
-      'Game 5 of the 2026 World Chess Championship in Geneva: for hours the game was dead level, then Gukesh, short of time, offered a queen trade nothing forced. One small detail, the pawn on h7, decided it. Sindarov found the only winning move, 34.Ra8+, and leads 3-2.',
-    poster: '/assets/shorts/wch-2026-game-5-poster.webp',
-    uploaded: '2026-11-29T11:44:00-08:00',
-    duration: 'PT60S',
-  },
-};
+/* The Shorts, one per game (owner, 2026-11-25): add a new Short in recapShorts.json. Its VideoObject reaches the recap's
+   built HTML through the build render (entry-prerender.tsx, renderedHeadScripts; SEO audit 2026-11-30). */
+export const GAME_SHORTS = recapShorts as Record<string, GameShort>;
 
-export function RecapShort({ game, className = 'mb-10' }: { game: number; className?: string }) {
-  const short = GAME_SHORTS[game];
-  const [playing, setPlaying] = useState(false);
-  if (!short) return null;
-  const videoObject = {
+/** The Short as schema.org VideoObject. */
+export function videoObjectFor(short: GameShort) {
+  return {
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
     name: short.title,
@@ -91,6 +46,13 @@ export function RecapShort({ game, className = 'mb-10' }: { game: number; classN
     embedUrl: `https://www.youtube.com/embed/${short.id}`,
     contentUrl: `https://www.youtube.com/shorts/${short.id}`,
   };
+}
+
+export function RecapShort({ game, className = 'mb-10' }: { game: number; className?: string }) {
+  const short = GAME_SHORTS[game];
+  const [playing, setPlaying] = useState(false);
+  if (!short) return null;
+  const videoObject = videoObjectFor(short);
   return (
     <section className={className} aria-labelledby={`short-${game}`}>
       <Helmet>

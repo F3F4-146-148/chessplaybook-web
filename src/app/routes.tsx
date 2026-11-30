@@ -4,7 +4,6 @@ import { SiteShell } from "@/app/SiteShell";
 import { DocumentLayout } from "@/app/DocumentLayout";
 import { FocusedLayout } from "@/app/FocusedLayout";
 import { WorkspaceKindLayout } from "@/app/WorkspaceKindLayout";
-import { MATCH_PATH, calendarState, gamePath } from "@/features/world-championship/match";
 // `lazyRetry` (a chunk that fails on a flaky connection retries) and the prerendered pages, defined once with their
 // loaders (prerender plan A5): see prerenderRoutes.tsx.
 import {
@@ -19,7 +18,7 @@ import {
   Home, Premium, Explain,
 } from "@/app/prerenderRoutes";
 
-// Critical pages � eagerly loaded (above-the-fold, high traffic)
+// Critical pages: eagerly loaded (above-the-fold, high traffic)
 // The homepage is still in the main bundle, through the registry (prerender plan Phase F): `Home` above.
 // The champion pages are built at deploy time since the prerender plan's Phase D: defined in prerenderRoutes.tsx.
 import NotFound from "@/pages/NotFound";
@@ -48,7 +47,7 @@ const ChallengeSessionPage = lazy(() => lazyRetry(() => import("@/features/champ
 
 // Dev-only design prototype. Both the lazy() and its dynamic import() live
 // inside an `import.meta.env.DEV` branch that Vite statically resolves to
-// `false` in production, so Rollup tree-shakes the import entirely � the
+// `false` in production, so Rollup tree-shakes the import entirely, the
 // gallery never enters the production bundle.
 const ExplainerCardGallery = import.meta.env.DEV
   ? lazy(() => import("@/components/game-analysis/design-prototype/ExplainerCardGallery"))
@@ -123,17 +122,6 @@ const Leaderboard = lazy(() => lazyRetry(() => import("@/features/online/pages/L
 
 const ProtectedRoute = lazy(() => lazyRetry(() => import("@/features/auth/components/ProtectedRoute").then(m => ({ default: m.ProtectedRoute }))));
 
-/**
- * /live-events during the 2026 World Championship: today's game page on a game day,
- * the match hub on the other match days, the live events page otherwise. (It sent
- * visitors to the Candidates rounds until 2026-11-11; that event ended in April.)
- */
-function LiveEventsRedirect() {
-  const { duringMatch, todaysGame } = calendarState(new Date());
-  if (todaysGame) return <Navigate to={gamePath(todaysGame.game)} replace />;
-  if (duringMatch) return <Navigate to={MATCH_PATH} replace />;
-  return <LiveEventsHub />;
-}
 
 function LazyFallback() {
   return (
@@ -145,7 +133,7 @@ function LazyFallback() {
 
 /**
  * Champion slugs are lowercase ("gukesh"), and the API matches on the slug
- * exactly � a capitalised segment 404s and the page renders "Failed to load".
+ * exactly: a capitalised segment 404s and the page renders "Failed to load".
  *
  * That mattered because the sitemap advertised the capitalised form until
  * 2026-07-26, so Google holds 36 such URLs. Rather than let them decay as soft
@@ -322,8 +310,10 @@ export function AppRoutes() {
         <Route path="/champions/:name/games" element={<ChampionSlugGuard><ChampionGames /></ChampionSlugGuard>} />
         <Route path="/champions/:name/best-games" element={<ChampionSlugGuard><ChampionBestGames /></ChampionSlugGuard>} />
 
-        {/* Live Events � redirects to today's round during Candidates 2026 */}
-        <Route path="/live-events" element={<LiveEventsRedirect />} />
+        {/* ALWAYS ITS OWN PAGE (SEO audit 2026-11-30, owner): it used to redirect in the browser to the day's game page,
+            which is noindex, so Google read a sitemapped URL as noindex on every game day. The live game is the hub's
+            first link instead. */}
+        <Route path="/live-events" element={<LiveEventsHub />} />
         <Route path="/world-cup-2025" element={<WorldCup2025Hub />} />
         <Route path="/world-cup-2025/:slug" element={<WorldCup2025GameDay />} />
         <Route path="/world-championship-2026" element={<WorldChampionship2026Hub />} />
@@ -355,7 +345,7 @@ export function AppRoutes() {
         <Route path="/credits" element={<Credits />} />
         <Route path="/world-championship-cycle" element={<WorldChampionshipCycle />} />
 
-        {/* Accounts and rankings � read-and-leave pages, so they keep the footer */}
+        {/* Accounts and rankings: read-and-leave pages, so they keep the footer */}
         <Route path="/game-history" element={<GameHistory />} />
         <Route path="/player/:username" element={<PlayerProfile />} />
         <Route path="/leaderboard" element={<Leaderboard />} />

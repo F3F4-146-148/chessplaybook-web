@@ -19,6 +19,7 @@ import type { Key } from '@lichess-org/chessground/types';
 import SeoHead, { type RouteMetaKey } from '@/components/SeoHead';
 import { ArticleGameViewer } from '@/components/game-viewer/ArticleGameViewer';
 import { ChessBoard } from '@/components/chess/ChessBoard';
+import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { MatchVideo } from '@/features/world-championship/MatchVideo';
 import { RecapShort } from '@/features/world-championship/RecapShort';
 import { MATCH_PATH, gamePath } from '@/features/world-championship/match';
@@ -33,10 +34,17 @@ function moveLabel(m: Pick<BakedMoment, 'moveNumber' | 'color' | 'san'>): string
   return `${m.moveNumber}${m.color === 'white' ? '.' : '...'}${m.san}`;
 }
 
-function Photo({ photo, className = 'mb-10' }: { photo: RecapPhoto; className?: string }) {
+/* Every recap photo in the width the screen needs (ResponsivePhoto, the standard since 2026-11-30). The top photo is
+   near the first screen on a laptop, so it is fetched early with high priority; the story's photos load as the
+   reader nears them. */
+/* The recap column is `max-w-3xl` with no padding of its own: 768 px from an 800 px window, the window less the
+   page's 16 px a side below it (Codex, 2026-11-30: the article default of 704 px let a browser pick too small). */
+const RECAP_PHOTO_SIZES = '(min-width: 800px) 768px, calc(100vw - 32px)';
+
+function Photo({ photo, className = 'mb-10', top = false }: { photo: RecapPhoto; className?: string; top?: boolean }) {
   return (
     <figure className={className}>
-      <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} className="w-full h-auto rounded-lg" decoding="async" />
+      <ResponsivePhoto src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} sizes={RECAP_PHOTO_SIZES} priority={top} className="w-full h-auto rounded-lg" />
       <figcaption className="mt-2 text-xs text-muted-foreground">{photo.alt}. PHOTO: {photo.credit}</figcaption>
     </figure>
   );
@@ -173,7 +181,7 @@ function RecapBody({ recap }: { recap: GameRecap }) {
 
       <article className="py-8 px-4 sm:px-6 lg:px-8 flex-grow">
         <div className="max-w-3xl mx-auto">
-          {recap.photo && <Photo photo={recap.photo} />}
+          {recap.photo && <Photo photo={recap.photo} top />}
 
           {/* The story, in words */}
           {recap.sections.map((s) => (
@@ -207,6 +215,7 @@ function RecapBody({ recap }: { recap: GameRecap }) {
             <ArticleGameViewer
               title="Replay the whole game"
               games={[{ id: recap.slug, label: recap.gameLabel, section: 'The game', pgn: recap.pgn }]}
+              backLabel={recap.game ? `Game ${recap.game} recap` : 'The recap'}
             />
           )}
 

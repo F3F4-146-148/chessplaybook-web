@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import SeoHead from '@/components/SeoHead';
+import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 
 /**
  * Vaishali–Ju Wenjun: the women's title match preview.
@@ -31,20 +32,17 @@ function Photo({
   priority?: boolean;
   className?: string;
 }) {
-  const small = src.replace(/\.webp$/, '-600.webp');
   return (
     <figure className={`my-6 ${className}`}>
-      <img
+      <ResponsivePhoto
         src={src}
-        srcSet={`${small} 600w, ${src} ${width}w`}
         sizes="(max-width: 896px) 100vw, 896px"
         alt={alt}
         width={width}
         height={height}
         className="w-full h-auto rounded-lg border border-border"
         loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : undefined}
-        decoding={priority ? 'sync' : 'async'}
+        priority={priority}
       />
       <figcaption className="text-xs text-muted-foreground mt-2 text-right italic">
         Photo: {credit}

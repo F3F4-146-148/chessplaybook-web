@@ -52,6 +52,8 @@ interface RouteState {
   pgn?: string;
   metadata?: GameMetadata;
   source?: string;  // 'play-online' shows "Back to Play Online" button
+  /** The page that sent the game, shown in Go to (an article's game viewer, 2026-11-30: "Game 5 recap"). */
+  back?: { label: string; to: string };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -263,6 +265,12 @@ const Analysis = () => {
   const [source, setSource] = useState<string | undefined>(() => {
     try { return sessionStorage.getItem('analysis_source') || undefined; } catch { return undefined; }
   });
+  const [back, setBack] = useState<RouteState['back']>(() => {
+    try {
+      const stored = sessionStorage.getItem('analysis_back');
+      return stored ? JSON.parse(stored) : undefined;
+    } catch { return undefined; }
+  });
   const { user } = useAuth();
 
   // If we have a restored PGN, start in review mode
@@ -294,14 +302,17 @@ const Analysis = () => {
         sessionStorage.setItem('analysis_metadata', JSON.stringify(metadata ?? null));
         if (source) sessionStorage.setItem('analysis_source', source);
         else sessionStorage.removeItem('analysis_source');
+        if (back) sessionStorage.setItem('analysis_back', JSON.stringify(back));
+        else sessionStorage.removeItem('analysis_back');
       } else {
         sessionStorage.removeItem('analysis_pgn');
         sessionStorage.removeItem('analysis_metadata');
         sessionStorage.removeItem('analysis_source');
+        sessionStorage.removeItem('analysis_back');
         sessionStorage.removeItem('analysis_gameReport');
       }
     } catch { /* storage full or unavailable — ignore */ }
-  }, [pgn, metadata, source]);
+  }, [pgn, metadata, source, back]);
 
   // Import panel state
   const [pgnInput, setPgnInput] = useState('');
@@ -313,6 +324,7 @@ const Analysis = () => {
       setPgn(routeState.pgn);
       setMetadata(routeState.metadata);
       setSource(routeState.source);
+      setBack(routeState.back);
       setMode('review');
       // Clear route state so refresh doesn't reload
       window.history.replaceState({}, document.title);
@@ -325,6 +337,7 @@ const Analysis = () => {
       setPgn(null);
       setMetadata(undefined);
       setSource(undefined);
+      setBack(undefined);
       setPgnInput('');
       setImportError(null);
       window.history.replaceState({}, document.title);
@@ -502,6 +515,7 @@ const Analysis = () => {
   const loadPgnAndReview = (newPgn: string, newMetadata?: GameMetadata) => {
     setPgn(newPgn);
     setMetadata(newMetadata);
+    setBack(undefined); // a game imported here did not come from the article that sent the last one
     setMode('review');
   };
 
@@ -556,6 +570,7 @@ const Analysis = () => {
           goTo={[
             { label: 'Analysis board', onClick: handleBackToLive, direction: 'back' as const },
             ...(source === 'play-online' ? [{ label: 'Play Online', to: '/play-online', direction: 'back' as const }] : []),
+            ...(back ? [{ label: back.label, to: back.to, direction: 'back' as const }] : []),
           ]}
           initialPly="start"
           review={{

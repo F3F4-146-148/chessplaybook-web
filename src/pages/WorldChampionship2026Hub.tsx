@@ -58,6 +58,11 @@ const JSON_LD = {
     { '@type': 'Person', name: 'Gukesh Dommaraju' },
     { '@type': 'Person', name: 'Javokhir Sindarov' },
   ],
+  // Google's event report asks for `performer` (SEO audit 2026-11-30): the same two players.
+  performer: [
+    { '@type': 'Person', name: 'Gukesh Dommaraju' },
+    { '@type': 'Person', name: 'Javokhir Sindarov' },
+  ],
   sport: 'Chess',
   url: 'https://www.chessplaybook.com/world-championship-2026',
   image: 'https://www.chessplaybook.com/assets/news/title-matches-2026/geneva-jet-deau.webp',

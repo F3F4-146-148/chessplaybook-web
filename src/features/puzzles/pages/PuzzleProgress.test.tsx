@@ -527,9 +527,13 @@ describe('PuzzleProgress — the next step (#107)', () => {
     vi.mocked(fetchPuzzleProgress).mockResolvedValue(record());
     renderPage();
     await screen.findByRole('region', { name: /next step/i });
-    const views = vi.mocked(logGA4Event).mock.calls.filter(([e]) => e.name === 'training_record_viewed');
-    expect(views).toHaveLength(1);
-    expect(views[0][0].params).toMatchObject({ next_step: 'none', other_steps: 0, signed_in: false });
+    // The event is sent from an effect after the region renders: under the full suite's load it had not run yet when
+    // this read it (#591, `expected [] to have a length of 1`). Wait for it, then give a second one the chance to come.
+    const views = () => vi.mocked(logGA4Event).mock.calls.filter(([e]) => e.name === 'training_record_viewed');
+    await waitFor(() => expect(views()).toHaveLength(1));
+    await new Promise(r => setTimeout(r, 50));
+    expect(views()).toHaveLength(1);
+    expect(views()[0][0].params).toMatchObject({ next_step: 'none', other_steps: 0, signed_in: false });
   });
 });
 

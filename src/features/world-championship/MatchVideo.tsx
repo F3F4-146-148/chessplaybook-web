@@ -30,6 +30,7 @@
  */
 
 import { useState } from 'react';
+import { highFetchPriority } from '@/lib/fetchPriority';
 import { Maximize2, Minimize2, Play, Tv, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { PlayerPortrait } from '@/components/chess/PlayerPortrait';
@@ -148,7 +149,7 @@ function VideoPlayer({ video, surface, large = false, autoPlay = false, priority
           <img
             src={large ? thumb(video.id, 'maxresdefault') : webp(video.id, 'sddefault')}
             alt=""
-            fetchPriority={priority ? 'high' : undefined}
+            {...highFetchPriority(Boolean(priority))}
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
           />

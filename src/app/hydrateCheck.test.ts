@@ -5,7 +5,6 @@ import { MASTER_VOICE_KEY, OPENINGS_VOICE_KEY, VOLUME_KEY } from '@/features/mas
 import { FILTERS_KEY } from '@/features/puzzles/hooks/usePuzzleSettings';
 import { PROGRESS_STORAGE_KEY } from '@/features/puzzles/hooks/usePuzzleRecord';
 import { BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY } from '@/config/boardThemes';
-import { ANALYSIS_CONFIG_KEY, PV_COUNT_KEY } from '@/services/analysisStorageKeys';
 
 /**
  * The page part of the hydrate check (prerender plan B1b/B2b). hydrateCheck.js cannot import (its source is inlined into
@@ -19,9 +18,12 @@ function storageWith(entries: Record<string, string>) {
 const REMEMBERED: Record<string, string[]> = {
   openings: [LAST_REPERTOIRE_KEY, MASTER_VOICE_KEY, OPENINGS_VOICE_KEY, VOLUME_KEY, BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
   puzzles: [FILTERS_KEY, PROGRESS_STORAGE_KEY, BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
-  // E0: the round recaps' game viewer (board theme, the analysis card's on/off and line count).
-  'news/candidates-2026-round-1': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY, ANALYSIS_CONFIG_KEY, PV_COUNT_KEY],
-  'news/candidates-2026-round-3': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY, ANALYSIS_CONFIG_KEY, PV_COUNT_KEY],
+  // E0: the round recaps' game viewer (its board theme; the analysis card left 2026-11-30).
+  'news/candidates-2026-round-1': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
+  'news/candidates-2026-round-3': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
+  // The match recaps' game viewer (audit 2026-11-30: a chosen theme showed the default board), every game by prefix.
+  'news/world-championship-2026/game-1': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
+  'news/world-championship-2026/game-12': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
 };
 
 describe('shouldHydrate', () => {
