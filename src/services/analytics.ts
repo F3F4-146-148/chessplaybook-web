@@ -242,6 +242,20 @@ type GA4Event =
   // filed the result under the guest — silently, and permanently. This counts
   // how often that near-miss happens now that it is refused.
   | { name: 'auth_token_unavailable'; params: { recovered: boolean } }
+  // The app's error screen was shown (2026-11-30: a friend's iPhone lost three code downloads to a dropped
+  // connection and showed "Something went wrong"; nothing told us, the owner got a screenshot). `kind` chunk = a code
+  // file failed to load (any browser's wording), render = anything else. `auto_recovery` = the one automatic reload
+  // is being tried. The message is the browser's own text, cut short; no identifiers.
+  | {
+      name: 'app_error_shown';
+      params: {
+        kind: 'chunk' | 'render';
+        auto_recovery: boolean;
+        error_name: string;
+        message: string;
+        path: string;
+      };
+    }
   // ── The guest -> account offer (2026-08-13) ─────────────────────────────
   // THE OFFER HAD NO INSTRUMENTATION AT ALL, which made the only question that
   // matters unanswerable: many more guests clear the leaderboard's own

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import ReportProblemLink from '@/components/support/ReportProblemLink';
+import { logGA4Event } from '@/services/analytics';
 
 interface Props {
   children: ReactNode;
@@ -16,6 +17,31 @@ interface State {
  * genuinely broken build would reload forever.
  */
 const RECOVERY_KEY = 'cpb_chunk_recovery_attempted';
+
+/**
+ * A code file (a lazy chunk or its CSS) failed to load, in every browser's wording. Only Chrome's was listed until
+ * 2026-11-30, when an iPhone lost three chunks to a dropped connection: Safari says "Importing a module script
+ * failed", so the screen was the generic one and the automatic recovery never ran.
+ */
+export function isChunkLoadError(error: Pick<Error, 'name' | 'message'>): boolean {
+  if (error.name === 'ChunkLoadError') return true;
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to load module script|Unable to preload CSS|Loading (CSS )?chunk/i
+    .test(error.message ?? '');
+}
+
+/**
+ * The page's own code files, from the browser's resource timing: the hashed bundles under /assets/. Re-downloaded
+ * fresh before a recovery reload, because a reload alone can reuse a copy that broke mid-download (the iPhone of
+ * 2026-11-30 did not request the three failed files again and showed the same error).
+ */
+function pageCodeFiles(): string[] {
+  try {
+    const urls = performance.getEntriesByType('resource').map((e) => e.name);
+    return [...new Set(urls.filter((u) => /\/assets\/[^/?#]+-[A-Za-z0-9_-]{8,}\.(js|css)(\?|$)/.test(u)))];
+  } catch {
+    return [];
+  }
+}
 
 /** sessionStorage access that cannot throw — private mode / blocked storage. */
 const recovery = {
@@ -46,13 +72,7 @@ export class ErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false, isChunkError: false };
 
   static getDerivedStateFromError(error: Error): State {
-    const isChunkError =
-      error.name === 'ChunkLoadError' ||
-      error.message.includes('Failed to fetch dynamically imported module') ||
-      error.message.includes('Loading chunk') ||
-      error.message.includes('Loading CSS chunk');
-
-    return { hasError: true, isChunkError };
+    return { hasError: true, isChunkError: isChunkLoadError(error) };
   }
 
   componentDidMount() {
@@ -64,6 +84,21 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('[ErrorBoundary]', error, info.componentStack);
+    const autoRecovery = this.state.isChunkError && !recovery.attempted();
+    try {
+      logGA4Event({
+        name: 'app_error_shown',
+        params: {
+          kind: this.state.isChunkError ? 'chunk' : 'render',
+          auto_recovery: autoRecovery,
+          error_name: String(error?.name ?? 'Error').slice(0, 40),
+          message: String(error?.message ?? '').slice(0, 100),
+          path: window.location.pathname.slice(0, 100),
+        },
+      });
+    } catch {
+      /* analytics must never break the error screen */
+    }
     // A chunk error means this document references bundles that are no longer
     // served. Recover once, automatically — the user has nothing useful to do
     // here, and clicking Reload used to leave them stuck (see hardReload).
@@ -99,7 +134,9 @@ export class ErrorBoundary extends Component<Props, State> {
       /* best effort */
     }
     try {
-      await fetch(window.location.href, { cache: 'reload' });
+      // The document and every code file the page used, past the browser's own cache (the worker's is gone above):
+      // a file that broke mid-download must not be reused by the reload.
+      await Promise.all([window.location.href, ...pageCodeFiles()].map((u) => fetch(u, { cache: 'reload' }).catch(() => undefined)));
     } catch {
       /* offline or blocked — reload anyway */
     }
