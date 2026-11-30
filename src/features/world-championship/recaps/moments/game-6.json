@@ -1,0 +1,228 @@
+{
+  "engine": "Stockfish 18 lite, depth 20",
+  "bakedAt": "",
+  "moments": [
+    {
+      "ply": 26,
+      "moveNumber": 13,
+      "color": "black",
+      "san": "Rxf3",
+      "lastMove": [
+        "f6",
+        "f3"
+      ],
+      "fen": "r1bq2k1/pp2p1bp/1nn3p1/3p4/8/2N1BrQ1/PPP2PPP/2KR1B1R w - - 0 14",
+      "before": {
+        "eval": 0,
+        "line": [
+          "Rxf3",
+          "Qxf3",
+          "d4",
+          "Nb5",
+          "e5",
+          "h4",
+          "Be6",
+          "Bd2"
+        ]
+      },
+      "after": {
+        "eval": 0,
+        "line": [
+          "Qxf3",
+          "d4",
+          "Nb5",
+          "Bf5",
+          "g4",
+          "Be6",
+          "Nxd4",
+          "Nxd4"
+        ]
+      }
+    },
+    {
+      "ply": 28,
+      "moveNumber": 14,
+      "color": "black",
+      "san": "d4",
+      "lastMove": [
+        "d5",
+        "d4"
+      ],
+      "fen": "r1bq2k1/pp2p1bp/1nn3p1/8/3p4/2N1BQ2/PPP2PPP/2KR1B1R w - - 0 15",
+      "before": {
+        "eval": -0.18,
+        "line": [
+          "d4",
+          "Nb5",
+          "Bf5",
+          "Bd2",
+          "d3",
+          "Bf4",
+          "Nd4",
+          "Rxd3"
+        ]
+      },
+      "after": {
+        "eval": -0.46,
+        "line": [
+          "Nb5",
+          "Bf5",
+          "Bxd4",
+          "Nxd4",
+          "Nxd4",
+          "Bxd4",
+          "g4",
+          "Be6"
+        ]
+      }
+    },
+    {
+      "ply": 32,
+      "moveNumber": 16,
+      "color": "black",
+      "san": "Bd5",
+      "lastMove": [
+        "e6",
+        "d5"
+      ],
+      "fen": "r2q2k1/pp2p1bp/1nn3p1/3b4/3pNB2/5Q2/PPP2PPP/2KR1B1R w - - 4 17",
+      "before": {
+        "eval": -1.02,
+        "line": [
+          "Nb4",
+          "Bd2",
+          "a5",
+          "a3",
+          "Qd5",
+          "axb4",
+          "axb4",
+          "Bg5"
+        ]
+      },
+      "after": {
+        "eval": -0.39,
+        "line": [
+          "a3",
+          "Qd7",
+          "Nc5",
+          "Qc8",
+          "Ne4",
+          "Na5",
+          "Bd3",
+          "Qc6"
+        ]
+      }
+    },
+    {
+      "ply": 41,
+      "moveNumber": 21,
+      "color": "white",
+      "san": "Qe2",
+      "lastMove": [
+        "f3",
+        "e2"
+      ],
+      "fen": "r5k1/pp2p1bp/1nq3p1/n2b4/3pNB2/P2B4/1PP1QPPP/2KR3R b - - 8 21",
+      "before": {
+        "eval": -0.18,
+        "line": [
+          "Rhe1",
+          "Rf8",
+          "Qg3",
+          "Nbc4",
+          "Kb1",
+          "Rxf4",
+          "Qxf4",
+          "Qb5"
+        ]
+      },
+      "after": {
+        "eval": -0.82,
+        "line": [
+          "Nac4",
+          "h4",
+          "Rc8",
+          "h5",
+          "e5",
+          "Bg5",
+          "Na4",
+          "b3"
+        ]
+      }
+    },
+    {
+      "ply": 45,
+      "moveNumber": 23,
+      "color": "white",
+      "san": "Qg4",
+      "lastMove": [
+        "e2",
+        "g4"
+      ],
+      "fen": "2r3k1/pp2p1bp/1nq3p1/3b4/2npNBQ1/P2B4/1PP2PPP/2K1R2R b - - 12 23",
+      "before": {
+        "eval": -0.91,
+        "line": [
+          "h4",
+          "Qa4",
+          "Rh3",
+          "Nxb2",
+          "Kxb2",
+          "Nc4+",
+          "Bxc4",
+          "d3+"
+        ]
+      },
+      "after": {
+        "eval": -3.08,
+        "line": [
+          "Na4",
+          "b4",
+          "e5",
+          "b5",
+          "Qc7",
+          "Bg5",
+          "Ncb2",
+          "Qh3"
+        ]
+      }
+    },
+    {
+      "ply": 48,
+      "moveNumber": 24,
+      "color": "black",
+      "san": "Naxb2",
+      "lastMove": [
+        "a4",
+        "b2"
+      ],
+      "fen": "2r3k1/pp2p1bp/2q3p1/3b4/2npNBQ1/P2B4/1nP1RPPP/2K4R w - - 0 25",
+      "before": {
+        "eval": -3.66,
+        "line": [
+          "Naxb2",
+          "Rd1",
+          "Nxd3+",
+          "Rxd3",
+          "e6",
+          "f3",
+          "Qb5",
+          "Rb3"
+        ]
+      },
+      "after": {
+        "eval": -3.93,
+        "line": [
+          "Rd1",
+          "e5",
+          "Bg5",
+          "Be6",
+          "Qf3",
+          "Qb5",
+          "Bxc4",
+          "Nxc4"
+        ]
+      }
+    }
+  ]
+}

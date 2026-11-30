@@ -444,5 +444,39 @@
   800,
   1200,
   1400
+ ],
+ "/assets/news/wch-2026-game-6/card-portrait.webp": [
+  480,
+  600
+ ],
+ "/assets/news/wch-2026-game-6/first-move.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-6/gukesh-after-rxf3.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-6/library-hall.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-6/players-at-the-board.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-6/sindarov-thinking.webp": [
+  480,
+  800,
+  1200,
+  1400
  ]
 }

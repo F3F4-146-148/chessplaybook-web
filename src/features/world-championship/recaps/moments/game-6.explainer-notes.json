@@ -1,0 +1,627 @@
+{
+  "pipelineVersion": "4.9.6",
+  "notes": [
+    {
+      "ply": 26,
+      "san": "Rxf3",
+      "fen": "r1bq2k1/pp2p1bp/1nn3p1/3p4/8/2N1BrQ1/PPP2PPP/2KR1B1R w - - 0 14",
+      "action": "Play gxf3.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "opening": "Sicilian-type position",
+          "phase": "middlegame"
+        },
+        "action": "Play gxf3.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White can win Black's rook on f3 with the pawn from g2.",
+            "items": [
+              {
+                "text": "White can win Black's rook on f3 with the pawn from g2.",
+                "side": "white",
+                "priority": 80,
+                "tag": "asset"
+              },
+              {
+                "text": "Black's pawn on d5 is pinned to the queen on d8 by White's rook on d1.",
+                "side": "black",
+                "priority": 55,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Black's king zone is watched by the bishop on e3 and the queen on g3, patient pressure that may matter later, though not urgent right now.",
+            "items": [
+              {
+                "text": "Black's king zone is watched by the bishop on e3 and the queen on g3, patient pressure that may matter later, though not urgent right now.",
+                "side": "black",
+                "priority": 45
+              }
+            ]
+          },
+          "material": {
+            "summary": "After taking on f3, White is up a rook for a knight, yet the material edge counts for little here. Black stands fine on positional grounds.",
+            "items": [
+              {
+                "text": "After taking on f3, White is up a rook for a knight, yet the material edge counts for little here. Black stands fine on positional grounds.",
+                "side": "both",
+                "priority": 80
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's rook on d1 eyes the d5 pawn down the half-open d-file.",
+            "items": [
+              {
+                "text": "White's rook on d1 eyes the d5 pawn down the half-open d-file.",
+                "side": "white",
+                "priority": 60
+              },
+              {
+                "text": "Black's rook on f3 sits on the half-open f-file, pressing the f2 pawn.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "Black has a bit more space in the centre.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "Black's fianchettoed bishop on g7 eyes the centre along the long diagonal.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "The position is level with play still in it for both sides.",
+            "items": [
+              {
+                "text": "The position is level with play still in it for both sides.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "With three pawn islands, Black's pawns are more scattered and harder to protect than White's compact two-island structure.",
+                "side": "both",
+                "priority": 50
+              },
+              {
+                "text": "Black occupies d5 in the centre, controlling key central squares.",
+                "side": "black",
+                "priority": 70
+              },
+              {
+                "text": "With three pawns against two on the kingside, White can look to create a passer by advancing the majority.",
+                "side": "white",
+                "priority": 55
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 28,
+      "san": "d4",
+      "fen": "r1bq2k1/pp2p1bp/1nn3p1/8/3p4/2N1BQ2/PPP2PPP/2KR1B1R w - - 0 15",
+      "action": "Play Nb5.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a slight edge",
+          "opening": "Sicilian-type position",
+          "phase": "middlegame",
+          "reason": "White's knight on c3 is under attack."
+        },
+        "action": "Play Nb5.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Black's pawn on d4 attacks the knight on c3.",
+            "items": [
+              {
+                "text": "Black's pawn on d4 attacks the knight on c3.",
+                "side": "black",
+                "priority": 78,
+                "tag": "problem"
+              },
+              {
+                "text": "The bishop on e3 is under pawn attack.",
+                "side": "black",
+                "priority": 78,
+                "tag": "problem"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Black's kingside pawns have pushed forward, leaving the squares in front of the king on g8 without pawn cover.",
+            "items": [
+              {
+                "text": "Black's kingside pawns have pushed forward, leaving the squares in front of the king on g8 without pawn cover.",
+                "side": "black",
+                "priority": 70
+              },
+              {
+                "text": "Black's pawn on d4 controls a square in White's king zone: long-term pressure, not an immediate threat.",
+                "side": "white",
+                "priority": 65
+              },
+              {
+                "text": "White is castled queenside; the king is off the centre and the rook joins the game.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          },
+          "material": {
+            "summary": "White is up a rook for a knight, yet the material edge counts for little here. Black stands fine on positional grounds.",
+            "items": [
+              {
+                "text": "White is up a rook for a knight, yet the material edge counts for little here. Black stands fine on positional grounds.",
+                "side": "both",
+                "priority": 80
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "The d4 pawn gives Black more central space.",
+            "items": [
+              {
+                "text": "The d4 pawn gives Black more central space.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "Black's fianchettoed bishop on g7 eyes the centre along the long diagonal.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "Chances for both sides, and neither is reduced to holding on.",
+            "items": [
+              {
+                "text": "Chances for both sides, and neither is reduced to holding on.",
+                "side": "both",
+                "priority": 88
+              },
+              {
+                "text": "Black's pawn on d4 gives a firm grip on the centre.",
+                "side": "black",
+                "priority": 70
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 32,
+      "san": "Bd5",
+      "fen": "r2q2k1/pp2p1bp/1nn3p1/3b4/3pNB2/5Q2/PPP2PPP/2KR1B1R w - - 4 17",
+      "action": "Play a3.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "opening": "Sicilian-type position",
+          "phase": "middlegame"
+        },
+        "action": "Play a3.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Black's bishop on d5 threatens to capture White's hanging pawn on a2.",
+            "items": [
+              {
+                "text": "Black's bishop on d5 threatens to capture White's hanging pawn on a2.",
+                "side": "black",
+                "priority": 85,
+                "tag": "problem"
+              },
+              {
+                "text": "White's knight on e4 is pinned to the queen on f3 by Black's bishop on d5.",
+                "side": "white",
+                "priority": 55,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Two pieces converge on Black's king: the knight on e4 and the bishop on f4 are pressing in.",
+            "items": [
+              {
+                "text": "Two pieces converge on Black's king: the knight on e4 and the bishop on f4 are pressing in.",
+                "side": "black",
+                "priority": 80
+              },
+              {
+                "text": "Black's kingside pawns have pushed forward, leaving the squares in front of the king on g8 without pawn cover.",
+                "side": "black",
+                "priority": 70
+              },
+              {
+                "text": "Black's pawn on d4 controls a square in White's king zone: long-term pressure, not an immediate threat.",
+                "side": "white",
+                "priority": 65
+              },
+              {
+                "text": "White has castled queenside, tucking the king into safety.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          },
+          "material": {
+            "summary": "White is up a rook for a knight, yet the material edge counts for little here. Black stands fine on positional grounds.",
+            "items": [
+              {
+                "text": "White is up a rook for a knight, yet the material edge counts for little here. Black stands fine on positional grounds.",
+                "side": "both",
+                "priority": 80
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's knight on b6 and knight on c6 concentrate on the queenside, outnumbering the opponent there.",
+            "items": [
+              {
+                "text": "Black's knight on b6 and knight on c6 concentrate on the queenside, outnumbering the opponent there.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "The d4 pawn gives Black more central space.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "From d5, Black's bishop bears down the a8-h1.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Black's fianchettoed bishop on g7 eyes the centre along the long diagonal.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "The c-file is half-open for Black, offering a potential avenue for rook activity.",
+                "side": "black",
+                "priority": 35
+              },
+              {
+                "text": "White's rook on d1 sits on the half-open d-file, pressing the d4 pawn.",
+                "side": "white",
+                "priority": 60
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "The position is level but the complexity is immense. Both sides must play with extreme care.",
+            "items": [
+              {
+                "text": "The position is level but the complexity is immense. Both sides must play with extreme care.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "With three pawn islands, Black's pawns are more scattered and harder to protect than White's compact two-island structure.",
+                "side": "both",
+                "priority": 50
+              },
+              {
+                "text": "Black's pawn on d4 gives a firm grip on the centre.",
+                "side": "black",
+                "priority": 70
+              },
+              {
+                "text": "White holds a three vs two pawn majority on the kingside. Mobilizing these pawns is a key long-term plan.",
+                "side": "white",
+                "priority": 55
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 41,
+      "san": "Qe2",
+      "fen": "r5k1/pp2p1bp/1nq3p1/n2b4/3pNB2/P2B4/1PP1QPPP/2KR3R b - - 8 21",
+      "action": "Black is building pressure against White's king along the open c-file.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a clear advantage",
+          "opening": "Sicilian-type position",
+          "phase": "middlegame"
+        },
+        "action": "Black is building pressure against White's king along the open c-file.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Four pieces converge on White's king: the pawn on d4, the knight on a5, the bishop on d5, and the queen on c6 are pressing in.",
+            "items": [
+              {
+                "text": "Four pieces converge on White's king: the pawn on d4, the knight on a5, the bishop on d5, and the queen on c6 are pressing in.",
+                "side": "white",
+                "priority": 80
+              },
+              {
+                "text": "Black's king on g8 has thin cover on the kingside: the pawns there are pushed too far forward to defend it.",
+                "side": "black",
+                "priority": 70
+              }
+            ]
+          },
+          "material": {
+            "summary": "White is up a rook for a knight, yet Black's activity outweighs the material. Black stands clearly better.",
+            "items": [
+              {
+                "text": "White is up a rook for a knight, yet Black's activity outweighs the material. Black stands clearly better.",
+                "side": "both",
+                "priority": 80
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's knight on b6, queen on c6, and knight on a5 are deployed on the queenside, a clear local concentration of forces.",
+            "items": [
+              {
+                "text": "Black's knight on b6, queen on c6, and knight on a5 are deployed on the queenside, a clear local concentration of forces.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "Black's d4 pawn creates space in the centre.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "The initiative belongs to Black. The ability to create immediate threats puts the opponent under pressure.",
+                "side": "black",
+                "priority": 58
+              },
+              {
+                "text": "From d5, Black's bishop bears down the a8-h1.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Black's fianchettoed bishop on g7 eyes the centre along the long diagonal.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black has a half-open c-file available. Placing a rook here would create pressure.",
+                "side": "black",
+                "priority": 35
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "Black occupies d4 in the centre, controlling key central squares.",
+            "items": [
+              {
+                "text": "Black occupies d4 in the centre, controlling key central squares.",
+                "side": "black",
+                "priority": 70
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 45,
+      "san": "Qg4",
+      "fen": "2r3k1/pp2p1bp/1nq3p1/3b4/2npNBQ1/P2B4/1PP2PPP/2K1R2R b - - 12 23",
+      "action": "Black must deal with White's threat of Qh3.",
+      "structured": {
+        "verdict": {
+          "eval": "Black is winning",
+          "opening": "Sicilian-type position",
+          "phase": "middlegame"
+        },
+        "action": "Black must deal with White's threat of Qh3.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "After Na4, the b-file is torn open toward c1, and the material comes back with interest.",
+            "items": [
+              {
+                "text": "After Na4, the b-file is torn open toward c1, and the material comes back with interest.",
+                "side": "black",
+                "priority": 87,
+                "tag": "asset"
+              },
+              {
+                "text": "Black has a tactical sequence available that yields a decisive advantage.",
+                "side": "black",
+                "priority": 86,
+                "tag": "asset"
+              },
+              {
+                "text": "The combination runs Na4 Re2 Naxb2 Rd1 Nxd3+, and Black ends up a pawn and clearly better.",
+                "side": "black",
+                "priority": 85.5,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Black's kingside pawns have pushed forward, leaving the squares in front of the king on g8 without pawn cover.",
+            "items": [
+              {
+                "text": "Black's kingside pawns have pushed forward, leaving the squares in front of the king on g8 without pawn cover.",
+                "side": "black",
+                "priority": 70
+              },
+              {
+                "text": "White's king shelter is buckling under concrete pressure. The defences are no longer holding together.",
+                "side": "white",
+                "priority": 65
+              }
+            ]
+          },
+          "material": {
+            "summary": "White holds the material edge (a rook for a knight), but Black's initiative more than makes up for it.",
+            "items": [
+              {
+                "text": "White holds the material edge (a rook for a knight), but Black's initiative more than makes up for it.",
+                "side": "both",
+                "priority": 80
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's rook is on c8 with the c-file pointing at the opposing king.",
+            "items": [
+              {
+                "text": "Black's rook is on c8 with the c-file pointing at the opposing king.",
+                "side": "black",
+                "priority": 70
+              },
+              {
+                "text": "Black's rook on c8, knight on b6, queen on c6, and knight on c4 give it the heavier presence on the queenside.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "The d4 pawn gives Black more central space.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "From d5, Black's bishop bears down the a8-h1.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Black's fianchettoed bishop on g7 eyes the centre along the long diagonal.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "With a pawn on d4, Black controls important central squares.",
+            "items": [
+              {
+                "text": "With a pawn on d4, Black controls important central squares.",
+                "side": "black",
+                "priority": 70
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 48,
+      "san": "Naxb2",
+      "fen": "2r3k1/pp2p1bp/2q3p1/3b4/2npNBQ1/P2B4/1nP1RPPP/2K4R w - - 0 25",
+      "action": "White must deal with Black's threat of Nxd3+, taking the bishop on d3. White's best try is Rd1: overprotects the bishop on d3.",
+      "structured": {
+        "verdict": {
+          "eval": "Black is winning",
+          "opening": "Sicilian-type position",
+          "phase": "middlegame"
+        },
+        "action": "White must deal with Black's threat of Nxd3+, taking the bishop on d3. White's best try is Rd1: overprotects the bishop on d3.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White's pawn on a3 is en prise, threatened by Black's knight on c4.",
+            "items": [
+              {
+                "text": "White's pawn on a3 is en prise, threatened by Black's knight on c4.",
+                "side": "black",
+                "priority": 85,
+                "tag": "problem"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Three pieces converge on White's king: the knight on b2, the knight on c4, and the pawn on d4 are pressing in.",
+            "items": [
+              {
+                "text": "Three pieces converge on White's king: the knight on b2, the knight on c4, and the pawn on d4 are pressing in.",
+                "side": "white",
+                "priority": 80
+              },
+              {
+                "text": "Black's kingside pawns have pushed forward, leaving the squares in front of the king on g8 without pawn cover.",
+                "side": "black",
+                "priority": 70
+              }
+            ]
+          },
+          "material": {
+            "summary": "White is up a rook for a knight and a pawn, but Black has full compensation through the attack, and more.",
+            "items": [
+              {
+                "text": "White is up a rook for a knight and a pawn, but Black has full compensation through the attack, and more.",
+                "side": "both",
+                "priority": 80
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's rook on c8 eyes the king along the c-file.",
+            "items": [
+              {
+                "text": "Black's rook on c8 eyes the king along the c-file.",
+                "side": "black",
+                "priority": 70
+              },
+              {
+                "text": "Black's rook on c8, queen on c6, knight on c4, and knight on b2 are deployed on the queenside, a clear local concentration of forces.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "Black has more central space, anchored by the d4 pawn.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "From d5, Black's bishop bears down the a8-h1.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Black's fianchettoed bishop on g7 eyes the centre along the long diagonal.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "Black occupies d4 in the centre, controlling key central squares.",
+            "items": [
+              {
+                "text": "Black occupies d4 in the centre, controlling key central squares.",
+                "side": "black",
+                "priority": 70
+              },
+              {
+                "text": "White's pawn on c2 stands alone on the c-file, an isolani that must be defended by pieces.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

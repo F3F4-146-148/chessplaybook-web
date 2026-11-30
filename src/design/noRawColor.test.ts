@@ -57,6 +57,8 @@ const EXEMPT_FILES: Record<string, string> = {
   'src/components/ui/chart.tsx': "shadcn selectors matching the chart library's default colours",
   // Owner, 2026-11-29: the gift icon of game 5's recap is a drawing (a gold box, a red bow), the same in every theme.
   'src/features/world-championship/recaps/giftIcon.ts': 'an illustration, its colours fixed by design',
+  // Owner, 2026-11-30: game 6's dragon is OpenMoji's drawing, used unchanged (CC BY-SA 4.0).
+  'src/features/world-championship/recaps/dragonIcon.ts': 'a third-party illustration, used unchanged',
 };
 const EXEMPT_DIRS: Record<string, string> = {
 };

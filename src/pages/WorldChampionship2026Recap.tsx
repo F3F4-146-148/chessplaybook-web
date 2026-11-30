@@ -26,6 +26,7 @@ import { MATCH_PATH, gamePath } from '@/features/world-championship/match';
 import { recapBySlug, recapPath } from '@/features/world-championship/recaps/recaps';
 import type { BakedMoment, GameRecap, RecapDiagram, RecapMoment, RecapPhoto } from '@/features/world-championship/recaps/types';
 import { GIFT_BADGE_SVG, GIFT_SVG_INNER } from '@/features/world-championship/recaps/giftIcon';
+import { DRAGON_SVG_INNER, DRAGON_VIEWBOX } from '@/features/world-championship/recaps/dragonIcon';
 import NotFound from './NotFound';
 
 const H2 = 'text-2xl font-playfair font-bold text-foreground mb-4 border-b border-primary/30 pb-2';
@@ -56,10 +57,22 @@ function TitleWithIcon({ title, icon }: { title: string; icon?: GameRecap['title
   if (!icon) return <>{title}</>;
   const at = title.toLowerCase().indexOf(icon);
   const end = at < 0 ? title.length : at + icon.length;
+  // The word and its icon stay on one line (a phone wrapped the dragon away from "Dragon").
+  const start = at < 0 ? end : at;
   return (
     <>
-      {title.slice(0, end)}
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="inline-block h-[0.9em] w-[0.9em] ml-[0.22em] align-[-0.08em]" dangerouslySetInnerHTML={{ __html: GIFT_SVG_INNER }} />
+      {title.slice(0, start)}
+      <span className="whitespace-nowrap">
+      {title.slice(start, end)}
+      <svg
+        viewBox={icon === 'dragon' ? DRAGON_VIEWBOX : '0 0 24 24'}
+        aria-hidden="true"
+        className={icon === 'dragon'
+          ? 'inline-block h-[1.2em] w-[1.07em] ml-[0.18em] align-[-0.22em]'
+          : 'inline-block h-[0.9em] w-[0.9em] ml-[0.22em] align-[-0.08em]'}
+        dangerouslySetInnerHTML={{ __html: icon === 'dragon' ? DRAGON_SVG_INNER : GIFT_SVG_INNER }}
+      />
+      </span>
       {title.slice(end)}
     </>
   );

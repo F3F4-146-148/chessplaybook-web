@@ -331,6 +331,23 @@ const Credits = () => {
                 </CardContent>
               </Card>
 
+              {/* Game 6's recap title (owner, 2026-11-30): OpenMoji's dragon, CC BY-SA 4.0, used unchanged. */}
+              <Card id="icons">
+                <CardHeader>
+                  <CardTitle>Icons</CardTitle>
+                  <CardDescription>OpenMoji</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground">
+                    The dragon in the title of the World Championship game 6 recap is the "dragon" emoji from{' '}
+                    <a href="https://openmoji.org/" target="_blank" rel="noopener noreferrer" className="text-link hover:underline">OpenMoji</a>,
+                    the open-source emoji project, used unchanged under the{' '}
+                    <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="text-link hover:underline">CC BY-SA 4.0</a>{' '}
+                    licence.
+                  </p>
+                </CardContent>
+              </Card>
+
               {/* The design v2 homepage's photo (redesign plan C7), while that homepage is on. */}
               {HOME_V2_LIVE && (
                 <Card id="homepage-image">
