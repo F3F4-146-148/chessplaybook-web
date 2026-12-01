@@ -96,7 +96,7 @@ export function ConsentBanner() {
       className="fixed inset-x-0 bottom-0 z-[60] flex justify-center p-2 sm:p-4 pointer-events-none"
     >
       <div className="surface-card rounded-lg pointer-events-auto w-full max-w-2xl p-4 text-sm text-foreground">
-        <h2 className="font-semibold text-base">Cookies on Chess Playbook</h2>
+        <h2 className="font-semibold text-base">Cookies on <span translate="no">Chess Playbook</span></h2>
         <p className="mt-1">
           We use some essential cookies to make this site work. We'd also like to use analytics and advertising
           cookies to understand how you use the site and to measure our ads.{' '}
@@ -122,7 +122,7 @@ export function ConsentBanner() {
             <label className="flex items-center justify-between gap-4">
               <span>
                 <span className="font-medium">Advertising cookies</span>
-                <span className="block text-muted-foreground">Used by Google and Meta to measure our ads and show you relevant ads on other sites.</span>
+                <span className="block text-muted-foreground">Used by Google to measure our ads and show you relevant ads on other sites.</span>
               </span>
               <Switch checked={advertising} onCheckedChange={setAdvertising} aria-label="Advertising cookies" />
             </label>

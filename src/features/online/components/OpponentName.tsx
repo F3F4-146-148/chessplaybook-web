@@ -28,10 +28,10 @@ export function OpponentName({ username, profile, className = '' }: Props) {
   }
   const target = profile === undefined ? username : profile;
   if (!target) {
-    return <span className={className}>{username}</span>;
+    return <span translate="no" className={className}>{username}</span>;
   }
   return (
-    <Link to={`/player/${encodeURIComponent(target)}`} className={`hover:text-link transition-colors ${className}`}>
+    <Link to={`/player/${encodeURIComponent(target)}`} translate="no" className={`hover:text-link transition-colors ${className}`}>
       {username}
     </Link>
   );

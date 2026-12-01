@@ -168,13 +168,13 @@ const Privacy = () => {
                 <ul className="list-disc list-inside text-muted-foreground mb-4 space-y-2">
                   <li><strong>Essential cookies:</strong> signing in, the random identifier that keeps a guest's puzzles, rating, plans and daily allowance, your settings (board theme, sound, the Master's voice), checkout, and your cookie choices. These are always on.</li>
                   <li><strong>Analytics cookies:</strong> Google Analytics cookies, and our own record of the days you visited and of the pages you use, to see how the site is used.</li>
-                  <li><strong>Advertising cookies:</strong> Google Ads and Meta Pixel cookies, to measure our ads on Google, Facebook and Instagram and to show our ads to people who visited.</li>
+                  <li><strong>Advertising cookies:</strong> Google Ads cookies, to measure our ads on Google and to show our ads to people who visited.</li>
                   <li><strong>YouTube:</strong> some pages show a YouTube video. YouTube's player loads, and may set its own cookies, only after you press play.</li>
                 </ul>
                 <p className="text-muted-foreground mb-4">
                   If you are in the UK, the European Economic Area or Switzerland, analytics and advertising cookies stay off
-                  until you choose. Google Analytics then still receives a visit without cookies (Google Consent Mode),
-                  and the Meta Pixel does not load at all. Visitors elsewhere have both on. You can change your choice at
+                  until you choose. Google Analytics then still receives a visit without cookies (Google Consent Mode).
+                  Visitors elsewhere have both on. You can change your choice at
                   any time:{' '}
                   <button type="button" onClick={openConsentSettings} className="text-link hover:underline">Cookie settings</button>.
                 </p>
@@ -230,23 +230,6 @@ const Privacy = () => {
                   </a>.
                 </p>
 
-                <h3 className="text-xl font-semibold text-link mb-3">Meta Pixel</h3>
-                <p className="text-muted-foreground mb-4">
-                  We use Meta Pixel (provided by Meta Platforms, Inc.) to measure the effectiveness of advertising
-                  on Facebook and Instagram and to build audiences for future campaigns. Meta Pixel collects
-                  information about your interactions with our website — pages visited, account creation, and
-                  similar standard events — and associates them with your Meta account if you are logged in to
-                  Facebook or Instagram. Meta may use this information to show you relevant ads on its platforms.
-                  Meta processes this data in accordance with{' '}
-                  <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener noreferrer" className="text-link hover:underline">
-                    Meta's Privacy Policy
-                  </a>.
-                  You can manage how Meta personalizes ads in your{' '}
-                  <a href="https://accountscenter.facebook.com/ad_preferences" target="_blank" rel="noopener noreferrer" className="text-link hover:underline">
-                    Meta Ad Preferences
-                  </a>.
-                </p>
-
                 <h3 className="text-xl font-semibold text-link mb-3">Opting Out of Advertising</h3>
                 <p className="text-muted-foreground mb-4">
                   You can opt out of Google's use of cookies for advertising by visiting{' '}
@@ -268,7 +251,6 @@ const Privacy = () => {
                 <ul className="list-disc list-inside text-muted-foreground mb-4 space-y-2">
                   <li><strong>Google Analytics:</strong> For website analytics (subject to Google's privacy policy)</li>
                   <li><strong>Google Ads:</strong> For advertising, conversion tracking, and Customer Match (subject to Google's advertising policies)</li>
-                  <li><strong>Meta Platforms (Facebook / Instagram):</strong> For advertising measurement and audience building via Meta Pixel (subject to Meta's privacy policy)</li>
                   <li><strong>AWS (Amazon Web Services):</strong> For content delivery, hosting, authentication, and sending the emails you ask for</li>
                   <li><strong>Stripe and Link (Sold through Link, LLC):</strong> Our payment provider and Merchant of Record for Premium, responsible for the payment data it collects (subject to Link's privacy policy)</li>
                 </ul>
@@ -290,7 +272,7 @@ const Privacy = () => {
                     record too; backups are removed within 30 days.
                   </li>
                   <li>Opt-out of analytics tracking</li>
-                  <li>Opt-out of personalized advertising via Google Ad Settings or Meta Ad Preferences</li>
+                  <li>Opt-out of personalized advertising via Google Ad Settings</li>
                   <li>Disable cookies in your browser</li>
                 </ul>
               </section>

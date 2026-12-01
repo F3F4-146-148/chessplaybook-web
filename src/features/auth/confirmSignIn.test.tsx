@@ -35,7 +35,6 @@ vi.mock('./utils/linkAnonymous', () => ({ linkAnonymousData: async () => {} }));
 vi.mock('./utils/migrateGuestData', () => ({ migrateGuestData: async () => {} }));
 vi.mock('@/hooks/useBoardTheme', () => ({ reloadBoardTheme: () => {} }));
 vi.mock('@/services/analytics', () => ({ logGA4Event: () => {} }));
-vi.mock('@/services/metaPixel', () => ({ trackLead: () => {}, trackCompleteRegistration: () => {} }));
 
 import { AuthProvider, useAuth } from './AuthContext';
 import VerifyEmailPage from './pages/VerifyEmailPage';

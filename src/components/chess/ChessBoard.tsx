@@ -420,7 +420,9 @@ export function ChessBoard({
     `html, body { overflow-x: clip }` rule in index.css.
   */
   return (
+    // translate="no" (#652): Chrome's translation turned the file letters into words ("C" -> "DO", "G" -> "GRAMO").
     <div
+      translate="no"
       className={`chess-board-wrapper rounded-lg overflow-clip shadow-[0_2px_12px_rgba(0,0,0,0.5)] ${className}`}
       style={{ ...sizeStyle, ...boardThemeStyle }}
     >

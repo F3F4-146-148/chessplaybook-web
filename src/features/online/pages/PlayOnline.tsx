@@ -912,7 +912,8 @@ export function PlayOnline() {
                   <span className="truncate font-semibold text-foreground">
                     {phase === 'playing' ? 'Live game' : phase === 'ended' ? 'Game review' : phase === 'seeking' ? 'Finding a game' : phase === 'challenging' ? 'Friend challenge' : 'Play online'}
                   </span>
-                  <span className={`ml-auto inline-flex shrink-0 items-center gap-[0.3em] text-[0.8em] ${isConnected ? 'text-live' : 'text-warning'}`}>
+                  {/* keyed by the status (#652): a new element per status, so Chrome's translation never freezes the old word */}
+                  <span key={isConnected ? 'on' : connectionState === 'failed' ? 'failed' : 'off'} className={`ml-auto inline-flex shrink-0 items-center gap-[0.3em] text-[0.8em] ${isConnected ? 'text-live' : 'text-warning'}`}>
                     {isConnected ? <Wifi /> : <WifiOff />}
                     {isConnected ? 'Connected' : connectionState === 'failed' ? 'Offline' : 'Reconnecting'}
                   </span>

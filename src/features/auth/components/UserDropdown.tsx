@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { NavLabel } from '@/components/nav/NavLabel';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, LogOut, ChevronDown, LayoutDashboard, Target, CalendarDays, MessageSquare, Mail, Gem, type LucideIcon } from 'lucide-react';
 import { contactHref } from '@/components/support/ReportProblemLink';
@@ -123,7 +124,7 @@ export function UserDropdown() {
         to="/login"
         className="text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-3 py-1.5 rounded-md"
       >
-        Sign in
+        <NavLabel text="Sign in" />
       </Link>
     );
   }

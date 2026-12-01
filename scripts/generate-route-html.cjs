@@ -605,6 +605,21 @@ async function generate() {
 
   fs.writeFileSync(path.join(ROUTES_DIR, 'manifest.tsv'), manifest.join('\n') + '\n', 'utf-8');
 
+  /*
+    /premium TWICE (SEO audit, 2026-12-01). While the prices load, the page holds the plan cards' room with the
+    cards drawn invisible: three of them, the count a full-price or unknown country is shown. A country shown two
+    cards (no monthly plan) gets this copy, the same bytes with one attribute on <html>, under which the CSS hides
+    the third (index.css, data-premium-cards). The CloudFront canonical function serves it for /premium to those
+    countries; a request for /premium-2cards.html itself is a 404 there (a .html URL is not a route).
+  */
+  if (rendered.includes('premium')) {
+    const premium = fs.readFileSync(path.join(ROUTES_DIR, 'premium'), 'utf-8');
+    const opening = premium.match(/<html\b/g) || [];
+    if (opening.length !== 1) throw new Error(`premium: expected one <html> tag, found ${opening.length}`);
+    fs.writeFileSync(path.join(DIST_DIR, 'premium-2cards.html'), premium.replace(/<html\b/, '<html data-premium-cards="2"'), 'utf-8');
+    console.log('  /premium for two-card countries written to dist/premium-2cards.html');
+  }
+
   // Homepage: patch dist/index.html in place from the same source.
   if (homeMeta) {
     // The homepage's head, applied to either starting page (the shell, or the raw page for a built homepage, F1).

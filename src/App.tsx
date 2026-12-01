@@ -37,20 +37,13 @@ const App = () => {
         if (w.__prerender) {
           m.logGA4Event({ name: 'prerender_load', params: { ...w.__prerender, recoverable_errors: w.__prerenderRecoverable ?? 0 } });
         }
+        // #652 A4: a visitor reading the page through Chrome's translation, once per page load.
+        void import('./services/translationWatch').then(t => {
+          t.watchTranslation(r => m.logGA4Event({ name: 'page_translated', params: { ...r } }));
+        });
       });
-      // Meta Pixel — loads in parallel with GA, no-ops in dev.
-      // See docs/Master Plan - Active/M1/META_PIXEL_INSTALL_PLAN.md.
-      // CONSENT (#564): only once advertising is allowed. GA4 above loads for everyone (Consent
-      // Mode v2 Advanced; the defaults are in index.html); the Pixel has no such mode, so a UK or
-      // EEA visitor's Pixel waits for their answer, and follows it if they change it later.
-      void Promise.all([import('./services/metaPixel'), import('./services/consent')]).then(([pixel, consent]) => {
-        const follow = () => {
-          if (consent.advertisingAllowed()) pixel.initMetaPixel();
-          else pixel.revokeMetaPixel();
-        };
-        void consent.startConsent().then(follow);
-        consent.subscribeConsent(follow);
-      });
+      // The Meta Pixel was removed on 2026-12-01 (owner: no Meta campaign; it was ~200 ms of a phone's blocking
+      // time on every page). Consent still starts from the banner and AppTree.
     };
 
     if ('requestIdleCallback' in window) {

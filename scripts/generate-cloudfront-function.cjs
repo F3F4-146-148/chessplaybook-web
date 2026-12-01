@@ -200,7 +200,29 @@ function prerenderedPaths() {
     .map((line) => line.split('\t')[1]);
 }
 
-function buildTable(routePaths, prerendered) {
+/*
+ * THE TWO-CARD COUNTRIES (SEO audit, 2026-12-01). /premium is built twice: dist/_routes/premium (three plan cards'
+ * room while the prices load) and dist/premium-2cards.html (two). The function serves the second to a visitor whose
+ * country is shown two cards, so nothing moves when the prices arrive. The list is computed by the page's own
+ * priceFor (no monthly plan there), never copied: an unknown country, or one Paddle does not sell in, gets three.
+ */
+async function twoCardCountries() {
+  const { pathToFileURL } = require('url');
+  const { priceFor } = await import(pathToFileURL(path.join(ROOT, 'src/features/premium/countryPrices.js')).href);
+  const { mergedLocalPrices } = await import(pathToFileURL(path.join(ROOT, 'src/features/premium/stripeLocalPrices.js')).href);
+  // The same table premiumPlans.ts prices the page from.
+  const local = mergedLocalPrices(
+    require(path.join(ROOT, 'src/config/premium-local-prices.json')).prices,
+    require(path.join(ROOT, 'src/config/stripe-local-prices.json')).prices,
+  );
+  const lists = require(path.join(ROOT, 'src/config/premium-full-price-countries.json'));
+  const { supported } = require(path.join(ROOT, 'src/config/paddle-supported-countries.json'));
+  const two = supported.filter((cc) => priceFor(cc, 'monthly', local, lists, supported) === null).sort();
+  if (two.length < 50 || two.length >= supported.length) throw new Error(`two-card countries look wrong (${two.length} of ${supported.length})`);
+  return two;
+}
+
+function buildTable(routePaths, prerendered, twoCards) {
   const encoded = routePaths
     .map((p) => p.replace(/^\//, '').replace(/:[A-Za-z0-9_]+/g, ':'))
     // '/' encodes to the empty string, which split(' ') cannot carry. The
@@ -215,13 +237,14 @@ function buildTable(routePaths, prerendered) {
   shellCount = shell.length;
   return (
     `${BEGIN}\nvar ROUTES = '${unique.join(' ')}'.split(' ');\n` +
-    `var SHELL = '${shell.join(' ')}'.split(' ');\n${END}`
+    `var SHELL = '${shell.join(' ')}'.split(' ');\n` +
+    `var TWO_CARDS = '${twoCards.join(' ')}';\n${END}`
   );
 }
 
-function main() {
+async function main() {
   const check = process.argv.includes('--check');
-  const table = buildTable(collectRoutePaths(), prerenderedPaths());
+  const table = buildTable(collectRoutePaths(), prerenderedPaths(), await twoCardCountries());
   const current = fs.readFileSync(FUNCTION_FILE, 'utf-8');
 
   const beginAt = current.indexOf(BEGIN);
@@ -380,4 +403,4 @@ function stagingFunctions(canonical) {
  */
 module.exports = { collectRoutePaths, routeTagProps };
 
-if (require.main === module) main();
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

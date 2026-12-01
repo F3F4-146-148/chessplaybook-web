@@ -1,10 +1,8 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { Providers } from "@/app/providers";
 import { AppRoutes } from "@/app/routes";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { trackPageView as trackMetaPixelPageView } from "@/services/metaPixel";
 import { usePresenceHeartbeat } from "@/hooks/usePresenceHeartbeat";
 import { captureFirstTouch, flushFunnelMemory, hasInteracted, onFirstInteraction, recordVisit } from "@/services/funnel";
 import { startConsent, subscribeConsent } from "@/services/consent";
@@ -32,7 +30,6 @@ export function AppTree({ router, queryClient, helmetContext, initialPath }: {
           <>
             <PresenceHeartbeat />
             <FunnelVisit />
-            <MetaPixelRouteListener />
             {/* The theme follows the page too: the v2 homepage is always dark (redesign plan C3). */}
             <ThemeRouteSync />
             <AppRoutes />
@@ -71,37 +68,5 @@ function FunnelVisit() {
     const stopConsent = subscribeConsent(flushFunnelMemory);
     return () => { document.removeEventListener('visibilitychange', onVisible); stop?.(); stopWaiting?.(); stopConsent(); };
   }, []);
-  return null;
-}
-
-/**
- * Fires Meta Pixel `PageView` on every SPA route change.
- *
- * Required because Meta Pixel doesn't auto-track client-side
- * navigation the way GA4's Enhanced Measurement does. Without this
- * listener, only the first page-load fires PageView and every
- * internal route change is missed — retargeting and conversion
- * attribution would be wildly broken.
- *
- * Component must live INSIDE <BrowserRouter> for useLocation to
- * have router context. Renders nothing — it's a listener-only.
- *
- * Skips the very first location change (the initial mount), since
- * `initMetaPixel()` already fires PageView at boot. Without this
- * skip, the first page-load would emit two PageView events: one
- * from init, one from the listener's first effect run.
- */
-function MetaPixelRouteListener() {
-  const location = useLocation();
-  const firstRun = useRef(true);
-
-  useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false;
-      return;
-    }
-    trackMetaPixelPageView();
-  }, [location.pathname, location.search]);
-
   return null;
 }

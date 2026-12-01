@@ -70,25 +70,29 @@ export function usePlanChoice(cards: ShownPlan[] | null, { locked = false }: { l
   return { selected, chosen, choose, onPlanKey };
 }
 
-export function PlanCards({ cards, choice, disabled }: { cards: ShownPlan[]; choice: PlanChoice; disabled: boolean }) {
+/**
+ * `reserve`: the same boxes drawn only to hold the cards' room while the prices load (/premium's loading box), so
+ * without the plan hooks and roles a probe or a screen reader would take for the real cards.
+ */
+export function PlanCards({ cards, choice, disabled, reserve = false }: { cards: ShownPlan[]; choice: PlanChoice; disabled: boolean; reserve?: boolean }) {
   const { selected, choose, onPlanKey } = choice;
   const save = savingPercent(cards);
   return (
-    <div data-premium="plans" role="radiogroup" aria-label="Plans" className="flex flex-col gap-2.5 md:gap-[calc(10*var(--pu))]">
+    <div data-premium={reserve ? undefined : 'plans'} role={reserve ? undefined : 'radiogroup'} aria-label={reserve ? undefined : 'Plans'} className="flex flex-col gap-2.5 md:gap-[calc(10*var(--pu))]">
       {cards.map((plan, i) => {
         const on = plan.key === selected;
         return (
           <button
             key={plan.key}
             type="button"
-            role="radio"
-            aria-checked={on}
+            role={reserve ? undefined : 'radio'}
+            aria-checked={reserve ? undefined : on}
             aria-disabled={disabled || undefined}
             /* A radio group is one tab stop; the arrow keys move the choice (#261 review). */
-            tabIndex={on || (!selected && i === 0) ? 0 : -1}
             onKeyDown={(e) => onPlanKey(e, i)}
             onClick={() => choose(plan.key)}
-            data-plan={plan.key}
+            data-plan={reserve ? undefined : plan.key}
+            tabIndex={reserve ? -1 : on || (!selected && i === 0) ? 0 : -1}
             className="v2-card-glass flex w-full items-center gap-3 px-4 py-3 text-left transition aria-disabled:cursor-not-allowed aria-disabled:opacity-60 md:gap-[calc(12*var(--pu))] md:px-[calc(16*var(--pu))] md:py-[calc(12*var(--pu))]"
             style={on ? { boxShadow: 'inset 0 0 0 2px hsl(var(--primary)), 0 12px 30px hsl(var(--background) / 0.55), 0 0 28px hsl(var(--primary) / 0.16)' } : undefined}
           >

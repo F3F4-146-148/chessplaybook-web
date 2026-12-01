@@ -94,7 +94,7 @@ export const Footer = () => {
               <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
                 <span className="text-sm">&#9812;</span>
               </div>
-              <span className="font-playfair font-bold text-lg text-foreground">Chess Playbook</span>
+              <span translate="no" className="font-playfair font-bold text-lg text-foreground">Chess Playbook</span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Your complete chess platform for playing, watching, and learning.

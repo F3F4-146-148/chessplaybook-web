@@ -46,7 +46,7 @@ if (counterfactualShell) {
 const handler = new Function(`${source}\nreturn handler;`)();
 
 /** Build the event shape CloudFront passes a viewer-request function. */
-function call(uri, { host = 'www.chessplaybook.com', proto = 'https', querystring = {} } = {}) {
+function call(uri, { host = 'www.chessplaybook.com', proto = 'https', querystring = {}, country } = {}) {
   const out = handler({
     request: {
       uri,
@@ -54,6 +54,7 @@ function call(uri, { host = 'www.chessplaybook.com', proto = 'https', querystrin
       headers: {
         host: { value: host },
         'cloudfront-forwarded-proto': { value: proto },
+        ...(country ? { 'cloudfront-viewer-country': { value: country } } : {}),
       },
     },
   });
@@ -385,6 +386,47 @@ for (const url of UNKNOWN) {
     junkTrailing.response?.statusCode === 404,
     `got ${junkTrailing.response?.statusCode}`,
   );
+}
+
+/* ------------------------------------- /premium for two-card countries */
+
+/*
+ * SEO audit, 2026-12-01: /premium is served from premium-2cards.html to a country shown two plan cards, so the room
+ * held while the prices load is the right one. Checked against the page's own price code for EVERY country Paddle
+ * sells in (not the generator's list), plus no country, an unknown one, and the file named directly (a 404).
+ */
+{
+  const { priceFor } = await import(new URL('../src/features/premium/countryPrices.js', import.meta.url).href);
+  const { mergedLocalPrices } = await import(new URL('../src/features/premium/stripeLocalPrices.js', import.meta.url).href);
+  const req = createRequire(import.meta.url);
+  const local = mergedLocalPrices(req('../src/config/premium-local-prices.json').prices, req('../src/config/stripe-local-prices.json').prices);
+  const lists = req('../src/config/premium-full-price-countries.json');
+  const { supported } = req('../src/config/paddle-supported-countries.json');
+  let wrong = [];
+  for (const cc of supported) {
+    const two = priceFor(cc, 'monthly', local, lists, supported) === null;
+    const got = call('/premium', { country: cc });
+    const want = two ? '/premium-2cards.html' : '/premium';
+    if (got.kind !== 'pass' || got.request.uri !== want) wrong.push(`${cc}: ${got.request?.uri ?? got.kind}, want ${want}`);
+  }
+  check(`/premium file per country (${supported.length} countries)`, wrong.length === 0, wrong.slice(0, 5).join('; '));
+  const india = call('/premium', { country: 'IN' });
+  check('/premium in India is the two-card file', india.kind === 'pass' && india.request.uri === '/premium-2cards.html');
+  for (const [label, country] of [['no country', undefined], ['US', 'US'], ['an unknown code', 'XX']]) {
+    const r = call('/premium', { country });
+    check(`/premium with ${label} is the three-card file`, r.kind === 'pass' && r.request.uri === '/premium');
+  }
+  check('/premium-2cards.html named directly is a 404', call('/premium-2cards.html', { country: 'IN' }).kind === '404');
+
+  /* The two built files differ by the one attribute and nothing else (title, canonical, JSON-LD, text). */
+  const three = path.join(ROOT, 'dist/_routes/premium');
+  const twoFile = path.join(ROOT, 'dist/premium-2cards.html');
+  if (fs.existsSync(three)) {
+    const a = fs.readFileSync(three, 'utf-8');
+    const b = fs.existsSync(twoFile) ? fs.readFileSync(twoFile, 'utf-8') : null;
+    check('dist/premium-2cards.html is /premium with data-premium-cards="2" and nothing else',
+      b !== null && b === a.replace(/<html\b/, '<html data-premium-cards="2"') && b !== a);
+  }
 }
 
 /* ---------------------------------------------------------------- report */

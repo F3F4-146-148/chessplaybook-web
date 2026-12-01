@@ -65,6 +65,7 @@ export function RouteHeading({ routeKey, hideBody, className = '', variant = 'de
     // so the king and the castle show whole); one line from md.
     // On a phone a closing "and" of the plain part reads as a comma (owner: "Play, Solve, Understand Chess"); the
     // comma is CSS content, so the heading's text stays the route-meta wording for search.
+    // The space before "and" is outside its span (#652): Chrome's translation trims a span's leading space ("resuelvey").
     const plainAnd = plain.endsWith(' and');
     const plainLead = plainAnd ? plain.slice(0, -4) : plain;
     const accentWords = accent.split(' ');
@@ -73,7 +74,7 @@ export function RouteHeading({ routeKey, hideBody, className = '', variant = 'de
     return (
       <header className={className}>
         <h1 className="[text-shadow:0_2px_24px_hsl(var(--background))] font-playfair font-semibold leading-[1.02] tracking-[-0.015em] text-[30px] md:text-[clamp(48px,5.4vw,104px)] max-w-[16ch]">
-          {plainLead}{plainAnd && <><span className="v2-phone-comma" aria-hidden /><span className="hidden md:inline"> and</span></>}{plain && accent ? ' ' : ''}{accent && <span className="v2-gold-text [text-shadow:none]">{accentLead}{accentLead ? <><br className="md:hidden" /><span className="hidden md:inline"> </span></> : null}{accentLast}</span>}
+          {plainLead}{plainAnd && <><span className="v2-phone-comma" aria-hidden />{' '}<span className="hidden md:inline">and</span></>}{plain && accent ? ' ' : ''}{accent && <span className="v2-gold-text [text-shadow:none]">{accentLead}{accentLead ? <><br className="md:hidden" /><span className="hidden md:inline"> </span></> : null}{accentLast}</span>}
         </h1>
         {!hideBody && meta.body && (
           <p className="hidden md:block [text-shadow:0_1px_12px_hsl(var(--background))] mt-2 md:mt-5 max-w-[36rem] text-sm md:text-[19px] text-foreground/90 leading-snug">

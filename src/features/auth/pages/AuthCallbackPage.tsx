@@ -2,7 +2,6 @@ import { useEffect, useState, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { callbackErrorText, clearLinkRetry, exchangeCodeForTokens, redirectToGoogle, shouldRetryAfterLink, storeTokensForAmplify } from '../utils/oauth';
-import { trackLead, trackCompleteRegistration } from '@/services/metaPixel';
 import { logGA4Event } from '@/services/analytics';
 import { takeStashedReturnTo } from '../utils/returnTo';
 
@@ -36,7 +35,7 @@ export default function AuthCallbackPage() {
         clearLinkRetry();
         storeTokensForAmplify(tokens);
         logGA4Event({ name: 'signed_in', params: { provider: 'google' } });
-        // Meta Pixel: only fire registration events when this OAuth
+        // Only report a sign-up (GA4 `sign_up`) when this OAuth
         // callback follows a sign-up flow (Google sign-up button).
         // The `cp_signup_intent` flag is set by SignupPage.handleGoogle
         // before redirecting to Google. A regular sign-in (LoginPage)
@@ -45,8 +44,6 @@ export default function AuthCallbackPage() {
         if (sessionStorage.getItem('cp_signup_intent') === '1') {
           sessionStorage.removeItem('cp_signup_intent');
           logGA4Event({ name: 'sign_up', params: { method: 'google' } });
-          trackLead();
-          trackCompleteRegistration();
         }
         /*
           Back where they were, not the homepage.

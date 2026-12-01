@@ -666,7 +666,7 @@ export function PlayComputer() {
                   <Swords className="shrink-0 text-link" />
                   {/* his levels name him, the Stockfish levels stay "computer" (owner, 2026-11-17: only 5 of the 9 levels are him) */}
                   <span className="truncate font-semibold text-foreground">{levelInPlay.kind === 'master' ? 'Play the Master' : 'Play computer'}</span>
-                  <span className="ml-auto shrink-0 text-[0.8em] text-success">Engine {gameState.isEngineReady ? 'ready' : 'loading'}</span>
+                  <span key={gameState.isEngineReady ? 'ready' : 'loading'} className="ml-auto shrink-0 text-[0.8em] text-success">Engine {gameState.isEngineReady ? 'ready' : 'loading'}</span>
                 </span>
                 <span className="card-row text-[0.86em]">{levelShort(levelInPlay)} · {timeControl.label}</span>
                 </>

@@ -256,6 +256,10 @@ type GA4Event =
         path: string;
       };
     }
+  // The page is read through a translator (#652, Spanish experiment A4): Chrome marked <html> as translated.
+  // `to_lang` the language it translated into ('unknown' when only the class says so), `from_lang` the page's own.
+  // Register both as event-scoped custom dimensions in GA4.
+  | { name: 'page_translated'; params: { to_lang: string; from_lang: string } }
   // ── The guest -> account offer (2026-08-13) ─────────────────────────────
   // THE OFFER HAD NO INSTRUMENTATION AT ALL, which made the only question that
   // matters unanswerable: many more guests clear the leaderboard's own

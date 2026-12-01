@@ -156,7 +156,7 @@ export function GameMoveList({
     const look = `px-1 rounded ${extra} ${isCurrent ? 'bg-accent text-accent-foreground font-bold' : ''}`;
     if (!onMoveClick) {
       return (
-        <span ref={isCurrent ? (el => { activeMoveRef.current = el; }) : undefined} className={look}
+        <span ref={isCurrent ? (el => { activeMoveRef.current = el; }) : undefined} translate="no" className={look}
           aria-current={isCurrent ? 'step' : undefined}>
           {san}
         </span>
@@ -165,6 +165,7 @@ export function GameMoveList({
     return (
       <button
         type="button"
+        translate="no"
         ref={isCurrent ? (el => { activeMoveRef.current = el; }) : undefined}
         className={`${look} cursor-pointer text-left hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
         aria-current={isCurrent ? 'step' : undefined}

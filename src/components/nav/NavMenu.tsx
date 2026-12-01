@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { NavLabel } from './NavLabel';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -168,7 +169,7 @@ export function NavMenu({ menuId, to, label, icon, items, groupLabel, isActive, 
           tabIndex={-1}
         >
           {icon}
-          <span>{label}</span>
+          <NavLabel text={label} />
         </Button>
       </Link>
       <div id={listId} className="nav-play-list" hidden={!open}>
@@ -193,7 +194,7 @@ export function NavMenu({ menuId, to, label, icon, items, groupLabel, isActive, 
               }}
             >
               {item.icon}
-              <span>{item.label}</span>
+              <NavLabel text={item.label} />
             </Link>
           ))}
         </div>
@@ -228,7 +229,7 @@ export function NavMenuGroup({ label, icon, items, isActive, onNavigate, onItemC
         }`}
       >
         {icon}
-        <span className="font-medium">{label}</span>
+        <NavLabel text={label} className="font-medium" />
         <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {/* `hidden` alone is not enough: `flex` is a class and beats the attribute's display:none, so a closed
@@ -246,7 +247,7 @@ export function NavMenuGroup({ label, icon, items, isActive, onNavigate, onItemC
             }}
           >
             {item.icon}
-            <span className="font-medium">{item.label}</span>
+            <NavLabel text={item.label} className="font-medium" />
           </Link>
         ))}
       </div>

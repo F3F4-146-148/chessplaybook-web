@@ -4,8 +4,12 @@ import { PRERENDER_HYDRATE, shouldHydrate } from "@/app/hydrateCheck.js";
 import { resolvePrerendered } from "@/app/prerenderRoutes";
 import { fixRenderClock } from "@/app/buildClock";
 import "./index.css";
+import { installTranslationGuard } from "@/app/translationGuard";
 import { captureInviteFromLocation, INVITE_EVENT } from "@/features/premium/invitation";
 import { captureSetPasswordToken } from "@/features/premium/setPasswordToken";
+
+// Chrome's translation must not crash the page (#652): before React mounts. See src/app/translationGuard.ts.
+installTranslationGuard();
 
 // A Premium invitation link (`/premium#invite=<token>`, grants plan D6): stored and removed from the address bar
 // before the first render and before analytics starts (App's first effect), so no page_view or tag sees the token.

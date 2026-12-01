@@ -349,6 +349,16 @@
   [data-nav-row] :is(a, button):not(a *) {
     position: relative;
   }
+  /*
+    THE ROW IN SPANISH UNDER CHROME'S TRANSLATION (#652). The nav's own Spanish words (NavLabel) are wider than the
+    English ones: from 880px wide they fit (1px gaps, as English has 2px at 840), between 840 and 879 "Aperturas"
+    ran 17px into the brand. There, and only while the page is translated into Spanish, the icon-to-label gap
+    halves and the items' side padding goes from ~5.3px to 4px (about 60px across the row; measured, the row was
+    40px short). Chrome sets both the class and the lang on <html>.
+  */
+  @media (orientation: landscape) and (min-width: 840px) and (max-width: 879.98px) {
+    html.translated-ltr[lang^="es"] [data-nav-row] button { column-gap: 0.25rem; padding-inline: 4px; }
+  }
   [data-nav-row] :is(a, button):not(a *)::after {
     content: '';
     position: absolute;
@@ -1956,10 +1966,16 @@
     The arrow row, and the minimum height that only exists to put it at the foot of the first screen,
     set together in every rule so one cannot apply without the other (B5: phones without the arrow
     kept the minimum and showed up to 144px of nothing; now what follows the hero comes up under it).
-    Per card count (owner, 2026-11-14): `data-cards="2"` on the hero takes the two-card bounds; any
-    other value (three cards, a holder, loading) the three-card ones. Not displayed means not
-    focusable either.
+    Per card count (owner, 2026-11-14): `data-cards="2"` on the hero takes the two-card bounds, "3" (three
+    cards, a holder) the three-card ones. While the prices load the hero is "auto": the count the built page was
+    served for, two under `data-premium-cards="2"` on <html> (premium-2cards.html, served by the CloudFront
+    function to two-card countries, SEO audit 2026-12-01), else three. Not displayed means not focusable either.
   */
+  /* The cards' room while the prices load: the invisible set for the count the page was served for (PremiumPage.tsx,
+     RESERVED_THREE and RESERVED_TWO). Written with :is() so the critical CSS step keeps both rules in both built
+     files (it drops a rule the page does not match). */
+  .premium-hero:is(html[data-premium-cards="2"] *) [data-premium-reserve="3"],
+  .premium-hero:is(html:not([data-premium-cards="2"]) *) [data-premium-reserve="2"] { display: none; }
   .premium-arrow-row { display: none; }
   @media screen(md) {
     .premium-hero {
@@ -1969,26 +1985,26 @@
     .premium-arrow-row { display: flex; }
   }
   @media screen(phonearrow) {
-    .premium-hero:not([data-cards="2"]) {
+    .premium-hero:is([data-cards="3"], html:not([data-premium-cards="2"]) [data-cards="auto"]) {
       min-height: calc(100vh - var(--nav-block, 64px));
       min-height: calc(100svh - var(--nav-block, 64px));
     }
-    .premium-hero:not([data-cards="2"]) .premium-arrow-row { display: flex; }
+    .premium-hero:is([data-cards="3"], html:not([data-premium-cards="2"]) [data-cards="auto"]) .premium-arrow-row { display: flex; }
   }
   @media screen(phonearrow2) {
-    .premium-hero[data-cards="2"] {
+    .premium-hero:is([data-cards="2"], html[data-premium-cards="2"] [data-cards="auto"]) {
       min-height: calc(100vh - var(--nav-block, 64px));
       min-height: calc(100svh - var(--nav-block, 64px));
     }
-    .premium-hero[data-cards="2"] .premium-arrow-row { display: flex; }
+    .premium-hero:is([data-cards="2"], html[data-premium-cards="2"] [data-cards="auto"]) .premium-arrow-row { display: flex; }
   }
   @media screen(shortest) {
-    .premium-hero:not([data-cards="2"]) { min-height: auto; }
-    .premium-hero:not([data-cards="2"]) .premium-arrow-row { display: none; }
+    .premium-hero:is([data-cards="3"], html:not([data-premium-cards="2"]) [data-cards="auto"]) { min-height: auto; }
+    .premium-hero:is([data-cards="3"], html:not([data-premium-cards="2"]) [data-cards="auto"]) .premium-arrow-row { display: none; }
   }
   @media screen(shortest2) {
-    .premium-hero[data-cards="2"] { min-height: auto; }
-    .premium-hero[data-cards="2"] .premium-arrow-row { display: none; }
+    .premium-hero:is([data-cards="2"], html[data-premium-cards="2"] [data-cards="auto"]) { min-height: auto; }
+    .premium-hero:is([data-cards="2"], html[data-premium-cards="2"] [data-cards="auto"]) .premium-arrow-row { display: none; }
   }
   @media screen(wideshort) {
     .premium-hero { min-height: auto; }

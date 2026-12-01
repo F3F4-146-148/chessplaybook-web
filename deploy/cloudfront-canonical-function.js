@@ -47,6 +47,7 @@
 // --- BEGIN GENERATED ROUTE TABLE (scripts/generate-cloudfront-function.cjs) ---
 var ROUTES = 'analysis auth/callback candidates-2026 candidates-2026/: champion-challenge champion-challenge/: champions champions/:/best-games champions/:/best-games/: champions/:/games champions/:/games/: champions/list contact credits explain forgot-password game-history game/: leaderboard live-events live-game/:/: login membership news news/candidates-2026 news/candidates-2026-conclusion news/candidates-2026-round-1 news/candidates-2026-round-3 news/candidates-2026-women news/sindarov-gukesh-head-to-head news/vaishali-ju-wenjun-title-match news/world-championship-2026-geneva news/world-championship-2026/: openings play play-online player/: premium privacy profile puzzles puzzles/from-games puzzles/plan puzzles/progress refund-policy reminders reset-password set-password signup terms verify-email world-championship-2026 world-championship-2026/: world-championship-cycle world-cup-2025 world-cup-2025/:'.split(' ');
 var SHELL = 'auth/callback candidates-2026/: champion-challenge/: champions/:/best-games/: champions/:/games/: forgot-password game-history game/: live-game/:/: login player/: profile reset-password signup verify-email world-championship-2026/: world-cup-2025/:'.split(' ');
+var TWO_CARDS = 'AG AI AL AM AO AR AS AW AZ BA BB BD BF BI BJ BO BQ BR BS BT BV BW BZ CC CG CI CK CL CM CN CO CR CV CW CX DJ DM DO DZ EC EG EH ER ET FJ FK FM GA GD GE GH GM GN GQ GS GT GW GY HM HN ID IN IO IQ JM JO KE KG KH KI KM KN KZ LA LB LC LK LR LS MA MD ME MG MH MK MN MP MR MS MU MV MW MX MY MZ NA NC NE NF NG NP NR NU PA PE PF PG PH PK PN PS PW PY RS RW SB SC SH SL SN SR ST SV SX SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TZ UA UG UM UY UZ VC VG VN VU WF WS XK ZA ZM';
 // --- END GENERATED ROUTE TABLE ---
 
 /* #416: the shared game page (/game/<id>) is served its own shell, /game-shell.html, not /index.html. */
@@ -237,6 +238,13 @@ function handler(event) {
     }
     // The homepage has its own prerendered object (P2): index.html stays the plain shell for the routes above.
     if (uri === '/') request.uri = '/home.html';
+    // /premium is built twice, for the room its plan cards take before the prices load (SEO audit, 2026-12-01): a
+    // country shown two cards gets premium-2cards.html, so nothing moves when they arrive. The same page otherwise
+    // (a build check compares the two files); its own cache entry, since the path differs.
+    if (uri === '/premium') {
+      var vc = request.headers['cloudfront-viewer-country'];
+      if (vc && (' ' + TWO_CARDS + ' ').indexOf(' ' + vc.value + ' ') !== -1) request.uri = '/premium-2cards.html';
+    }
     return request;
   }
 

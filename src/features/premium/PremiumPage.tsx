@@ -26,9 +26,17 @@ import { InvitationBanner } from './InvitationBanner';
 import { useVisitorCountry } from './useVisitorCountry';
 import { PAST_DUE_LINE, STRIPE_PENDING_LINE, STRIPE_UNAVAILABLE_LINE, stripeUnavailableIn } from './stripeCheckout';
 import { PendingLine } from './PendingLine';
-import type { ShownPlan } from './premiumPlans';
-import { PlanCards, planCards, usePlanChoice } from './PlanCards';
+import { plansForCountry, type ShownPlan } from './premiumPlans';
+import { PlanCards, planCards, usePlanChoice, type PlanChoice } from './PlanCards';
 import { LIMITED, perDay } from './premiumFeatures';
+
+/* The room the prices take before they are known (SEO audit, 2026-12-01): the plan cards themselves, drawn
+   invisible, once with an unknown country's cards (the full price, three cards: the US) and once with a two-card
+   country's (India's, no saving badge, which wraps to a second line on phones). The CSS shows the set the built page
+   was served for (index.css, data-premium-cards on <html>; the CloudFront function picks the file by country). */
+const RESERVED_THREE = plansForCountry(null);
+const RESERVED_TWO = plansForCountry('IN');
+const reservedChoice = (cards: ShownPlan[]): PlanChoice => ({ selected: cards[0]?.key ?? null, chosen: null, choose: () => {}, onPlanKey: () => {} });
 
 /* premium-v2 (2026-11-15): the trainer at 9.Ne5 and the opened explanation; assets/ is immutable, so a
    new folder rather than new pictures under the old names. */
@@ -262,7 +270,7 @@ export default function PremiumPage() {
       <GoldGradientDefs />
 
       {/* HERO WITH THE PLANS: the choice and the price on the first screen (owner, 2026-11-14) */}
-      <section ref={plansRef} id="plans" data-premium="hero" data-cards={!holder && cards?.length === 2 ? 2 : 3} aria-labelledby="premium-plans" className="premium-hero relative flex scroll-mt-16 flex-col overflow-hidden">
+      <section ref={plansRef} id="plans" data-premium="hero" data-cards={holder ? 3 : cards === null ? 'auto' : cards.length === 2 ? 2 : 3} aria-labelledby="premium-plans" className="premium-hero relative flex scroll-mt-16 flex-col overflow-hidden">
         <div className="pointer-events-none absolute inset-0" style={{
           background: 'radial-gradient(60% 70% at 78% 30%, hsl(var(--gold-bottom) / 0.20), transparent 60%), radial-gradient(40% 50% at 10% 0%, hsl(var(--gold-top) / 0.08), transparent 60%)',
         }} />
@@ -283,7 +291,7 @@ export default function PremiumPage() {
         <div className="premium-hero-content relative mx-auto grid w-full max-w-[1112px] flex-1 content-start items-center gap-10 px-4 pb-4 md:max-w-[calc(1112*var(--pu))] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-[calc(40*var(--pu))] md:px-[calc(24*var(--pu))] wideshort:grid-cols-1">
           <div data-premium="content" className="min-w-0 self-start">
             <p className="mb-2 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-link md:mb-[calc(8*var(--pu))] md:text-[length:max(12px,calc(12*var(--pu)))]">
-              <Sparkles className="h-4 w-4 v2-gold-icon" fill="none" aria-hidden /> Chess Playbook
+              <Sparkles className="h-4 w-4 v2-gold-icon" fill="none" aria-hidden /> <span translate="no">Chess Playbook</span>
             </p>
             <h1 className="font-playfair text-[48px] font-semibold leading-[1.02] md:text-[length:calc(64*var(--pu))] short:text-[length:calc(52*var(--pu))]">
               <span className="v2-gold-text">Premium</span>
@@ -340,7 +348,19 @@ export default function PremiumPage() {
             ) : (
               <div className="mt-6 max-w-lg md:mt-[calc(24*var(--pu))] md:max-w-[calc(512*var(--pu))]">
                 {cards === null ? (
-                  <p data-premium="loading" role="status" aria-label={message ? undefined : 'Loading prices'} className="flex min-h-[204px] items-center text-[15px] text-foreground/75 md:min-h-[calc(204*var(--pu))]">{/* The page is built at deploy time (prerender plan F1): no loading words in it, the box keeps the plans' room. */}{message}</p>
+                  /* The page is built at deploy time (prerender plan F1): no loading words in it, and the box keeps the
+                     plans' room. The room is the plan cards themselves, drawn invisible (RESERVED_THREE, RESERVED_TWO),
+                     so it is their height at every window and nothing moves when the prices arrive (SEO audit
+                     2026-11-30: a fixed 204px placeholder against 242px of cards at 1366, CLS 0.029). */
+                  <div data-premium="loading" className="relative">
+                    <div aria-hidden data-premium-reserve="3" className="invisible">
+                      <PlanCards cards={RESERVED_THREE} choice={reservedChoice(RESERVED_THREE)} disabled={false} reserve />
+                    </div>
+                    <div aria-hidden data-premium-reserve="2" className="invisible">
+                      <PlanCards cards={RESERVED_TWO} choice={reservedChoice(RESERVED_TWO)} disabled={false} reserve />
+                    </div>
+                    <p role="status" aria-label={message ? undefined : 'Loading prices'} className="absolute inset-0 flex items-center text-[15px] text-foreground/75">{message}</p>
+                  </div>
                 ) : (
                   <PlanCards cards={cards} choice={choice} disabled={busy || waiting} />
                 )}
@@ -380,6 +400,10 @@ export default function PremiumPage() {
                       <ShieldCheck className="h-4 w-4 v2-gold-icon" fill="none" aria-hidden /> Full refund within 30 days, for any reason.
                     </Link>
                     {live && !user && <span data-premium="guest-line">{buysAsGuest ? 'No sign-up: we make your account.' : 'A free account is all you need.'}</span>}
+                    {/* Its room before the checkout settings are known, held by the line production shows a guest (guest
+                        checkout on), so the refund row does not grow when they arrive (SEO audit 2026-12-01: 18 to 40px
+                        on a short laptop window, the phones' 75 to 119px). */}
+                    {!checked && !user && <span aria-hidden className="invisible">No sign-up: we make your account.</span>}
                   </p>
                   {/* Under the button only where the first screen has room (B3). */}
                   <p data-premium="legal" className="hidden text-[12px] leading-relaxed text-muted-foreground md:text-[length:max(12px,calc(12*var(--pu)))] tall-only:block">{legalText}</p>

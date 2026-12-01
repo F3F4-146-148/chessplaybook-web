@@ -519,13 +519,13 @@ export default function Leaderboard() {
                         {rankBadge(r.rank)}
                       </span>
                       {r.isGuest ? (
-                        <span className="flex-1 font-medium text-sm truncate">{r.username}</span>
+                        <span className="flex-1 font-medium text-sm truncate"><span translate="no">{r.username}</span></span>
                       ) : (
                         <Link
                           to={`/player/${encodeURIComponent(r.username)}`}
                           className="flex-1 font-medium text-sm hover:text-link transition-colors truncate"
                         >
-                          {r.username}
+                          <span translate="no">{r.username}</span>
                         </Link>
                       )}
                       <span className="w-20 text-right font-bold text-sm">{r.rating}</span>
@@ -550,7 +550,7 @@ export default function Leaderboard() {
           */}
           {runLength != null && runBoard?.some(r => r.you && r.isGuest) && (
             <p className="mt-4 text-center text-sm text-muted-foreground">
-              You are on this board as {runBoard.find(r => r.you)!.username}.{' '}
+              You are on this board as <span translate="no">{runBoard.find(r => r.you)!.username}</span>.{' '}
               {/*
                 `returnTo` so they land back on the board they were reading rather than the
                 homepage. It is read by `LoginPage` and stashed across the OAuth round trip,
@@ -718,7 +718,7 @@ export default function Leaderboard() {
                     >
                       <span className="w-12 flex justify-center">{rankBadge(entry.rank)}</span>
                       <span className="flex-1 font-medium text-sm truncate">
-                        {entry.username}
+                        <span translate="no">{entry.username}</span>
                         {/*
                           THE MARK IS NOT DECORATION. A guest handle and an account username are
                           the same kind of string in the same column, and nothing stops someone
@@ -820,7 +820,7 @@ export default function Leaderboard() {
                             }}
                             className="flex-1 text-left font-medium text-sm hover:text-link transition-colors truncate"
                           >
-                            {entry.username}
+                            <span translate="no">{entry.username}</span>
                             <span className="ml-2 text-xs text-muted-foreground">guest</span>
                           </button>
                         ) : (
@@ -828,13 +828,13 @@ export default function Leaderboard() {
                             to={`/login?returnTo=${encodeURIComponent(`${location.pathname}?tc=${timeControl}`)}`}
                             className="flex-1 font-medium text-sm hover:text-link transition-colors truncate"
                           >
-                            {entry.username}
+                            <span translate="no">{entry.username}</span>
                             <span className="ml-2 text-xs text-muted-foreground">guest</span>
                           </Link>
                         )
                       ) : entry.isGuest ? (
                         <span className="flex-1 font-medium text-sm truncate">
-                          {entry.username}
+                          <span translate="no">{entry.username}</span>
                           <span className="ml-2 text-xs text-muted-foreground">guest</span>
                         </span>
                       ) : (
@@ -842,7 +842,7 @@ export default function Leaderboard() {
                           to={`/player/${encodeURIComponent(entry.username)}`}
                           className="flex-1 font-medium text-sm hover:text-link transition-colors truncate"
                         >
-                          {entry.username}
+                          <span translate="no">{entry.username}</span>
                         </Link>
                       )}
                       <span className="w-20 text-right font-bold text-sm">

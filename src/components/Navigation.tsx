@@ -1,4 +1,5 @@
 import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom';
+import { NavLabel } from '@/components/nav/NavLabel';
 import { Button } from '@/components/ui/button';
 import { NavThemeButton, MenuThemeChoice } from '@/components/ThemeToggle';
 import { Home, Users, ChevronLeft, Radio, Swords, Newspaper, BarChart3, Menu, X, Crown, BookOpen, MessageSquare } from 'lucide-react';
@@ -198,7 +199,7 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
               hamburger left, name centred, account right, no home icon on a phone). Everywhere the hamburger is,
               champion pages included. Centred on the bar, not between its neighbours (index.css,
               `[data-nav-center-title]`, which also sizes it). */}
-          <Link to="/" data-nav-center-title className="navrow:hidden font-playfair font-bold whitespace-nowrap text-foreground hover:text-link transition-colors">
+          <Link to="/" data-nav-center-title translate="no" className="navrow:hidden font-playfair font-bold whitespace-nowrap text-foreground hover:text-link transition-colors">
             Chess <span data-wordmark-accent>Playbook</span>
           </Link>
 
@@ -231,7 +232,7 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
                   wrapped to two lines and, on champion sub-pages, overflowed.
                   Below 1024 the hamburger leaves plenty of room, and from 1280
                   the full row fits, so the wordmark shows in both. */}
-              <span data-nav-wordmark className="font-playfair font-bold text-lg whitespace-nowrap hidden md:inline">
+              <span data-nav-wordmark translate="no" className="font-playfair font-bold text-lg whitespace-nowrap hidden md:inline">
                 Chess <span data-wordmark-accent>Playbook</span>
               </span>
             </Link>
@@ -302,7 +303,7 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
                     }`}
                   >
                     <link.icon className={`h-4 w-4 ${link.label === 'Puzzles' ? 'scale-[1.4]' : ''} ${link.isLive ? 'animate-pulse' : ''}`} />
-                    <span>{link.label}</span>
+                    <NavLabel text={link.label} />
                     {link.isLive && (
                       <span className="absolute -top-1 -right-1 w-2 h-2 bg-live rounded-full animate-pulse" />
                     )}
@@ -369,7 +370,7 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
                     onClick={isActive ? (e) => { e.preventDefault(); navigate(link.to, { state: { t: Date.now(), reset: true } }); setMobileMenuOpen(false); } : () => setMobileMenuOpen(false)}
                   >
                     <link.icon className={`h-5 w-5 ${link.label === 'Puzzles' ? 'scale-[1.4]' : ''} ${link.isLive ? 'animate-pulse' : ''}`} />
-                    <span className="font-medium">{link.label}</span>
+                    <NavLabel text={link.label} className="font-medium" />
                     {link.isLive && (
                       <span className="w-2 h-2 bg-live rounded-full animate-pulse ml-auto" />
                     )}

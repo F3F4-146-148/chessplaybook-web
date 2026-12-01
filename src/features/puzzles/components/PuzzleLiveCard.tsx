@@ -596,7 +596,10 @@ export function PuzzleLiveCard({
           */}
           {explainable ? (
             <>
+              {/* `key` on each of these buttons (#652): React would otherwise reuse one button and rewrite its text,
+                  which Chrome's translation has already replaced, so "Show solution" stayed on screen. */}
               <button
+                key="explain"
                 type="button"
                 onClick={onExplain}
                 data-explain-trigger
@@ -638,6 +641,7 @@ export function PuzzleLiveCard({
               is hard to hit on purpose.
             */
             <button
+              key="show-solution"
               type="button"
               onClick={onShowSolutionPressed}
               disabled={isAnnouncing}

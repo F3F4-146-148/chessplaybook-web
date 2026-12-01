@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '../AuthContext';
-import { trackLead, trackCompleteRegistration } from '@/services/metaPixel';
 import { returnToFrom } from '../utils/returnTo';
 import { logGA4Event } from '@/services/analytics';
 
@@ -29,13 +28,6 @@ export default function VerifyEmailPage() {
     setIsLoading(true);
     try {
       const result = await confirmEmail(email, code.trim());
-      // Meta Pixel: registration finalised. Fire both Lead (sign-up
-      // intent captured + completed) and CompleteRegistration (account
-      // is ready to use). Meta's optimisation can use whichever event
-      // is better-tuned for the campaign — firing both is the
-      // recommended pattern.
-      trackLead();
-      trackCompleteRegistration();
       logGA4Event({ name: 'sign_up', params: { method: 'email' } });
       if (result?.signedIn) {
         navigate(returnTo || '/', { replace: true });

@@ -5,8 +5,8 @@
  * - D1: only visitors from the EEA, the UK and Switzerland are asked; a country we cannot
  *   read counts as one of them. Everyone else gets the site as before.
  * - D2: Google Consent Mode v2, ADVANCED: GA4 loads for everyone, with the four signals denied
- *   until the visitor accepts (the defaults are set in index.html, before any tag). The Meta
- *   Pixel has nothing like it, so it does not load at all until advertising is accepted.
+ *   until the visitor accepts (the defaults are set in index.html, before any tag). (The Meta
+ *   Pixel, which waited for advertising consent, was removed on 2026-12-01.)
  * - D3: our own first touch is sent from the URL without being stored (see funnel.ts); the
  *   other measurement keys and the presence heartbeat wait for Measurement.
  * - D4: Accept all / Reject all / Choose, with two switches (Measurement, Advertising).

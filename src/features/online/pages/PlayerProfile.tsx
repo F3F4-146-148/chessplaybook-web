@@ -182,7 +182,7 @@ export default function PlayerProfile() {
                   <Initials name={profile.username} />
                 </div>
                 <div className="min-w-0">
-                  <h1 className="font-playfair text-2xl font-bold truncate">{profile.username}</h1>
+                  <h1 translate="no" className="font-playfair text-2xl font-bold truncate">{profile.username}</h1>
                   <p className="text-sm text-muted-foreground">
                     Member since {formatDate(profile.memberSince)}
                   </p>

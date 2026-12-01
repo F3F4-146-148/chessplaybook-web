@@ -10,7 +10,7 @@
  * pages too; legalDates.test.ts fails if it falls behind either date here.
  */
 export const LEGAL_LAST_UPDATED = {
-  privacy: '2026-11-27',
+  privacy: '2026-12-01',
   terms: '2026-11-27',
   refund: '2026-11-24',
 } as const;

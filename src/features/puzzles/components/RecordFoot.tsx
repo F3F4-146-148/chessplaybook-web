@@ -57,7 +57,8 @@ export function RecordFoot({ allowance, session, days }: RecordFootProps) {
     const left = Math.max(0, Math.min(allowance.left, allowance.limit));
     first = (
       <div className="flex flex-col gap-[0.3em]" data-testid="record-free-left">
-        <p className="leading-tight">{left} of {allowance.limit} free puzzles left today</p>
+        {/* keyed by the numbers (#652): a new line when they change, so Chrome's translation never freezes the old ones */}
+        <p key={`left-${left}-${allowance.limit}`} className="leading-tight">{left} of {allowance.limit} free puzzles left today</p>
         <Dots on={Array.from({ length: allowance.limit }, (_, i) => i < left)} />
       </div>
     );
@@ -66,12 +67,12 @@ export function RecordFoot({ allowance, session, days }: RecordFootProps) {
       <div className="flex flex-col gap-[0.15em]" data-testid="record-performance">
         <p className="leading-tight text-muted-foreground">Performance this session</p>
         {session.performance != null ? (
-          <p className="leading-tight">
+          <p key={`perf-${session.performance}-${session.scored}`} className="leading-tight">
             <span className="font-semibold tabular-nums">{/* no thousands separator: the card's own Rating reads "1200" */}{session.performance}</span>
             <span className="text-muted-foreground"> · over {session.scored} puzzles</span>
           </p>
         ) : (
-          <p className="leading-tight text-muted-foreground">after 5 puzzles ({session.scored} so far)</p>
+          <p key={`scored-${session.scored}`} className="leading-tight text-muted-foreground">after 5 puzzles ({session.scored} so far)</p>
         )}
       </div>
     );
@@ -79,7 +80,7 @@ export function RecordFoot({ allowance, session, days }: RecordFootProps) {
 
   const second = days ? (
     <div className="flex flex-col gap-[0.3em]" data-testid="record-days">
-      <p className="leading-tight">{days.inARow} {days.inARow === 1 ? 'day' : 'days'} in a row</p>
+      <p key={`days-${days.inARow}`} className="leading-tight">{days.inARow} {days.inARow === 1 ? 'day' : 'days'} in a row</p>
       <Dots on={days.last7} label={`Puzzles on ${days.last7.filter(Boolean).length} of the last 7 days`} />
     </div>
   ) : null;
