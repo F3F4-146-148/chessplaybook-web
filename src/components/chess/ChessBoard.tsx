@@ -237,9 +237,16 @@ export function ChessBoard({
   // Update board when props change
   useEffect(() => {
     if (!apiRef.current) return;
+    /*
+      THE ORIENTATION IS APPLIED LAST (2026-12-01). Chessground's `set()` turns the board round BEFORE it applies the
+      rest, and turning it round rebuilds the board, which binds its mouse listeners (and sets `manipulable`) only when
+      the board is not view-only AT THAT MOMENT. So a board that was view-only (Champion Challenge after an answer) and
+      becomes movable in the same update as it turns round (the next position has the other side to move) was rebuilt
+      still view-only and could never be played. Found by the Foundations part 3 guard: a White position after a Black
+      one took no clicks. Everything else first, then the orientation, so the rebuild sees the board as it now is.
+    */
     apiRef.current.set({
       fen,
-      orientation,
       turnColor,
       check,
       lastMove,
@@ -263,6 +270,7 @@ export function ChessBoard({
       draggable: { enabled: !viewOnly },
       selectable: { enabled: !viewOnly },
     });
+    if (apiRef.current.state.orientation !== orientation) apiRef.current.set({ orientation });
   }, [fen, orientation, turnColor, check, lastMove, dests, movableColor, viewOnly]);
 
   /*
