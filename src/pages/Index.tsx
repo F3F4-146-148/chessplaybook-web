@@ -31,7 +31,8 @@ import SeoHead from '@/components/SeoHead';
 import routeMeta from '@/config/route-meta.json';
 import { HOME_V2_LIVE } from '@/design/designFlags';
 import { GoldGradientDefs } from '@/features/home/GoldGradientDefs';
-import { HomeStage } from '@/features/home/HomeStage';
+import { HomeCards } from '@/features/home/HomeCards';
+import { HOME_WRAP, HomeHero } from '@/features/home/HomeHero';
 import { YOUTUBE_CHANNEL_URL } from '@/config/social';
 
 // Below the first screen, so out of the homepage's first chunk (plan S5).
@@ -68,9 +69,10 @@ const Index = () => {
       </SeoHead>
 
       {HOME_V2_LIVE ? (
-        <main className="bg-background text-foreground">
+        <main className="home-page text-foreground">
           <GoldGradientDefs />
-          <HomeStage />
+          <HomeHero />
+          <HomeCards className={`${HOME_WRAP} relative -mt-2 lg:mt-3`} />
           {/* Reserves roughly its height while it loads, so the footer does not jump up and back. */}
           <Suspense fallback={<div className="min-h-[900px]" aria-hidden />}>
             <HomeSections />

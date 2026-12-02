@@ -32,6 +32,7 @@ export interface PlayItem {
   to: string;
   label: string;
   icon: ReactNode;
+  description?: string;
 }
 
 const MASTER_ON = MASTER_LIVE && MAIA_LIVE;
@@ -43,14 +44,15 @@ export function playItems(iconClass: string): PlayItem[] {
       id: 'master',
       to: '/play',
       label: MASTER_ON ? 'Play the Master' : 'Play vs computer',
+      description: MASTER_ON ? 'A guided game: his reasons and takebacks' : 'Choose a level and play',
       icon: MASTER_ON
         ? <img src={masterIcon().src} srcSet={masterIcon().srcSet} alt="" aria-hidden="true" className={`${iconClass} rounded-full`} />
         : <Bot className={iconClass} aria-hidden="true" />,
     },
     /* Coloured icons (owner, 2026-11-17: in grey "you might almost think the last two items are not available"):
        the homepage's Play green for online play, its sky blue for a friend's challenge. */
-    { id: 'online', to: '/play-online', label: 'Play online', icon: <Globe className={`${iconClass} text-feature-play`} aria-hidden="true" /> },
-    { id: 'friend', to: '/play-online?setup=friend', label: 'Challenge a friend', icon: <UserPlus className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
+    { id: 'online', to: '/play-online', label: 'Play online', description: 'A real opponent, now', icon: <Globe className={`${iconClass} text-feature-play`} aria-hidden="true" /> },
+    { id: 'friend', to: '/play-online?setup=friend', label: 'Challenge a friend', description: 'Send a link, play together', icon: <UserPlus className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
   ];
 }
 
@@ -76,7 +78,6 @@ export function PlayMenu({ isActive }: { isActive: boolean }) {
       menuId="play"
       to="/play"
       label="Play"
-      icon={<Swords className="h-4 w-4" />}
       items={playItems('nav-play-item-icon')}
       groupLabel="Ways to play"
       isActive={isActive}

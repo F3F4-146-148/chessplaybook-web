@@ -8,6 +8,7 @@
  * `?country=GB` stands in for it). An unknown country is priced like the US: the full price, the base Paddle charges a buyer it cannot place.
  */
 import { useEffect, useState } from 'react';
+import { readGeoCountry } from '@/services/geoCountry';
 
 /** `enabled` false: no request, and undefined (unknown) until it is true (#521: the puzzle page asks only when its ask shows). */
 export function useVisitorCountry(enabled = true): string | null | undefined {
@@ -19,13 +20,9 @@ export function useVisitorCountry(enabled = true): string | null | undefined {
       if (forced) { setCountry(forced.toUpperCase()); return; }
     }
     let cancelled = false;
-    fetch('/geo.json', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((body: { country?: unknown } | null) => {
-        if (cancelled) return;
-        const cc = typeof body?.country === 'string' && /^[A-Z]{2}$/.test(body.country) ? body.country : null;
-        setCountry(cc);
-      })
+    // One request shared with the cookie banner (services/geoCountry.ts).
+    readGeoCountry()
+      .then((cc) => { if (!cancelled) setCountry(cc); })
       .catch(() => { if (!cancelled) setCountry(null); });
     return () => { cancelled = true; };
   }, [enabled]);

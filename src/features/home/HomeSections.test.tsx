@@ -13,26 +13,24 @@ const logGA4Event = vi.fn();
 vi.mock('@/services/analytics', () => ({
   logGA4Event: (...args: unknown[]) => logGA4Event(...args),
 }));
+/* The account state needs the app's provider; a test says who the visitor is instead. */
+let member = false;
+vi.mock('./useIsMember', () => ({ useIsMember: () => member }));
 
 beforeEach(() => {
+  member = false;
   logGA4Event.mockClear();
-  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ Fischer: { fullName: 'Robert James Fischer', championshipYears: '1972-1975' } }) })));
+  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ country: 'DE' }) })));
 });
 
 const renderSections = () => render(<MemoryRouter><HomeSections /></MemoryRouter>);
 const sectionEvents = () => logGA4Event.mock.calls.map(([e]) => e).filter((e) => e.name === 'home_section_click').map((e) => e.params);
 
 describe('HomeSections: every link is measured', () => {
-  it('the Journey card call to action', () => {
+  it("the Premium band's Get Premium is measured as a Premium link, from the band", () => {
     renderSections();
-    fireEvent.click(screen.getByRole('link', { name: /Solve a puzzle/ }));
-    expect(sectionEvents()).toEqual([{ section: 'journey', to: '/puzzles', position: 0 }]);
-  });
-
-  it('the featured champion, at its index among the three', () => {
-    renderSections();
-    fireEvent.click(screen.getByRole('link', { name: /Featured champion/ }));
-    expect(sectionEvents()).toEqual([{ section: 'featured', to: '/champions/fischer/games', position: 0 }]);
+    fireEvent.click(screen.getByRole('link', { name: 'Get Premium' }));
+    expect(logGA4Event.mock.calls.map(([e]) => e)).toEqual([{ name: 'premium_link_clicked', params: { from: 'home_band' } }]);
   });
 
   it('a strip card at its slot, and the strip\'s "All champions" at -1', () => {
@@ -57,11 +55,13 @@ describe('HomeSections: every link is measured', () => {
     ]);
   });
 
-  it('never fires home_choice_click', () => {
+  it('never fires home_choice_click, and measures every link', () => {
     renderSections();
-    for (const a of screen.getAllByRole('link')) fireEvent.click(a);
-    expect(logGA4Event.mock.calls.every(([e]) => e.name === 'home_section_click')).toBe(true);
-    expect(sectionEvents().length).toBe(screen.getAllByRole('link').length);
+    const links = screen.getAllByRole('link');
+    for (const a of links) fireEvent.click(a);
+    const names = logGA4Event.mock.calls.map(([e]) => e.name);
+    expect(names).not.toContain('home_choice_click');
+    expect(names.length).toBe(links.length);
   });
 
   it('never downloads a hover-only colour portrait on a touch screen', () => {
@@ -72,5 +72,19 @@ describe('HomeSections: every link is measured', () => {
       expect(s.getAttribute('media')).toBe('(hover: none)');
       expect(s.getAttribute('srcset')).toMatch(/^data:image\/gif/);
     }
+  });
+});
+
+describe('HomeSections: a Premium member is not asked to buy', () => {
+  it('shows no Premium band to a member', () => {
+    member = true;
+    renderSections();
+    expect(screen.queryByRole('link', { name: 'Get Premium' })).toBeNull();
+  });
+
+  it('shows the band, with "No sign-up needed", to everyone else', () => {
+    renderSections();
+    expect(screen.getByRole('link', { name: 'Get Premium' })).toBeTruthy();
+    expect(screen.getByText(/No sign-up needed/)).toBeTruthy();
   });
 });

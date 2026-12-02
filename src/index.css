@@ -420,6 +420,11 @@
     transform: translateX(-50%);
     font-size: calc(var(--nav-row-stacked) * 0.4);
   }
+  /* #662 A3: the Premium crown joins the account on the right; below 380px the centred name steps down so the two
+     never touch (360px measured: 2px apart at 0.4). */
+  @media (max-width: 379.98px) {
+    [data-nav-row] > [data-nav-center-title] { font-size: calc(var(--nav-row-stacked) * 0.35); }
+  }
   [data-nav-row] [data-nav-wordmark] {
     display: inline;
     /* `--nav-bar-stacked` was never declared, so this was always 38px x 0.4;
@@ -645,6 +650,23 @@
     [data-nav-desktop] > a {
       display: flex;
       align-items: center;
+    }
+    /* THE MENUS FOLLOW THE NAME (owner, 2026-12-02; Navigation.tsx). The group takes the row's free space after it,
+       so the name, the menus and the right-hand items keep fixed gaps instead of the equal spread. */
+    [data-nav-desktop] > [data-nav-menus] {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--nav-type) * 1.5);
+      margin-left: calc(var(--nav-type) * 2.4);
+      margin-right: auto;
+    }
+    [data-nav-menus] > a {
+      display: flex;
+      align-items: center;
+    }
+    [data-nav-desktop] > [data-nav-premium],
+    [data-nav-desktop] > .nav-account-slot {
+      margin-left: calc(var(--nav-type) * 1.1);
     }
     /*
       THE BUTTON HUGS ITS TEXT (owner, 2026-08-15: *"looks like there is enough
@@ -1912,17 +1934,21 @@
     Everything below the hero is sized in it.
   - --pu, the hero: --pv, held down to what fits the first screen on each height tier (the tiers decide
     the content: a 64px heading and the legal line on tall windows, the arrow where it is drawn):
-      tall-only:      top padding + 598 * pu + 16 + 80 (the arrow row) <= the window under the nav
-      short:          24 + 539 * pu + 16 + 80                           <= the window under the nav
-      shortest:       24 + 133 + 406 * pu + 16 (small text at its floors, no arrow)
+      tall-only:      top padding + k-tall * pu + 16 + 80 (the arrow row) <= the window under the nav
+      short:          24 + k-short * pu + 16 + 80                           <= the window under the nav
+      shortest:       24 + 133 + k-shortest * pu + 16 (small text at its floors, no arrow)
     so it shrinks only where the hero would not fit (never under 0.75px) and grows where it has room.
-    598, 539, 133 and 406 are measured: re-measure them after changing the hero's content.
+    k-tall, k-short, k-shortest (598, 539, 406; from 1280 wide 625, 566, 433) and 133 are measured: re-measure them
+    after changing the hero's content (2026-12-02: the three lines under the subtitle, from 1280 wide, added 27px).
   Phones and sideways phones (wideshort) keep 1px: they scroll, and the cut is the cue there.
 */
 @property --pu { syntax: '<length>'; inherits: true; initial-value: 1px; }
 @property --pv { syntax: '<length>'; inherits: true; initial-value: 1px; }
 @layer components {
-  .premium-page { --pv: 1px; --pu: 1px; }
+  /* The measured content heights (design px) the formulas divide by: from 1280px wide the three lines under the
+     subtitle make the content 27px taller (2026-12-02); narrower windows keep the one sentence. */
+  .premium-page { --pv: 1px; --pu: 1px; --k-tall: 598; --k-short: 539; --k-shortest: 406; }
+  @media (min-width: 1280px) { .premium-page { --k-tall: 625; --k-short: 566; --k-shortest: 433; } }
   .premium-hero-content {
     padding-top: 16px; /* phones: the side padding (B6: at 20 the action ended 1px below 360x640's fold) */
   }
@@ -1930,24 +1956,34 @@
     .premium-page {
       --pv: clamp(1px, min(calc(100vw / 1524), calc((100vh - var(--nav-block, 64px)) / 678)), 1.6px);
       --pv: clamp(1px, min(calc(100vw / 1524), calc((100svh - var(--nav-block, 64px)) / 678)), 1.6px);
-      --pu: clamp(0.75px, min(var(--pv), calc((100vh - var(--nav-block, 64px) - clamp(24px, calc(49.55vh - 373.3px), 195px) - 96px) / 598)), 1.6px);
-      --pu: clamp(0.75px, min(var(--pv), calc((100svh - var(--nav-block, 64px) - clamp(24px, calc(49.55svh - 373.3px), 195px) - 96px) / 598)), 1.6px);
+      --pu: clamp(0.75px, min(var(--pv), calc((100vh - var(--nav-block, 64px) - clamp(24px, calc(49.55vh - 373.3px), 195px) - 96px) / var(--k-tall))), 1.6px);
+      --pu: clamp(0.75px, min(var(--pv), calc((100svh - var(--nav-block, 64px) - clamp(24px, calc(49.55svh - 373.3px), 195px) - 96px) / var(--k-tall))), 1.6px);
     }
     .premium-hero-content {
       padding-top: clamp(24px, calc(49.55vh - 373.3px), 195px);
       padding-top: clamp(24px, calc(49.55svh - 373.3px), 195px);
     }
+    /* THE HOME PAGE'S PREMIUM BAND, BEHIND THE PLANS (owner, 2026-12-02, pick V2): the same navy card with a soft
+       warm glow, drawn as a layer from 24px above the content so the measured first-screen heights do not change. */
+    .premium-hero-content { isolation: isolate; }
+    .premium-hero-content::before {
+      content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; border-radius: 16px;
+      top: calc(clamp(24px, calc(49.55vh - 373.3px), 195px) - 24px);
+      top: calc(clamp(24px, calc(49.55svh - 373.3px), 195px) - 24px);
+      box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), inset 0 1px 0 hsl(var(--foreground) / 0.06);
+      background: radial-gradient(ellipse at 70% 40%, hsl(38 70% 40% / 0.28), transparent 55%), linear-gradient(135deg, hsl(var(--home-ink-hi)), hsl(var(--home-ink-lo)));
+    }
   }
   @media screen(short) {
     .premium-page {
-      --pu: clamp(0.75px, min(var(--pv), calc((100vh - var(--nav-block, 64px) - 120px) / 539)), 1.6px);
-      --pu: clamp(0.75px, min(var(--pv), calc((100svh - var(--nav-block, 64px) - 120px) / 539)), 1.6px);
+      --pu: clamp(0.75px, min(var(--pv), calc((100vh - var(--nav-block, 64px) - 120px) / var(--k-short))), 1.6px);
+      --pu: clamp(0.75px, min(var(--pv), calc((100svh - var(--nav-block, 64px) - 120px) / var(--k-short))), 1.6px);
     }
   }
   @media screen(shortest) {
     .premium-page {
-      --pu: clamp(0.75px, min(var(--pv), calc((100vh - var(--nav-block, 64px) - 173px) / 406)), 1.6px);
-      --pu: clamp(0.75px, min(var(--pv), calc((100svh - var(--nav-block, 64px) - 173px) / 406)), 1.6px);
+      --pu: clamp(0.75px, min(var(--pv), calc((100vh - var(--nav-block, 64px) - 173px) / var(--k-shortest))), 1.6px);
+      --pu: clamp(0.75px, min(var(--pv), calc((100svh - var(--nav-block, 64px) - 173px) / var(--k-shortest))), 1.6px);
     }
   }
   @media screen(wideshort) {
@@ -1998,13 +2034,24 @@
     }
     .premium-hero:is([data-cards="2"], html[data-premium-cards="2"] [data-cards="auto"]) .premium-arrow-row { display: flex; }
   }
+  /* No arrow: the comparison's heading comes up so its top shows at the fold (owner, 2026-12-02: with the legal
+     line under the table, these windows showed ~50px of empty dark under the card). */
   @media screen(shortest) {
     .premium-hero:is([data-cards="3"], html:not([data-premium-cards="2"]) [data-cards="auto"]) { min-height: auto; }
     .premium-hero:is([data-cards="3"], html:not([data-premium-cards="2"]) [data-cards="auto"]) .premium-arrow-row { display: none; }
+    .premium-hero:is([data-cards="3"], html:not([data-premium-cards="2"]) [data-cards="auto"]) + .premium-compare-section { --compare-pt: 12px; }
+  }
+  /* Phones too short for the arrow: the same (414x720 ended 8px short of the fold once the Live line left /premium). */
+  @media screen(phonenoarrow) {
+    .premium-hero:is([data-cards="3"], html:not([data-premium-cards="2"]) [data-cards="auto"]) + .premium-compare-section { --compare-pt: 12px; }
+  }
+  @media screen(phonenoarrow2) {
+    .premium-hero:is([data-cards="2"], html[data-premium-cards="2"] [data-cards="auto"]) + .premium-compare-section { --compare-pt: 12px; }
   }
   @media screen(shortest2) {
     .premium-hero:is([data-cards="2"], html[data-premium-cards="2"] [data-cards="auto"]) { min-height: auto; }
     .premium-hero:is([data-cards="2"], html[data-premium-cards="2"] [data-cards="auto"]) .premium-arrow-row { display: none; }
+    .premium-hero:is([data-cards="2"], html[data-premium-cards="2"] [data-cards="auto"]) + .premium-compare-section { --compare-pt: 12px; }
   }
   @media screen(wideshort) {
     .premium-hero { min-height: auto; }
@@ -2076,6 +2123,88 @@
   height: 1.1em;
   margin: 0.15em;
 }
+/* #662 A1: each list item says what it is, on one line under its label (desktop lists only). */
+.nav-play-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+.nav-play-desc {
+  font-size: 0.82em;
+  color: hsl(var(--muted-foreground));
+  font-weight: 400;
+}
+
+/*
+  PREMIUM IN THE HEADER (#662 A2): a gold outline and a crown, the only gold button in the bar. Its text is the
+  theme's link colour (gold in dark, the dark amber in light, which clears 4.5:1 on the light bar where gold text
+  does not). Hidden with `visibility` for members, so the evenly spaced row (owner, 2026-08-23) does not move when
+  auth answers: before the first paint from the `cp_member` hint (index.html), after it from the account's state.
+*/
+.nav-premium {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.28em 0.85em;
+  border: 1px solid hsl(var(--primary));
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.07);
+  color: hsl(var(--link));
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.nav-premium:hover { background: hsl(var(--primary) / 0.16); }
+/* On /premium it stays, filled a little more, as the current page (owner, 2026-12-02). */
+.nav-premium[data-current="true"] { background: hsl(var(--primary) / 0.2); }
+.nav-premium:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.nav-premium .nav-premium-icon { width: 1.05em; height: 1.05em; flex-shrink: 0; }
+/* On a phone the crown alone fits beside the account (the name is centred in the bar). */
+[data-nav-premium="mobile"] {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+[data-nav-premium="mobile"] .nav-premium-icon { width: 18px; height: 18px; }
+[data-nav-premium="mobile"] .nav-premium-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html[data-member="1"] :is([data-nav-premium="desktop"], [data-nav-premium="mobile"]),
+:is([data-nav-premium="desktop"], [data-nav-premium="mobile"])[data-member-known="1"] { visibility: hidden; }
+html[data-member="1"] [data-nav-premium="menu"] { display: none; }
+/* The home page for a member, from the same pre-paint mark: no Premium band and no "Free:" lines, so nothing moves
+   when the account's Premium arrives (review, 2026-12-02). React then drops them too. */
+html[data-member="1"] :is(.home-band, [data-plan-free]) { display: none; }
+
+/* #662 A5: the phone's Live line is in the HTML on every day and shown only on match days, marked before the first
+   paint (features/world-championship/matchDayPrePaint.ts), so it never appears late and pushes the page down. */
+html:not([data-match-day]) [data-nav-live-line] { display: none; }
+/* Not on /premium (owner, 2026-12-02): its 33px put Buy below the first screen on small phones and the arrow below it
+   on larger ones. The page root is in the built HTML, so this holds from the first paint. */
+:root:has(.premium-page) [data-nav-live-line] { display: none; }
+
+/* #662 A1: Live is a word in the row, and a green pill with a dot while an event is on. */
+[data-nav-live] .nav-live {
+  color: hsl(var(--live));
+  box-shadow: inset 0 0 0 1px hsl(var(--live) / 0.55);
+  border-radius: 999px;
+}
+.nav-live-dot {
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 999px;
+  background: hsl(var(--live));
+  flex-shrink: 0;
+}
+[data-nav-live="day"] .nav-live-dot { background: hsl(var(--event-day)); }
+[data-nav-live="day"] .nav-live { color: hsl(var(--event-day)); box-shadow: inset 0 0 0 1px hsl(var(--event-day) / 0.55); }
 
 /*
   "HOW IT WORKS" ONLY WHERE FOUR ROWS FIT (prerender plan B3, owner 2026-11-19). The Go to card (a size container)
@@ -2255,4 +2384,177 @@
   font-size: 0.85em;
   font-weight: 700;
   line-height: 1;
+}
+
+/* ───────────────────────── THE HOME PAGE (#662, mock v2) ─────────────────────────
+   Hero: today's position in a glass card with the Master leaning over it, the castle photo, the title. Then the six
+   cards with the Free / With Premium switch, the Premium band, the champions and the news. Fixed heights in the hero
+   so the board arriving after the page shows moves nothing. */
+.home-hero { min-height: 0; }
+/* The mock's own navy for the home page's cards (owner, 2026-12-02: "the card color is different than the mockup"). */
+:root { --home-ink: 218 42% 9%; --home-ink-hi: 218 40% 13%; --home-ink-lo: 218 45% 8%; --home-glass: 218 40% 10%; }
+html[data-theme="light"] { --home-ink: var(--card); --home-ink-hi: var(--card); --home-ink-lo: var(--home-bg); --home-glass: var(--card); }
+/* The home page sits on the mock's navy, a step lighter than the rest of the dark site (owner, 2026-12-02: the board
+   card "is darker in color compared to mockup"). Its own variable: the colour roles are declared only in the tokens. */
+:root { --home-bg: 218 42% 9%; }
+html[data-theme="light"] { --home-bg: var(--background); }
+:root:has(.home-page) body, .home-page { background-color: hsl(var(--home-bg)); }
+
+/* THE CARDS' EDGE (owner, 2026-12-02: "keep them as they are now in production"): the six cards are production's
+   own .v2-card-glass; the board card and the Premium band take the same warm grey hairline. */
+.home-hero-photo {
+  position: absolute; inset: 0 0 auto 0; height: 300px; width: 100%; object-fit: cover; object-position: 66% 18%;
+  z-index: -2;
+}
+.home-hero-shade {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, hsl(var(--home-bg) / 0.35) 0px, transparent 120px, transparent 200px, hsl(var(--home-bg)) 300px);
+}
+.home-hero-grid { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; padding-bottom: 24px; }
+/* Phone (owner, 2026-12-02, mockup B): a short title over the top of the castle, the board card right under it with the
+   photo behind, and the Master leaning over the card as on desktop (the small round head read as cut off). */
+.home-hero-title { height: 64px; display: flex; flex-direction: column; justify-content: flex-start; }
+@media (max-width: 1023px) { .home-hero-title h1 { font-size: 26px; line-height: 1.08; } }
+.home-hero-sub, .home-hero-chips { display: none; }
+.home-hero-board { position: relative; padding-top: 58px; }
+.home-master-lean { display: block; position: absolute; right: 6px; top: 0; width: 96px; height: auto; z-index: 1; }
+.home-master-stand { display: none; }
+.home-glass {
+  position: relative; z-index: 2; padding: 12px; border-radius: 16px;
+  background: hsl(var(--home-glass) / 0.78);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), inset 0 1px 0 hsl(var(--foreground) / 0.06), 0 30px 80px -30px rgb(0 0 0 / 0.8);
+}
+.home-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: hsl(var(--link)); }
+.home-board-box { width: 100%; aspect-ratio: 1; position: relative; }
+.home-board-box > * { width: 100%; height: 100%; }
+.home-board-placeholder {
+  width: 100%; height: 100%; border-radius: 6px; background: var(--board-pattern) center / 100% 100% no-repeat;
+  display: grid; place-items: center;
+}
+.home-board-msg { background: hsl(var(--home-bg) / 0.9); padding: 10px 14px; border-radius: 10px; font-size: 14px; text-align: center; }
+/* Room for the Master's first line (two lines), which arrives with the puzzle after the page shows. */
+.home-daily-foot { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; min-height: 84px; }
+/* Solved earlier today (index.html pre-paint mark): the solved height (his line and the two buttons, measured) from
+   the first paint, so the restored solve moves nothing. */
+html[data-daily-solved] .home-daily-foot { min-height: 114px; }
+@media (max-width: 399px) { html[data-daily-solved] .home-daily-foot { min-height: 137px; } }
+/* What to do, above the board, in the site's gold (owner, 2026-12-02, mockup B: "B has the things more visible";
+   the gold is loud, kept for now). Two lines' height from the start, so the text arriving moves nothing. */
+.home-band-cue {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 8px 12px; min-height: 58px; border-radius: 10px;
+  background: linear-gradient(180deg, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--primary-foreground));
+  font-weight: 700; font-size: 15px; line-height: 1.25;
+}
+.home-band-short { display: none; }
+.home-bubble {
+  background: hsl(var(--foreground)); color: hsl(var(--home-bg)); border-radius: 14px; padding: 10px 13px; font-size: 16px; line-height: 1.4;
+  border-left: 4px solid hsl(var(--gold-top));
+}
+.home-who { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: hsl(38 70% 32%); margin-bottom: 2px; }
+/* AA on the bubble (review, 2026-12-02): 32% is 5.1:1 on the cream bubble; in light theme the bubble is navy. */
+html[data-theme="light"] .home-who { color: hsl(var(--gold-top)); }
+.home-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; font-weight: 600;
+  font-size: 14px; padding: 10px 14px; border: 1px solid transparent; white-space: nowrap; min-height: 44px; transition: filter .15s;
+}
+.home-btn:hover { filter: brightness(1.08); }
+.home-btn-gold { background: linear-gradient(180deg, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--primary-foreground)); }
+/* The band's Get Premium, like /premium's Buy: 18px bold (owner, 2026-12-02: 16px semibold read small on the bar). */
+.home-band-buy .home-btn-gold { font-size: 18px; font-weight: 700; }
+.home-btn-ghost { border-color: hsl(var(--gold-top) / 0.35); color: hsl(var(--foreground)); background: hsl(var(--home-bg) / 0.6); }
+.home-btn-gold-line { border-color: hsl(var(--gold-top) / 0.8); color: hsl(var(--link)); background: hsl(var(--home-glass) / 0.6); }
+.home-btn-sm { min-height: 36px; padding: 7px 12px; font-size: 13px; }
+/* After the solve: 15px bold, 44px tall (owner, 2026-12-02: 13px read small on a phone). Tight sides so "Play a guided
+   game" stays on one line in half a 360px card. */
+.home-solved-actions .home-btn { font-size: 15px; font-weight: 700; padding: 10px 8px; }
+@media (max-width: 399px) { .home-solved-actions .home-btn { font-size: 14px; padding: 10px 4px; } }
+.home-chip { display: inline-flex; border-radius: 999px; font-size: 12px; padding: 4px 10px; border: 1px solid hsl(var(--border)); color: hsl(var(--muted-foreground)); background: hsl(var(--home-bg) / 0.7); }
+
+@media (min-width: 1024px) {
+  /*
+    THE DESKTOP HERO (owner, 2026-12-02, layout B3): the board card on the left; the title above the Master, who stands
+    beside the card and gestures to it; the photo on its own on the right, zoomed out so the castle and the pieces show
+    whole. The sizes follow the window's HEIGHT, so every desktop window has the 1920x947 proportions (owner: "can we
+    have everywhere the same"): card 480px, Master 470px, title 52px there, the same shares below, with floors.
+  */
+  .home-hero {
+    --hero-top: clamp(12px, 2.6svh, 28px); --card-w: clamp(300px, 50.7svh, 480px);
+    --master-h: clamp(250px, 49.6svh, 470px); --hero-h1: clamp(36px, 5.5svh, 52px);
+    height: auto; min-height: 0;
+  }
+  .home-hero-photo {
+    width: auto; max-width: none; height: 102%; left: auto; right: 0; top: 50%; transform: translateY(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+  }
+  .home-hero-shade { background: linear-gradient(0deg, hsl(var(--home-bg)) 0%, transparent 22%); }
+  .home-hero-grid {
+    display: grid; grid-template-columns: var(--card-w) minmax(400px, 560px) 1fr; grid-template-rows: auto 1fr;
+    column-gap: 28px; padding-top: 12px; padding-bottom: 24px;
+  }
+  .home-hero-board { grid-column: 1; grid-row: 1 / span 2; padding-top: var(--hero-top); align-self: start; }
+  .home-hero-title { grid-column: 2; grid-row: 1; height: auto; padding-top: var(--hero-top); }
+  .home-hero-title h1 { font-size: var(--hero-h1); line-height: 1.05; }
+  .home-hero-sub { display: block; font-size: 17px; margin-top: 12px; color: hsl(var(--foreground) / 0.9); text-shadow: 0 1px 12px hsl(var(--home-bg)); }
+  .home-hero-chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .home-master-lean { display: none; }
+  .home-master-stand {
+    display: block; grid-column: 2; grid-row: 2; align-self: end; justify-self: start; margin-left: -18px;
+    height: var(--master-h); width: auto; position: relative; z-index: 1; filter: drop-shadow(0 12px 30px rgb(0 0 0 / 0.55));
+  }
+  .home-glass { padding: 14px; }
+  .home-band-cue { font-size: 17px; padding: 10px 14px; min-height: 64px; }
+}
+/* SHORT DESKTOP WINDOWS (owner, 2026-12-02, mockup A: on a 1533x738 window the board card filled the screen and
+   nothing showed below it). A more compact card: the band on one line, a smaller board, the Master's line shorter, so
+   the top of the first row of cards is on the first screen. The card's width follows the window's height (above). */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .home-glass { padding: 12px; }
+  .home-band-cue { min-height: 44px; font-size: 16px; padding: 8px 12px; margin-bottom: 8px; }
+  .home-band-long { display: none; }
+  .home-band-short { display: inline; }
+  .home-daily-foot { min-height: 78px; margin-top: 8px; }
+  html[data-daily-solved] .home-daily-foot { min-height: 109px; }
+  .home-bubble { font-size: 15px; padding: 8px 12px; }
+}
+
+.home-card {
+  position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; align-content: start; padding: 18px 18px 14px;
+}
+.home-card > :not(.home-card-icon) { grid-column: 2; }
+.home-card-icon { grid-row: span 3; width: 36px; height: 36px; }
+.home-card-plan { margin-top: 8px; padding-top: 8px; border-top: 1px solid hsl(var(--gold-top) / 0.12); font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+.home-card-plan .pm { color: hsl(var(--link)); margin-top: 2px; }
+/* PHONES: ONE CARD PER ROW, THE ICON BESIDE THE TITLE, THE PLAN LINES AT 16PX (owner, 2026-12-02, pick "B, icon beside
+   title": in two columns the lines were 12px and grey, unreadable on a phone). No description, as before. */
+@media (max-width: 767px) {
+  .home-cards-grid { grid-template-columns: 1fr; gap: 10px; }
+  .home-card { grid-template-columns: 28px 1fr; align-items: center; padding: 14px 16px; gap: 6px 12px; }
+  .home-card > :not(.home-card-icon) { grid-column: 1 / -1; }
+  .home-card > h2:not(.home-card-icon) { grid-column: 2; } /* outranks the :not() rule above */
+  .home-card { order: var(--phone-order, 0); } /* the phone order, HomeCards.tsx PHONE_ORDER */
+  .home-card-icon { grid-row: auto; width: 28px; height: 28px; }
+  .home-card h2 { font-size: 19px; }
+  .home-card-desc { display: none; }
+  .home-card-plan { margin-top: 2px; padding-top: 8px; font-size: 16px; line-height: 1.4; color: hsl(var(--foreground) / 0.85); }
+}
+
+.home-band {
+  position: relative; display: grid; gap: 20px; padding: 22px 18px; border-radius: 16px;
+  box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), inset 0 1px 0 hsl(var(--foreground) / 0.06);
+  background: radial-gradient(ellipse at 60% 40%, hsl(38 70% 40% / 0.3), transparent 55%), linear-gradient(135deg, hsl(var(--home-ink-hi)), hsl(var(--home-ink-lo)));
+}
+.home-band-title { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; line-height: 1.08; font-size: 27px; margin-top: 6px; }
+.home-band-list { list-style: none; display: grid; gap: 9px; margin-top: 16px; }
+.home-band-list li { display: flex; gap: 10px; font-size: 15px; }
+.home-band-list li::before { content: ''; flex: 0 0 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: radial-gradient(circle, hsl(var(--gold-top)) 0 35%, transparent 38%), hsl(var(--gold-top) / 0.18); }
+.home-band-shot { width: 100%; height: auto; aspect-ratio: 1020 / 1040; object-fit: cover; object-position: top; max-height: 380px; border-radius: 12px; border: 1px solid hsl(var(--gold-top) / 0.3); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8); }
+/* Lining figures (owner, 2026-12-02): Playfair's default old-style figures drew "119" like "II9". */
+.home-price { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-weight: 700; min-height: 42px; font-variant-numeric: lining-nums; }
+.home-price small { font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 400; color: hsl(var(--muted-foreground)); }
+@media (min-width: 1024px) {
+  .home-band { grid-template-columns: 1fr 340px 280px; align-items: center; gap: 28px; padding: 34px 40px; }
+  .home-band-title { font-size: 38px; margin-top: 8px; }
+  .home-band-shot { max-height: 300px; }
 }

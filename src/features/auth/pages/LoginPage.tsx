@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
@@ -28,15 +28,38 @@ export default function LoginPage() {
   const confirmed = query.get('confirmed') === '1';
   const [email, setEmail] = useState(query.get('email') || '');
   const [password, setPassword] = useState('');
+  /*
+    AN EMPTY EMAIL EMPTIES THE PASSWORD (owner, 2026-12-02): whenever the email box becomes empty, however it was
+    filled, the password goes too, so a saved password never stays beside a deleted email. On the raw input event:
+    React skips onChange when a value Chrome drew without an event is deleted.
+  */
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const onEmailInput = (e: React.FormEvent<HTMLInputElement>) => {
+    if (e.currentTarget.value === '' && passwordRef.current) {
+      passwordRef.current.value = '';
+      setPassword('');
+    }
+  };
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    /*
+      WHAT THE BOXES HOLD, NOT ONLY WHAT WAS TYPED (owner, 2026-12-02). Chrome draws a saved email and password into the
+      boxes on load but fires no change event until the visitor interacts, so the state stayed empty and Sign in sent
+      an empty password while the box showed dots. At submit the values are released (pressing is the interaction),
+      so they are read from the form itself.
+    */
+    const form = new FormData(e.currentTarget);
+    const typedEmail = String(form.get('email') ?? email).trim();
+    const typedPassword = String(form.get('password') ?? password);
+    if (typedEmail !== email) setEmail(typedEmail);
+    if (typedPassword !== password) setPassword(typedPassword);
     setError('');
     setIsLoading(true);
     try {
-      await signInWithEmail(email, password);
+      await signInWithEmail(typedEmail, typedPassword);
       logGA4Event({ name: 'signed_in', params: { provider: 'cognito' } });
       navigate(from, { replace: true });
     } catch (err: any) {
@@ -118,10 +141,12 @@ export default function LoginPage() {
                   <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
+                    name="email"
                     type="email"
                     placeholder="you@example.com"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
+                    onInput={onEmailInput}
                     required
                     /* The email is the sign-in name, so a password manager fills it here (SignupPage saves it so). */
                     autoComplete="username"
@@ -136,9 +161,12 @@ export default function LoginPage() {
                   </div>
                   <Input
                     id="password"
+                    name="password"
                     type="password"
-                    placeholder="••••••••"
+                    /* No placeholder (owner, 2026-12-02): eight dots looked like a saved password, so Sign in was
+                       pressed on an empty field. */
                     value={password}
+                    ref={passwordRef}
                     onChange={e => setPassword(e.target.value)}
                     required
                     autoComplete="current-password"

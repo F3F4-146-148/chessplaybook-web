@@ -1,0 +1,74 @@
+import { RouteHeading } from '@/components/RouteHeading';
+import { highFetchPriority } from '@/lib/fetchPriority';
+import { HomeDaily } from './HomeDaily';
+import { heroSizes, heroSrc, heroSrcSet } from './homeAssets';
+
+/** The homepage's page width: the nav and footer's 1680px in v2 (index.css). */
+export const HOME_WRAP = 'mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-[3.5vw]';
+
+/*
+  THE HERO (#662). Desktop (layout B3, owner 2026-12-02): today's position on the left in a glass card, the title
+  above the Master standing beside it, the castle photo on its own on the right. Phone: a short title over the top of the
+  castle, then the same card with the Master leaning over it (owner, 2026-12-02).
+
+  The heights are fixed per screen size so the board loading in does not move anything (`home-hero` in index.css).
+  The `<h1>` is still RouteHeading's, from route-meta.json, the one source the <title>, the prerender and the ads share.
+*/
+export function HomeHero() {
+  return (
+    <section className="home-hero relative isolate overflow-hidden">
+      <img
+        src={heroSrc(1200)}
+        srcSet={heroSrcSet()}
+        sizes={heroSizes()}
+        alt=""
+        aria-hidden
+        className="home-hero-photo v2-stage-img"
+        {...highFetchPriority(true)}
+      />
+      <div className="home-hero-shade" aria-hidden />
+
+      <div className={`${HOME_WRAP} home-hero-grid relative`}>
+        <div className="home-hero-title">
+          <RouteHeading routeKey="" variant="hero" hideBody />
+          <p className="home-hero-sub">Start with today's position, then train with the Master: openings, puzzles and guided games.</p>
+          <div className="home-hero-chips">
+            <span className="home-chip">A new position every day</span>
+            <span className="home-chip">Free, no sign-up</span>
+          </div>
+        </div>
+
+        <div className="home-hero-board">
+          <img
+            src="/assets/master-v1/master-thinking-half-300.webp"
+            alt=""
+            aria-hidden
+            width={150}
+            height={150}
+            className="home-master-lean"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="home-glass">
+            <HomeDaily />
+          </div>
+        </div>
+        {/* Desktop: the Master standing beside the board card, gesturing to it (owner, 2026-12-02, layout B3). Hidden
+            on phones, where he leans over the card; lazy, so a phone never downloads it. */}
+        <img
+          src="/assets/master-v4/master-presenting-half-600.webp"
+          alt=""
+          aria-hidden
+          width={600}
+          height={600}
+          className="home-master-stand"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      {/* The end of the hero: the built homepage asks the browser not to paint before it has arrived
+          (`<link rel="expect" blocking="render">`, generate-route-html.cjs), so the first paint is the whole hero. */}
+      <span id="home-stage-end" hidden />
+    </section>
+  );
+}

@@ -2,16 +2,17 @@ import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { NavLabel } from '@/components/nav/NavLabel';
 import { Button } from '@/components/ui/button';
 import { NavThemeButton, MenuThemeChoice } from '@/components/ThemeToggle';
-import { Home, Users, ChevronLeft, Radio, Swords, Newspaper, BarChart3, Menu, X, Crown, BookOpen, MessageSquare } from 'lucide-react';
+import { Home, ChevronLeft, Radio, Newspaper, Menu, X, Crown, MessageSquare } from 'lucide-react';
 import { contactHref } from '@/components/support/ReportProblemLink';
 import { logGA4Event } from '@/services/analytics';
 import { reportNavClick } from '@/components/nav/navClick';
-import { MdPsychology } from 'react-icons/md';
+import { MATCH_DAY_ATTRIBUTE } from '@/features/world-championship/matchDayPrePaint';
 import { MATCH_LAST_DAY, MATCH_PATH, calendarState, gamePath, genevaDate } from '@/features/world-championship/match';
 import { startTransition, Suspense, useState, useEffect, useRef, type CSSProperties } from 'react';
 import { preloadWithEveryBuiltPage, prerenderable } from '@/app/prerenderRoutes';
 import { PlayMenu, PlayMenuGroup, isPlayPath } from '@/components/nav/PlayMenu';
-import { PuzzlesMenu, PuzzlesMenuGroup, isPuzzlesPath } from '@/components/nav/PuzzlesMenu';
+import { SiteMenu, SiteMenuGroup, isAnalysisPath, isChampionsPath, isTrainPath } from '@/components/nav/SiteMenus';
+import { NavPremiumButton } from '@/components/nav/NavPremiumButton';
 
 // Lazy-load auth (perf: defers 125KB aws-amplify vendor chunk from initial load)
 // Loaded with the page's code before a built page is taken over (prerender plan A16; see prerenderRoutes.tsx).
@@ -103,6 +104,9 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
     const { duringMatch, todaysGame, liveNow } = calendarState(now);
     const beforeOrDuring = genevaDate(now) <= MATCH_LAST_DAY;
     // A transition: never urgent, and held while React is still taking over a built page (prerender plan A16).
+    // The phone's Live line follows the mark the pre-paint script set (#662 A5): kept current here, across midnight
+    // and when the match ends. Outside React state on purpose, so the line is never added after the first paint.
+    document.documentElement.toggleAttribute(MATCH_DAY_ATTRIBUTE, duringMatch);
     startTransition(() => {
       setIsEventLive(liveNow);
       setIsTournamentDay(duringMatch);
@@ -123,31 +127,17 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // Champion Challenge went live 2026-07-26: corpus v2 (997 positions) and
-  // migration 013 are on the production host and the API is serving.
-  const CHAMPION_CHALLENGE_LIVE = true;
-
-  // Challenge leads and Live trails: Live is only interesting on tournament
-  // days, so the first slot was being spent on a link that is usually inert,
-  // while the Challenge sat last. Live keeps its live/tournament-day dot, which
-  // is what draws the eye back to it when there is actually something on.
-  const navLinks = [
-    // Owner, 2026-11-13 (the opening trainer's release, plan F2): Openings leads and Explain leaves the nav, which
-    // keeps eight items (an eighth item more needed ~960px, measured; the row starts at 840). Explain stays on the
-    // homepage cards and in the footer.
-    { to: '/openings', icon: BookOpen, label: 'Openings' },
-    // Puzzles carries a list too, like Play: the puzzles we pick and My Games (components/nav/PuzzlesMenu.tsx).
-    { to: '/puzzles', icon: MdPsychology, label: 'Puzzles', isPuzzles: true },
-    // #308: Play goes to the Master (/play) and carries the list of ways to play (components/nav/PlayMenu.tsx).
-    { to: '/play', icon: Swords, label: 'Play', isPlay: true },
-    { to: liveTarget ?? '/live-events', icon: Radio, label: 'Live', isLive: isEventLive, isTournamentDay },
-    ...(CHAMPION_CHALLENGE_LIVE
-      ? [{ to: '/champion-challenge', icon: Crown, label: 'Challenge' }]
-      : []),
-    { to: '/champions', icon: Users, label: 'Champions' },
-    { to: '/analysis', icon: BarChart3, label: 'Analysis' },
-    { to: '/news', icon: Newspaper, label: 'News' },
-  ];
+  /*
+    THE FIVE-MENU HEADER (#662, plan task A1; owner, 2026-12-01): Train, Play, Champions, Analysis, News, text only.
+    Eight items with icons were Openings, Puzzles, Play, Live, Challenge, Champions, Analysis, News. They now sit in
+    the lists (components/nav/SiteMenus.tsx, PlayMenu.tsx). Live stays in the row as a word, and becomes a green pill
+    while an event is on: shown only during events, it would appear after load and move every item of this evenly
+    spaced row (the owner's equal gaps, 2026-08-23).
+  */
+  const liveTo = liveTarget ?? '/live-events';
+  const liveOn = isTournamentDay || isEventLive;
+  const isNewsActive = activePath.startsWith('/news');
+  const isLiveActive = activePath.startsWith('/live') || activePath.startsWith('/world-championship');
 
   /*
    * True only *below* /champions — on a champion's games or best-games page,
@@ -280,44 +270,34 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
             screen. The type shrinks with the row; see `index.css`.
           */}
           <div data-nav-desktop className="hidden navrow:flex items-center gap-1 shrink-0">
-            {navLinks.map((link) => {
-              if (link.isPlay) return <PlayMenu key={link.to} isActive={isPlayPath(activePath)} />;
-              if (link.isPuzzles) return <PuzzlesMenu key={link.to} isActive={isPuzzlesPath(activePath)} />;
-              const isActive = (activePath ?? location.pathname).startsWith(link.to);
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={isActive ? (e) => { e.preventDefault(); navigate(link.to, { state: { t: Date.now(), reset: true } }); } : undefined}
-                >
-                  <Button
-                    variant={isActive ? 'default' : 'ghost'}
-                    size="sm"
-                    data-active={isActive ? 'true' : undefined}
-                    className={`gap-2 relative ${
-                      !isActive && link.isTournamentDay
-                        ? link.isLive
-                          ? 'text-live hover:bg-live/10'
-                          : 'text-event-day hover:bg-event-day/10'
-                        : ''
-                    }`}
-                  >
-                    <link.icon className={`h-4 w-4 ${link.label === 'Puzzles' ? 'scale-[1.4]' : ''} ${link.isLive ? 'animate-pulse' : ''}`} />
-                    <NavLabel text={link.label} />
-                    {link.isLive && (
-                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-live rounded-full animate-pulse" />
-                    )}
-                    {link.isTournamentDay && !link.isLive && (
-                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-event-day rounded-full" />
-                    )}
-                  </Button>
-                </Link>
-              );
-            })}
+            {/* THE MENUS FOLLOW THE NAME (owner, 2026-12-02): with five words the row no longer needs the equal spread of
+                2026-08-23, which was for eight items that would otherwise crowd one side. The group sits after the name
+                with fixed gaps, and pushes the theme, Premium and the account to the right (index.css, [data-nav-menus]). */}
+            <div data-nav-menus>
+            <SiteMenu menu="train" isActive={isTrainPath(activePath)} />
+            <PlayMenu isActive={isPlayPath(activePath)} />
+            <SiteMenu menu="champions" isActive={isChampionsPath(activePath)} />
+            <SiteMenu menu="analysis" isActive={isAnalysisPath(activePath)} />
+            <Link
+              to="/news"
+              onClick={isNewsActive ? (e) => { e.preventDefault(); navigate('/news', { state: { t: Date.now(), reset: true } }); } : undefined}
+            >
+              <Button variant={isNewsActive ? 'default' : 'ghost'} size="sm" data-active={isNewsActive ? 'true' : undefined}>
+                <NavLabel text="News" />
+              </Button>
+            </Link>
+            <Link to={liveTo} data-nav-live={liveOn ? (isEventLive ? 'live' : 'day') : undefined}>
+              <Button variant={isLiveActive && !liveOn ? 'default' : 'ghost'} size="sm" data-active={isLiveActive && !liveOn ? 'true' : undefined} className="nav-live">
+                {liveOn && <span aria-hidden="true" className={`nav-live-dot ${isEventLive ? 'animate-pulse' : ''}`} />}
+                <NavLabel text="Live" />
+              </Button>
+            </Link>
+            </div>
             {/* The site theme (F3): a direct child, so the row's rules size it.
                 It is why the row starts at 840 rather than 800: with it, the
                 gaps at 800 were 0px. */}
             <NavThemeButton />
+            <NavPremiumButton surface="desktop" />
             <div className="nav-account-slot">
               <Suspense fallback={<div className="w-16 h-8" />}>
                 <UserDropdown />
@@ -330,13 +310,23 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
             OK"; then the hamburger moved to the left). `ml-auto` pins it to the right edge. Its menu opens down from
             the bar like the desktop one, and Sign in sits here for a guest, the same slot.
           */}
-          <div data-nav-account-mobile className="nav-account-mobile navrow:hidden ml-auto pl-2 shrink-0 flex items-center whitespace-nowrap">
+          <div data-nav-account-mobile className="nav-account-mobile navrow:hidden ml-auto pl-2 shrink-0 flex items-center gap-1.5 whitespace-nowrap">
+            {/* #662 A3: the crown alone beside the account; the account stays in the bar (owner, 2026-11-25). */}
+            <NavPremiumButton surface="mobile" />
             <Suspense fallback={<div className="w-8 h-8" />}>
               <UserDropdown />
             </Suspense>
           </div>
 
         </div>
+
+        {/* #662 A3: during an event, a thin Live line under the phone's bar. Always in the HTML and shown by
+            `html[data-match-day]` (index.css), set before the first paint (#662 A5): rendered only once the app had
+            read the calendar, it appeared late and pushed every page down 33px on match days. */}
+        <Link to={liveTo} data-nav-live-line className="navrow:hidden flex items-center gap-2 py-1.5 text-sm text-live border-t border-border/50">
+          <span aria-hidden="true" className={`w-2 h-2 bg-live rounded-full ${isEventLive ? 'animate-pulse' : ''}`} />
+          <span>{isEventLive ? 'Live now' : 'Live today'}</span>
+        </Link>
 
         {/* Mobile menu */}
         {mobileMenuOpen && (
@@ -347,39 +337,40 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
             style={{ animationDuration: '0.2s', maxHeight: 'calc(100dvh - var(--nav-block, 3.5rem))' }}
           >
             <div className="flex flex-col gap-1">
-              {navLinks.map((link) => {
-                if (link.isPlay) {
-                  return <PlayMenuGroup key={link.to} isActive={isPlayPath(activePath)} onNavigate={() => setMobileMenuOpen(false)} />;
-                }
-                if (link.isPuzzles) {
-                  return <PuzzlesMenuGroup key={link.to} isActive={isPuzzlesPath(activePath)} onNavigate={() => setMobileMenuOpen(false)} />;
-                }
-                const isActive = (activePath ?? location.pathname).startsWith(link.to);
-                return (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                      isActive ? 'bg-primary/10 text-link'
-                      : link.isTournamentDay
-                        ? link.isLive
-                          ? 'text-live hover:bg-live/10'
-                          : 'text-event-day hover:bg-event-day/10'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                    }`}
-                    onClick={isActive ? (e) => { e.preventDefault(); navigate(link.to, { state: { t: Date.now(), reset: true } }); setMobileMenuOpen(false); } : () => setMobileMenuOpen(false)}
-                  >
-                    <link.icon className={`h-5 w-5 ${link.label === 'Puzzles' ? 'scale-[1.4]' : ''} ${link.isLive ? 'animate-pulse' : ''}`} />
-                    <NavLabel text={link.label} className="font-medium" />
-                    {link.isLive && (
-                      <span className="w-2 h-2 bg-live rounded-full animate-pulse ml-auto" />
-                    )}
-                    {link.isTournamentDay && !link.isLive && (
-                      <span className="w-2 h-2 bg-event-day rounded-full ml-auto" />
-                    )}
-                  </Link>
-                );
-              })}
+              {(
+                <Link
+                  to="/premium"
+                  data-nav-premium="menu"
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-link hover:bg-primary/10"
+                  onClick={() => { logGA4Event({ name: 'premium_link_clicked', params: { from: 'mobile_menu' } }); setMobileMenuOpen(false); }}
+                >
+                  <Crown className="h-5 w-5" aria-hidden="true" />
+                  <span className="font-medium">Premium</span>
+                </Link>
+              )}
+              <SiteMenuGroup menu="train" isActive={isTrainPath(activePath)} onNavigate={() => setMobileMenuOpen(false)} />
+              <PlayMenuGroup isActive={isPlayPath(activePath)} onNavigate={() => setMobileMenuOpen(false)} />
+              <SiteMenuGroup menu="champions" isActive={isChampionsPath(activePath)} onNavigate={() => setMobileMenuOpen(false)} />
+              <SiteMenuGroup menu="analysis" isActive={isAnalysisPath(activePath)} onNavigate={() => setMobileMenuOpen(false)} />
+              {[
+                { to: '/news', label: 'News', icon: Newspaper, active: isNewsActive },
+                { to: liveTo, label: 'Live', icon: Radio, active: isLiveActive },
+              ].map((link) => (
+                <Link
+                  key={link.label}
+                  to={link.to}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                    link.active ? 'bg-primary/10 text-link'
+                    : link.label === 'Live' && liveOn ? 'text-live hover:bg-live/10'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  }`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <link.icon className={`h-5 w-5 ${link.label === 'Live' && isEventLive ? 'animate-pulse' : ''}`} />
+                  <NavLabel text={link.label} className="font-medium" />
+                  {link.label === 'Live' && liveOn && <span className={`w-2 h-2 bg-live rounded-full ml-auto ${isEventLive ? 'animate-pulse' : ''}`} />}
+                </Link>
+              ))}
               {/* #44: the phone menu has room the desktop row does not. */}
               <Link
                 to={contactHref('mobile_menu', undefined, null)}

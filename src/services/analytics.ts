@@ -137,7 +137,9 @@ type GA4Event =
   // measured). A separate event, so `home_choice_click` keeps measuring exactly the six cards and its series
   // stays comparable; `section` is a GA4 custom dimension (registered 2026-11-13). `position` is the link's
   // 0-based index within its section, or -1 for the section's "see all" link.
-  | { name: 'home_section_click'; params: { section: 'journey' | 'featured' | 'strip' | 'news' | 'live'; to: string; position: number } }
+  | { name: 'home_section_click'; params: { section: 'journey' | 'featured' | 'strip' | 'news' | 'live' | 'daily'; to: string; position: number } }
+  /* #662: the home page's daily position (free, not counted). */
+  | { name: 'home_daily'; params: { action: 'miss' | 'shown' | 'solved'; misses: number } }
   // `explain_onward_click` and `feature_strip_click` were removed on 2026-08-02
   // together with `FeatureStrip`, their only emitter. They measured whether that
   // strip routed mismatched intent or cannibalised each page's own CTA — a
@@ -481,7 +483,7 @@ type GA4Event =
   /* The way to Premium from the daily-limit dialog, and which feature ran out. */
   | { name: 'premium_link_clicked'; params: { from: 'limit_dialog'; feature: 'game_report' | 'explain_position' | 'challenge_session' | 'opening_session' | 'opening_variation' | 'game_puzzles' | 'puzzle_explanation' | 'puzzle' | 'guided_game' } }
   /* The other ways to Premium and the Membership page (#467 plan B6): where the visitor came from. */
-  | { name: 'premium_link_clicked'; params: { from: 'account_menu' | 'membership' | 'profile' | 'footer' | 'pending_line' | 'explanation_panel' | 'puzzle_ask' | 'puzzle_run_button' } }
+  | { name: 'premium_link_clicked'; params: { from: 'account_menu' | 'membership' | 'profile' | 'footer' | 'pending_line' | 'explanation_panel' | 'puzzle_ask' | 'puzzle_run_button' | 'header' | 'mobile_menu' | 'home_band' } }
   /** #559: the ask's offers to stay on the site, pressed: where it led. */
   | { name: 'puzzle_ask_offer'; params: { to: 'guided_game' | 'opening_session' | 'champions' } }
   /** A link to one of our own accounts elsewhere (2026-11-25: the YouTube channel, from the footer). */
@@ -555,6 +557,8 @@ type GA4Event =
   | { name: 'nav_play_menu_clicked'; params: { item: 'master' | 'online' | 'friend'; surface: 'desktop' | 'mobile' } }
   /* The Puzzles list in the nav, the same shape as Play's: `puzzles` is the trainer, `my_games` the own-game puzzles. */
   | { name: 'nav_puzzles_menu_clicked'; params: { item: 'puzzles' | 'my_games'; surface: 'desktop' | 'mobile' } }
+  /** #662: the five-menu header's Train, Champions and Analysis lists (Play keeps nav_play_menu_clicked). */
+  | { name: 'nav_menu_clicked'; params: { menu: 'train' | 'champions' | 'analysis'; item: string; surface: 'desktop' | 'mobile' } }
   /* Any link pressed in the nav (owner, 2026-11-29): `to` the path it goes to, `from` the page it was pressed on.
      For the improver campaign: a visitor who lands on `/` and chooses from the nav, not a chooser card, is counted. */
   | { name: 'nav_link_clicked'; params: { to: string; from: string } }

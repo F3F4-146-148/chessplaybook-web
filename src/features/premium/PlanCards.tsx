@@ -94,22 +94,23 @@ export function PlanCards({ cards, choice, disabled, reserve = false }: { cards:
             data-plan={reserve ? undefined : plan.key}
             tabIndex={reserve ? -1 : on || (!selected && i === 0) ? 0 : -1}
             className="v2-card-glass flex w-full items-center gap-3 px-4 py-3 text-left transition aria-disabled:cursor-not-allowed aria-disabled:opacity-60 md:gap-[calc(12*var(--pu))] md:px-[calc(16*var(--pu))] md:py-[calc(12*var(--pu))]"
-            style={on ? { boxShadow: 'inset 0 0 0 2px hsl(var(--primary)), 0 12px 30px hsl(var(--background) / 0.55), 0 0 28px hsl(var(--primary) / 0.16)' } : undefined}
+            /* The chosen plan: a white edge and a green tick, the list's one touch of colour (owner, 2026-12-02: less gold). */
+            style={on ? { boxShadow: 'inset 0 0 0 2px hsl(var(--foreground) / 0.55), 0 12px 30px hsl(var(--background) / 0.55)' } : undefined}
           >
-            <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full md:h-[calc(20*var(--pu))] md:w-[calc(20*var(--pu))] ${on ? 'bg-primary text-primary-foreground' : 'ring-1 ring-border-strong'}`}>
+            <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full md:h-[calc(20*var(--pu))] md:w-[calc(20*var(--pu))] ${on ? 'bg-success text-success-foreground' : 'ring-1 ring-border-strong'}`}>
               {on && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />}
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="text-[15px] font-semibold md:text-[length:max(13px,calc(15*var(--pu)))]">{plan.title}</span>
                 {plan.key === 'yearly' && save !== null && (
-                  <span className="v2-btn-gold px-2 py-0.5 text-[11px] font-semibold md:text-[length:max(11px,calc(11*var(--pu)))]">Save {save}% against paying monthly</span>
+                  <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-foreground/35 md:text-[length:max(11px,calc(11*var(--pu)))]">Save {save}% against paying monthly</span>
                 )}
               </span>
               <span className="mt-0.5 block text-[13px] text-foreground/70 md:text-[length:max(12px,calc(13*var(--pu)))]">{plan.terms}</span>
             </span>
             <span className="shrink-0 text-right">
-              <span className="block font-playfair text-[26px] font-semibold leading-none tabular-nums md:text-[length:calc(26*var(--pu))]">{plan.price}</span>
+              <span className="block font-playfair text-[26px] font-semibold leading-none tabular-nums lining-nums md:text-[length:calc(26*var(--pu))]">{plan.price}</span>
               <span className="text-[13px] text-foreground/70 md:text-[length:max(12px,calc(13*var(--pu)))]">{plan.unit}</span>
             </span>
           </button>

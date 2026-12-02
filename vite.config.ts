@@ -4,6 +4,7 @@ import path from "path";
 import fs from "fs";
 import { componentTagger } from "lovable-tagger";
 import { BOARD_THEME_PREPAINT_MARKER, boardThemePrePaintScript } from "./src/design/boardThemePrePaint";
+import { MATCH_DAY_PREPAINT_MARKER, matchDayPrePaintScript } from "./src/features/world-championship/matchDayPrePaint";
 import { APP_THEME_PREPAINT_MARKER, appThemeHead } from "./src/design/theme/themePrePaint";
 import { THEME_CHOICE_LIVE } from "./src/design/theme/themeCore";
 import { DESIGN_V2_LIVE, HOME_V2_LIVE } from "./src/design/designFlags";
@@ -26,6 +27,21 @@ const boardThemePrePaint: Plugin = {
       throw new Error(`board-theme-prepaint: index.html has no ${BOARD_THEME_PREPAINT_MARKER} marker`);
     }
     return html.replace(BOARD_THEME_PREPAINT_MARKER, boardThemePrePaintScript());
+  },
+};
+
+/*
+  THE MATCH DAY IS SET BEFORE FIRST PAINT (#662 A5): the phone header's Live line is in every page's HTML, shown by
+  `html[data-match-day]`. The script is built from `match.ts` (src/features/world-championship/matchDayPrePaint.ts),
+  so the line is in place from the first paint instead of pushing the page down when the app starts.
+*/
+const matchDayPrePaint: Plugin = {
+  name: 'match-day-prepaint',
+  transformIndexHtml(html) {
+    if (!html.includes(MATCH_DAY_PREPAINT_MARKER)) {
+      throw new Error(`match-day-prepaint: index.html has no ${MATCH_DAY_PREPAINT_MARKER} marker`);
+    }
+    return html.replace(MATCH_DAY_PREPAINT_MARKER, matchDayPrePaintScript());
   },
 };
 
@@ -203,7 +219,7 @@ export default defineConfig(({ mode, command, isSsrBuild }) => ({
       },
     },
   },
-  plugins: [react(), devApiWriteGuard, previewAssets, boardThemePrePaint, appThemePrePaint, mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), devApiWriteGuard, previewAssets, boardThemePrePaint, matchDayPrePaint, appThemePrePaint, mode === "development" && componentTagger()].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

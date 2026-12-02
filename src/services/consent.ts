@@ -14,6 +14,7 @@
  * The visitor's answer is kept in `cp_consent` (strictly necessary: it is the answer). A stored
  * answer is honoured whatever the country, so anyone who opens the settings gets their choice.
  */
+import { readGeoCountry } from './geoCountry';
 
 export interface ConsentChoice {
   v: number;
@@ -135,10 +136,8 @@ async function readCountry(): Promise<{ country: string | null; local: boolean }
     return forced && /^[A-Za-z]{2}$/.test(forced) ? { country: forced.toUpperCase(), local: false } : { country: 'XX', local: true };
   }
   try {
-    const response = await fetch('/geo.json', { cache: 'no-store' });
-    if (!response.ok) return { country: null, local: false };
-    const body = (await response.json()) as { country?: unknown };
-    return { country: typeof body?.country === 'string' && /^[A-Z]{2}$/.test(body.country) ? body.country : null, local: false };
+    // One request shared with the Premium prices (services/geoCountry.ts).
+    return { country: await readGeoCountry(), local: false };
   } catch {
     return { country: null, local: false };
   }

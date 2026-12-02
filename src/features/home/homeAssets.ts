@@ -5,7 +5,7 @@
  * `assets/` is cached immutable for a year, so a changed picture gets a new folder or name, never an overwrite.
  */
 
-export type HeroId = 'sunset-glass' | 'ivory-black';
+export type HeroId = 'sunset-glass' | 'sunset-toon' | 'ivory-black';
 
 /**
  * The hero photo: `fx`/`fy` where the photo is cropped from when it must be (a phone's band, or a desktop
@@ -24,7 +24,9 @@ export type HeroId = 'sunset-glass' | 'ivory-black';
  * used, /credits must name it.
  */
 export const HERO = {
-  id: 'sunset-glass' as HeroId,
+  // #662 (owner, 2026-12-02): the painted version, softer and closer to a cartoon than the photo. Made from
+  // sunset-glass by scripts/images/make_toon_hero.py.
+  id: 'sunset-toon' as HeroId,
   base: '/assets/images/hero-v2',
   fx: 0.51,
   fy: 0.5,

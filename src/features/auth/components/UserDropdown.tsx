@@ -122,7 +122,8 @@ export function UserDropdown() {
     return (
       <Link
         to="/login"
-        className="text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors px-3 py-1.5 rounded-md"
+        /* Plain text (#662 A2): the Premium button beside it is the bar's only gold button. */
+        className="text-sm font-medium text-foreground hover:text-link transition-colors px-3 py-1.5 rounded-md"
       >
         <NavLabel text="Sign in" />
       </Link>

@@ -31,6 +31,8 @@ export interface NavMenuItem {
   to: string;
   label: string;
   icon: ReactNode;
+  /** One line under the label in the desktop list (#662: the five-menu header says what each item is). */
+  description?: string;
 }
 
 export type NavMenuSurface = 'desktop' | 'mobile';
@@ -44,8 +46,8 @@ interface NavMenuProps {
   /** Where a click on the item itself goes. */
   to: string;
   label: string;
-  /** The item's own icon, drawn the way the row's other items draw theirs. */
-  icon: ReactNode;
+  /** The item's own icon, drawn the way the row's other items draw theirs. None in the text-only row (#662). */
+  icon?: ReactNode;
   items: NavMenuItem[];
   /** The list's accessible name. */
   groupLabel: string;
@@ -194,7 +196,14 @@ export function NavMenu({ menuId, to, label, icon, items, groupLabel, isActive, 
               }}
             >
               {item.icon}
-              <NavLabel text={item.label} />
+              {item.description ? (
+                <span className="nav-play-text">
+                  <NavLabel text={item.label} />
+                  <span className="nav-play-desc">{item.description}</span>
+                </span>
+              ) : (
+                <NavLabel text={item.label} />
+              )}
             </Link>
           ))}
         </div>

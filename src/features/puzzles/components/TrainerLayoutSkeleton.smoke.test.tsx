@@ -20,6 +20,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
+import { AccountPremiumProvider } from '@/features/premium/AccountPremium';
 import { SiteShell } from '@/app/SiteShell';
 import TrainerLayoutSkeleton from './TrainerLayoutSkeleton';
 
@@ -67,7 +68,8 @@ describe('the trainer mounts', () => {
     const errors: unknown[] = [];
     const spy = vi.spyOn(console, 'error').mockImplementation((...args) => { errors.push(args); });
 
-    render(<HelmetProvider><MemoryRouter><SiteShell><TrainerLayoutSkeleton /></SiteShell></MemoryRouter></HelmetProvider>);
+    // The shell's header holds the Premium button (#662 A2), which reads the account's Premium: the app's provider, as in providers.tsx.
+    render(<HelmetProvider><AccountPremiumProvider><MemoryRouter><SiteShell><TrainerLayoutSkeleton /></SiteShell></MemoryRouter></AccountPremiumProvider></HelmetProvider>);
     await waitFor(() => expect(screen.getByRole('button', { name: 'New Puzzle' })).toBeInTheDocument());
     await waitFor(
       () => expect(screen.getByRole('button', { name: /Show solution/i })).toBeInTheDocument(),

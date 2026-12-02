@@ -94,6 +94,9 @@ export default {
         wideshort: { raw: `(min-width: 768px) and (max-width: 959px) and (max-height: ${premiumFold.wideShortMaxPx}px)` },
         phonearrow: { raw: `(max-width: 767px) and (min-height: ${premiumFold.phoneArrowMinPx}px)` },
         phonearrow2: { raw: `(max-width: 767px) and (min-height: ${premiumFold.phoneArrowMinPxTwoCards}px)` },
+        /* Their complements: phones too short for the arrow, where the comparison's heading comes up to the fold. */
+        phonenoarrow: { raw: `(max-width: 767px) and (max-height: ${premiumFold.phoneArrowMinPx - 1}px)` },
+        phonenoarrow2: { raw: `(max-width: 767px) and (max-height: ${premiumFold.phoneArrowMinPxTwoCards - 1}px)` },
       },
       /* For `theme('premiumFold.capPx')` in index.css (B2). */
       premiumFold,

@@ -87,64 +87,77 @@ export function ConsentBanner() {
       logGA4Event({ name: 'consent_choice', params: { choice: how, measurement: m, advertising: a } }));
   };
 
+  /*
+    A BAR DOCKED AT THE BOTTOM (#662 A4), not a card floating over the page: the text on the left and the three
+    buttons on the right on a desktop, a compact block on a phone (at most about a fifth of a 390x844 screen closed).
+    The purpose choices scroll inside their own area, so Save and the buttons stay reachable on a short screen, a
+    phone held sideways and at 200% zoom. Wording, the three equal buttons and their order are unchanged (#564).
+  */
   return (
     <div
       ref={box}
       role="region"
       aria-label="Cookies on Chess Playbook"
       data-consent-banner
-      className="fixed inset-x-0 bottom-0 z-[60] flex justify-center p-2 sm:p-4 pointer-events-none"
+      className="fixed inset-x-0 bottom-0 z-[60] pointer-events-none"
     >
-      <div className="surface-card rounded-lg pointer-events-auto w-full max-w-2xl p-4 text-sm text-foreground">
-        <h2 className="font-semibold text-base">Cookies on <span translate="no">Chess Playbook</span></h2>
-        <p className="mt-1">
-          We use some essential cookies to make this site work. We'd also like to use analytics and advertising
-          cookies to understand how you use the site and to measure our ads.{' '}
-          <Link to="/privacy" className="text-link underline underline-offset-2">View cookies</Link>
-        </p>
+      <div className="surface-card pointer-events-auto w-full rounded-none border-x-0 border-b-0 px-4 py-3 sm:px-6 text-foreground">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 md:flex-row md:items-center md:gap-6">
+          <div className="min-w-0 flex-1 text-[13px] leading-snug sm:text-sm">
+            <p>
+              <span className="font-semibold">Cookies on <span translate="no">Chess Playbook</span>.</span>{' '}
+              We use some essential cookies to make this site work. We'd also like to use analytics and advertising
+              cookies to understand how you use the site and to measure our ads.{' '}
+              <Link to="/privacy" className="text-link underline underline-offset-2">View cookies</Link>
+            </p>
 
-        {choosing && (
-          <div className="mt-3 space-y-3">
-            <div className="flex items-center justify-between gap-4">
-              <span>
-                <span className="font-medium">Essential cookies</span>
-                <span className="block text-muted-foreground">Needed for the site to work, for example to keep you signed in and save your puzzle progress.</span>
-              </span>
-              <span className="text-muted-foreground whitespace-nowrap">Always on</span>
-            </div>
-            <label className="flex items-center justify-between gap-4">
-              <span>
-                <span className="font-medium">Analytics cookies</span>
-                <span className="block text-muted-foreground">Help us understand how people use the site so we can improve it.</span>
-              </span>
-              <Switch checked={measurement} onCheckedChange={setMeasurement} aria-label="Analytics cookies" />
-            </label>
-            <label className="flex items-center justify-between gap-4">
-              <span>
-                <span className="font-medium">Advertising cookies</span>
-                <span className="block text-muted-foreground">Used by Google to measure our ads and show you relevant ads on other sites.</span>
-              </span>
-              <Switch checked={advertising} onCheckedChange={setAdvertising} aria-label="Advertising cookies" />
-            </label>
+            {choosing && (
+              <div data-consent-choices className="mt-3 max-h-[min(40vh,16rem)] space-y-3 overflow-y-auto overscroll-contain pr-1">
+                <div className="flex items-center justify-between gap-4">
+                  <span>
+                    <span className="font-medium">Essential cookies</span>
+                    <span className="block text-muted-foreground">Needed for the site to work, for example to keep you signed in and save your puzzle progress.</span>
+                  </span>
+                  <span className="text-muted-foreground whitespace-nowrap">Always on</span>
+                </div>
+                <label className="flex items-center justify-between gap-4">
+                  <span>
+                    <span className="font-medium">Analytics cookies</span>
+                    <span className="block text-muted-foreground">Help us understand how people use the site so we can improve it.</span>
+                  </span>
+                  <Switch checked={measurement} onCheckedChange={setMeasurement} aria-label="Analytics cookies" />
+                </label>
+                <label className="flex items-center justify-between gap-4">
+                  <span>
+                    <span className="font-medium">Advertising cookies</span>
+                    <span className="block text-muted-foreground">Used by Google to measure our ads and show you relevant ads on other sites.</span>
+                  </span>
+                  <Switch checked={advertising} onCheckedChange={setAdvertising} aria-label="Advertising cookies" />
+                </label>
+              </div>
+            )}
           </div>
-        )}
 
-        {/* Accept all is the rightmost of the three (owner, 2026-11-28: the right side is where people press most
-            easily). Position only: the three keep one size and one look, so refusing stays as easy as accepting. */}
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {choosing ? (
-            <Button variant="secondary" size="sm" className={BUTTON} onClick={() => answer(measurement, advertising, 'choose')}>Save preferences</Button>
-          ) : (
-            <Button variant="secondary" size="sm" className={BUTTON} onClick={() => setChoosing(true)}>Manage cookies</Button>
-          )}
-          <Button variant="secondary" size="sm" className={BUTTON} onClick={() => answer(false, false, 'reject_all')}>Reject all</Button>
-          <Button variant="secondary" size="sm" className={BUTTON} onClick={() => answer(true, true, 'accept_all')}>Accept all</Button>
+          <div className="shrink-0 md:w-[26rem]">
+            {/* Accept all is the rightmost of the three (owner, 2026-11-28: the right side is where people press most
+                easily). The three have one size and one look (owner, 2026-12-02, after the review: a gold Accept all went
+                against the ICO's rule that refusing must be as easy as accepting, #564). */}
+            <div className="grid grid-cols-3 gap-2">
+              {choosing ? (
+                <Button variant="secondary" size="sm" className={BUTTON} onClick={() => answer(measurement, advertising, 'choose')}>Save preferences</Button>
+              ) : (
+                <Button variant="secondary" size="sm" className={BUTTON} onClick={() => setChoosing(true)}>Manage cookies</Button>
+              )}
+              <Button variant="secondary" size="sm" className={BUTTON} onClick={() => answer(false, false, 'reject_all')}>Reject all</Button>
+              <Button variant="secondary" size="sm" className={BUTTON} onClick={() => answer(true, true, 'accept_all')}>Accept all</Button>
+            </div>
+            {view.fromSettings && (
+              <button type="button" onClick={closeConsentSettings} className="mt-2 text-sm text-muted-foreground underline underline-offset-2">
+                Close
+              </button>
+            )}
+          </div>
         </div>
-        {view.fromSettings && (
-          <button type="button" onClick={closeConsentSettings} className="mt-2 text-muted-foreground underline underline-offset-2">
-            Close
-          </button>
-        )}
       </div>
     </div>
   );

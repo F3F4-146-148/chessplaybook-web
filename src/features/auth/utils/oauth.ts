@@ -203,6 +203,10 @@ export function clearUserLocalStorage(): void {
   */
   localStorage.removeItem('cp_anonymous_id');
   localStorage.removeItem('cp_account_linked');
+  // The account's Premium, remembered for the header's first paint (NavPremiumButton MEMBER_HINT_KEY), and its mark:
+  // a guest after sign-out sees the Premium button without a reload (review, 2026-12-02).
+  localStorage.removeItem('cp_member');
+  document.documentElement.removeAttribute('data-member');
   // Clear per-user migration flags (cp_migrated_<userId>)
   Object.keys(localStorage)
     .filter((key) => key.startsWith('cp_migrated_'))

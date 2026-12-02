@@ -97,10 +97,10 @@ const BENEFITS = [
 
 
 /* #521 (2026-11-27): training plans left this list. A plan's sessions are puzzles, so on the free plan they take the
-   day's puzzles and hold at most FREE_MAX_POSITIONS each: "no limits" was no longer true of them. */
+   day's puzzles and hold at most FREE_MAX_POSITIONS each: "no limits" was no longer true of them.
+   The live broadcasts left it too (owner, 2026-12-02: a shorter list). */
 const ALWAYS_FREE = [
   "Every World Champion's games and their best games",
-  'Live broadcasts of the World Championship cycle',
   'Play online against other players',
   'Play the computer, from Beginner to Grandmaster',
   'Analysis board with Stockfish',
@@ -271,9 +271,6 @@ export default function PremiumPage() {
 
       {/* HERO WITH THE PLANS: the choice and the price on the first screen (owner, 2026-11-14) */}
       <section ref={plansRef} id="plans" data-premium="hero" data-cards={holder ? 3 : cards === null ? 'auto' : cards.length === 2 ? 2 : 3} aria-labelledby="premium-plans" className="premium-hero relative flex scroll-mt-16 flex-col overflow-hidden">
-        <div className="pointer-events-none absolute inset-0" style={{
-          background: 'radial-gradient(60% 70% at 78% 30%, hsl(var(--gold-bottom) / 0.20), transparent 60%), radial-gradient(40% 50% at 10% 0%, hsl(var(--gold-top) / 0.08), transparent 60%)',
-        }} />
         <div className="v2-grain pointer-events-none absolute inset-0" />
         {/* The content row: top-anchored (its top spacing is .premium-hero-content in index.css), it
             fills the first screen so the arrow row sits at its foot. `content-start` keeps the grid's
@@ -290,19 +287,39 @@ export default function PremiumPage() {
             scroll and keep their sizes (--pu is 1px there). */}
         <div className="premium-hero-content relative mx-auto grid w-full max-w-[1112px] flex-1 content-start items-center gap-10 px-4 pb-4 md:max-w-[calc(1112*var(--pu))] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-[calc(40*var(--pu))] md:px-[calc(24*var(--pu))] wideshort:grid-cols-1">
           <div data-premium="content" className="min-w-0 self-start">
-            <p className="mb-2 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-link md:mb-[calc(8*var(--pu))] md:text-[length:max(12px,calc(12*var(--pu)))]">
-              <Sparkles className="h-4 w-4 v2-gold-icon" fill="none" aria-hidden /> <span translate="no">Chess Playbook</span>
+            <p className="mb-2 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-foreground/80 md:mb-[calc(8*var(--pu))] md:text-[length:max(12px,calc(12*var(--pu)))]">
+              <Sparkles className="h-4 w-4 text-foreground/70" aria-hidden /> <span translate="no">Chess Playbook</span>
             </p>
             <h1 className="font-playfair text-[48px] font-semibold leading-[1.02] md:text-[length:calc(64*var(--pu))] short:text-[length:calc(52*var(--pu))]">
-              <span className="v2-gold-text">Premium</span>
+              Premium
             </h1>
             <p className="mt-1 font-playfair text-[24px] leading-tight md:text-[length:calc(28*var(--pu))]">Unlimited puzzles, every day</p>
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-foreground/85 md:mt-[calc(12*var(--pu))] md:max-w-[calc(448*var(--pu))] md:text-[length:max(13px,calc(16*var(--pu)))]">
-              {/* Premium we gave that ends, and no paid Premium: said in the subtitle's place, about its length, so the
-                  plans and Buy stay on the first screen (a line above the plans pushed Buy off it on short windows:
-                  verify:premium-fold state G, 2026-11-24). Before the account is known, the built page's text. */}
-              {(!holder && grantLineText(state, true)) || (GUIDED_LIVE ? 'Play guided games, learn openings and review games as often as you want.' : 'Learn your openings, review your games and explain positions as often as you want.')}
-            </p>
+            {/* THREE SHORT LINES FROM 1280px WIDE, as the home page's Premium band (owner, 2026-12-02, pick P2): one
+                sentence at the subtitle's size read louder than the subtitle. Narrower windows and phones keep the one
+                short sentence: in a narrower column the lines wrap, +50px at 1024 and +206px at 768 (measured with
+                calibrate-premium-fold), and on a phone they pushed Buy below a 360x640 first screen. A grant that ends
+                is said in their place, at the lines' height, so the plans never move (verify:premium-fold R9). */}
+            {(!holder && grantLineText(state, true)) ? (
+              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-foreground/85 md:mt-[calc(12*var(--pu))] xl:mt-[calc(14*var(--pu))] xl:h-[calc(76*var(--pu))] md:max-w-[calc(448*var(--pu))] md:text-[length:max(13px,calc(16*var(--pu)))]">
+                {grantLineText(state, true)}
+              </p>
+            ) : (
+              <>
+                <p className="mt-3 max-w-md text-[15px] leading-relaxed text-foreground/85 md:mt-[calc(12*var(--pu))] md:max-w-[calc(448*var(--pu))] md:text-[length:max(13px,calc(16*var(--pu)))] xl:hidden">
+                  {GUIDED_LIVE ? 'Play guided games, learn openings and review games as often as you want.' : 'Learn your openings, review your games and explain positions as often as you want.'}
+                </p>
+                <ul data-premium="promise" className="hidden space-y-0.5 leading-snug text-foreground/85 xl:mt-[calc(14*var(--pu))] xl:block xl:h-[calc(76*var(--pu))] xl:text-[length:max(13px,calc(17*var(--pu)))]">
+                  {(GUIDED_LIVE
+                    ? ['Guided games, with the reason for every move', 'Openings learned move by move', 'Your own games reviewed, then turned into puzzles']
+                    : ['Openings learned move by move', 'Your own games reviewed, then turned into puzzles', 'Any position explained in plain English']
+                  ).map((line) => (
+                    <li key={line} className="flex items-baseline gap-2.5">
+                      <span className="h-1.5 w-1.5 shrink-0 -translate-y-0.5 rounded-full bg-foreground/60" aria-hidden />{line}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             {/* An invitation link's banner (grants plan D6): nothing unless this browser holds an invitation. */}
             <InvitationBanner />
             <h2 id="premium-plans" className="sr-only">Choose your plan</h2>
@@ -338,7 +355,7 @@ export default function PremiumPage() {
                         terms ask for Link's before checkout, Fable review). */}
                     <p className="mt-3 text-[13px] text-foreground/80">
                       <Link to="/refund-policy" className="inline-flex items-center gap-1.5 hover:text-link">
-                        <ShieldCheck className="h-4 w-4 v2-gold-icon" fill="none" aria-hidden /> Full refund within 30 days, for any reason.
+                        <ShieldCheck className="h-4 w-4 text-foreground/70" aria-hidden /> Full refund within 30 days, for any reason.
                       </Link>
                     </p>
                     <p data-premium="extend-legal" className="mt-2 text-[12px] leading-relaxed text-muted-foreground">{legalText}</p>
@@ -385,7 +402,7 @@ export default function PremiumPage() {
                       data-premium="action"
                       onClick={() => onBuy('plans')}
                       disabled={!canBuy || busy}
-                      className="v2-btn-gold h-12 w-full text-[16px] font-semibold disabled:cursor-wait disabled:opacity-60 md:h-[calc(48*var(--pu))] md:text-[length:max(14px,calc(16*var(--pu)))]"
+                      className="v2-btn-gold h-12 w-full text-[18px] font-bold disabled:cursor-wait disabled:opacity-60 md:h-[calc(48*var(--pu))] md:text-[length:max(16px,calc(18*var(--pu)))]"
                     >
                       {chosen ? `${buyLabel}: ${chosen.price} ${chosen.unit}` : buyLabel}
                     </button>
@@ -397,7 +414,9 @@ export default function PremiumPage() {
                   {cards !== null && message && !waiting && <p role="status" className="text-[13px] text-foreground/85">{message}</p>}
                   <p data-premium="refund" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-foreground/80 md:text-[length:max(12px,calc(13*var(--pu)))]">
                     <Link to="/refund-policy" className="inline-flex items-center gap-1.5 hover:text-link">
-                      <ShieldCheck className="h-4 w-4 v2-gold-icon" fill="none" aria-hidden /> Full refund within 30 days, for any reason.
+                      {/* Short so the guest line fits beside it from 1280 wide (owner, 2026-12-02): on its own row it pushed the
+                          arrow off 1536x738 (1920x1080 at 125%). The refund policy, FAQ and /membership keep "for any reason". */}
+                      <ShieldCheck className="h-4 w-4 text-foreground/70" aria-hidden /> Full refund within 30 days.
                     </Link>
                     {live && !user && <span data-premium="guest-line">{buysAsGuest ? 'No sign-up: we make your account.' : 'A free account is all you need.'}</span>}
                     {/* Its room before the checkout settings are known, held by the line production shows a guest (guest
@@ -405,20 +424,16 @@ export default function PremiumPage() {
                         on a short laptop window, the phones' 75 to 119px). */}
                     {!checked && !user && <span aria-hidden className="invisible">No sign-up: we make your account.</span>}
                   </p>
-                  {/* Under the button only where the first screen has room (B3). */}
-                  <p data-premium="legal" className="hidden text-[12px] leading-relaxed text-muted-foreground md:text-[length:max(12px,calc(12*var(--pu)))] tall-only:block">{legalText}</p>
                 </div>
               </div>
             )}
           </div>
 
           <div data-premium="collage" className="relative hidden h-[460px] md:block md:h-[calc(460*var(--pu))] wideshort:hidden" aria-hidden>
-            <div className="absolute inset-x-6 bottom-2 top-10 rounded-full blur-3xl" style={{ background: 'hsl(var(--gold-bottom) / 0.18)' }} />
-            <img src={img('trainer')} alt="" width={1737} height={1191} className="v2-ring-warm absolute left-0 top-0 w-[88%] -rotate-[2deg] rounded-xl shadow-[0_30px_60px_rgba(0,0,0,0.55)]" />
-            {/* A guided game (owner, 2026-11-27): the Master's warning in the strip under the trainer, left of the
-                report and under it where they meet. Under the flag, so no build names a feature nobody can reach. */}
-            {GUIDED_LIVE && <img src={img('guided-warning')} alt="" width={1000} height={528} className="v2-ring-warm absolute bottom-[1%] left-[1%] h-auto w-[56%] -rotate-[1deg] rounded-xl shadow-[0_30px_60px_rgba(0,0,0,0.6)]" />}
-            <img src={img('report-v3')} alt="" width={768} height={995} className="v2-ring-warm absolute bottom-0 right-0 h-auto w-[40%] rotate-[3deg] rounded-xl shadow-[0_30px_60px_rgba(0,0,0,0.6)]" />
+            {/* THE MASTER PRESENTING (owner, 2026-12-02, pick V2): the figure from the home page's hero in front of a
+                guided game with his reasons, on the home page's band card, instead of a collage of three screenshots. */}
+            <img src={img('guided-why')} alt="" width={1020} height={1040} className="v2-ring-warm absolute right-0 top-[6%] h-auto w-[78%] rounded-xl shadow-[0_30px_60px_rgba(0,0,0,0.55)]" />
+            <img src="/assets/master-v4/master-presenting-half-600.webp" alt="" width={600} height={600} className="absolute -left-[6%] bottom-0 h-[92%] w-auto drop-shadow-[0_12px_30px_rgba(0,0,0,0.55)]" />
           </div>
         </div>
         {/* MORE BELOW (owner): the homepage's arrow, in its own row at the foot of the first screen, to
@@ -435,24 +450,18 @@ export default function PremiumPage() {
             aria-label="Scroll to compare Free and Premium"
             className="flex flex-col items-center gap-1 md:gap-1.5"
           >
-            <span className="hidden text-[11px] font-semibold uppercase tracking-[0.18em] text-link md:inline md:text-[length:max(11px,calc(11*var(--pu)))]">Compare Free and Premium</span>
-            <span className="v2-arrow v2-arrow-lg motion-safe:animate-bounce [animation-duration:2.2s]">
-              <ChevronDown className="h-5 w-5 v2-gold-icon" fill="none" aria-hidden />
+            <span className="hidden text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/70 md:inline md:text-[length:max(11px,calc(11*var(--pu)))]">Compare Free and Premium</span>
+            <span className="v2-arrow v2-arrow-lg !text-foreground/80 motion-safe:animate-bounce [animation-duration:2.2s]">
+              <ChevronDown className="h-5 w-5" aria-hidden />
             </span>
           </button>
         </div>
       </section>
 
-      {/* The same legal line just after the first screen, on short windows and phones (owner decisions
-          1 and 4): the refund line stays by the button. Exactly one of the two renderings shows. */}
-      {!holder && (
-        <div className="mx-auto w-full max-w-[1112px] px-4 pt-2 md:max-w-[calc(1112*var(--pu))] md:px-[calc(24*var(--pu))] tall-only:hidden">
-          <p data-premium="legal" className="max-w-lg text-[12px] leading-relaxed text-muted-foreground md:max-w-[calc(512*var(--pu))] md:text-[length:max(12px,calc(12*var(--pu)))]">{legalText}</p>
-        </div>
-      )}
-
       {/* FREE AND PREMIUM */}
-      <section ref={unlocksRef} aria-labelledby="premium-compare" className="mx-auto max-w-3xl scroll-mt-16 px-4 py-10 md:max-w-[calc(768*var(--pv))] md:px-[calc(24*var(--pv))] md:py-[calc(56*var(--pv))]">
+      {/* premium-compare-section: on windows too short for the arrow its top space shrinks (index.css) so the heading's
+          top shows at the fold, the cue that the page goes on (owner, 2026-12-02). */}
+      <section ref={unlocksRef} aria-labelledby="premium-compare" className="premium-compare-section mx-auto max-w-3xl scroll-mt-16 px-4 pb-10 pt-[var(--compare-pt,2.5rem)] md:max-w-[calc(768*var(--pv))] md:px-[calc(24*var(--pv))] md:pb-[calc(56*var(--pv))] md:pt-[var(--compare-pt,calc(56*var(--pv)))]">
         <h2 id="premium-compare" data-premium="compare-heading" className="text-center font-playfair text-[30px] font-semibold md:text-[length:calc(40*var(--pv))]">Free and Premium</h2>
         <div className="v2-card-editorial mt-8 overflow-hidden md:mt-[calc(32*var(--pv))]">
           <table className="premium-compare w-full text-left text-[14px] md:text-[length:calc(15*var(--pv))]">
@@ -460,7 +469,7 @@ export default function PremiumPage() {
               <tr className="border-b border-border">
                 <th scope="col" className="p-4 font-normal"><span className="sr-only">Feature</span></th>
                 <th scope="col" className="p-4 font-semibold text-foreground/80">Free</th>
-                <th scope="col" className="p-4 font-semibold text-link" style={{ background: 'hsl(var(--primary) / 0.08)' }}>Premium</th>
+                <th scope="col" className="p-4 font-semibold" style={{ background: 'hsl(var(--foreground) / 0.05)' }}>Premium</th>
               </tr>
             </thead>
             <tbody>
@@ -468,8 +477,8 @@ export default function PremiumPage() {
                 <tr key={f} className="border-b border-border">
                   <th scope="row" className="p-4 font-normal">{f}</th>
                   <td className="whitespace-nowrap p-4 text-foreground/70">{free}</td>
-                  <td className="p-4 font-semibold" style={{ background: 'hsl(var(--primary) / 0.08)' }}>
-                    <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-link" strokeWidth={3} aria-hidden />Unlimited</span>
+                  <td className="p-4 font-semibold" style={{ background: 'hsl(var(--foreground) / 0.05)' }}>
+                    <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-success" strokeWidth={3} aria-hidden />Unlimited</span>
                   </td>
                 </tr>
               ))}
@@ -482,13 +491,19 @@ export default function PremiumPage() {
               {ALWAYS_FREE.map((f) => (
                 <tr key={f} className="border-b border-border last:border-0">
                   <th scope="row" className="p-4 font-normal">{f}</th>
-                  <td className="p-4"><Check className="h-4 w-4 text-foreground/80" strokeWidth={3} role="img" aria-label="Included" /></td>
-                  <td className="p-4" style={{ background: 'hsl(var(--primary) / 0.08)' }}><Check className="h-4 w-4 text-link" strokeWidth={3} role="img" aria-label="Included" /></td>
+                  <td className="p-4"><Check className="h-4 w-4 text-success" strokeWidth={3} role="img" aria-label="Included" /></td>
+                  <td className="p-4" style={{ background: 'hsl(var(--foreground) / 0.05)' }}><Check className="h-4 w-4 text-success" strokeWidth={3} role="img" aria-label="Included" /></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        {/* Who sells it, under the table on every window (owner, 2026-12-02): under Buy, or after the arrow on short
+            windows, it broke the page's flow. Still before any checkout (Stripe's terms ask for Link's). A holder sees
+            it in the extend box instead. */}
+        {!holder && (
+          <p data-premium="legal" className="mt-4 text-[12px] leading-relaxed text-muted-foreground md:mt-[calc(16*var(--pv))] md:text-[length:max(12px,calc(12*var(--pv)))]">{legalText}</p>
+        )}
       </section>
 
       {/* WHAT PREMIUM UNLOCKS */}
@@ -516,17 +531,17 @@ export default function PremiumPage() {
                 </div>
               )}
               <div>
-                <span className="v2-arrow v2-arrow-lg mb-4"><b.icon className="h-5 w-5 v2-gold-icon" fill="none" aria-hidden /></span>
+                <span className="v2-arrow v2-arrow-lg mb-4 !text-foreground/80"><b.icon className="h-5 w-5" aria-hidden /></span>
                 <h3 className="font-playfair text-[26px] font-semibold leading-tight md:text-[length:calc(32*var(--pv))]">{b.title}</h3>
                 <p className="mt-3 max-w-md text-[16px] leading-relaxed text-foreground/85 md:max-w-[calc(448*var(--pv))] md:text-[length:calc(16*var(--pv))]">{b.line}</p>
                 <ul className="mt-4 max-w-md space-y-2 text-[15px] leading-snug text-foreground/80 md:max-w-[calc(448*var(--pv))] md:text-[length:calc(15*var(--pv))]">
                   {b.points.map((pt) => (
-                    <li key={pt} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-link" strokeWidth={3} aria-hidden />{pt}</li>
+                    <li key={pt} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-foreground/60" strokeWidth={3} aria-hidden />{pt}</li>
                   ))}
                 </ul>
                 <div className="mt-4 flex flex-wrap gap-2 text-[13px] md:text-[length:calc(13*var(--pv))]">
                   <span className="rounded-full px-3 py-1 text-foreground/75 ring-1 ring-border">{b.free}</span>
-                  <span className="rounded-full px-3 py-1 font-semibold text-link ring-1 ring-primary/50">Premium: unlimited</span>
+                  <span className="rounded-full px-3 py-1 font-semibold text-foreground ring-1 ring-foreground/30">Premium: unlimited</span>
                 </div>
               </div>
             </div>
@@ -542,7 +557,7 @@ export default function PremiumPage() {
             <details key={q} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-semibold md:text-[length:calc(16*var(--pv))] [&::-webkit-details-marker]:hidden">
                 {q}
-                <ChevronDown className="h-5 w-5 shrink-0 text-link transition-transform group-open:rotate-180" aria-hidden />
+                <ChevronDown className="h-5 w-5 shrink-0 text-foreground/60 transition-transform group-open:rotate-180" aria-hidden />
               </summary>
               <p className="mt-3 text-[15px] leading-relaxed text-foreground/80 md:text-[length:calc(15*var(--pv))]">{a}</p>
             </details>
