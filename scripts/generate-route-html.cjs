@@ -333,8 +333,8 @@ function hydrateHeadScript(routeKey) {
  * key must be a route the generator writes and a page of the registry (src/app/prerenderRoutes.tsx); the render
  * refuses the second, and the check after the loop the first.
  */
-/** A built document over this, compressed and with its critical CSS, is not prerendered (plan §2); the build warns. */
-const PRERENDER_MAX_GZIP = 30 * 1024;
+/** A built page over this, compressed and with its critical CSS, fails the build (plan §2, row G3): lib/prerenderSize.cjs. */
+const { gzipSize, assertPrerenderSizes } = require('./lib/prerenderSize.cjs');
 const SSR_ENTRY = path.join(__dirname, '../dist-ssr/entry-prerender.js');
 
 /**
@@ -488,7 +488,7 @@ async function generate() {
   }
   const builtAt = new Date().toISOString();
   const rendered = [];
-  const overCap = [];
+  const builtSizes = []; // { key, size } of every built page, checked against the limit after the loop
   // A9: a built page starts from the raw page (before the shell's critical CSS) and gets the critical CSS of its own
   // content, then the route preload, as the shell does.
   let rawTemplate = null;
@@ -572,11 +572,7 @@ async function generate() {
       built = await criticalize(built);
       if (preload) built = built.replace('</head>', `    ${preload}\n  </head>`);
       built = built.replace('</head>', `    ${hydrateHeadScript(route.key)}\n  </head>`);
-      const size = require('zlib').gzipSync(built).length;
-      if (size > PRERENDER_MAX_GZIP) {
-        overCap.push(`${route.key} (${(size / 1024).toFixed(1)} KB)`);
-        built = null; // served as before: the shell's critical CSS, the noscript copy
-      }
+      builtSizes.push({ key: route.key, size: gzipSize(built) });
     }
     if (built) {
       html = built;
@@ -598,9 +594,10 @@ async function generate() {
     manifest.push(`${route.key.replace(/\//g, '__')}\t${route.key}`);
   }
 
-  if (overCap.length) console.warn(`  ! not prerendered, over ${PRERENDER_MAX_GZIP / 1024} KB compressed: ${overCap.join(', ')}`);
+  // A page over the size limit fails the build; it was written without its body until 2026-12-03 (plan row G3).
+  assertPrerenderSizes(builtSizes);
   // An allowlisted key that is not a route file would be built nowhere, silently.
-  const unknown = [...allow].filter((k) => k !== '' && !rendered.includes(k) && !overCap.some((o) => o.startsWith(`${k} `)));
+  const unknown = [...allow].filter((k) => k !== '' && !rendered.includes(k));
   if (unknown.length) throw new Error(`prerender: allowlisted but not a route file: ${unknown.join(', ')}`);
 
   fs.writeFileSync(path.join(ROUTES_DIR, 'manifest.tsv'), manifest.join('\n') + '\n', 'utf-8');
@@ -692,13 +689,8 @@ async function generate() {
       // No first paint before the stage has arrived (HomeStage.tsx's marker): its photo is sized from the whole section.
       // Only here: in the shared shell the marker never comes, and every page would wait for its whole document.
       homePage = homePage.replace('</head>', `    <link rel="expect" href="#home-stage-end" blocking="render">\n  </head>`);
-      const size = require('zlib').gzipSync(homePage).length;
-      if (size > PRERENDER_MAX_GZIP) {
-        console.warn(`  ! not prerendered, over ${PRERENDER_MAX_GZIP / 1024} KB compressed: the homepage (${(size / 1024).toFixed(1)} KB)`);
-        homePage = null;
-      } else {
-        rendered.push('');
-      }
+      assertPrerenderSizes([{ key: '', size: gzipSize(homePage) }]);
+      rendered.push('');
     }
     if (!homePage) homePage = injectNoscript(home, `<h1>${text(homeMeta.heading)}</h1><p>${text(homeMeta.body)}</p>`);
     fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homePage, 'utf-8');
