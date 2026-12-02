@@ -478,5 +478,33 @@
   800,
   1200,
   1400
+ ],
+ "/assets/news/wch-2026-game-7/card-portrait.webp": [
+  480,
+  600
+ ],
+ "/assets/news/wch-2026-game-7/commentary-hall.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-7/gukesh-at-the-board.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-7/gukesh-smiles.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-7/sindarov-head-in-hands.webp": [
+  480,
+  800,
+  1200,
+  1400
  ]
 }
