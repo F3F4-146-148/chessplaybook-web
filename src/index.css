@@ -2431,6 +2431,9 @@ html[data-theme="light"] { --home-bg: var(--background); }
 .home-board-box > * { width: 100%; height: 100%; }
 .home-board-placeholder {
   width: 100%; height: 100%; border-radius: 6px; background: var(--board-pattern) center / 100% 100% no-repeat;
+  /* The pattern leaves the light squares out, as the real board's does (ChessBoard.tsx): without the light colour under
+     it the page's navy showed through, in stripes (owner, 2026-12-03, on production). */
+  background-color: var(--board-light-square);
   display: grid; place-items: center;
 }
 .home-board-msg { background: hsl(var(--home-bg) / 0.9); padding: 10px 14px; border-radius: 10px; font-size: 14px; text-align: center; }

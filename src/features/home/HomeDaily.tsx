@@ -23,6 +23,8 @@ interface Daily { id: string; fen: string; moves: string[]; themes: string[]; go
 type Phase = 'loading' | 'failed' | 'playing' | 'solved';
 
 const API = env.apiBaseUrl;
+/* Behind the hero photo (`priority` is Fetch Priority; ignored where unsupported). */
+const LOW = { priority: 'low' } as RequestInit;
 const THEME_WORDS: Record<string, string> = {
   fork: 'a fork', pin: 'a pin', skewer: 'a skewer', discoveredAttack: 'a discovered attack', mateIn1: 'mate in one',
   mateIn2: 'mate in two', mateIn3: 'mate in three', sacrifice: 'a sacrifice', deflection: 'a deflection',
@@ -79,15 +81,20 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     let cancelled = false;
-    // After the page has loaded: the hero photo is the page's LCP, and the board's requests (the puzzle, its hints,
-    // chessground) competing with it made it 0.4 s later on staging's slow-phone measure.
-    const start = () => { if (!cancelled) load(); };
-    if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start, { once: true });
-    return () => { cancelled = true; window.removeEventListener('load', start); };
+    /*
+      AT ONCE, AT LOW PRIORITY (owner, 2026-12-03: about 2 s from the page to the pieces on a phone). Waiting for the
+      page's load event kept the board's requests off the hero photo (the LCP), but on a slow phone the load came at
+      3.1 s and the pieces at 4.2 s, 1.9 s after the photo. Now the puzzle is asked at low priority (index.html also
+      preloads it for "/", low), so the browser fetches it beside the photo without delaying it.
+    */
+    load();
+    return () => { cancelled = true; };
 
     function load() {
-    fetch(`${API}/api/puzzles/daily`) // no identity on purpose: free and not counted
+    // The board's code at the same time as the puzzle, not after it: one waited for the other, about 0.4 s more
+    // before the pieces showed (owner, 2026-12-03, on production). Same module as the lazy() above, so it is reused.
+    import('@/components/chess/ChessBoard').catch(() => {});
+    fetch(`${API}/api/puzzles/daily`, LOW) // no identity on purpose: free and not counted
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         if (cancelled) return;
@@ -115,7 +122,7 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
         // tip (owner, 2026-12-02).
         setSay('Look at every check, capture and threat before you move.');
         setPhase('playing');
-        fetch(`${API}/api/puzzles/${encodeURIComponent(d.id)}/hint`)
+        fetch(`${API}/api/puzzles/${encodeURIComponent(d.id)}/hint`, LOW)
           .then((r) => (r.ok ? r.json() : null))
           .then((h) => {
             if (cancelled || h?.data?.status !== 'ready') return;
