@@ -17,6 +17,9 @@ import { ChessClock } from '@/features/online/components/ChessClock';
 import { parseGame, viewerClocks } from '@/lib/game/gameModel';
 import type { ChessGame } from '@/types/chess';
 import { GameReviewActions } from './GameReviewActions';
+import { GamePicker, type GamePickerConfig } from './GamePicker';
+import { GamePgnActions } from '@/features/games/GamePgnActions';
+import type { PgnExportMode, PgnExportSurface } from '@/services/analytics';
 
 /**
  * A game on the Workspace, for every viewer (layout redesign E4b, E5; 2026-10-10).
@@ -84,7 +87,7 @@ export function droppedNote(dropped: { variations: boolean; comments: boolean; n
 export interface GameViewerWorkspaceProps {
   pgn: string;
   /** The game card: a headline, then up to two lines, then the status. */
-  info: { headline: string; lines: string[]; status: string; live?: boolean };
+  info: { headline: string; lines: string[]; status: string; live?: boolean; picker?: GamePickerConfig };
   players: { white: ViewerPlayer; black: ViewerPlayer };
   goTo: ViewerGoTo[];
   /** Live: the side to move's clock runs, and new moves are followed (D31). */
@@ -104,10 +107,16 @@ export interface GameViewerWorkspaceProps {
   movesMedia?: { content: ReactNode; half: boolean };
   /** A finished game's result, printed under the last move, centred under the moves, as on /play (2026-11-26). */
   result?: '1-0' | '0-1' | '1/2-1/2';
+  /**
+   * Copy PGN and Download PGN (#416's buttons) in a row at the top of the Moves card (owner, 2026-12-02: every
+   * board, live and champion games and /analysis too). The PGN is the one this page shows, read at the press.
+   * `shareId`: a stored game's public link (/game/<id>), for games played here.
+   */
+  pgnExport?: { fileName: string; mode: PgnExportMode; surface: PgnExportSurface; shareId?: string | null };
 }
 
 export function GameViewerWorkspace({
-  pgn, info, players, goTo, live = false, initialPly, review, analyticsSurface, boardLabel, onPositionChange, movesMedia, result,
+  pgn, info, players, goTo, live = false, initialPly, review, analyticsSurface, boardLabel, onPositionChange, movesMedia, result, pgnExport,
 }: GameViewerWorkspaceProps) {
   const parsed = useMemo(() => parseGame(pgn), [pgn]);
   const model = parsed.ok ? parsed.game : null;
@@ -242,6 +251,12 @@ export function GameViewerWorkspace({
                   Moves
                 </span>
                 <div className="card-body">
+                  {/* The export row: the card's title row holds only its title (owner rule), so the buttons sit in the body. */}
+                  {pgnExport && (
+                    <span className="card-row justify-end" data-viewer-pgn-export>
+                      <GamePgnActions pgn={() => pgn} fileName={pgnExport.fileName} mode={pgnExport.mode} surface={pgnExport.surface} shareId={pgnExport.shareId} />
+                    </span>
+                  )}
                   {movesMedia && (movesMedia.half
                     ? <div className="flex min-h-0 flex-1 flex-col">{movesMedia.content}</div>
                     : movesMedia.content)}
@@ -273,7 +288,9 @@ export function GameViewerWorkspace({
                   Game
                 </span>
                 <div className="card-body">
-                  <span className="card-row"><span className="truncate font-semibold text-foreground">{info.headline}</span></span>
+                  {info.picker
+                    ? <GamePicker headline={info.headline} picker={info.picker} />
+                    : <span className="card-row"><span className="truncate font-semibold text-foreground">{info.headline}</span></span>}
                   {infoLines.map(line => (
                     <span key={line} className="card-row text-[length:max(10px,0.86em)]"><span className="truncate">{line}</span></span>
                   ))}

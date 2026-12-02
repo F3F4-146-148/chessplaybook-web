@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, Share2 } from 'lucide-react';
 import { logGA4Event } from '@/services/analytics';
-import type { GameMode } from './gamePgn';
+import type { PgnExportMode, PgnExportSurface } from '@/services/analytics';
 
 /**
  * Copy PGN, Download PGN and Share for one game (#416), icon buttons sized to the row they sit in (the Moves
@@ -16,8 +16,8 @@ import type { GameMode } from './gamePgn';
 export interface GamePgnActionsProps {
   pgn: () => Promise<string> | string;
   fileName: string;
-  mode: GameMode;
-  surface: 'play_computer' | 'play_online' | 'game_history' | 'shared_game';
+  mode: PgnExportMode;
+  surface: PgnExportSurface;
   /** The stored game's id: Share appears with it. */
   shareId?: string | null;
   className?: string;

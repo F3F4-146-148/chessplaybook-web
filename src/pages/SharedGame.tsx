@@ -12,7 +12,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { GameViewerWorkspace, sideResult } from '@/components/game-viewer/GameViewerWorkspace';
-import { GamePgnActions } from '@/features/games/GamePgnActions';
 import { gamePgnFileName, type GameMode } from '@/features/games/gamePgn';
 
 interface StoredGame {
@@ -134,19 +133,11 @@ export default function SharedGame() {
         initialPly="start"
         analyticsSurface="shared_game"
         boardLabel={`Chess board, ${game.white.username} against ${game.black.username}, finished`}
-        movesMedia={{
-          half: false,
-          content: (
-            <span className="card-row justify-end">
-              <GamePgnActions
-                pgn={() => game.pgn}
-                fileName={gamePgnFileName(game.white.username, game.black.username, playedAt!)}
-                mode={mode}
-                surface="shared_game"
-                shareId={game.id}
-              />
-            </span>
-          ),
+        pgnExport={{
+          fileName: gamePgnFileName(game.white.username, game.black.username, playedAt!),
+          mode,
+          surface: 'shared_game',
+          shareId: game.id,
         }}
       />
     </>

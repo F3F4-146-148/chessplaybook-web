@@ -23,7 +23,8 @@ import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { MatchVideo } from '@/features/world-championship/MatchVideo';
 import { RecapShort } from '@/features/world-championship/RecapShort';
 import { MATCH_PATH, gamePath } from '@/features/world-championship/match';
-import { recapBySlug, recapPath } from '@/features/world-championship/recaps/recaps';
+import { recapBySlug, recapOfGame, recapPath } from '@/features/world-championship/recaps/recaps';
+import { ChevronLeft, ChevronRight, LayoutList } from 'lucide-react';
 import type { BakedMoment, GameRecap, RecapDiagram, RecapMoment, RecapPhoto } from '@/features/world-championship/recaps/types';
 import { GIFT_BADGE_SVG, GIFT_SVG_INNER } from '@/features/world-championship/recaps/giftIcon';
 import { DRAGON_SVG_INNER, DRAGON_VIEWBOX } from '@/features/world-championship/recaps/dragonIcon';
@@ -105,6 +106,42 @@ function badgeSvg(text: string): string {
     + `<text class="recap-badge-text" x="76" y="35" text-anchor="middle" font-size="32" font-weight="800">${safe}</text>`;
 }
 
+/* The way to the other games, at the top and the foot (owner, 2026-12-02: readers did not see that the other games
+   and recaps exist; the one link was a quiet box at the very end). Buttons, outlined in the primary colour so they read
+   as buttons without competing with the page's gold actions. The neighbours appear only when their recap is out. */
+const NAV_BUTTON =
+  'inline-flex items-center gap-1.5 rounded-md border border-primary/60 bg-primary/10 px-4 py-2 text-sm font-semibold text-foreground hover:bg-primary/20 transition-colors';
+
+function RecapNav({ recap, className = '', liveBoard = false }: { recap: GameRecap; className?: string; liveBoard?: boolean }) {
+  const prev = recap.game ? recapOfGame(recap.game - 1) : undefined;
+  const next = recap.game ? recapOfGame(recap.game + 1) : undefined;
+  return (
+    <nav aria-label="More from the match" className={`flex flex-wrap gap-3 ${className}`}>
+      {prev && (
+        <Link to={recapPath(prev)} className={NAV_BUTTON}>
+          <ChevronLeft className="h-4 w-4" aria-hidden />
+          Game {prev.game} recap
+        </Link>
+      )}
+      <Link to={`${MATCH_PATH}#games`} className={NAV_BUTTON}>
+        <LayoutList className="h-4 w-4" aria-hidden />
+        All games and recaps
+      </Link>
+      {next && (
+        <Link to={recapPath(next)} className={NAV_BUTTON}>
+          Game {next.game} recap
+          <ChevronRight className="h-4 w-4" aria-hidden />
+        </Link>
+      )}
+      {liveBoard && recap.game && (
+        <Link to={gamePath(recap.game)} className={NAV_BUTTON}>
+          Game {recap.game} on the live board
+        </Link>
+      )}
+    </nav>
+  );
+}
+
 /* A board in the story: in the section's corner with the text wrapping around it in an L (owner, 2026-11-28). On a
    phone a floated board would leave a column of two or three words, so it stands alone between the paragraphs. */
 function Diagram({ diagram }: { diagram: RecapDiagram }) {
@@ -135,7 +172,13 @@ function MarkedBoard({ fen, lastMove, arrows, badge }: Pick<RecapDiagram, 'fen' 
     }
     return m;
   }, [lastMove, moved]);
-  return <ChessBoard fen={fen} squareClasses={squareClasses} shapes={shapes} brushes={brushes} viewOnly coordinates={false} className="w-full aspect-square" />;
+  /* Coordinates on (a reader could not tell the squares apart, 2026-12-02): `.recap-diagram` places them in the
+     squares' corners at any board size (chessboard.css). */
+  return (
+    <div className="recap-diagram">
+      <ChessBoard fen={fen} squareClasses={squareClasses} shapes={shapes} brushes={brushes} viewOnly coordinates className="w-full aspect-square" />
+    </div>
+  );
 }
 
 /* A key moment is the board and the recap's own words (owner, 2026-11-24: "people don't really care about the
@@ -189,6 +232,7 @@ function RecapBody({ recap }: { recap: GameRecap }) {
             <span>{recap.dateLabel}</span>
           </div>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{recap.lead}</p>
+          <RecapNav recap={recap} className="mt-8 justify-center" />
         </div>
       </div>
 
@@ -241,16 +285,7 @@ function RecapBody({ recap }: { recap: GameRecap }) {
           )}
 
           {/* Where next */}
-          <nav aria-label="More from the match" className="mb-10 flex flex-wrap gap-3">
-            {recap.game && (
-              <Link to={gamePath(recap.game)} className="rounded-md border border-border px-4 py-2 text-sm text-foreground hover:bg-muted">
-                Game {recap.game} on the live board
-              </Link>
-            )}
-            <Link to={MATCH_PATH} className="rounded-md border border-border px-4 py-2 text-sm text-foreground hover:bg-muted">
-              The match: score and every game
-            </Link>
-          </nav>
+          <RecapNav recap={recap} className="mb-10" liveBoard />
 
           {/* Sources: one short line (owner, 2026-11-24); the photo credit is under each photo */}
           {recap.sources.length > 0 && (

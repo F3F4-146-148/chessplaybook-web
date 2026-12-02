@@ -165,6 +165,8 @@ export class LichessBroadcastService {
         isOngoing,
         updatedAt: new Date(),
         leg, // Add leg information
+        /* BroadcastURL ends in the round id; GameURL adds the game's after it. */
+        roundId: broadcastUrl.split('/').filter(Boolean).pop() || (tags.GameURL || '').split('/').filter(Boolean).slice(-2, -1)[0] || undefined,
       };
 
       return game;
@@ -263,28 +265,20 @@ export class LichessBroadcastService {
   }
 
   /**
-   * Fetch broadcast round metadata to get round name (Game 1, Game 2, Tiebreaks, etc.)
-   * @param roundId - The Lichess round ID
-   * @returns Round metadata including name
+   * The tournament a round belongs to, with its rounds in order (2026-12-02, the live game page's list of the
+   * event's games). Lichess's round endpoint is `/api/broadcast/{tourSlug}/{roundSlug}/{roundId}`, and the slugs
+   * may be anything (`-`); the tournament's own endpoint lists its rounds. Replaces `fetchRoundMetadata`, which
+   * asked `/round/{id}` (a 404 page, not JSON) and had no callers.
    */
-  async fetchRoundMetadata(roundId: string): Promise<{ name: string; slug: string } | null> {
-    try {
-      const response = await fetch(`${this.API_BASE}/round/${roundId}`);
-
-      if (!response.ok) {
-        console.warn(`Failed to fetch round metadata: ${response.status}`);
-        return null;
-      }
-
-      const data = await response.json();
-      return {
-        name: data.round?.name || data.name || 'Unknown',
-        slug: data.round?.slug || data.slug || '',
-      };
-    } catch (error) {
-      console.error('Error fetching round metadata:', error);
-      return null;
-    }
+  async fetchRoundTour(roundId: string): Promise<{ tourId: string; rounds: { id: string; name: string }[] }> {
+    const round = await fetch(`${this.API_BASE}/-/-/${encodeURIComponent(roundId)}`);
+    if (!round.ok) throw new Error(`Failed to fetch round: ${round.status}`);
+    const tourId: string | undefined = (await round.json())?.tour?.id;
+    if (!tourId) throw new Error('Round has no tournament');
+    const tour = await fetch(`${this.API_BASE}/${encodeURIComponent(tourId)}`);
+    if (!tour.ok) throw new Error(`Failed to fetch tournament: ${tour.status}`);
+    const rounds = ((await tour.json())?.rounds ?? []) as { id: string; name: string }[];
+    return { tourId, rounds: rounds.map(r => ({ id: r.id, name: r.name })) };
   }
 
   /**

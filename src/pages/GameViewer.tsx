@@ -15,6 +15,7 @@ import type { PgnGame } from '@/types/chess';
 import { Button } from '@/components/ui/button';
 import { GameViewerWorkspace, sideResult } from '@/components/game-viewer/GameViewerWorkspace';
 import { logGA4Event } from '@/services/analytics';
+import { gamePgnFileName, pgnTagDate } from '@/features/games/gamePgn';
 
 /** "1954.11.23" stays; "1954.??.??" reads "1954". */
 function readableDate(date: string | undefined): string | undefined {
@@ -326,6 +327,8 @@ const GameViewer = () => {
         analyticsSurface="champion_game"
         boardLabel={`Chess board, ${meta.white} against ${meta.black}`}
         onPositionChange={handlePositionChange}
+        /* One game at a time (owner, 2026-12-02); never the collection in bulk (#335). */
+        pgnExport={{ fileName: gamePgnFileName(meta.white || 'white', meta.black || 'black', pgnTagDate(game.pgn)), mode: 'champion', surface: 'champion_game' }}
       />
     </>
   );

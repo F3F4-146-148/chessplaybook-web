@@ -84,6 +84,13 @@ export const logEvent = (
 // params) — flat params, GA4-idiomatic. Restricted to GA4 only via send_to so
 // they don't double-fire to Google Ads (AW-) like page_view used to.
 
+/** What a PGN was exported from (#416, then the viewers 2026-12-02): a game played here, a broadcast, a champion's,
+ * an imported one, or the free analysis board. */
+export type PgnExportMode = 'online' | 'master' | 'stockfish' | 'broadcast' | 'champion' | 'imported' | 'analysis_board';
+export type PgnExportSurface =
+  | 'play_computer' | 'play_online' | 'game_history' | 'shared_game'
+  | 'live_game' | 'champion_game' | 'analysis';
+
 type GA4Event =
   // ── /explain: click-time events (D3 legacy — DO NOT REMOVE YET) ─────────
   // These fire when the user *asks* for an explanation, before the network
@@ -354,9 +361,11 @@ type GA4Event =
   | { name: 'computer_game_started'; params: { opponent: 'stockfish' | 'master'; level: number; color: 'white' | 'black'; from_position: boolean } }
   | { name: 'computer_game_finished'; params: { opponent: 'stockfish' | 'master'; level: number; result: 'win' | 'loss' | 'draw'; moves: number; master_fell_back: boolean } }
   // #416: a game's PGN copied or downloaded, by who it was against and where (register both parameters in GA4).
-  | { name: 'game_pgn_copied'; params: { mode: 'online' | 'master' | 'stockfish'; surface: 'play_computer' | 'play_online' | 'game_history' | 'shared_game' } }
-  | { name: 'game_pgn_downloaded'; params: { mode: 'online' | 'master' | 'stockfish'; surface: 'play_computer' | 'play_online' | 'game_history' | 'shared_game' } }
-  | { name: 'game_shared'; params: { mode: 'online' | 'master' | 'stockfish'; surface: 'play_computer' | 'play_online' | 'game_history' | 'shared_game'; method: 'share_sheet' | 'link_copied' } }
+  | { name: 'game_pgn_copied'; params: { mode: PgnExportMode; surface: PgnExportSurface } }
+  | { name: 'game_pgn_downloaded'; params: { mode: PgnExportMode; surface: PgnExportSurface } }
+  /* A game picked from the Game card's list of the event's games (2026-12-02). */
+  | { name: 'viewer_game_picked'; params: { surface: 'live_game' | 'match_game' } }
+  | { name: 'game_shared'; params: { mode: PgnExportMode; surface: PgnExportSurface; method: 'share_sheet' | 'link_copied' } }
   // The theme picker moved onto /puzzles on 2026-08-10 and has never reported
   // anything either. Worth knowing which themes are actually chosen before any
   // more are drawn, and whether the default is ever changed at all.

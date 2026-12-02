@@ -15,6 +15,7 @@ export interface LiveGame {
   isOngoing: boolean;            // result === "*"
   updatedAt: Date;
   leg?: string;                  // "1", "2", or "TB" (extracted from broadcast URL)
+  roundId?: string;              // The broadcast round's id, the BroadcastURL's last part (a tournament PGN mixes rounds)
 }
 
 export interface PlayerInfo {

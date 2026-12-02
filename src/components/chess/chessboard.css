@@ -105,6 +105,77 @@
 }
 
 /*
+  COORDINATES THAT HOLD AT ANY SIZE, on a Document page's boards (the replay viewer, `.document-board`) and the
+  recap's story boards (`.recap-diagram`). A reader complained they could not read them (owner, 2026-12-02): the
+  story boards had none, and the viewer hid them under 480px, i.e. on every phone. Chessground places them with
+  fixed pixel offsets (files `left: 24px`, ranks `top: -20px`), which is why a small board once printed the H off
+  its edge. Here each label is placed in its own square's corner, in percentages, the rank at the top left of the
+  a-file square and the file at the bottom right of the rank-1 square, as Lichess draws them, and the type grows
+  with the board (`cqi` of the board's inline-size container) from a 10px floor.
+*/
+.document-board,
+.recap-diagram {
+  container-type: inline-size;
+}
+.document-board .chess-board-wrapper .cg-wrap coords,
+.recap-diagram .chess-board-wrapper .cg-wrap coords {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: clamp(11px, 3.4cqi, 15px);
+  font-weight: 700;
+  line-height: 1;
+  /* Above the pieces (chessground's `piece` is z-index 2 in the same stacking context): otherwise the piece on the
+     square draws over its label, and the halo below cannot help. */
+  z-index: 3;
+}
+/* A halo in the label's own square colour: a label in the corner runs over the piece on that square (the files on
+   rank 1, measured on the recap), and the halo hides the piece's outline under the letter. Same parity as the ink
+   rules above: White at the bottom, the odd labels sit on dark squares. */
+.document-board .chess-board-wrapper .cg-wrap coords:not(.black) coord:nth-child(odd),
+.document-board .chess-board-wrapper .cg-wrap coords.black coord:nth-child(even),
+.recap-diagram .chess-board-wrapper .cg-wrap coords:not(.black) coord:nth-child(odd),
+.recap-diagram .chess-board-wrapper .cg-wrap coords.black coord:nth-child(even) {
+  text-shadow: 0 0 2px var(--cg-dark), 0 0 2px var(--cg-dark), 0 0 3px var(--cg-dark);
+}
+.document-board .chess-board-wrapper .cg-wrap coords:not(.black) coord:nth-child(even),
+.document-board .chess-board-wrapper .cg-wrap coords.black coord:nth-child(odd),
+.recap-diagram .chess-board-wrapper .cg-wrap coords:not(.black) coord:nth-child(even),
+.recap-diagram .chess-board-wrapper .cg-wrap coords.black coord:nth-child(odd) {
+  text-shadow: 0 0 2px var(--cg-light), 0 0 2px var(--cg-light), 0 0 3px var(--cg-light);
+}
+.document-board .chess-board-wrapper .cg-wrap coords.ranks,
+.recap-diagram .chess-board-wrapper .cg-wrap coords.ranks {
+  left: 0;
+  top: 0;
+  width: 12.5%;
+  height: 100%;
+}
+.document-board .chess-board-wrapper .cg-wrap coords.files,
+.recap-diagram .chess-board-wrapper .cg-wrap coords.files {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 12.5%;
+}
+.document-board .chess-board-wrapper .cg-wrap coords coord,
+.recap-diagram .chess-board-wrapper .cg-wrap coords coord {
+  flex: 1 1 0;
+  display: flex;
+  transform: none;
+}
+.document-board .chess-board-wrapper .cg-wrap coords.ranks coord,
+.recap-diagram .chess-board-wrapper .cg-wrap coords.ranks coord {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0.2em 0 0 0.25em;
+}
+.document-board .chess-board-wrapper .cg-wrap coords.files coord,
+.recap-diagram .chess-board-wrapper .cg-wrap coords.files coord {
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 0.25em 0.15em 0;
+}
+
+/*
  * Cursor management.
  * Chessground sets pointer-events:none on pieces, so every mouse event lands
  * on cg-board. JS (ChessBoard.tsx) calculates the square from mouse coords and

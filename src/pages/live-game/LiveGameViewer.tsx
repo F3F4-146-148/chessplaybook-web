@@ -20,6 +20,8 @@ import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import type { LiveGame } from '@/types/LiveBroadcast';
 import { LiveRoundGame } from '@/components/live-broadcast/LiveRoundGame';
+import { useEventGames } from '@/components/live-broadcast/useEventGames';
+import { logGA4Event } from '@/services/analytics';
 
 export default function LiveGameViewer() {
   const { roundId, gameId } = useParams<{ roundId: string; gameId: string }>();
@@ -29,6 +31,8 @@ export default function LiveGameViewer() {
   /* Where "Back to the round" goes: the round page that opened this one, else the hub. */
   const from = (location.state as { from?: string } | null)?.from;
   const back = from && from.startsWith('/') ? from : '/live-events';
+  /* Every game of the event on the Game card (2026-12-02); "Back to the round" keeps its target across picks. */
+  const eventGames = useEventGames(roundId, { from: back });
 
   if (!roundId || !gameId) {
     return (
@@ -62,6 +66,11 @@ export default function LiveGameViewer() {
         }
         back={{ label: 'Back to the round', to: back }}
         onGame={setGame}
+        picker={() => eventGames ? {
+          options: eventGames,
+          current: `${roundId}/${gameId}`,
+          onPick: () => logGA4Event({ name: 'viewer_game_picked', params: { surface: 'live_game' } }),
+        } : undefined}
       />
     </>
   );

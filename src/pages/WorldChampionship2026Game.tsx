@@ -41,6 +41,7 @@ import { googleCalendarUrl, matchCalendarEvents } from '@/features/world-champio
 import { logGA4Event } from '@/services/analytics';
 import { MatchVideoInCard, ShowMatchVideo, TRAILER, gameVideo } from '@/features/world-championship/MatchVideo';
 import type { LiveGame } from '@/types/LiveBroadcast';
+import type { GamePickerConfig } from '@/components/game-viewer/GamePicker';
 
 function isMatchGame(g: LiveGame): boolean {
   const names = `${g.white.name} ${g.black.name}`.toLowerCase();
@@ -112,6 +113,21 @@ export default function WorldChampionship2026Game() {
   const score = broadcast.score;
   const scoreLine = `Gukesh ${formatPoints(score?.points.gukesh ?? 0)} - ${formatPoints(score?.points.sindarov ?? 0)} Sindarov`;
 
+  /* Every game of the match on the Game card's headline (owner, 2026-12-02): its result, "Live", or its day. */
+  const picker: GamePickerConfig = {
+    current: String(n),
+    options: SCHEDULED_GAMES.map(({ game: g, label }) => {
+      const scored = score?.games.get(g);
+      const detail = winner && g > winner.afterGame ? 'Not needed'
+        : scored?.result === 'draw' ? 'Draw'
+        : scored?.result === 'white' || scored?.result === 'black' ? `${PLAYERS[scored[scored.result]].shortName} won`
+        : scored?.result === 'playing' ? 'Live'
+        : label;
+      return { key: String(g), label: `Game ${g}`, detail, to: gamePath(g) };
+    }),
+    onPick: () => logGA4Event({ name: 'viewer_game_picked', params: { surface: 'match_game' } }),
+  };
+
   const goTo: ViewerGoTo[] = [
     ...(n > 1 ? [{ label: `Game ${n - 1}`, to: gamePath(n - 1), direction: 'back' as const }] : []),
     ...(n < CLASSICAL_GAMES ? [{ label: `Game ${n + 1}`, to: gamePath(n + 1), direction: 'forward' as const }] : []),
@@ -151,6 +167,7 @@ export default function WorldChampionship2026Game() {
             ? [`${PLAYERS[winner!.player].shortName} won after game ${winner!.afterGame}`]
             : [when, white ? scoreLine : 'Colours not drawn yet'],
           status: notNeeded ? 'Not needed' : 'Not started',
+          picker,
         }}
         players={{
           white: cardPlayer(w, white ? undefined : 'Player'),
@@ -180,6 +197,7 @@ export default function WorldChampionship2026Game() {
         waiting={beforeGame}
         loadingView={beforeGame}
         movesMedia={movesMedia}
+        picker={() => picker}
         back={{ label: 'Back to the match', to: MATCH_PATH }}
         player={(name) => {
           const key = playerByPgnName(name);

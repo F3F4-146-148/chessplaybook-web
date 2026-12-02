@@ -19,6 +19,8 @@ import { Button } from '@/components/ui/button';
 import { lichessBroadcastService } from '@/services/LichessBroadcastService';
 import type { LiveGame } from '@/types/LiveBroadcast';
 import { GameViewerWorkspace, sideResult, type ViewerGoTo, type ViewerPlayer } from '@/components/game-viewer/GameViewerWorkspace';
+import type { GamePickerConfig } from '@/components/game-viewer/GamePicker';
+import { broadcastPgnFileName } from '@/features/games/gamePgn';
 
 export interface LiveRoundGameProps {
   roundId: string;
@@ -39,6 +41,8 @@ export interface LiveRoundGameProps {
   loadingView?: ReactNode;
   /** Above the moves in the Moves card (the match pages' trailer); see GameViewerWorkspace. */
   movesMedia?: { content: ReactNode; half: boolean };
+  /** Every game of the event, on the Game card's headline (2026-12-02); `current` is matched to the shown game. */
+  picker?: (game: LiveGame) => GamePickerConfig | undefined;
 }
 
 function defaultInfo(game: LiveGame) {
@@ -51,7 +55,7 @@ function defaultInfo(game: LiveGame) {
   };
 }
 
-export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defaultInfo, onGame, player, loadingView, movesMedia }: LiveRoundGameProps) {
+export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defaultInfo, onGame, player, loadingView, movesMedia, picker }: LiveRoundGameProps) {
   const [game, setGame] = useState<LiveGame | null>(null);
   const [missing, setMissing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -146,7 +150,7 @@ export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defau
       <GameViewerWorkspace
         key={`${roundId}/${game.id}`}
         pgn={game.pgn}
-        info={{ ...card, status: live ? 'Live' : game.result, live }}
+        info={{ ...card, status: live ? 'Live' : game.result, live, picker: picker?.(game) }}
         players={{
           white: { name: game.white.name, title: game.white.title, rating: game.white.rating || undefined, detail: live ? 'Playing' : sideResult('white', game.result), ...player?.(game.white.name) },
           black: { name: game.black.name, title: game.black.title, rating: game.black.rating || undefined, detail: live ? 'Playing' : sideResult('black', game.result), ...player?.(game.black.name) },
@@ -157,6 +161,8 @@ export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defau
         analyticsSurface="live_game"
         boardLabel={`Chess board, ${game.white.name} against ${game.black.name}, ${live ? 'live' : 'finished'}`}
         movesMedia={movesMedia}
+        /* Copy and Download the broadcast's PGN as it is now, clocks included (owner, 2026-12-02: a reader asked). */
+        pgnExport={{ fileName: broadcastPgnFileName(game.event, game.round, game.white.name, game.black.name), mode: 'broadcast', surface: 'live_game' }}
         /* the result under the last move once the game is over (owner, 2026-11-26: as on /play and /play-online) */
         result={!live && (game.result === '1-0' || game.result === '0-1' || game.result === '1/2-1/2') ? game.result : undefined}
       />

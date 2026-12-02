@@ -18,6 +18,7 @@
 import { useEffect, useState } from 'react';
 import { Cpu } from 'lucide-react';
 import { useEngineAnalysis } from './useEngineAnalysis';
+import { GamePgnActions } from '@/features/games/GamePgnActions';
 
 /* A line's slot, in the card's em: two rows of 0.92em text at 1.4 leading. */
 const SLOT_EM = 2 * 0.92 * 1.4;
@@ -42,7 +43,11 @@ function useSlotsThatFit(block: HTMLElement | null) {
   return fit;
 }
 
-export function EngineAnalysisCard({ fen, notice }: { fen: string; notice?: string | null }) {
+/**
+ * `exportPgn`: the board as a PGN, for Copy and Download at the foot (owner, 2026-12-02), in the depth row's empty
+ * right side, so the card gains no row and keeps its engine lines.
+ */
+export function EngineAnalysisCard({ fen, notice, exportPgn }: { fen: string; notice?: string | null; exportPgn?: () => string }) {
   const {
     result, isEnabled, isAnalyzing, isWaiting, pvCount,
     evaluation, isHeldElsewhere, isError, isPositive, isMate, isTerminal, gameResult, setPvCount,
@@ -134,8 +139,13 @@ export function EngineAnalysisCard({ fen, notice }: { fen: string; notice?: stri
       </div>
 
       <span className="card-row justify-between text-[0.8em]">
-        <span>Depth {isEnabled && !isTerminal ? (result?.depth ?? '-') : '-'}</span>
-        {isEnabled && result?.nodes ? <span>{(result.nodes / 1000000).toFixed(1)}M nodes</span> : null}
+        <span className="truncate">
+          Depth {isEnabled && !isTerminal ? (result?.depth ?? '-') : '-'}
+          {isEnabled && result?.nodes ? ` · ${(result.nodes / 1000000).toFixed(1)}M nodes` : ''}
+        </span>
+        {exportPgn && (
+          <GamePgnActions pgn={exportPgn} fileName={`chessplaybook-${new Date().toISOString().slice(0, 10)}-analysis-board.pgn`} mode="analysis_board" surface="analysis" className="shrink-0" />
+        )}
       </span>
     </div>
   );

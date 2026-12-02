@@ -32,7 +32,7 @@ export function useLiveAnalysisBoard({
   initialFen = START_FEN,
   initialOrientation = 'white',
   onPositionChange,
-}: LiveAnalysisBoardOptions): { board: ReactNode; toolbar: ReactNode } {
+}: LiveAnalysisBoardOptions): { board: ReactNode; toolbar: ReactNode; pgn: () => string } {
   const baseFenRef = useRef(initialFen);
   const chessRef = useRef(new Chess(initialFen));
   const [fen, setFen] = useState(initialFen);
@@ -200,5 +200,20 @@ export function useLiveAnalysisBoard({
     />
   );
 
-  return { board, toolbar };
+  /*
+    THE BOARD AS A PGN (owner, 2026-12-02: Copy and Download on /analysis too). Its starting position (SetUp and FEN
+    headers when it is not the initial one, which is how Full analysis opens a live game's position) and every move
+    played on it, the line as it stands, whichever move is on view.
+  */
+  const pgn = useCallback(() => {
+    const game = new Chess(baseFenRef.current);
+    for (const san of moveHistory) game.move(san);
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+    game.setHeader('Event', 'Chess Playbook analysis board');
+    game.setHeader('Site', 'https://www.chessplaybook.com/analysis');
+    game.setHeader('Date', today);
+    return game.pgn();
+  }, [moveHistory]);
+
+  return { board, toolbar, pgn };
 }

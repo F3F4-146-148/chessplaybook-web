@@ -11,7 +11,7 @@
  * championship 2026 score"). The game pages are not: they are a board with no text.
  */
 
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { CalendarPlus, Newspaper, ChevronRight, Radio } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
@@ -98,7 +98,19 @@ function colours(g: ScoredGame | undefined, n: number, known: ScoredGame[]): str
   return `${PLAYERS[white].shortName} - ${PLAYERS[black].shortName}`;
 }
 
+/* The games list's last column: a recap button, a calendar button or nothing, one width for all, so every row's
+   result sits in the same column. Wide enough for "Recap Game 14". On a phone it takes only what it holds: a fixed
+   width there pushed the dates of the games to come onto two lines (measured at 360 and 390). */
+const RECAP_SLOT = 'ml-3 flex shrink-0 justify-end sm:w-[8.75rem]';
+
 export default function WorldChampionship2026Hub() {
+  /* A link with `#games` (a recap's "All games and recaps", owner 2026-12-02) opens the page at the games list. The
+     shell's scroll reset leaves a hash alone (SiteShell), but a client-side navigation does not scroll to it by
+     itself, so the page does. The rows are always rendered, so nothing above moves after this. */
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#games') document.getElementById('games')?.scrollIntoView({ block: 'start' });
+  }, [hash]);
   const now = useNow();
   const broadcast = useMatchBroadcast();
   const score = broadcast.score;
@@ -219,7 +231,8 @@ export default function WorldChampionship2026Hub() {
           </section>
 
           {/* -- The games ---------------------------------------------------- */}
-          <section className="surface-card rounded-lg p-5 sm:p-7 mb-8">
+          {/* `#games`: a recap's "All games and recaps" lands here, below the sticky nav. */}
+          <section id="games" className="surface-card rounded-lg p-5 sm:p-7 mb-8 scroll-mt-[calc(var(--nav-block,64px)+16px)]">
             <h2 className="text-sm font-semibold text-muted-foreground mb-2 uppercase tracking-wider">The games</h2>
             <ol>
               {MATCH_DAYS.filter((d) => d.kind === 'game' || d.kind === 'tiebreak').map((d) => {
@@ -231,7 +244,7 @@ export default function WorldChampionship2026Hub() {
                       <span className="flex items-baseline text-sm text-muted-foreground whitespace-nowrap">
                         {d.label}
                         <span className="ml-1 w-4" aria-hidden />
-                        <span className="ml-2 w-9" aria-hidden />
+                        <span className={RECAP_SLOT} aria-hidden />
                       </span>
                     </li>
                   );
@@ -260,15 +273,17 @@ export default function WorldChampionship2026Hub() {
                         <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground" />
                       </span>
                     </Link>
-                    {/* A published recap takes the slot a game to come gives the calendar (fixed at build: no shift). */}
+                    {/* A published recap takes the slot a game to come gives the calendar (fixed at build: no shift).
+                        A labelled button, not an icon (owner, 2026-12-02: readers did not see that the recaps exist).
+                        Every row's slot is one width (`RECAP_SLOT`), so the results stay in one column. */}
+                    <span className={RECAP_SLOT}>
                     {recapOfGame(n) ? (
                       <Link
                         to={recapPath(recapOfGame(n)!)}
-                        aria-label={`Read the recap of game ${n}`}
-                        title="Read the recap"
-                        className="ml-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-primary/60 bg-primary/10 px-2.5 py-1.5 text-sm font-semibold text-foreground hover:bg-primary/20 transition-colors"
                       >
                         <Newspaper className="h-4 w-4" aria-hidden />
+                        Recap Game {n}
                       </Link>
                     ) : event ? (
                       <a
@@ -278,13 +293,14 @@ export default function WorldChampionship2026Hub() {
                         aria-label={`Add game ${n} to Google Calendar`}
                         title="Add to Google Calendar"
                         onClick={() => logGA4Event({ name: 'match_calendar_added', params: { method: 'google', game: n, surface: 'hub' } })}
-                        className="ml-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                       >
                         <CalendarPlus className="h-4 w-4" aria-hidden />
                       </a>
                     ) : (
-                      <span className="ml-2 h-9 w-9 shrink-0" aria-hidden />
+                      <span className="h-9 w-9" aria-hidden />
                     )}
+                    </span>
                   </li>
                 );
               })}

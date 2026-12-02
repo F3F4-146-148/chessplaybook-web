@@ -88,9 +88,32 @@ export function buildGamePgn(params: GamePgnParams): string {
   return `${headers}\n\n${tokens.join(' ')}`;
 }
 
+/**
+ * The day a PGN's game was played, from its Date tag ("2026.12.02"; "??" parts or no tag give `fallback`), for the
+ * file name of a game not played here (a broadcast, a champion's, an imported one).
+ */
+export function pgnTagDate(pgn: string, fallback: Date = new Date()): Date {
+  const m = /\[(?:UTC)?Date\s+"(\d{4})\.(\d{2})\.(\d{2})"\]/.exec(pgn);
+  if (!m) return fallback;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return Number.isNaN(d.getTime()) ? fallback : d;
+}
+
+const fileSlug = (s: string, max = 30) =>
+  s.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, max).replace(/^-+|-+$/g, '') || 'player';
+
 /** A file name for a downloaded game: `chessplaybook-2026-11-25-white-vs-black.pgn`, letters and digits only. */
 export function gamePgnFileName(white: string, black: string, playedAt: Date): string {
-  const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'player';
   const day = playedAt.toISOString().slice(0, 10);
-  return `chessplaybook-${day}-${slug(white)}-vs-${slug(black)}.pgn`;
+  return `chessplaybook-${day}-${fileSlug(white)}-vs-${fileSlug(black)}.pgn`;
+}
+
+/**
+ * A broadcast game's file name, by event and round, never by date: Lichess's Date tags can be the day the round
+ * was set up (the 2026 match's game 7, played 1 Dec, reads 2026.11.11).
+ * `chessplaybook-fide-world-chess-championship-match-round-7-sindarov-javokhir-vs-gukesh-d.pgn`.
+ */
+export function broadcastPgnFileName(event: string, round: string, white: string, black: string): string {
+  const r = round && round !== '?' ? `-round-${fileSlug(round.replace(/\.1$/, ''))}` : '';
+  return `chessplaybook-${fileSlug(event, 40)}${r}-${fileSlug(white)}-vs-${fileSlug(black)}.pgn`;
 }

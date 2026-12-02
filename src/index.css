@@ -1090,8 +1090,9 @@
   /* And on a Document page's board (E7 `ArticleGameViewer`, E8 `LiveGameCard`): the
      same reason, the same threshold. Measured at 390x844: a 327px board printed the H
      off its edge. */
-  .workspace-board,
-  .document-board {
+  /* A Document page's board shows them at every size since 2026-12-02 (a reader could not read them): its labels
+     are placed in percentages and scale with the board (`chessboard.css`), so the reason for hiding them is gone. */
+  .workspace-board {
     container: workspace-board / inline-size;
   }
   /* `!important` because chessground's `.cg-wrap coords { display: flex }` is
@@ -1099,8 +1100,7 @@
      one whatever the specificity, and only a layered `!important` beats it back.
      Measured: without it the coordinates showed on 309-340px boards. */
   @container workspace-board (max-width: 479.98px) {
-    .workspace-board coords,
-    .document-board coords {
+    .workspace-board coords {
       display: none !important;
     }
   }

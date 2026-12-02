@@ -31,6 +31,7 @@ import { Workspace, WorkspaceList, type WorkspaceMode } from '@/components/works
 import { slot, footSlot } from '@/components/workspace/slots';
 import { useChrome } from '@/app/SiteShell';
 import { PuzzleAppearanceCard } from '@/features/puzzles/components/PuzzleAppearanceCard';
+import { gamePgnFileName, pgnTagDate } from '@/features/games/gamePgn';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Types
@@ -582,6 +583,7 @@ const Analysis = () => {
           }}
           analyticsSurface="analysis"
           boardLabel={`Chess board, ${reviewMeta.white || 'White'} against ${reviewMeta.black || 'Black'}`}
+          pgnExport={{ fileName: gamePgnFileName(reviewMeta.white || 'white', reviewMeta.black || 'black', pgnTagDate(pgn)), mode: 'imported', surface: 'analysis' }}
         />
       ) : (
         <>
@@ -613,7 +615,7 @@ const Analysis = () => {
                 /* The engine card, kept in focus mode. A linked position that
                    could not be read is said here, beside what it affects. */
                 slot('analysis-engine', 'analysisEngine', (
-                  <EngineAnalysisCard fen={liveFen} notice={linkedPosition.error} />
+                  <EngineAnalysisCard fen={liveFen} notice={linkedPosition.error} exportPgn={liveBoard.pgn} />
                 ), 1, true),
               ],
             }}
