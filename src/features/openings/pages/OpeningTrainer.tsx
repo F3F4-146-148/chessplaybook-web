@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Key } from '@lichess-org/chessground/types';
-import { BookOpen, Check, ChevronRight, CornerUpLeft, Dumbbell, Eye, Flag, GraduationCap, Library, Lightbulb, ListTree, Minimize2, Pause, Play, RotateCcw, Route, Square } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, CornerUpLeft, Crown, Dumbbell, Eye, Flag, GraduationCap, Library, Lightbulb, ListTree, Minimize2, Pause, Play, RotateCcw, Route, Square } from 'lucide-react';
 import { Workspace, WorkspaceList, type WorkspaceMode } from '@/components/workspace/Workspace';
 import { slot, footSlot } from '@/components/workspace/slots';
 import { ChessBoard } from '@/components/chess/ChessBoard';
@@ -35,7 +35,10 @@ import { useWelcomeExample } from '../useWelcomeExample';
 /** What the Master says on the welcome (#337), one stable list. */
 const WELCOME_TEXTS = welcomeTexts();
 import { logGA4Event } from '@/services/analytics';
-import { backLabel, dailyLimitMessage, limitApplies } from '@/services/freePlanLimit';
+import { limitApplies } from '@/services/freePlanLimit';
+import { AskBuyer, type AskBuy } from '@/features/premium/AskBuyer';
+import { plansForCountry } from '@/features/premium/premiumPlans';
+import { useVisitorCountry } from '@/features/premium/useVisitorCountry';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
 
@@ -151,12 +154,28 @@ export default function OpeningTrainer() {
   /** #339: the positions due for review now. */
   const dueNow = sess.due;
   /*
-    #472: after the free plan refuses a new session, Start says when it is back ("Back tomorrow") and is disabled; with
-    a paused session, Start new leaves the row and Resume (free for today's session) takes it. The dialog has said it in
-    full: a line in the card cut its buttons off at most window sizes (measured, scripts/verify-session-card-limit.mjs).
+    #472: after the free plan refuses a new session, Start becomes the Buy button below (2026-12-03; it said "Back
+    tomorrow", disabled); with a paused session, Start new leaves the row and Resume (free for today's session) takes it.
+    No line in the card: one cut its buttons off at most window sizes (measured, scripts/verify-session-card-limit.mjs).
   */
   const refusedLimit = limitApplies(sess.refused?.limit ?? null) ? sess.refused!.limit : null;
   const refusedResume = !!refusedLimit && !!sess.refused?.resume;
+  /*
+    THE REFUSED BUTTON BUYS (owner, 2026-12-03): "Buy: £18.49 a year", the visitor's own price, as the puzzle ask; it
+    said "Back tomorrow" (disabled), and nothing at a limit says tomorrow (owner, 2026-11-28). Until buying here is
+    possible (AskBuyer), "See Premium" to /premium, never a dead button.
+  */
+  const navigate = useNavigate();
+  const limitCountry = useVisitorCountry(!!refusedLimit);
+  const limitPlan = refusedLimit && limitCountry !== undefined ? plansForCountry(limitCountry)[0] ?? null : null;
+  const [limitBuy, setLimitBuy] = useState<AskBuy | null>(null);
+  const toPremium = () => navigate(limitPlan ? `/premium?plan=${limitPlan.key}` : '/premium');
+  const refusedButton = (
+    <>
+      <Crown aria-hidden />
+      {limitBuy?.label ?? 'See Premium'}
+    </>
+  );
   const focusKeys = useMemo(
     () => (sess.focus === 'mistakes' ? mistakesHere.map((m) => m.key) : sess.focus === 'review' ? dueNow.map((d) => d.key) : null),
     [sess.focus, mistakesHere, dueNow],
@@ -1380,22 +1399,25 @@ export default function OpeningTrainer() {
                           </p>
                         )}
                         {sess.saveError && <p className="text-[0.86em] text-destructive">{sess.saveError}</p>}
+                        {refusedLimit && limitPlan && (
+                          <AskBuyer key={limitPlan.key} plan={limitPlan} country={limitCountry ?? null} place="opening_button"
+                            onChange={setLimitBuy} onFailed={toPremium} />
+                        )}
                         <div className="mt-auto flex flex-col gap-[0.4em]">
                           {sess.resumable && refusedLimit ? (
                             /*
                               #472 (owner, 2026-11-25): after a refusal the refused "Start new" leaves the row (a half-width
-                              "Back tomorrow" wrapped at most window sizes) and Resume, still free, takes it whole. A Resume
-                              refused too (a session paused on an earlier day) leaves one disabled "Back tomorrow".
+                              label wrapped at most window sizes) and Resume, still free, takes it whole. A Resume refused
+                              too (a session paused on an earlier day) becomes the Buy button (owner, 2026-12-03).
                             */
                             <button
                               type="button"
-                              onClick={sess.resume}
-                              disabled={sess.busy || refusedResume}
-                              aria-label={refusedResume ? dailyLimitMessage(refusedLimit) : undefined}
-                              title={refusedResume ? dailyLimitMessage(refusedLimit) : undefined}
+                              onClick={refusedResume ? (limitBuy?.onBuy ?? toPremium) : sess.resume}
+                              disabled={sess.busy}
+                              data-limit-buy={refusedResume ? '' : undefined}
                               className="card-btn card-btn-primary w-full disabled:opacity-50"
                             >
-                              {refusedResume ? backLabel(refusedLimit) : <><Play aria-hidden />Resume</>}
+                              {refusedResume ? refusedButton : <><Play aria-hidden />Resume</>}
                             </button>
                           ) : sess.resumable ? (
                             <div className="grid grid-cols-2 gap-[0.4em]">
@@ -1410,13 +1432,12 @@ export default function OpeningTrainer() {
                           ) : (
                             <button
                               type="button"
-                              onClick={sess.start}
-                              aria-label={refusedLimit ? dailyLimitMessage(refusedLimit) : undefined}
-                              title={refusedLimit ? dailyLimitMessage(refusedLimit) : undefined}
-                              disabled={sess.busy || !!refusedLimit || (sess.focus === 'mistakes' ? mistakesHere.length === 0 : sess.focus === 'review' ? dueNow.length === 0 : !!(fromLines ? fromLines[sess.scope] === 0 : scopeProgress && scopeProgress[sess.scope].total === 0))}
+                              onClick={refusedLimit ? (limitBuy?.onBuy ?? toPremium) : sess.start}
+                              data-limit-buy={refusedLimit ? '' : undefined}
+                              disabled={sess.busy || (!refusedLimit && (sess.focus === 'mistakes' ? mistakesHere.length === 0 : sess.focus === 'review' ? dueNow.length === 0 : !!(fromLines ? fromLines[sess.scope] === 0 : scopeProgress && scopeProgress[sess.scope].total === 0)))}
                               className="card-btn card-btn-primary w-full disabled:opacity-50"
                             >
-                              {refusedLimit ? backLabel(refusedLimit) : <><Play aria-hidden />Start</>}
+                              {refusedLimit ? refusedButton : <><Play aria-hidden />Start</>}
                             </button>
                           )}
                           {confirmReset ? (

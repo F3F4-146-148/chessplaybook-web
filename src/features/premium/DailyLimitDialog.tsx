@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { logGA4Event } from '@/services/analytics';
-import { DAILY_LIMIT_EVENT, dailyLimitBack, dailyLimitTitle, type DailyLimit } from '@/services/freePlanLimit';
+import { DAILY_LIMIT_EVENT, dailyLimitTitle, type DailyLimit } from '@/services/freePlanLimit';
 import { AskBuyer, type AskBuy } from './AskBuyer';
 import { plansForCountry } from './premiumPlans';
 import { useVisitorCountry } from './useVisitorCountry';
@@ -61,9 +61,10 @@ export function DailyLimitDialog() {
         >
           <DialogHeader>
             <DialogTitle>{dailyLimitTitle(limit)}</DialogTitle>
-            <DialogDescription>{dailyLimitBack(limit)}</DialogDescription>
+            {/* Never when it is back (owner, 2026-12-03, as on the puzzle ask since 2026-11-28): nothing at a limit
+                says tomorrow. */}
+            <DialogDescription>Premium has no daily limits.</DialogDescription>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">Premium has no daily limits.</p>
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setLimit(null)}>Not now</Button>
             {buy ? (

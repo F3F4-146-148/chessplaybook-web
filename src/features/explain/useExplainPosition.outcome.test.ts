@@ -139,7 +139,7 @@ describe('useExplainPosition outcome', () => {
     expect(outcome).toEqual({ ok: false, reason: 'request_failed' });
   });
 
-  it('a daily limit at the cache check stops before the search and the post, and says when', async () => {
+  it('a daily limit at the cache check stops before the search and the post, and offers Premium', async () => {
     get.mockRejectedValue(new APIHTTPError(402, 'Payment Required', 'HTTP 402', 'daily_limit', {
       success: false, error: 'daily_limit', feature: 'explain_position', limit: 3, resetsAt: '2026-11-20T22:00:00Z',
     }));
@@ -153,7 +153,7 @@ describe('useExplainPosition outcome', () => {
     expect(outcome).toEqual({ ok: false, reason: 'daily_limit' });
     expect(searchData).not.toHaveBeenCalled();
     expect(post).not.toHaveBeenCalled();
-    expect(result.current.error).toMatch(/^You've used today's 3 free explanations[.] You can explain more positions (tomorrow|at .+|tomorrow at .+)[.]$/);
+    expect(result.current.error).toMatch(/^You've used today's 3 free explanations[.] Premium has no daily limits[.]$/);
     expect(logGA4Event).toHaveBeenCalledWith({ name: 'limit_reached', params: { feature: 'explain_position' } });
   });
 

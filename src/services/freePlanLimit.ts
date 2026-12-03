@@ -78,23 +78,7 @@ export function dailyLimitTitle(limit: DailyLimit): string {
   }
 }
 
-/** When the visitor can do it again, in their own time. */
-export function dailyLimitBack(limit: DailyLimit, now: Date = new Date()): string {
-  const back = whenBack(limit.resetsAt, now);
-  switch (limit.feature) {
-    case 'game_report': return `You can review another game ${back}.`;
-    case 'explain_position': return `You can explain more positions ${back}.`;
-    case 'challenge_session': return `You can play another one ${back}.`;
-    case 'opening_session': return `You can train again ${back}.`;
-    case 'opening_variation': return `You can learn another one ${back}.`;
-    case 'game_puzzles': return `You can make puzzles from more games ${back}.`;
-    case 'puzzle_explanation': return `You can read more ${back}.`;
-    case 'guided_game': return `You can play another one ${back}. You can still play the Master without his help, as many games as you like.`;
-    case 'puzzle': return `You can solve more ${back}.`;
-  }
-}
-
-export function dailyLimitMessage(limit: DailyLimit, now: Date = new Date()): string {
+export function dailyLimitMessage(limit: DailyLimit): string {
   const used = {
     game_report: "You've used today's free game report.",
     explain_position: `You've used today's ${limit.limit} free explanations.`,
@@ -106,19 +90,9 @@ export function dailyLimitMessage(limit: DailyLimit, now: Date = new Date()): st
     guided_game: "You've used today's free guided game.",
     puzzle: `You've used today's ${limit.limit} free puzzles.`,
   }[limit.feature];
-  return `${used} ${dailyLimitBack(limit, now)}`;
-}
-
-/**
- * A refused button's own label, short enough for a half-width button (#472): "Back tomorrow" when the reset falls on
- * the visitor's next day (Romania, India), else the hour later today ("Back at 5 PM", the Americas), minutes only
- * when they are not zero. The reset is always within a day, so the day and the hour are enough.
- */
-export function backLabel(limit: DailyLimit, now: Date = new Date()): string {
-  const at = new Date(limit.resetsAt);
-  if (Number.isNaN(at.getTime()) || at.toDateString() !== now.toDateString()) return 'Back tomorrow';
-  const time = at.toLocaleTimeString([], at.getMinutes() === 0 ? { hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' });
-  return `Back at ${time}`;
+  /* Owner, 2026-11-28 and 2026-12-03: nothing at a limit says when it comes back; the dialog beside it offers Buy. */
+  const still = limit.feature === 'guided_game' ? ' You can still play the Master without his help.' : '';
+  return `${used}${still} Premium has no daily limits.`;
 }
 
 /** Whether a limit still applies (its reset has not come yet). */

@@ -16,7 +16,7 @@ import { Toggle } from '@/features/puzzles/components/TrainerUI';
 import { ReasonList } from '@/features/openings/components/ReasonList';
 import { WELCOME_GOALS, type WelcomeGoal } from '@/features/openings/welcome';
 import type { SummaryMistake, WorkOn } from '../guided/useGuidedSummary';
-import { openDailyLimitDialog, whenBack, type DailyLimit } from '@/services/freePlanLimit';
+import { openDailyLimitDialog, type DailyLimit } from '@/services/freePlanLimit';
 import { logGA4Event } from '@/services/analytics';
 
 export type GuidedMock = 'switch' | 'warn';
@@ -44,7 +44,7 @@ export function GuidedLimitLine({ limit }: { limit: DailyLimit }) {
       className="text-left underline decoration-muted-foreground/50 underline-offset-2 hover:text-foreground hover:decoration-foreground"
       data-guided="limit-line"
     >
-      You can play another free guided game {whenBack(limit.resetsAt)}.
+      You've used today's free guided game. Premium has no daily limits.
     </button>
   );
 }

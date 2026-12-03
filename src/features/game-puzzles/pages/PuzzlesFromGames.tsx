@@ -18,7 +18,6 @@ import { loadSiteGames } from '../page/siteGames';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { whenBack } from '@/services/freePlanLimit';
 import { logGA4Event } from '@/services/analytics';
 import { parseGames, skipReasonOf, type ParsedGame } from '../generator/generatePuzzles';
 import type { Side, SkipReason } from '../generator/types';
@@ -325,7 +324,7 @@ function AllowanceLine({ allowance }: { allowance: Allowance | null }) {
   if (allowance.left === 0) {
     return (
       <p className="text-sm" data-from-games="allowance">
-        You have used today&apos;s {allowance.limit} games. More {whenBack(allowance.resetsAt)}.
+        You have used today&apos;s {allowance.limit} free games. Premium has no daily limits.
       </p>
     );
   }
@@ -444,7 +443,7 @@ function RunPanel({ run, ready, onStart }: {
       {run.phase === 'limit' && run.limitHit && (
         <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
           <span>
-            You have used today&apos;s {run.limitHit.limit} games. More {run.limitHit.resetsAt ? whenBack(run.limitHit.resetsAt) : 'tomorrow'}.
+            You have used today&apos;s {run.limitHit.limit} free games. Premium has no daily limits.
           </span>
           {solve}
         </p>

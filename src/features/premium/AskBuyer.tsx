@@ -30,8 +30,9 @@ function askBuyLabel(plan: Pick<ShownPlan, 'price' | 'unit'>): string {
 export function AskBuyer({ plan, country, onChange, onFailed, place = 'puzzle_ask' }: {
   plan: ShownPlan;
   country: string | null;
-  /** Where the button is, for GA4: the puzzle ask, or the limit dialog of another feature. */
-  place?: 'puzzle_ask' | 'limit_dialog';
+  /** Where the button is, for GA4: the puzzle ask, the limit dialog of another feature, or the opening trainer's
+      refused Start (owner, 2026-12-03: it buys, never "Back tomorrow"). */
+  place?: 'puzzle_ask' | 'limit_dialog' | 'opening_button';
   onChange: (buy: AskBuy | null) => void;
   /** The checkout could not be opened (its reason is on /premium): the trainer sends the visitor there. */
   onFailed: () => void;
@@ -59,14 +60,15 @@ export function AskBuyer({ plan, country, onChange, onFailed, place = 'puzzle_as
         pressed.current = true;
         logGA4Event({ name: 'premium_buy_clicked', params: place === 'puzzle_ask'
           ? { plan: p.key, signed_in: Boolean(u), control: 'ask', from: 'puzzle_ask' }
-          : { plan: p.key, signed_in: Boolean(u), control: 'limit_dialog' } });
+          : { plan: p.key, signed_in: Boolean(u), control: place } });
         void b({ key: p.key, priceId: p.priceId, minor: p.minor, currency: p.currency }, c);
       },
     });
   }, [canBuy, plan.key, plan.price, plan.unit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* The price is on screen while Buy can be pressed: the server records it (the sales test, 2026-12-03). */
-  useEffect(() => (canBuy ? recordPremiumSeen(place) : undefined), [canBuy, place]);
+  /* The trainer's button shows only beside the limit dialog, which records the view itself. */
+  useEffect(() => (canBuy && place !== 'opening_button' ? recordPremiumSeen(place) : undefined), [canBuy, place]);
 
   useEffect(() => () => onChange(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
