@@ -19,6 +19,12 @@ import { logGA4Event } from '@/services/analytics';
 */
 const ChessBoard = lazy(() => import('@/components/chess/ChessBoard').then((m) => ({ default: m.ChessBoard })));
 
+/** Runs once when it mounts: inside the board's Suspense, that is when the board's code has loaded and it is drawn. */
+function OnMount({ run }: { run: () => void }) {
+  useEffect(() => { run(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 interface Daily { id: string; fen: string; moves: string[]; themes: string[]; goal: string | null }
 type Phase = 'loading' | 'failed' | 'playing' | 'solved';
 
@@ -98,6 +104,9 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
   const [hints, setHints] = useState<string[]>([]);
   const [say, setSay] = useState<string>('');
   const started = useRef(false);
+  /* The real board is on screen (its code loaded): the opponent's opening move waits for it, so the pieces drawn early
+     (the position as stored) and the board agree when it takes over, and the move is always seen (plan v2 item 11). */
+  const [boardReady, setBoardReady] = useState(false);
   /* While the line plays (a solver's move waiting for the reply, or "Show me"), nothing else may start it: a second
      press would replay a move from the wrong position (review, 2026-12-02). Its timers end with the page. */
   const [busy, setBusy] = useState(false);
@@ -120,7 +129,11 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
     // The board's code at the same time as the puzzle, not after it: one waited for the other, about 0.4 s more
     // before the pieces showed (owner, 2026-12-03, on production). Same module as the lazy() above, so it is reused.
     import('@/components/chess/ChessBoard').catch(() => {});
-    fetchDailyPosition() // the same for everyone: no identity, free and not counted
+    /* The head script on "/" (index.html, plan HOME_BOARD_FAST Phase B) has already asked, and drawn the pieces from the
+       same answer: reuse it, read here in the effect, never at first render, so React's takeover matches the built
+       page. Missing, failed or not today's: ask as before. */
+    const early = (window as unknown as { __homeDaily?: Promise<DailyAnswer | null> }).__homeDaily;
+    (early ? early.then((j) => (usable(j) ? j : fetchDailyPosition()), () => fetchDailyPosition()) : fetchDailyPosition()) // the same for everyone: no identity, free and not counted
       .then((j) => {
         if (cancelled) return;
         const d = j?.data;
@@ -159,16 +172,21 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
     }
   }, []);
 
-  // The opponent's move that sets the puzzle, played after a short pause so it is seen.
+  // The opponent's move that sets the puzzle, played after a short pause so it is seen, once the board is on screen.
   useEffect(() => {
-    if (!daily || started.current) return;
+    if (!daily || !boardReady || started.current) return;
     started.current = true;
     const t = setTimeout(() => {
       setPos((p) => (p ? applyMove(p, daily.moves[0]) : p));
       setLastMove([daily.moves[0].slice(0, 2), daily.moves[0].slice(2, 4)] as Key[]);
     }, 700);
     return () => clearTimeout(t);
-  }, [daily]);
+  }, [daily, boardReady]);
+
+  // The pieces drawn early never sit under the "could not load" message (plan v2 item 12).
+  useEffect(() => {
+    if (phase === 'failed') document.getElementById('home-early-pieces')?.remove();
+  }, [phase]);
 
   const solverColor = useMemo(() => {
     if (!daily) return 'white' as const;
@@ -290,6 +308,7 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
               size="100%"
               onMove={onMove}
             />
+            <OnMount run={() => setBoardReady(true)} />
           </Suspense>
         ) : (
           <div className="home-board-placeholder" aria-hidden>

@@ -130,10 +130,6 @@
       from the same variable the app reads, so the origin has one source.
     -->
     <script>try{if(/^\/puzzles(\/|$)/.test(location.pathname)&&localStorage.getItem('cp_daily_puzzle_seen')!==new Date().toISOString().split('T')[0]){document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="%VITE_API_URL%/api/puzzles/daily" as="fetch" crossorigin>')}}catch(e){}</script>
-    <!-- The home page's own position (#662, 2026-12-03): today's puzzle from the first moment, at low priority so the
-         hero photo keeps the bandwidth (HomeDaily.tsx asks with the same low priority and reuses this response). Its own
-         address: CloudFront serves it from an edge near the visitor (plan HOME_BOARD_FAST A3). -->
-    <script>try{if(location.pathname==='/'){document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="/api/puzzles/daily-position" as="fetch" crossorigin fetchpriority="low">')}}catch(e){}</script>
 
     <meta data-rh="true" property="og:title" content="Chess Playbook - Master Your Game" />
     <meta data-rh="true" property="og:description" content="Elevate your chess strategy with the champion's playbook. Learn advanced tactics, openings, and endgame mastery." />
@@ -181,6 +177,24 @@
          Master's line and two buttons; this mark reserves that height before the first paint (index.css,
          html[data-daily-solved]). `cp_home_daily_solved.d` is the UTC day of the solve (HomeDaily.tsx). -->
     <script>try{var s=JSON.parse(localStorage.getItem('cp_home_daily_solved')||'null');if(s&&s.d===new Date().toISOString().slice(0,10))document.documentElement.setAttribute('data-daily-solved','')}catch(e){}</script>
+    <!-- THE HOME PAGE'S PIECES BEFORE THE BOARD CAN RUN (#662, plan HOME_BOARD_FAST Phase B, v2 items 8-12). On "/" only:
+         today's position (from the site's CloudFront, cached until midnight UTC) and the 12 board pieces
+         (/assets/home-pieces-v1.json, made by scripts/home/make-home-pieces.mjs from chessground's own CSS), both at low
+         priority so the hero photo keeps the bandwidth. The position is kept on window.__homeDaily, which HomeDaily.tsx
+         reads (one request). When both arrive the pieces are drawn on .home-board-placeholder::after by a <style> in the
+         head: nothing under #root changes, so React's takeover is untouched; the layer is the board's own size (our board
+         CSS sets chessground's container to the full width, chessboard.css), from the top-left, so the pieces do not
+         move when the board replaces the stand-in. The side shown at the bottom is the side NOT to move (the solver). Not on a day already
+         solved (the board then shows the final position). HomeDaily removes the style if the puzzle fails. -->
+    <script>try{(function(){if(location.pathname!=='/')return;var L={priority:'low'};var d=new Date().toISOString().slice(0,10);
+var p=fetch('/api/puzzles/daily-position',L).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.success===true&&j.date===d&&j.data&&typeof j.data.fen==='string'&&Array.isArray(j.data.moves)?j:null}).catch(function(){return null});
+window.__homeDaily=p;if(document.documentElement.hasAttribute('data-daily-solved'))return;
+var q=fetch('/assets/home-pieces-v1.json',L).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+Promise.all([p,q]).then(function(a){var j=a[0],P=a[1];if(!j||!P)return;var f=j.data.fen.split(' '),rows=f[0].split('/');if(rows.length!==8)return;var flip=f[1]==='w';
+function draw(){var el=document.querySelector('.home-board-placeholder');if(!el)return false;var w=el.getBoundingClientRect().width;if(!w)return false;var W=w,s=W/8,im=[],ps=[];
+for(var y=0;y<8;y++){var x=0;for(var k=0;k<rows[y].length;k++){var c=rows[y].charAt(k);if(c>='1'&&c<='8'){x+=+c;continue}var u=P[c];if(!u||u.indexOf('"')>=0)return true;im.push('url("'+u+'")');ps.push((flip?7-x:x)*s+'px '+(flip?7-y:y)*s+'px');x++}}
+var st=document.createElement('style');st.id='home-early-pieces';st.textContent='.home-board-placeholder{position:relative}.home-board-placeholder::after{content:"";position:absolute;left:0;top:0;width:'+W+'px;height:'+W+'px;background-image:'+im.join(',')+';background-position:'+ps.join(',')+';background-size:'+s+'px '+s+'px;background-repeat:no-repeat;pointer-events:none}';document.head.appendChild(st);return true}
+if(!draw())document.addEventListener('DOMContentLoaded',draw,{once:true})})})()}catch(e){}</script>
 
     <!-- PREMIUM IN THE HEADER, NO FLASH FOR MEMBERS (#662 A2). `cp_member` is written by
          src/components/nav/NavPremiumButton.tsx once the account's Premium is known ({ v: 1 | 0, t }, at most
