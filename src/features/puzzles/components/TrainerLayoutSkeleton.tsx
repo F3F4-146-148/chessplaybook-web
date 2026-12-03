@@ -50,6 +50,7 @@ import { usePuzzleToday } from '../services/puzzleToday';
 import { TodayGraph } from './TodayGraph';
 import { RecordFoot } from './RecordFoot';
 import { DaySummaryCard } from './DaySummaryCard';
+import { AskBuyer, type AskBuy } from '@/features/premium/AskBuyer';
 import { asDaySummary } from '../lib/daySummary';
 import { BookOpen, CheckCircle2, Clock, Crown, History, Infinity as InfinityIcon, Minimize2, PieChart, Swords, TrendingUp, XCircle, Zap } from 'lucide-react';
 
@@ -493,6 +494,8 @@ export default function TrainerLayoutSkeleton() {
   const askLimit = puzzle.dailyLimit?.feature === 'puzzle' ? puzzle.dailyLimit : reloadLimit;
   const askCountry = useVisitorCountry(askLimit !== null);
   const askPlan = askLimit && askCountry !== undefined ? plansForCountry(askCountry)[0] ?? null : null;
+  /* The ask's Buy (owner, 2026-12-03), from AskBuyer while the ask is shown; null keeps "See Premium". */
+  const [askBuy, setAskBuy] = useState<AskBuy | null>(null);
   /*
     #559 (owner, 2026-11-28): THE ASK SAYS NOTHING ABOUT TOMORROW. "Free puzzles back tomorrow" and the Master's
     "Five more tomorrow." made the owner close the tab ("after the tomorrow word, I felt the need to close the tab").
@@ -510,7 +513,7 @@ export default function TrainerLayoutSkeleton() {
       : to === 'opening_session' ? [BookOpen, '/openings', 'Train an opening'] as const
         : [Crown, '/champions', "Browse the champions' games"] as const;
     return (
-      <span key={to} className="flex items-start gap-[0.45em]">
+      <span key={to} className="ask-offer flex items-start gap-[0.45em]">
         <Icon className="w-[1em] h-[1em] mt-[0.2em] shrink-0" aria-hidden />
         <span>
           <Link to={href} className="text-link underline underline-offset-2"
@@ -546,9 +549,12 @@ export default function TrainerLayoutSkeleton() {
     ),
     /* For screen readers only (the card's announcement): the Master never reads the ask. */
     spoken: `Unlimited puzzles with Premium. ${askOffers.map(offerText).join(' ')}`,
-    /* Owner, 2026-11-26: no price on the button (more presses); the checkout shows it. */
-    buyLabel: 'See Premium',
-    onBuy: () => openPremiumFromAsk('puzzle_ask'),
+    /* Owner, 2026-12-03 (replacing 2026-11-26's "See Premium, no price"): the button buys, with the price on it,
+       as /premium's does; "Other plans" under it for the monthly plan and what Premium includes. Until buying here is
+       possible (AskBuyer), "See Premium" to /premium as before. */
+    buyLabel: askBuy?.label ?? 'See Premium',
+    onBuy: askBuy?.onBuy ?? (() => openPremiumFromAsk('puzzle_ask')),
+    more: askBuy ? { label: 'Other plans', onPress: () => openPremiumFromAsk('puzzle_ask') } : null,
   } : null;
   /*
     #521 B: NO RUN STARTS AT THE LIMIT (Fable, Codex; owner, 2026-11-26). Known from a refused draw, or from the
@@ -887,6 +893,12 @@ export default function TrainerLayoutSkeleton() {
           Leave focus mode
           <kbd className="rounded border border-border px-1 text-[10px] text-muted-foreground">Esc</kbd>
         </button>
+      )}
+
+      {/* The ask's Buy: reads the checkout settings and the account only while the ask is shown. */}
+      {askLimit && askPlan && (
+        <AskBuyer key={askPlan.key} plan={askPlan} country={askCountry ?? null} onChange={setAskBuy}
+          onFailed={() => openPremiumFromAsk('puzzle_ask')} />
       )}
 
       <Workspace

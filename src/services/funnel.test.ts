@@ -10,6 +10,7 @@ vi.mock('@/features/auth/utils/getAuthToken', () => ({ getRequestHeaders: async 
 import {
   readFirstTouch, bucharestDay, captureFirstTouch, recordVisit, countFirstDayAttempt, seenBeforeThisLoad,
   onFirstInteraction, hasInteracted, resetInteractionForTests, resetFunnelMemoryForTests, flushFunnelMemory,
+  recordPremiumSeen, resetPremiumSeenForTests,
 } from './funnel';
 import { resetConsentForTests, saveConsent } from './consent';
 
@@ -226,5 +227,45 @@ describe('consent (#564, D3): a UK or EEA visitor before Measurement is accepted
     flushFunnelMemory();
     expect(localStorage.getItem('cp_first_touch_sent')).toBe('1');
     expect(localStorage.getItem('cp_visit_day')).toBe(bucharestDay(at));
+  });
+});
+
+describe('recordPremiumSeen (the sales test, 2026-12-03)', () => {
+  beforeEach(() => { resetInteractionForTests(); resetPremiumSeenForTests(); headers.value = { 'X-Anonymous-Id': 'anon-1' }; });
+  const ok = () => vi.fn(async () => new Response(null, { status: 204 }));
+  const interact = () => { const t = fakeTarget(); onFirstInteraction(() => {}, t as unknown as Window); t.fire('pointerdown'); };
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+
+  it('waits for a real input, then sends the place once per page load', async () => {
+    const fetchImpl = ok();
+    recordPremiumSeen('premium_page', { fetchImpl });
+    await settle();
+    expect(fetchImpl).not.toHaveBeenCalled();
+    interact();
+    await settle();
+    recordPremiumSeen('premium_page', { fetchImpl });
+    recordPremiumSeen('puzzle_ask', { fetchImpl });
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
+    await settle();
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/api\/funnel\/premium-seen$/);
+    expect(JSON.parse(init.body as string)).toEqual({ place: 'premium_page' });
+  });
+
+  it('tries again after a failure, and sends nothing without an identity', async () => {
+    interact();
+    const failing = vi.fn(async () => new Response(null, { status: 503 }));
+    recordPremiumSeen('limit_dialog', { fetchImpl: failing });
+    await vi.waitFor(() => expect(failing).toHaveBeenCalledTimes(1));
+    await settle();
+    const fetchImpl = ok();
+    recordPremiumSeen('limit_dialog', { fetchImpl });
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
+    headers.value = {};
+    const none = ok();
+    recordPremiumSeen('membership', { fetchImpl: none });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(none).not.toHaveBeenCalled();
   });
 });

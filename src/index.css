@@ -1340,7 +1340,11 @@
     #521: THE ASK'S PREMIUM ROW STEPS ASIDE WHERE THE ASK DOES NOT FIT (owner, 2026-11-26). Set by
     `PuzzleLiveCard`, which measures it: no container query can tell (see the note there).
   */
-  [data-ask-tight] .ask-fact-premium {
+  [data-ask-tight='premium'] .ask-fact-premium,
+  [data-ask-tight='offer-last'] .ask-offer:last-child,
+  [data-ask-tight='offers'] .ask-offer,
+  [data-ask-tight='no-link'] .ask-offer,
+  [data-ask-tight='no-link'] [data-ask-more] {
     display: none;
   }
   /*

@@ -56,7 +56,7 @@ export function RecordFoot({ allowance, session, days }: RecordFootProps) {
   if (allowance) {
     const left = Math.max(0, Math.min(allowance.left, allowance.limit));
     first = (
-      <div className="flex flex-col gap-[0.3em]" data-testid="record-free-left">
+      <div key="free-left" className="flex flex-col gap-[0.3em]" data-testid="record-free-left">
         {/* keyed by the numbers (#652): a new line when they change, so Chrome's translation never freezes the old ones */}
         <p key={`left-${left}-${allowance.limit}`} className="leading-tight">{left} of {allowance.limit} free puzzles left today</p>
         <Dots on={Array.from({ length: allowance.limit }, (_, i) => i < left)} />
@@ -64,7 +64,7 @@ export function RecordFoot({ allowance, session, days }: RecordFootProps) {
     );
   } else if (allowance === null && session) {
     first = (
-      <div className="flex flex-col gap-[0.15em]" data-testid="record-performance">
+      <div key="performance" className="flex flex-col gap-[0.15em]" data-testid="record-performance">
         <p className="leading-tight text-muted-foreground">Performance this session</p>
         {session.performance != null ? (
           <p key={`perf-${session.performance}-${session.scored}`} className="leading-tight">
@@ -79,7 +79,7 @@ export function RecordFoot({ allowance, session, days }: RecordFootProps) {
   }
 
   const second = days ? (
-    <div className="flex flex-col gap-[0.3em]" data-testid="record-days">
+    <div key="days" className="flex flex-col gap-[0.3em]" data-testid="record-days">
       <p key={`days-${days.inARow}`} className="leading-tight">{days.inARow} {days.inARow === 1 ? 'day' : 'days'} in a row</p>
       <Dots on={days.last7} label={`Puzzles on ${days.last7.filter(Boolean).length} of the last 7 days`} />
     </div>

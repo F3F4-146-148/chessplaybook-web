@@ -235,3 +235,41 @@ export async function recordVisit(options: { fetchImpl?: typeof fetch; now?: Dat
     inFlight = false;
   }
 }
+
+/** Where a Premium price was on screen (backend/src/routes/funnel.ts `PREMIUM_VIEW_PLACES`). */
+export type PremiumViewPlace = 'puzzle_ask' | 'limit_dialog' | 'premium_page' | 'membership';
+
+const premiumSeen = new Set<string>();
+
+/**
+ * A Premium price was on screen at `place` (2026-12-03, the sales test): the server keeps who saw one, where and on
+ * which day, which the campaign's readout joins to the first touch. Sent once per place and page load, and only
+ * after the page's first real input, as the visit: a crawler that runs scripts records nothing.
+ */
+export function recordPremiumSeen(place: PremiumViewPlace, options: { fetchImpl?: typeof fetch } = {}): () => void {
+  return onFirstInteraction(() => {
+    if (premiumSeen.has(place)) return;
+    premiumSeen.add(place);
+    void (async () => {
+      try {
+        const { getRequestHeaders } = await import('@/features/auth/utils/getAuthToken');
+        const headers = await getRequestHeaders();
+        if (!headers.Authorization && !headers['X-Anonymous-Id']) { premiumSeen.delete(place); return; }
+        const response = await (options.fetchImpl ?? fetch)(`${env.apiBaseUrl}/api/funnel/premium-seen`, {
+          method: 'POST',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ place }),
+          keepalive: true,
+        });
+        if (response.status !== 204) premiumSeen.delete(place);
+      } catch {
+        premiumSeen.delete(place); // offline or blocked: the next showing tries again
+      }
+    })();
+  });
+}
+
+/** For tests. */
+export function resetPremiumSeenForTests(): void {
+  premiumSeen.clear();
+}

@@ -15,6 +15,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { logGA4Event } from '@/services/analytics';
+import { recordPremiumSeen, type PremiumViewPlace } from '@/services/funnel';
 import { defaultPlan, plansForCountry, plansFromPaddle, savingPercent, type PlanKey, type ShownPlan } from './premiumPlans';
 import type { PaymentsProvider, Plans } from './paddleCheckout';
 
@@ -74,8 +75,13 @@ export function usePlanChoice(cards: ShownPlan[] | null, { locked = false }: { l
  * `reserve`: the same boxes drawn only to hold the cards' room while the prices load (/premium's loading box), so
  * without the plan hooks and roles a probe or a screen reader would take for the real cards.
  */
-export function PlanCards({ cards, choice, disabled, reserve = false }: { cards: ShownPlan[]; choice: PlanChoice; disabled: boolean; reserve?: boolean }) {
+/**
+ * `seenAt`: the page the cards are on, recorded on the server as a price seen there (the sales test, 2026-12-03,
+ * services/funnel `recordPremiumSeen`). Never for the invisible reserve, which is no price on screen.
+ */
+export function PlanCards({ cards, choice, disabled, reserve = false, seenAt }: { cards: ShownPlan[]; choice: PlanChoice; disabled: boolean; reserve?: boolean; seenAt?: PremiumViewPlace }) {
   const { selected, choose, onPlanKey } = choice;
+  useEffect(() => (seenAt && !reserve ? recordPremiumSeen(seenAt) : undefined), [seenAt, reserve]);
   const save = savingPercent(cards);
   return (
     <div data-premium={reserve ? undefined : 'plans'} role={reserve ? undefined : 'radiogroup'} aria-label={reserve ? undefined : 'Plans'} className="flex flex-col gap-2.5 md:gap-[calc(10*var(--pu))]">

@@ -379,7 +379,7 @@ export default function PremiumPage() {
                     <p role="status" aria-label={message ? undefined : 'Loading prices'} className="absolute inset-0 flex items-center text-[15px] text-foreground/75">{message}</p>
                   </div>
                 ) : (
-                  <PlanCards cards={cards} choice={choice} disabled={busy || waiting} />
+                  <PlanCards cards={cards} choice={choice} disabled={busy || waiting} seenAt="premium_page" />
                 )}
 
                 <div className="mt-4 flex flex-col gap-2 md:mt-[calc(16*var(--pu))]">

@@ -158,7 +158,8 @@ export interface PuzzleLiveCardProps {
    * #521 B: THE ASK. Today's free puzzles are used up, so the card says so and its primary button, where New Puzzle
    * was, buys Premium. The puzzle on the board stays: Explain and Try other lines keep working beside it.
    */
-  ask?: { title: string; line: ReactNode; spoken: string; buyLabel: string; onBuy: () => void } | null;
+  ask?: { title: string; line: ReactNode; spoken: string; buyLabel: string; onBuy: () => void;
+    /** Under the button (owner, 2026-12-03): "Other plans", to /premium. */ more?: { label: string; onPress: () => void } | null } | null;
   /** This clean solve is still waiting for the server's answer: his ordinary line waits up to MOMENT_HOLD_MS. */
   momentPending?: boolean;
 }
@@ -282,14 +283,26 @@ export function PuzzleLiveCard({
   */
   const actionsRef = useRef<HTMLDivElement>(null);
   const askShown = ask !== null;
+  /* The ask's Buy and "Other plans" arrive after the ask (AskBuyer reads the checkout settings), adding a line under
+     the button without resizing the card: the fit is tested again when they do (owner, 2026-12-03). */
+  const askMore = Boolean(ask?.more);
+  const askLabel = ask?.buyLabel ?? '';
   useEffect(() => {
     const actions = actionsRef.current;
     const content = actions?.closest<HTMLElement>('.workspace-card-content');
     if (!askShown || !actions || !content) return;
+    /* What steps aside, in order, until the actions fit. With Buy on the button (owner, 2026-12-03) the Premium row
+       stays: "Buy: $25 a year" needs it to say what is bought; the free offers step aside instead, the last first,
+       and last "Other plans" (the status region keeps the height of its tallest text, so hiding rows stops helping). */
+    const steps = askMore ? ['offer-last', 'offers', 'no-link'] : ['premium'];
     const fit = () => {
       delete content.dataset.askTight;
-      const inner = content.getBoundingClientRect().bottom - parseFloat(getComputedStyle(content).paddingBottom);
-      if (actions.getBoundingClientRect().bottom > inner + 0.5) content.dataset.askTight = '';
+      const fits = () => actions.getBoundingClientRect().bottom
+        <= content.getBoundingClientRect().bottom - parseFloat(getComputedStyle(content).paddingBottom) + 0.5;
+      for (const step of steps) {
+        if (fits()) break;
+        content.dataset.askTight = step;
+      }
     };
     fit();
     /* Only the card is observed: observing the text would re-fire on the row's own toggle. A web font arriving
@@ -299,7 +312,7 @@ export function PuzzleLiveCard({
     let live = true;
     void document.fonts?.ready.then(() => { if (live) fit(); });
     return () => { live = false; observer.disconnect(); delete content.dataset.askTight; };
-  }, [askShown]);
+  }, [askShown, askMore, askLabel]);
   const [lineChars, setLineChars] = useState(40);
   useEffect(() => {
     const el = statusRef.current;
@@ -557,7 +570,9 @@ export function PuzzleLiveCard({
       {/* `shrink-0`: a short card may squeeze the status region, never the
           actions. In every mode since F2 (it was columns-only, `cols:`, from the
           pre-Workspace page). */}
-      <div ref={actionsRef} className="live-actions shrink-0">
+      {/* The ask's actions sit at the card's foot (owner, 2026-12-03: "too close to the items above it ... plenty of
+          unused space below"); its invisible row takes no room then. The card's size is the Workspace's, not its own. */}
+      <div ref={actionsRef} className={`live-actions shrink-0${ask ? ' mt-auto' : ''}`}>
         {/* Same slot, same geometry: the recovery is the primary's LABEL, the
             way Start run becomes Stop run. Pressing New Puzzle again would ask
             the server the same impossible question. */}
@@ -584,10 +599,22 @@ export function PuzzleLiveCard({
             ? 'Clear the filter'
             : sessionId ? 'Next Puzzle' : 'New Puzzle'}
         </Action>
+        {ask?.more && (
+          <button
+            type="button"
+            onClick={ask.more.onPress}
+            data-ask-more
+            className="live-ask-more mx-auto mt-[0.7em] block leading-none text-[length:var(--card-type,14px)] text-link underline underline-offset-2 hover:text-foreground"
+          >
+            {ask.more.label}
+          </button>
+        )}
 
         <div
-          {...(!rowShown ? { inert: '' as unknown as boolean } : {})}
-          className={`live-reveal-row flex items-center ${rowShown ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          {...(!rowShown || ask ? { inert: '' as unknown as boolean } : {})}
+          /* Gone while the ask shows (owner, 2026-12-03): the free limit is over, so Explain and Try other lines have no
+             place under Buy and "Other plans". The card's size is the Workspace's, so nothing resizes. */
+          className={`live-reveal-row flex items-center ${ask ? 'hidden' : rowShown ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         >
           {/*
             THE SAME RESERVED SLOT, A DIFFERENT CONTROL ONCE RESOLVED (owner,

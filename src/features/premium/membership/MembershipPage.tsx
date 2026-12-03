@@ -111,7 +111,7 @@ export function MembershipPage() {
           /* --pu: 1px: the cards' sizes are /premium's multiples of its hero unit; here, the design sizes. */
           <section id="plans" aria-labelledby="membership-plans" className="scroll-mt-20" style={{ ['--pu' as string]: '1px' }} data-membership="plans">
             <h2 id="membership-plans" className="mb-3 text-[17px] font-semibold">Premium plans</h2>
-            <PlanCards cards={cards} choice={choice} disabled={busy || purchased} />
+            <PlanCards cards={cards} choice={choice} disabled={busy || purchased} seenAt="membership" />
             {blockedLine ? (
               <p className="mt-4 w-full rounded-full px-4 py-3 text-center text-[15px] font-semibold text-foreground/85 ring-1 ring-primary/50" data-membership="blocked">
                 {blockedLine === STRIPE_PENDING_LINE ? <PendingLine /> : blockedLine}
