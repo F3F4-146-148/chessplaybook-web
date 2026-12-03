@@ -1,0 +1,421 @@
+{
+  "pipelineVersion": "4.9.6",
+  "notes": [
+    {
+      "ply": 25,
+      "san": "cxd5",
+      "fen": "r2q1rk1/p3ppbp/1p3np1/3P4/3Q4/1P3PP1/PB3PBP/R3K2R b KQ - 0 13",
+      "action": "Qxd5: restoring material balance.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "opening": "Queen's Gambit-type position",
+          "phase": "middlegame"
+        },
+        "action": "Qxd5: restoring material balance.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "If Black's knight on f6 moves, Black's bishop on g7 attacks White's queen on d4.",
+            "items": [
+              {
+                "text": "If Black's knight on f6 moves, Black's bishop on g7 attacks White's queen on d4.",
+                "side": "white",
+                "priority": 55,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Black is castled kingside; the king is off the centre and the rook joins the game.",
+            "items": [
+              {
+                "text": "Black is castled kingside; the king is off the centre and the rook joins the game.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "White's king is still on its starting square, with castling rights live.",
+                "side": "white",
+                "priority": 30
+              }
+            ]
+          },
+          "material": {
+            "summary": "After the exchanges on d5 and d4, with the bishop pair, White's minor pieces complement each other perfectly: one covers what the other can…",
+            "items": [
+              {
+                "text": "After the exchanges on d5 and d4, with the bishop pair, White's minor pieces complement each other perfectly: one covers what the other cannot.",
+                "side": "white",
+                "priority": 60
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's rook on h1 is still undeveloped.",
+            "items": [
+              {
+                "text": "White's rook on h1 is still undeveloped.",
+                "side": "white",
+                "priority": 65
+              },
+              {
+                "text": "White has a bit more space in the centre.",
+                "side": "white",
+                "priority": 60
+              },
+              {
+                "text": "White's bishop is posted on the a8-h1 at g2.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "White's fianchettoed bishop on b2 eyes the centre along the long diagonal.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "Black's rook on f8, bishop on g7, and knight on f6 are deployed on the kingside, a clear local concentration of forces.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "Black's bishop on g7 is fianchettoed on the kingside, bearing down the long diagonal a1-h8.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "The c-file has no pawns on it, a natural avenue for rook activity.",
+                "side": "neutral",
+                "priority": 35
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "An even position, but not a lifeless one.",
+            "items": [
+              {
+                "text": "An even position, but not a lifeless one.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "White's pawn structure is split into three islands, giving Black a structural edge with just two.",
+                "side": "both",
+                "priority": 50
+              },
+              {
+                "text": "White has a central presence with a pawn on d5, influencing the surrounding squares.",
+                "side": "white",
+                "priority": 70
+              },
+              {
+                "text": "White's d-pawn on d5 stands alone. The isolated queen pawn gives dynamic chances now but may become a liability later.",
+                "side": "white",
+                "priority": 60
+              },
+              {
+                "text": "With doubled pawns on the f-file, White has a lasting structural blemish that the opponent can target.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 27,
+      "san": "O-O-O",
+      "fen": "r4rk1/p3ppbp/1p3np1/3q4/3Q4/1P3PP1/PB3PBP/2KR3R b - - 1 14",
+      "action": "Black has a dangerous attack on White's king.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a clear advantage",
+          "phase": "middlegame",
+          "reason": "Black's pieces are aimed at White's king, the less safe of the two."
+        },
+        "action": "Black has a dangerous attack on White's king.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "The trade on d4 is an even swap, but it dissolves Black's pressure. Exchanges favour White.",
+            "items": [
+              {
+                "text": "The trade on d4 is an even swap, but it dissolves Black's pressure. Exchanges favour White.",
+                "side": "white",
+                "priority": 75,
+                "tag": "warning"
+              },
+              {
+                "text": "If Black's knight on f6 moves, Black's bishop on g7 attacks White's queen on d4.",
+                "side": "white",
+                "priority": 55,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "The queen on d5 is the only attacker on White's king.",
+            "items": [
+              {
+                "text": "The queen on d5 is the only attacker on White's king.",
+                "side": "white",
+                "priority": 78
+              },
+              {
+                "text": "Black has several checks available: queen to g5, queen to c6, rook to c8, and bishop to h6.",
+                "side": "black",
+                "priority": 78
+              },
+              {
+                "text": "Black is castled kingside; the king is off the centre and the rook joins the game.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          },
+          "material": {
+            "summary": "White enjoys the bishop pair: together the two bishops cover every color complex and thrive in open positions.",
+            "items": [
+              {
+                "text": "White enjoys the bishop pair: together the two bishops cover every color complex and thrive in open positions.",
+                "side": "white",
+                "priority": 60
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's rook on f8, bishop on g7, and knight on f6 give it the heavier presence on the kingside.",
+            "items": [
+              {
+                "text": "Black's rook on f8, bishop on g7, and knight on f6 give it the heavier presence on the kingside.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "The initiative belongs to Black. The ability to create immediate threats puts the opponent under pressure.",
+                "side": "black",
+                "priority": 58
+              },
+              {
+                "text": "Black's fianchettoed bishop on g7 eyes the centre along the long diagonal.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's rooks share the back rank, mutually defended.",
+                "side": "black",
+                "priority": 40
+              },
+              {
+                "text": "The open c-file is a potential source of pressure for whoever can make use of it first.",
+                "side": "neutral",
+                "priority": 35
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "Black can press here without risk. White is the one who has to hold.",
+            "items": [
+              {
+                "text": "Black can press here without risk. White is the one who has to hold.",
+                "side": "black",
+                "priority": 86
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 39,
+      "san": "Bf3",
+      "fen": "1r1r2k1/p3pp1p/1p4p1/8/5P2/1Pb2BP1/P4P1P/1K1R3R b - - 3 20",
+      "action": "Black is maneuvering to strengthen the advantage.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a clear advantage",
+          "phase": "middlegame"
+        },
+        "action": "Black is maneuvering to strengthen the advantage.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Neither king has been exposed.",
+            "items": [
+              {
+                "text": "Neither king has been exposed.",
+                "side": "both",
+                "priority": 35
+              }
+            ]
+          },
+          "material": {
+            "summary": "The material is even.",
+            "items": [
+              {
+                "text": "The material is even.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Opposite-colored bishops in the middlegame favor Black: White's bishop simply cannot guard the squares under attack.",
+            "items": [
+              {
+                "text": "Opposite-colored bishops in the middlegame favor Black: White's bishop simply cannot guard the squares under attack.",
+                "side": "black",
+                "priority": 65
+              },
+              {
+                "text": "Black's rook on b8 and bishop on c3 give it the heavier presence on the queenside.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "Black has the initiative. The opponent must respond to the threats before pursuing their own plans.",
+                "side": "black",
+                "priority": 58
+              },
+              {
+                "text": "Black's bishop on c3 commands an empty a1-h8.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Black's rooks share the back rank, mutually defended.",
+                "side": "black",
+                "priority": 40
+              },
+              {
+                "text": "The c-file has no pawns on it, a natural avenue for rook activity.",
+                "side": "neutral",
+                "priority": 35
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "Black plays for two results, a win or a draw; White is playing for the draw.",
+            "items": [
+              {
+                "text": "Black plays for two results, a win or a draw; White is playing for the draw.",
+                "side": "black",
+                "priority": 86
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 40,
+      "san": "e6",
+      "fen": "1r1r2k1/p4p1p/1p2p1p1/8/5P2/1Pb2BP1/P4P1P/1K1R3R w - - 0 21",
+      "action": "Play Rxd8+.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "opening": "French pawn structure",
+          "phase": "middlegame"
+        },
+        "action": "Play Rxd8+.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Both kings have found their homes (White on b1, Black on g8) and the play turns to piece activity and structure.",
+            "items": [
+              {
+                "text": "Both kings have found their homes (White on b1, Black on g8) and the play turns to piece activity and structure.",
+                "side": "both",
+                "priority": 35
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is level. Neither side enjoys a material edge.",
+            "items": [
+              {
+                "text": "Material is level. Neither side enjoys a material edge.",
+                "side": "neutral",
+                "priority": 25
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's rook on b8 and bishop on c3 give it the heavier presence on the queenside.",
+            "items": [
+              {
+                "text": "Black's rook on b8 and bishop on c3 give it the heavier presence on the queenside.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "The a1-h8 is clear from end to end for Black's bishop on c3.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Black's rooks defend each other on the back rank.",
+                "side": "black",
+                "priority": 40
+              },
+              {
+                "text": "Neither side owns the d-file yet. The rooks face off in a struggle for dominance.",
+                "side": "both",
+                "priority": 60
+              },
+              {
+                "text": "From f3, White's bishop bears down the a8-h1.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "White has a half-open e-file available. Placing a rook here would create pressure.",
+                "side": "white",
+                "priority": 35
+              },
+              {
+                "text": "The c-file has no pawns on it, a natural avenue for rook activity.",
+                "side": "neutral",
+                "priority": 35
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "An even position, but not a lifeless one.",
+            "items": [
+              {
+                "text": "An even position, but not a lifeless one.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "White's four-vs-three pawn majority on the kingside gives them the potential to create a passed pawn.",
+                "side": "white",
+                "priority": 55
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "engine": "Stockfish 18 lite, depth 20",
+  "bakedAt": "",
+  "moments": [
+    {
+      "ply": 25,
+      "moveNumber": 13,
+      "color": "white",
+      "san": "cxd5",
+      "lastMove": [
+        "c4",
+        "d5"
+      ],
+      "fen": "r2q1rk1/p3ppbp/1p3np1/3P4/3Q4/1P3PP1/PB3PBP/R3K2R b KQ - 0 13",
+      "before": {
+        "eval": -0.17,
+        "line": [
+          "cxd5",
+          "Qxd5",
+          "O-O",
+          "Qxd4",
+          "Bxd4",
+          "Rad8",
+          "Rfd1",
+          "Nd5"
+        ]
+      },
+      "after": {
+        "eval": -0.1,
+        "line": [
+          "Qxd5",
+          "O-O",
+          "Qxd4",
+          "Bxd4",
+          "Rad8",
+          "Rfd1",
+          "Nd5",
+          "Bxg7"
+        ]
+      }
+    },
+    {
+      "ply": 27,
+      "moveNumber": 14,
+      "color": "white",
+      "san": "O-O-O",
+      "lastMove": [
+        "e1",
+        "c1"
+      ],
+      "fen": "r4rk1/p3ppbp/1p3np1/3q4/3Q4/1P3PP1/PB3PBP/2KR3R b - - 1 14",
+      "before": {
+        "eval": -0.17,
+        "line": [
+          "O-O",
+          "Qxd4",
+          "Bxd4",
+          "Rad8",
+          "Rfd1",
+          "Nd5",
+          "Bxg7",
+          "Kxg7"
+        ]
+      },
+      "after": {
+        "eval": -0.8,
+        "line": [
+          "Rac8+",
+          "Kb1",
+          "Qa8",
+          "Qe3",
+          "e6",
+          "Rc1",
+          "Rfd8",
+          "Rxc8"
+        ]
+      }
+    },
+    {
+      "ply": 39,
+      "moveNumber": 20,
+      "color": "white",
+      "san": "Bf3",
+      "lastMove": [
+        "b7",
+        "f3"
+      ],
+      "fen": "1r1r2k1/p3pp1p/1p4p1/8/5P2/1Pb2BP1/P4P1P/1K1R3R b - - 3 20",
+      "before": {
+        "eval": 0,
+        "line": [
+          "Rxd8+",
+          "Rxd8",
+          "Kc2",
+          "Bd4",
+          "Rd1",
+          "Rd7",
+          "Bc6",
+          "Rd6"
+        ]
+      },
+      "after": {
+        "eval": -0.73,
+        "line": [
+          "Bd2",
+          "h4",
+          "Kg7",
+          "h5",
+          "b5",
+          "Kb2",
+          "e6",
+          "a3"
+        ]
+      }
+    },
+    {
+      "ply": 40,
+      "moveNumber": 20,
+      "color": "black",
+      "san": "e6",
+      "lastMove": [
+        "e7",
+        "e6"
+      ],
+      "fen": "1r1r2k1/p4p1p/1p2p1p1/8/5P2/1Pb2BP1/P4P1P/1K1R3R w - - 0 21",
+      "before": {
+        "eval": -0.73,
+        "line": [
+          "Bd2",
+          "h4",
+          "Kg7",
+          "h5",
+          "b5",
+          "Kb2",
+          "e6",
+          "a3"
+        ]
+      },
+      "after": {
+        "eval": -0.31,
+        "line": [
+          "Rxd8+",
+          "Rxd8",
+          "Rd1",
+          "Rxd1+",
+          "Bxd1",
+          "Bd4",
+          "Kc2",
+          "Bxf2"
+        ]
+      }
+    }
+  ]
+}

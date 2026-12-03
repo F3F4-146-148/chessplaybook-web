@@ -506,5 +506,33 @@
   800,
   1200,
   1400
+ ],
+ "/assets/news/wch-2026-game-8/board-and-clock.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-8/card-portrait.webp": [
+  480,
+  600
+ ],
+ "/assets/news/wch-2026-game-8/first-move.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-8/players-at-the-board.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-8/sindarov-thinking.webp": [
+  480,
+  800,
+  1200,
+  1400
  ]
 }
