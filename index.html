@@ -131,8 +131,9 @@
     -->
     <script>try{if(/^\/puzzles(\/|$)/.test(location.pathname)&&localStorage.getItem('cp_daily_puzzle_seen')!==new Date().toISOString().split('T')[0]){document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="%VITE_API_URL%/api/puzzles/daily" as="fetch" crossorigin>')}}catch(e){}</script>
     <!-- The home page's own position (#662, 2026-12-03): today's puzzle from the first moment, at low priority so the
-         hero photo keeps the bandwidth (HomeDaily.tsx asks with the same low priority and reuses this response). -->
-    <script>try{if(location.pathname==='/'){document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="%VITE_API_URL%/api/puzzles/daily" as="fetch" crossorigin fetchpriority="low">')}}catch(e){}</script>
+         hero photo keeps the bandwidth (HomeDaily.tsx asks with the same low priority and reuses this response). Its own
+         address: CloudFront serves it from an edge near the visitor (plan HOME_BOARD_FAST A3). -->
+    <script>try{if(location.pathname==='/'){document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="/api/puzzles/daily-position" as="fetch" crossorigin fetchpriority="low">')}}catch(e){}</script>
 
     <meta data-rh="true" property="og:title" content="Chess Playbook - Master Your Game" />
     <meta data-rh="true" property="og:description" content="Elevate your chess strategy with the champion's playbook. Learn advanced tactics, openings, and endgame mastery." />

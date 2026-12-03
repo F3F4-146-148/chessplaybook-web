@@ -25,6 +25,32 @@ type Phase = 'loading' | 'failed' | 'playing' | 'solved';
 const API = env.apiBaseUrl;
 /* Behind the hero photo (`priority` is Fetch Priority; ignored where unsupported). */
 const LOW = { priority: 'low' } as RequestInit;
+
+/*
+  TODAY'S POSITION, FROM THE PAGE'S OWN ADDRESS FIRST (#662, plan HOME_BOARD_FAST A3, v2 items 1-3). CloudFront serves
+  `/api/puzzles/daily-position` from an edge near the visitor, on the page's connection (0.38 s to the API host in
+  us-east-1 before). An answer is used only if it is JSON with `success` and today's UTC date: the distribution turns a
+  missing path into the site's HTML with 200, and a cache somewhere could keep yesterday's. Anything else asks the API
+  host, then the old `/daily`, so a missing route or endpoint (staging, a rollback, a wrong deploy order) is slower,
+  never broken.
+*/
+type DailyAnswer = { success?: boolean; date?: string; data?: { id: string; fen: string; moves: string[]; themes?: string[]; opening?: string | null } };
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+const usable = (j: DailyAnswer | null): j is DailyAnswer => !!j && j.success === true && j.date === todayUtc() && !!j.data;
+async function askDaily(url: string): Promise<DailyAnswer | null> {
+  try {
+    const r = await fetch(url, LOW);
+    if (!r.ok) return null;
+    const j = (await r.json()) as DailyAnswer;
+    return usable(j) ? j : null;
+  } catch { return null; }
+}
+export async function fetchDailyPosition(): Promise<DailyAnswer | null> {
+  return (await askDaily('/api/puzzles/daily-position'))
+    ?? (await askDaily(`${API}/api/puzzles/daily-position`))
+    // An API without the new endpoint (deployed before it, or rolled back): the old one, as before.
+    ?? askDaily(`${API}/api/puzzles/daily`);
+}
 const THEME_WORDS: Record<string, string> = {
   fork: 'a fork', pin: 'a pin', skewer: 'a skewer', discoveredAttack: 'a discovered attack', mateIn1: 'mate in one',
   mateIn2: 'mate in two', mateIn3: 'mate in three', sacrifice: 'a sacrifice', deflection: 'a deflection',
@@ -94,8 +120,7 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
     // The board's code at the same time as the puzzle, not after it: one waited for the other, about 0.4 s more
     // before the pieces showed (owner, 2026-12-03, on production). Same module as the lazy() above, so it is reused.
     import('@/components/chess/ChessBoard').catch(() => {});
-    fetch(`${API}/api/puzzles/daily`, LOW) // no identity on purpose: free and not counted
-      .then((r) => (r.ok ? r.json() : null))
+    fetchDailyPosition() // the same for everyone: no identity, free and not counted
       .then((j) => {
         if (cancelled) return;
         const d = j?.data;
