@@ -140,6 +140,11 @@ type GA4Event =
   | { name: 'home_section_click'; params: { section: 'journey' | 'featured' | 'strip' | 'news' | 'live' | 'daily'; to: string; position: number } }
   /* #662: the home page's daily position (free, not counted). */
   | { name: 'home_daily'; params: { action: 'miss' | 'shown' | 'solved'; misses: number } }
+  /* #662 Phase D: "Your day" for a returning visitor. `shown` once per visit (the denominator): `kind` free or member,
+     `card` 'continue' when it offers Continue. `click`: `card` is what was pressed, `feature` the tile ('' when not a
+     tile), `to` the path. All four are registered GA4 dimensions already. */
+  | { name: 'home_day_shown'; params: { kind: 'free' | 'member'; card: 'continue' | 'none' } }
+  | { name: 'home_day_click'; params: { card: 'continue' | 'tile' | 'tile_offer' | 'premium'; feature: string; to: string } }
   // `explain_onward_click` and `feature_strip_click` were removed on 2026-08-02
   // together with `FeatureStrip`, their only emitter. They measured whether that
   // strip routed mismatched intent or cannibalised each page's own CTA — a

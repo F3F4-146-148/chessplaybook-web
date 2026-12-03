@@ -1,9 +1,10 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Crown } from 'lucide-react';
 import { AuthContext } from '@/features/auth/authContextValue';
 import { plansForCountry } from '@/features/premium/premiumPlans';
 import { useVisitorCountry } from '@/features/premium/useVisitorCountry';
+import { logGA4Event } from '@/services/analytics';
 import { composeYourDay, loadYourDay } from './yourDayData';
 import './yourDay.css';
 
@@ -38,6 +39,14 @@ export interface YourDayData {
 
 const isCount = (r: DayTile['rows'][number]): r is DayCount => 'left' in r;
 
+type DayCard = 'continue' | 'tile' | 'tile_offer' | 'premium';
+
+/** GA4 `home_day_click`: what was pressed, the tile ('' when not a tile) and where it goes. */
+export function logDayClick(card: DayCard, to: string, tile?: string): void {
+  const feature = tile ? tile.toLowerCase().replace(/\s+/g, '_') : '';
+  logGA4Event({ name: 'home_day_click', params: { card, feature, to: to.split('?')[0] } });
+}
+
 /* "Used" at zero; a labelled count is short ("3 of 3", under the heading "Left today, free") so it stays on one line
    beside its label in a narrow tile; a tile's only count says it in full ("3 left of 5", "1 left"). */
 export function countText(r: DayCount): string {
@@ -50,7 +59,7 @@ function Tile({ tile }: { tile: DayTile }) {
   const used = tile.rows.some((r) => isCount(r) && r.left === 0);
   return (
     <div className="yd-tile">
-      <Link to={tile.href} className="yd-tile-title">{tile.title}</Link>
+      <Link to={tile.href} className="yd-tile-title" onClick={() => logDayClick('tile', tile.href, tile.title)}>{tile.title}</Link>
       <div className="yd-rows">
         {tile.rows.map((r, i) =>
           isCount(r) ? (
@@ -71,7 +80,11 @@ function Tile({ tile }: { tile: DayTile }) {
           ),
         )}
       </div>
-      {used && <Link to="/premium?from=home_tile" className="yd-tile-offer">Unlimited with Premium</Link>}
+      {used && (
+        <Link to="/premium?from=home_tile" className="yd-tile-offer" onClick={() => logDayClick('tile_offer', '/premium', tile.title)}>
+          Unlimited with Premium
+        </Link>
+      )}
     </div>
   );
 }
@@ -85,7 +98,7 @@ export function YourDay({ data, member = false }: { data: YourDayData; member?: 
       </div>
       <h2 className="yd-title">Your day{data.name ? <>, <span className="yd-name">{data.name}</span></> : null}</h2>
       {data.continueTo && (
-        <Link to={data.continueTo.href} className="yd-continue">
+        <Link to={data.continueTo.href} className="yd-continue" onClick={() => logDayClick('continue', data.continueTo!.href)}>
           <span className="yd-continue-label">Continue: {data.continueTo.label} →</span>
           <span className="yd-continue-sub">{data.continueTo.sub}</span>
         </Link>
@@ -102,7 +115,7 @@ export function YourDay({ data, member = false }: { data: YourDayData; member?: 
               </div>
             </>
           )}
-          <Link to="/premium?from=home_tile" className="yd-premium">
+          <Link to="/premium?from=home_tile" className="yd-premium" onClick={() => logDayClick('premium', '/premium')}>
             <Crown className="yd-premium-crown" aria-hidden />
             <span><b>Premium</b> · every guided game, opening and review, as often as you like{data.premiumPrice ? ` · ${data.premiumPrice} a year` : ''}</span>
             <span aria-hidden>→</span>
@@ -138,6 +151,14 @@ export default function YourDaySlot() {
     const yearly = plans?.find((p) => p.key === 'yearly') ?? plans?.find((p) => p.key === 'one_year') ?? null;
     setView(composeYourDay(loaded.allowance, loaded.activity, loaded.repertoires, { now: new Date(), name, premiumPrice: yearly?.price ?? null }));
   }, [loaded, country, name]);
+
+  // Shown once per visit, when it first has content (the price or the name arriving later does not count again).
+  const shown = useRef(false);
+  useEffect(() => {
+    if (!view || shown.current) return;
+    shown.current = true;
+    logGA4Event({ name: 'home_day_shown', params: { kind: view.member ? 'member' : 'free', card: view.continueTo ? 'continue' : 'none' } });
+  }, [view]);
 
   if (!view) return null;
   return <YourDay data={view} member={view.member} />;
