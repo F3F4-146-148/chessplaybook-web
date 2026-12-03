@@ -8,6 +8,7 @@ import { logGA4Event } from '@/services/analytics';
 import { reportNavClick } from '@/components/nav/navClick';
 import { MATCH_DAY_ATTRIBUTE } from '@/features/world-championship/matchDayPrePaint';
 import { MATCH_LAST_DAY, MATCH_PATH, calendarState, gamePath, genevaDate } from '@/features/world-championship/match';
+import { endLiveWithResult } from '@/features/world-championship/finishedGames';
 import { startTransition, Suspense, useState, useEffect, useRef, type CSSProperties } from 'react';
 import { preloadWithEveryBuiltPage, prerenderable } from '@/app/prerenderRoutes';
 import { PlayMenu, PlayMenuGroup, isPlayPath } from '@/components/nav/PlayMenu';
@@ -114,6 +115,8 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
         todaysGame ? gamePath(todaysGame.game) : beforeOrDuring ? MATCH_PATH : null,
       );
     });
+    // "Live now" ends with the result, not seven hours after the start (game 8, 2026-12-03).
+    endLiveWithResult(liveNow, checkTournamentStatus);
   };
 
   useEffect(() => {

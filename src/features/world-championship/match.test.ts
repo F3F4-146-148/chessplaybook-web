@@ -5,6 +5,7 @@ import {
   MATCH_DAYS,
   SCHEDULED_GAMES,
   calendarState,
+  markGamesOver,
   formatPoints,
   gameNumberOf,
   parseGameSlug,
@@ -164,6 +165,22 @@ describe('calendarState', () => {
     const s = calendarState(new Date('2026-11-27T15:00:00Z'));
     expect(s).toMatchObject({ duringMatch: true, todaysGame: null, liveNow: false });
     expect(s.nextGame!.game).toBe(4);
+  });
+
+  it('game 8 is live inside its window until its result is in (2026-12-03)', () => {
+    const afterTheDraw = new Date('2026-12-03T18:00:00Z');
+    expect(calendarState(afterTheDraw, undefined, undefined, () => false).liveNow).toBe(true);
+    const s = calendarState(afterTheDraw, undefined, undefined, (g) => g === 8);
+    expect(s.liveNow).toBe(false);
+    expect(s.todaysGame!.game).toBe(8);
+  });
+
+  it('by default the games this tab has seen finished end the live window', () => {
+    const at = new Date('2026-12-03T18:00:00Z');
+    expect(calendarState(at).liveNow).toBe(true);
+    expect(markGamesOver([8])).toBe(true);
+    expect(markGamesOver([8])).toBe(false);
+    expect(calendarState(at).liveNow).toBe(false);
   });
 
   it('a match decided after game 10 has no next game', () => {

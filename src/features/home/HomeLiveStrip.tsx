@@ -9,6 +9,7 @@ import {
   gamePath,
   genevaDate,
 } from '@/features/world-championship/match';
+import { endLiveWithResult } from '@/features/world-championship/finishedGames';
 import { logHomeSection } from './homeEvents';
 
 /**
@@ -63,7 +64,12 @@ export function HomeLiveStrip() {
   const [state, setState] = useState<StripState | null>(null);
 
   useEffect(() => {
-    const tick = () => setState(stripState(previewNow() ?? new Date()));
+    const tick = () => {
+      const next = stripState(previewNow() ?? new Date());
+      setState(next);
+      // The live line ends with the result, not seven hours after the start.
+      endLiveWithResult(next?.live ?? false, tick);
+    };
     tick();
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);

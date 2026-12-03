@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import SeoHead from '@/components/SeoHead';
 import { MATCH_LAST_DAY, MATCH_PATH, SCHEDULED_GAMES, calendarState, genevaDate } from '@/features/world-championship/match';
 import { stripState } from '@/features/home/HomeLiveStrip';
+import { endLiveWithResult } from '@/features/world-championship/finishedGames';
 
 interface EventStatus {
   isLive: boolean;
@@ -50,7 +51,12 @@ function TodayInTheMatch() {
   // the page down by ~90 px on every match day (Fable, 2026-11-30).
   const [state, setState] = useState<ReturnType<typeof stripState>>(() => stripState(new Date()));
   useEffect(() => {
-    const tick = () => setState(stripState(new Date()));
+    const tick = () => {
+      const next = stripState(new Date());
+      setState(next);
+      endLiveWithResult(next?.live ?? false, tick);
+    };
+    tick();
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
   }, []);
@@ -79,8 +85,13 @@ export default function LiveEventsHub() {
   const [status, setStatus] = useState<EventStatus>(getMatchStatus);
 
   useEffect(() => {
-    setStatus(getMatchStatus());
-    const interval = setInterval(() => setStatus(getMatchStatus()), 60000);
+    const update = () => {
+      const next = getMatchStatus();
+      setStatus(next);
+      endLiveWithResult(next.isLive, update);
+    };
+    update();
+    const interval = setInterval(update, 60000);
     return () => clearInterval(interval);
   }, []);
 

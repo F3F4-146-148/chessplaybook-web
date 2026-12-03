@@ -163,8 +163,17 @@ export interface MatchCalendarState {
  * Where the calendar stands, from the schedule alone. The score can end the match
  * early (first to 7.5); callers that know the score pass `lastGame` so games after
  * it are not reported as next or live.
+ *
+ * The live window alone ran seven hours from the start whatever happened, so the nav said "Live now" for hours after
+ * game 8 was drawn (2026-12-03). `isOver` ends it with the result: by default the games this tab has seen finished
+ * (`markGamesOver`, fed by the broadcast score and by `refreshFinishedGames` in finishedGames.ts).
  */
-export function calendarState(now: Date, starts: (g: number) => Date = defaultStart, lastGame = CLASSICAL_GAMES): MatchCalendarState {
+export function calendarState(
+  now: Date,
+  starts: (g: number) => Date = defaultStart,
+  lastGame = CLASSICAL_GAMES,
+  isOver: (g: number) => boolean = isGameKnownOver,
+): MatchCalendarState {
   const today = genevaDate(now);
   const duringMatch = today >= MATCH_FIRST_DAY && today <= MATCH_LAST_DAY;
   const games = SCHEDULED_GAMES.filter((g) => g.game <= lastGame);
@@ -172,10 +181,35 @@ export function calendarState(now: Date, starts: (g: number) => Date = defaultSt
   let liveNow = false;
   if (todaysGame) {
     const start = starts(todaysGame.game).getTime();
-    liveNow = now.getTime() >= start && now.getTime() < start + LIVE_WINDOW_HOURS * 3600_000;
+    liveNow = now.getTime() >= start && now.getTime() < start + LIVE_WINDOW_HOURS * 3600_000 && !isOver(todaysGame.game);
   }
   const nextGame = games.find((g) => starts(g.game).getTime() > now.getTime()) ?? null;
   return { duringMatch, todaysGame, liveNow, nextGame };
+}
+
+/** Games this tab has seen finished. Only ever grows: a result is final. */
+const gamesKnownOver = new Set<number>();
+
+export function isGameKnownOver(game: number): boolean {
+  return gamesKnownOver.has(game);
+}
+
+/** Records finished games. Returns true when one was not known before. */
+export function markGamesOver(games: Iterable<number>): boolean {
+  let added = false;
+  for (const g of games) {
+    if (!gamesKnownOver.has(g)) {
+      gamesKnownOver.add(g);
+      added = true;
+    }
+  }
+  return added;
+}
+
+/** "Game 7" -> 7. Lichess names the rounds this way (2024's were "1", "2", ...). */
+export function gameNumberFromRoundName(name: string): number | null {
+  const m = /\bgame\s*(\d{1,2})\b/i.exec(name) ?? /^\s*(?:round\s*)?(\d{1,2})\s*$/i.exec(name);
+  return m ? Number(m[1]) : null;
 }
 
 function defaultStart(g: number): Date {

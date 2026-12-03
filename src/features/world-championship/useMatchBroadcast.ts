@@ -15,10 +15,16 @@ import {
   LICHESS_TOURNAMENT_ID,
   SCHEDULED_GAMES,
   calendarState,
+  gameNumberFromRoundName,
+  isFinished,
+  markGamesOver,
   readBroadcastTags,
   scoreMatch,
   type MatchScore,
 } from './match';
+
+// Re-exported: callers and tests import it from here.
+export { gameNumberFromRoundName };
 
 export interface BroadcastRound {
   roundId: string;
@@ -33,12 +39,6 @@ export interface MatchBroadcast {
 }
 
 const POLL_MS = 20_000;
-
-/** "Game 7" -> 7. Lichess named 2024's rounds this way. */
-export function gameNumberFromRoundName(name: string): number | null {
-  const m = /\bgame\s*(\d{1,2})\b/i.exec(name) ?? /^\s*(?:round\s*)?(\d{1,2})\s*$/i.exec(name);
-  return m ? Number(m[1]) : null;
-}
 
 /** Start of a game: Lichess's round time when known, else the expected 15:00 CET. */
 export function startOf(game: number, rounds: Map<number, BroadcastRound>): Date {
@@ -91,6 +91,8 @@ export function useMatchBroadcast(tournamentId: string | null = devBroadcastOver
         for (const g of score.games.values()) {
           if (g.roundId && !rounds.has(g.game)) rounds.set(g.game, { roundId: g.roundId, startsAt: null });
         }
+        // The result ends the live window everywhere in the tab (the nav reads the same record).
+        markGamesOver([...score.games.values()].filter((g) => isFinished(g.result)).map((g) => g.game));
         setState({ status: 'ready', rounds, score });
 
         const playing = [...score.games.values()].some((g) => g.result === 'playing');
