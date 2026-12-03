@@ -2,6 +2,8 @@ import { ArrowLeft, CalendarDays, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { RemindersSwitch } from '@/features/reminders/RemindersSwitch';
+import { Button } from '@/components/ui/button';
+import { logGA4Event } from '@/services/analytics';
 import { buildPlanCalendar, weeksWithSessions } from '../../lib/planCalendar';
 import type { PlanItem, TrainingPlan } from '../../services/PlanApi';
 import { PlanCalendar } from './PlanCalendar';
@@ -72,9 +74,30 @@ export function PlanDetails({
         </div>
         {/* Reminders where the commitment is made (owner, 2026-11-12: the switch was "a bit
             too hidden", at the foot of the training record and in plan setup only). */}
-        <div className="mt-1.5 border-t border-border/60 pt-1.5" data-testid="plan-reminders">
-          <RemindersSwitch signedIn={signedIn} source="plan" compact />
-        </div>
+        {signedIn ? (
+          <div className="mt-1.5 border-t border-border/60 pt-1.5" data-testid="plan-reminders">
+            <RemindersSwitch signedIn source="plan" compact />
+          </div>
+        ) : (
+          /*
+            #698 (owner, 2026-12-03, option 2): A GUEST IS ASKED RIGHT AFTER BUILDING THE PLAN. The plan needs no
+            account, but the training-day email does, and a one-line link here was easy to miss. Sign-in moves the
+            plan to the account (transferAnonymousData) and comes back here, where the switch is, left OFF: consent
+            is the player's own tap (EMAIL_REMINDERS C3).
+          */
+          <div className="mt-2 rounded-lg bg-muted p-2.5" data-testid="plan-reminders">
+            <p className="text-sm text-foreground">Sign in so we can email you on your training days.</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Your plan comes with you.</p>
+            <Button asChild variant="outline" size="sm" className="mt-2 w-full">
+              <Link
+                to={`/login?returnTo=${encodeURIComponent('/puzzles/plan')}`}
+                onClick={() => logGA4Event({ name: 'reminder_sign_in_started', params: { source: 'plan' } })}
+              >
+                Sign in
+              </Link>
+            </Button>
+          </div>
+        )}
         {confirmStop ? (
           <div className="mt-2 rounded-lg border border-destructive/40 bg-destructive/5 p-2">
             <p className="text-xs text-foreground">

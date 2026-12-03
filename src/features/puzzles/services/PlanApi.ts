@@ -186,8 +186,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new PlanApiError(dailyLimitMessage(limit), 402, null, limit);
   }
   if (!response.ok || body?.success === false) {
+    /* #698: THE CARD SHOWS THIS TEXT, so it must be a sentence. The server's own sentences for a request it refuses
+       ("Finish or stop your current run first") are shown as they are; a server error, a proxy page or a bare code
+       (the dev server's `dev-api-write-guard` was printed under the plan setup) becomes one plain sentence. */
+    const said = body?.error;
+    const sentence = response.status < 500 && typeof said === 'string' && /\s/.test(said.trim()) ? said : null;
     throw new PlanApiError(
-      body?.error || `Request failed (${response.status})`,
+      sentence ?? 'Something went wrong on our side. Please try again.',
       response.status,
       (body?.data as TrainingPlan | null) ?? null,
     );

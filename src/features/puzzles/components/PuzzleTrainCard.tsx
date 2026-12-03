@@ -182,17 +182,19 @@ export function PuzzleTrainCard({
             },
           ]}
         />
-        {hasPlan && (
-          <Link
-            to="/puzzles/plan"
-            data-testid="train-plan-link"
-            className="w-full text-left flex items-center gap-[calc(var(--card-w,208px)*0.04)] py-[0.16em] text-[length:var(--card-type,14px)] text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <CalendarDays className="w-[1em] h-[1em] shrink-0" />
-            <span className="min-w-0 truncate">Your training plan</span>
-            <ChevronRight className="ml-auto w-[1em] h-[1em]" />
-          </Link>
-        )}
+        {/*
+          #698 (owner, 2026-12-03): THE ROW IS ALWAYS THERE. It showed only with a plan, so a visitor without one
+          (every guest) never learned a plan exists. Without a plan, /puzzles/plan asks them to build one.
+        */}
+        <Link
+          to="/puzzles/plan"
+          data-testid="train-plan-link"
+          className="w-full text-left flex items-center gap-[calc(var(--card-w,208px)*0.04)] py-[0.16em] text-[length:var(--card-type,14px)] text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <CalendarDays className="w-[1em] h-[1em] shrink-0" />
+          <span className="min-w-0 truncate">Your training plan</span>
+          <ChevronRight className="ml-auto w-[1em] h-[1em]" />
+        </Link>
         {today}
       </div>
     </>

@@ -12,7 +12,7 @@
  * Stripe the dialog never named one: it now comes from our own price table, the one /premium shows and the server
  * charges (premiumPlans).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -27,6 +27,7 @@ import { useVisitorCountry } from './useVisitorCountry';
 export function DailyLimitDialog() {
   const [limit, setLimit] = useState<DailyLimit | null>(null);
   const [buy, setBuy] = useState<AskBuy | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const country = useVisitorCountry(limit !== null);
   const plan = limit && country !== undefined ? plansForCountry(country)[0] ?? null : null;
@@ -50,7 +51,14 @@ export function DailyLimitDialog() {
           onFailed={toPremium} />
       )}
       {limit && (
-        <DialogContent className="max-w-md" data-testid="daily-limit-dialog">
+        <DialogContent
+          className="max-w-md focus:outline-none"
+          data-testid="daily-limit-dialog"
+          /* #698 (owner, 2026-12-03): opening focused "Not now", so its focus ring sat around its border and the
+             decline looked heavier than Buy. The dialog itself takes focus; Tab reaches each button, with its ring. */
+          ref={contentRef}
+          onOpenAutoFocus={(e) => { e.preventDefault(); contentRef.current?.focus(); }}
+        >
           <DialogHeader>
             <DialogTitle>{dailyLimitTitle(limit)}</DialogTitle>
             <DialogDescription>{dailyLimitBack(limit)}</DialogDescription>

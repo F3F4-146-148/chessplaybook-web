@@ -53,7 +53,10 @@ export function RemindersSwitch({ signedIn, source, compact = false }: {
         >
           Sign in
         </Link>
-        {' '}to get an email when you&apos;ve been away a few days.
+        {/* #698 (owner, 2026-12-03): on a plan the email that matters is the training day's. */}
+        {source === 'plan'
+          ? ' to get an email reminder on your training days.'
+          : <>{' '}to get an email when you&apos;ve been away a few days.</>}
       </p>
     );
   }
