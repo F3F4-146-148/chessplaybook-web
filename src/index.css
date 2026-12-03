@@ -1053,6 +1053,22 @@
     min-height: 0;
   }
 
+  /*
+    #673: Show solution and See the game, the puzzle card's secondary buttons, are the
+    light theme's tonal blue (see `.card-btn`). Only these two buttons carry the class,
+    so the rule may outweigh their own border, text and hover utilities.
+  */
+  [data-theme="light"] .trainer-reveal {
+    border-color: transparent;
+    background: hsl(var(--tonal));
+    color: hsl(var(--tonal-foreground));
+    font-weight: 700;
+  }
+  [data-theme="light"] .trainer-reveal:hover:not(:disabled) {
+    background: hsl(var(--tonal-hover));
+    color: hsl(var(--tonal-foreground));
+  }
+
   [data-skeleton-card='analysis'] > section {
     /* HORIZONTAL INSET HALVED (owner, 2026-08-16: *"these changes need to make
        more analysis moves visible, at the moment not even one entire move is
@@ -1400,6 +1416,67 @@
     background: hsl(var(--muted) / 0.5);
     color: hsl(var(--foreground));
   }
+  /*
+    #673: in light mode a secondary button is a tonal blue with a dark blue, bold label
+    (owner, 2026-12-03; roles and measurements in color.tokens.ts). `:where()` keeps the
+    rule at the base rule's weight, so it wins and loses exactly where `.card-btn` does:
+    `.card-btn-primary` below and inline styles (the Resign buttons) still win, and colour
+    utilities lose here as they already lose to the base rule in dark (measured).
+  */
+  :where([data-theme="light"]) .card-btn {
+    background: hsl(var(--tonal));
+    color: hsl(var(--tonal-foreground));
+    font-weight: 700;
+  }
+  :where([data-theme="light"]) .card-btn:where(:hover:not(:disabled)) {
+    background: hsl(var(--tonal-hover));
+  }
+  /*
+    #673: THE ROWS THAT LEAD SOMEWHERE (Go to: Training record, Puzzle rankings, Next game;
+    Theme and Focus) show where the pointer is, in light only. In dark their hover turns grey
+    text cream, which is visible; in light it moved the text from L17% to L12%, which is not.
+    Material 3's hover state: the text colour at 8% behind the row (owner, 2026-12-03). The
+    rows have no side padding, so two side shadows carry the band 0.4em past the text without
+    moving anything.
+  */
+  [data-theme="light"] :is(.workspace-card, .workspace-foot) :is(a, button)[class~="hover:text-foreground"]:hover:not(:disabled) {
+    background-color: hsl(var(--foreground) / 0.08);
+    box-shadow: -0.4em 0 0 0 hsl(var(--foreground) / 0.08), 0.4em 0 0 0 hsl(var(--foreground) / 0.08);
+    border-radius: 0.35em;
+  }
+  /*
+    #673: the pale-blue secondary pattern (`border-primary/60 bg-primary/10`: Start a run,
+    the run's Start, Recap Game N, the recap page's link) is the light theme's tonal blue
+    too. Matched by its two classes, so no component changes; it outweighs their own
+    border, fill, text and hover utilities.
+  */
+  [data-theme="light"] :is(a, button)[class~="bg-primary/10"][class~="border-primary/60"] {
+    border-color: transparent;
+    background-color: hsl(var(--tonal));
+    color: hsl(var(--tonal-foreground));
+    font-weight: 700;
+  }
+  [data-theme="light"] :is(a, button)[class~="bg-primary/10"][class~="border-primary/60"]:hover:not(:disabled) {
+    background-color: hsl(var(--tonal-hover));
+  }
+  /*
+    #673: in light the card's edge is also drawn ON TOP of its content. The inset edge
+    above paints under the children, so a grey area running to the card's edge (the
+    champion cards' portraits) hid it. An outline inside the card is painted last.
+  */
+  [data-theme="light"] .surface-card {
+    outline: 1px solid var(--surface-card-edge);
+    outline-offset: -1px;
+  }
+  /*
+    #673: BLUE TEXT ON A PALE-BLUE PILL. The link blue (40%) on a tint of the button blue
+    (`bg-primary/10`, `/20`: "About Kasparov", "Elite favourite") measured 3.70-4.26:1, under
+    4.5 (verify-text-contrast). In light those labels take the tonal buttons' dark blue. A
+    selected button keeps its own colours (Play as White is solid blue under these classes).
+  */
+  [data-theme="light"] [class~="text-link"]:is([class~="bg-primary/10"], [class~="bg-primary/20"]):not([aria-pressed="true"]) {
+    color: hsl(var(--tonal-foreground));
+  }
   .card-btn-primary {
     background: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
@@ -1703,16 +1780,18 @@
   Every rule below is inert unless `data-design="v2"` is on <html>, which only the
   DEV preview (/dev/home-v2) and its "every page" switch set. Dark theme only.
 */
-:root[data-design="v2"]:not([data-theme="light"]) [data-nav-desktop] [data-active="true"] {
+/* #673: the current page is marked the same way in both themes (an underline, in the link colour);
+   light drew a filled pill until 2026-12-03. */
+:root[data-design="v2"] [data-nav-desktop] [data-active="true"] {
   background: transparent;
   color: hsl(var(--link));
   box-shadow: inset 0 -2px 0 hsl(var(--primary));
   border-radius: 0;
 }
 :root[data-design="v2"]:not([data-theme="light"]) [data-nav-row] [data-wordmark-accent] { color: hsl(var(--link)); }
-:root[data-design="v2"]:not([data-theme="light"]) .nav-account-slot button,
-:root[data-design="v2"]:not([data-theme="light"]) .nav-account-slot a,
-:root[data-design="v2"]:not([data-theme="light"]) .nav-account-mobile > a {
+:root[data-design="v2"] .nav-account-slot button,
+:root[data-design="v2"] .nav-account-slot a,
+:root[data-design="v2"] .nav-account-mobile > a {
   border-radius: 9999px;
 }
 
@@ -2156,6 +2235,8 @@
   transition: background-color 0.15s;
 }
 .nav-premium:hover { background: hsl(var(--primary) / 0.16); }
+/* #673: the link blue on the pill's tint was 4.41:1 in light; the tonal buttons' dark blue. */
+[data-theme="light"] .nav-premium { color: hsl(var(--tonal-foreground)); }
 /* On /premium it stays, filled a little more, as the current page (owner, 2026-12-02). */
 .nav-premium[data-current="true"] { background: hsl(var(--primary) / 0.2); }
 .nav-premium:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }

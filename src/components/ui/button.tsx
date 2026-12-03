@@ -11,8 +11,11 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg hover:shadow-[var(--glow-golden)] transition-shadow",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border-2 border-primary bg-transparent text-link hover:bg-primary hover:text-primary-foreground transition-all",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        /* #673: in light mode the outline and secondary buttons are the tonal blue of every
+           secondary button (owner, 2026-12-03). Light-only classes, so dark is unchanged, and
+           they outweigh a call site's own border, fill and text classes. */
+        outline: "border-2 border-primary bg-transparent text-link hover:bg-primary hover:text-primary-foreground transition-all [[data-theme=light]_&]:border-transparent [[data-theme=light]_&]:bg-tonal [[data-theme=light]_&]:text-tonal-foreground [[data-theme=light]_&]:font-bold [[data-theme=light]_&]:hover:bg-tonal-hover [[data-theme=light]_&]:hover:text-tonal-foreground [[data-theme=light]_&]:shadow-none",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 [[data-theme=light]_&]:border-transparent [[data-theme=light]_&]:bg-tonal [[data-theme=light]_&]:text-tonal-foreground [[data-theme=light]_&]:font-bold [[data-theme=light]_&]:hover:bg-tonal-hover [[data-theme=light]_&]:hover:text-tonal-foreground [[data-theme=light]_&]:shadow-none",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-link underline-offset-4 hover:underline",
       },

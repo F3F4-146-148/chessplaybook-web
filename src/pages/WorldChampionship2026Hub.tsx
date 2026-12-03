@@ -220,7 +220,7 @@ export default function WorldChampionship2026Hub() {
                   className={`inline-flex items-center gap-2 rounded-md border px-5 py-2.5 font-semibold ${
                     gameLink.live
                       ? 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90'
-                      : 'border-border text-foreground hover:bg-muted'
+                      : 'border-border text-foreground hover:bg-muted [[data-theme=light]_&]:border-transparent [[data-theme=light]_&]:bg-tonal [[data-theme=light]_&]:text-tonal-foreground [[data-theme=light]_&]:font-bold [[data-theme=light]_&]:hover:bg-tonal-hover [[data-theme=light]_&]:hover:text-tonal-foreground'
                   }`}
                 >
                   {gameLink.live ? <Radio className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}

@@ -34,6 +34,7 @@ export const darkV2Roles: Partial<Record<ColorRole, Hsl>> = {
 
   input: '212 16% 22%',
   muted: '212 28% 12%',
+  well: '212 28% 12%',
   'muted-foreground': '30 8% 72%',
 
   border: '212 14% 21%',
@@ -83,6 +84,28 @@ export const darkV2Extras: Record<string, Hsl> = {
   /* The gold button's top highlight (drawn at 35%), a token so the v2 CSS holds no raw colour (plan A4). */
   'btn-sheen': '0 0% 100%',
 };
+
+/**
+ * #673: THE SAME PROPERTIES FOR THE LIGHT THEME. Until 2026-12-03 they existed
+ * only in dark, so on a light page every `.v2-btn-gold` (the Buy button on
+ * /premium) drew no fill at all and every `.v2-card` lost its edge. The button is
+ * the light theme's action blue (color.tokens.ts), a gradient around its 40%;
+ * white text on the lighter end (42%) is 5.24:1.
+ */
+export const lightV2Extras: Record<string, Hsl> = {
+  'hairline': '218 14% 82%',
+  'hairline-warm': '218 12% 70%',
+  'gold-top': '209 77% 42%',
+  'gold-bottom': '209 77% 36%',
+  'card-lift': '0 0% 100%',
+  'btn-sheen': '0 0% 100%',
+};
+
+export function lightV2CustomProperties(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(lightV2Extras)) out[`--${k}`] = v;
+  return out;
+}
 
 export function designV2CustomProperties(): Record<string, string> {
   const out: Record<string, string> = {};

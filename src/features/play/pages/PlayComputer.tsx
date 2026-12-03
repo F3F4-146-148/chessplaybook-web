@@ -793,7 +793,7 @@ export function PlayComputer() {
                   <span className="card-row text-[0.8em] uppercase tracking-wide">Play as</span>
                   <div className="grid grid-cols-2" style={{ gap: 'calc(var(--card-air) * 2)' }}>
                     {(['white', 'black'] as Color[]).map(color => (
-                      <button key={color} type="button" onClick={() => setSelectedColor(color)} aria-pressed={selectedColor === color} className={`rounded-[0.3em] border px-[0.5em] py-[0.2em] text-[0.86em] capitalize ${selectedColor === color ? 'border-primary bg-primary/10 text-link' : 'border-border text-muted-foreground'}`}>
+                      <button key={color} type="button" onClick={() => setSelectedColor(color)} aria-pressed={selectedColor === color} className={`rounded-[0.3em] border px-[0.5em] py-[0.2em] text-[0.86em] capitalize ${selectedColor === color ? 'border-primary bg-primary/10 text-link [[data-theme=light]_&]:border-transparent [[data-theme=light]_&]:bg-primary [[data-theme=light]_&]:text-primary-foreground [[data-theme=light]_&]:font-semibold' : 'border-border text-muted-foreground [[data-theme=light]_&]:border-transparent [[data-theme=light]_&]:bg-tonal [[data-theme=light]_&]:text-tonal-foreground [[data-theme=light]_&]:font-bold [[data-theme=light]_&]:hover:bg-tonal-hover'}`}>
                         {color}
                       </button>
                     ))}

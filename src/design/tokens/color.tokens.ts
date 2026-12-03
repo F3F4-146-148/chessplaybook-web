@@ -38,6 +38,7 @@ export const COLOR_ROLES = [
   'overlay',
   'input',
   'muted', 'muted-foreground',
+  'well',
   'border', 'border-strong', 'border-quiet',
   'primary', 'primary-foreground',
   'secondary', 'secondary-foreground',
@@ -49,6 +50,7 @@ export const COLOR_ROLES = [
   'warning', 'warning-foreground',
   'destructive', 'destructive-foreground',
   'control', 'control-hover', 'control-foreground',
+  'tonal', 'tonal-hover', 'tonal-foreground',
   'inverse-surface', 'inverse-surface-foreground', 'inverse-accent',
   'live', 'live-fill', 'live-fill-foreground', 'event-day',
   'win', 'loss',
@@ -128,6 +130,8 @@ export const darkTheme: ColorTheme = {
     input: '218 22% 26%',
 
     muted: '218 30% 20%',
+    /* #673: a grey area that holds no text (the champion cards' portraits). Dark draws it as muted. */
+    well: '218 30% 20%',
     'muted-foreground': '42 20% 70%',
 
     border: '218 22% 26%',
@@ -222,6 +226,14 @@ export const darkTheme: ColorTheme = {
     control: '218 20% 35%',
     'control-hover': '218 20% 44%',
     'control-foreground': '218 40% 96%',
+
+    /*
+      #673: THE SECONDARY BUTTON'S FACE (`.card-btn`, `.btn-tonal`). Light mode only draws
+      it (index.css): dark keeps its own look, so these are dark's existing values, named.
+    */
+    tonal: '218 30% 20%',
+    'tonal-hover': '218 30% 24%',
+    'tonal-foreground': '42 78% 95%',
 
     /* NEW IN B1. The page's own two colours, swapped: a toast or tooltip that
        must stand out from everything around it. */
@@ -393,6 +405,10 @@ export const darkTheme: ColorTheme = {
   clears 4.5:1, so `--primary` stays the fill and `--link` is the darker amber
   for gold-looking text. The button variants that write `text-link` move to
   `--link` in the B5a sweep; until then the preview shows their real ratio.
+
+  #673 (2026-12-03) REPLACED THE GOLD IN LIGHT WITH ONE ACTION BLUE: visitors
+  found the light site confusing, and the brown links read as body text.
+  Analysis: docs/Features Development/LIGHT_MODE_REDESIGN_ANALYSIS.md.
 */
 export const lightTheme: ColorTheme = {
   roles: {
@@ -420,9 +436,22 @@ export const lightTheme: ColorTheme = {
     /* The scrim is navy, not black: black over a warm page reads as dirt. */
     overlay: '218 40% 12%',
 
-    input: '218 14% 78%',
+    /*
+      #673: 78% WAS 1.74:1 ON A CARD, so input edges and the off toggle's track
+      blended into the card. A control's boundary needs 3:1 (WCAG 1.4.11); the
+      `border-strong` step is 3.64:1 on a card and 3.13:1 on the page.
+    */
+    input: '218 10% 54%',
 
     muted: '40 14% 91%',
+    /*
+      #673 (owner, 2026-12-03, from mockups): A GREY AREA THAT HOLDS NO TEXT. Muted at 91% is
+      2% from the page, so the champion cards' portrait area, running to the card's edge,
+      melted into the page. Muted itself cannot go darker: at 86% eleven text roles drawn on
+      it fall under 4.5:1 (measured). `well` holds no text, so it can: 1.17:1 against the
+      page, 1.36:1 against the card.
+    */
+    well: '40 12% 86%',
     /*
       21%, NOT 36% (owner, F1, 2026-10-12: "the text contrast was weak"). 36% is
       7.06:1 at its darkest pixel, but a thin regular stroke anti-aliases toward
@@ -439,20 +468,35 @@ export const lightTheme: ColorTheme = {
     'border-strong': '218 10% 54%',
     'border-quiet': '218 10% 55%',
 
-    primary: '40 82% 52%',
-    'primary-foreground': '218 40% 12%',
+    /*
+      #673 (owner, 2026-12-03, after mockups of each option): IN LIGHT, ONE BLUE
+      MEANS "YOU CAN ACT HERE": buttons, toggles that are on, selected items,
+      links, the current page and focus. Gold stays dark's. The sources agree
+      gold cannot be text on a light page, and as a fill it measured 2.11:1
+      against a card and 1.82:1 against the page, under the 3:1 a control's shape
+      needs. This blue: white text on it 5.67:1 (4.65:1 on its 90% hover), against
+      a card 5.67:1, the page 4.89:1, the muted fill 4.68:1, and as link text
+      3.04:1 against the body text (WCAG G183's 3:1, so links need no underline).
+      46% was mocked first (3.90:1 on the page); 42% failed on the muted fill and
+      on the hover (contrast.test.ts). Darker than 40% drops under 3:1 against the
+      body text, and links would then need an underline.
+    */
+    primary: '209 77% 40%',
+    'primary-foreground': '0 0% 100%',
 
     secondary: '218 22% 92%',
     'secondary-foreground': '218 40% 12%',
 
-    accent: '42 88% 60%',
+    /* Hover and selected backgrounds only (`bg-accent`, with `text-accent-foreground`):
+       a light tint of the action blue, where gold made every hover a gold block. */
+    accent: '209 70% 93%',
     'accent-foreground': '218 40% 12%',
 
-    link: '34 85% 30%',
-    selection: '42 88% 60%',
+    link: '209 77% 40%',
+    selection: '209 77% 40%',
 
-    /* 42% until F1 darkened the page: 2.85:1 on it; 40% is 3.12. */
-    ring: '36 85% 40%',
+    /* The action blue: 4.89:1 on the page, over the 3:1 a focus ring needs. */
+    ring: '209 77% 40%',
 
     success: '142 72% 26%',
     'success-foreground': '0 0% 100%',
@@ -472,6 +516,18 @@ export const lightTheme: ColorTheme = {
     control: '218 16% 89%',
     'control-hover': '218 16% 82%',
     'control-foreground': '218 40% 14%',
+
+    /*
+      #673 (owner, 2026-12-03, from mockups): SECONDARY BUTTONS ARE A TONAL BLUE. The old
+      face was a 50% muted fill or a 1.40:1 edge, and visitors could not see the button's
+      area. Medium depth (owner): 1.53:1 against a card, 1.32:1 against the page; no light
+      fill reaches 3:1 without matching the solid primary, so the label identifies the
+      button (WCAG 1.4.11 allows it). The first label (blue 24%, semibold) read soft on
+      the fill; dark blue, bold (owner): 9.54:1 on it, 8.34:1 on its hover.
+    */
+    tonal: '209 68% 83%',
+    'tonal-hover': '209 68% 78%',
+    'tonal-foreground': '212 85% 17%',
 
     'inverse-surface': '218 40% 12%',
     'inverse-surface-foreground': '42 78% 95%',
@@ -567,7 +623,8 @@ export const lightTheme: ColorTheme = {
     /* A 1px edge, an inset ring in the shadow so no card changes size and no
        clipping lane cuts it away: the `border` role's colour (218 14% 86%). */
     'surface-card-edge': 'rgb(212 217 223)',
-    'glow-golden': '0 0 24px hsl(40 82% 52% / 0.35)',
+    /* The primary button's hover glow, in the action blue (#673). The name is dark's. */
+    'glow-golden': '0 0 24px hsl(209 77% 40% / 0.3)',
     /* A navy scrim at 0.8 over a light page reads as a blackout; half is enough. */
     'overlay-alpha': '0.5',
   },
@@ -606,6 +663,7 @@ export function tailwindColors() {
     overlay: 'hsl(var(--overlay) / var(--overlay-alpha))',
     input: ref('input'),
     muted: { DEFAULT: ref('muted'), foreground: ref('muted-foreground') },
+    well: ref('well'),
     border: { DEFAULT: ref('border'), strong: ref('border-strong'), quiet: ref('border-quiet') },
     primary: { DEFAULT: ref('primary'), foreground: ref('primary-foreground') },
     secondary: { DEFAULT: ref('secondary'), foreground: ref('secondary-foreground') },
@@ -628,6 +686,7 @@ export function tailwindColors() {
       foreground: ref('control-foreground'),
       hover: ref('control-hover'),
     },
+    tonal: { DEFAULT: ref('tonal'), foreground: ref('tonal-foreground'), hover: ref('tonal-hover') },
     inverse: { DEFAULT: ref('inverse-surface'), foreground: ref('inverse-surface-foreground'), accent: ref('inverse-accent') },
     live: { DEFAULT: ref('live'), fill: ref('live-fill'), 'fill-foreground': ref('live-fill-foreground') },
     'event-day': ref('event-day'),

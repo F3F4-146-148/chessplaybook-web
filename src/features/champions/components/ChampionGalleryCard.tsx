@@ -30,7 +30,7 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
       <Link
         to={gamesPath}
         aria-label={`View all games by ${champion.fullName}`}
-        className="relative min-h-full w-32 shrink-0 overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:aspect-[4/3] sm:min-h-0 sm:w-full"
+        className="relative min-h-full w-32 shrink-0 overflow-hidden bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:aspect-[4/3] sm:min-h-0 sm:w-full"
       >
         {portraitFailed ? (
           <span className="flex h-full w-full items-center justify-center text-2xl font-semibold text-muted-foreground" aria-hidden="true">

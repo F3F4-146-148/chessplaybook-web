@@ -2,7 +2,7 @@ import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 import { layoutCustomProperties, navCustomProperties, navTokens, workspaceTheme } from "./src/design/tokens/layout.tokens";
 import { colorCustomProperties, darkTheme, lightTheme, tailwindColors } from "./src/design/tokens/color.tokens";
-import { designV2CustomProperties } from "./src/design/tokens/designV2.tokens";
+import { designV2CustomProperties, lightV2CustomProperties } from "./src/design/tokens/designV2.tokens";
 import premiumFold from "./src/features/premium/premiumFold.json";
 
 /** One media query per width band of premiumFold.json, joined as OR (#261, B5). */
@@ -208,6 +208,8 @@ export default {
       addBase({ [`@media ${navTokens.landscapeQuery}`]: { ":root": navCustomProperties().landscape } });
       addBase({ ':root, [data-theme="dark"]': colorCustomProperties(darkTheme) });
       addBase({ '[data-theme="light"]': colorCustomProperties(lightTheme) });
+      // #673: the v2 properties' light values (until then the Buy button had no fill in light).
+      addBase({ '[data-theme="light"]': lightV2CustomProperties() });
       // Design v2 (visual redesign): inert unless `<html>` carries `data-design="v2"`
       // (src/design/designFlags.ts, or the DEV preview). Also inside a nested
       // `[data-theme="dark"]` section on a light page, as the dark roles are (plan B2).

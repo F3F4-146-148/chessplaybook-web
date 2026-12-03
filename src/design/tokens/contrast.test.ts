@@ -48,6 +48,9 @@ add('primary-foreground on primary/90 (hover)', role('primary-foreground'), alph
 add('secondary-foreground on secondary/80 (hover)', role('secondary-foreground'), alphaOver('secondary', 0.8, 'background'), TEXT);
 add('destructive-foreground on destructive/90 (hover)', role('destructive-foreground'), alphaOver('destructive', 0.9, 'background'), TEXT);
 add('control-foreground on control-hover', role('control-foreground'), role('control-hover'), TEXT);
+// #673: the secondary button's label on its tonal face and on its hover.
+add('tonal-foreground on tonal', role('tonal-foreground'), role('tonal'), TEXT);
+add('tonal-foreground on tonal-hover', role('tonal-foreground'), role('tonal-hover'), TEXT);
 // The live badge lightens on hover, as its green-600 to green-500 did.
 add('live-fill-foreground on live (hover)', role('live-fill-foreground'), role('live'), TEXT);
 
@@ -95,10 +98,8 @@ const v2Checks: Check[] = [
 const EXCEPTIONS: Record<string, string> = {
   'dark v2: hairline against the page':
     'Owner D2 (2026-11-13): the flat cards are accepted at the measured separation after looking at the phone chooser and /puzzles. The card is identified by its content, not by its edge.',
-  'light: primary as a boundary on background':
-    'A filled gold button is identified by its label (8.1:1), not its edge; WCAG 1.4.11 needs the edge only when it is what identifies the control. Light theme, not yet exposed (F3).',
-  'light: primary as a boundary on card':
-    'Same as on the background.',
+  /* The light theme's gold button edge (2.11:1 on a card) was excepted here until #673 made the light
+     action colour blue, which passes as a boundary on both (2026-12-03). */
 };
 
 describe('WCAG contrast for every role pair, in every theme (dark, light, dark v2)', () => {
