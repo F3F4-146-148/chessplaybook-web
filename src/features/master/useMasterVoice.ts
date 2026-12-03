@@ -153,6 +153,48 @@ export function preloadMasterLines(lines: readonly (VoicedLine | null | undefine
   }
 }
 
+/*
+  ONE VOICE AT A TIME (owner, 2026-12-03): after the fifth puzzle the day's summary started its lines while the puzzle
+  card was still saying its solved line, so for a few seconds two of him spoke at once. Each card has its own
+  useMasterVoice, and nothing joined them. He is one person: a queue that starts while another card's queue is still
+  being said waits for it to finish, then speaks. A wait never lasts longer than FLOOR_WAIT_MAX_MS (a line that stalls
+  must not silence him for good).
+*/
+const FLOOR_WAIT_MAX_MS = 15000;
+let floorHolder: symbol | null = null;
+let floorWaiters: Array<() => void> = [];
+
+/** Starts `go` now if nobody is speaking, else when the speaker is done. Returns a cancel for a wait not yet over. */
+function takeFloor(id: symbol, go: () => void): () => void {
+  if (floorHolder === null) {
+    floorHolder = id;
+    go();
+    return () => {};
+  }
+  let settled = false;
+  const start = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    floorWaiters = floorWaiters.filter((w) => w !== start);
+    floorHolder = id;
+    go();
+  };
+  const timer = setTimeout(start, FLOOR_WAIT_MAX_MS);
+  floorWaiters.push(start);
+  return () => {
+    settled = true;
+    clearTimeout(timer);
+    floorWaiters = floorWaiters.filter((w) => w !== start);
+  };
+}
+
+function leaveFloor(id: symbol): void {
+  if (floorHolder !== id) return;
+  floorHolder = null;
+  floorWaiters[0]?.();
+}
+
 function takeAudio(url: string): HTMLAudioElement {
   const a = preloaded.get(url);
   if (a) {
@@ -232,15 +274,18 @@ export function useMasterVoice(
     let audio: HTMLAudioElement | null = null;
     let gap: ReturnType<typeof setTimeout> | undefined;
     let tail: ReturnType<typeof setTimeout> | undefined;
+    const floorId = Symbol('master-voice');
     const stop = () => { setSpeaking(false); setSpeech(null); };
+    // the whole queue is said (or could not be): the next card may speak, then this one's onEnd
+    const ended = () => { leaveFloor(floorId); onEndRef.current?.(); };
     // the next line after a short gap; the end of the queue at once (Show solution's board waits on it)
     const next = (i: number) => {
-      if (i + 1 >= queue.length) { setLineIndex(null); if (live) onEndRef.current?.(); return; }
+      if (i + 1 >= queue.length) { setLineIndex(null); if (live) ended(); return; }
       gap = setTimeout(() => say(i + 1), BETWEEN_LINES_MS);
     };
     const say = (i: number) => {
       if (!live) return;
-      if (i >= queue.length) { onEndRef.current?.(); return; }
+      if (i >= queue.length) { ended(); return; }
       const current = takeAudio(queue[i].audioUrl);
       current.volume = volumeRef.current;
       audioRef.current?.pause();
@@ -288,7 +333,7 @@ export function useMasterVoice(
             const retry = () => {
               unlisten();
               if (!live || audio !== current || done) return;
-              current.play().catch(() => { if (audio !== current) return; done = true; stop(); if (live) onEndRef.current?.(); });
+              current.play().catch(() => { if (audio !== current) return; done = true; stop(); if (live) ended(); });
             };
             const unlisten = () => { for (const t of GESTURES) window.removeEventListener(t, retry, true); waitingForGesture = null; };
             for (const t of GESTURES) window.addEventListener(t, retry, true);
@@ -307,9 +352,11 @@ export function useMasterVoice(
       });
     };
     let waitingForGesture: (() => void) | null = null;
-    say(0);
+    const cancelWait = takeFloor(floorId, () => say(0));
     return () => {
       live = false;
+      cancelWait();
+      leaveFloor(floorId);
       waitingForGesture?.();
       clearTimeout(gap);
       clearTimeout(tail);
