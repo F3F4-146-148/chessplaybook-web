@@ -14,3 +14,26 @@ export function markActivity(now: Date = new Date()): void {
     localStorage.setItem(LAST_ACTIVITY_KEY, now.toISOString().slice(0, 10));
   } catch { /* private mode or quota: the visitor sees the first-visit page */ }
 }
+
+const WINDOW_MS = 14 * 86_400_000;
+
+/**
+ * After sign-in (AuthContext): the account's last use (GET /api/me/last-activity), written into this browser when it
+ * is within 14 days and newer than what is stored, so "Your day" follows the account to a new device (owner,
+ * 2026-12-03). Any failure leaves the browser as it was.
+ */
+export async function rememberAccountActivity(now: number = Date.now()): Promise<void> {
+  try {
+    const [{ default: env }, { getRequestHeaders }] = await Promise.all([
+      import('@/config/env'),
+      import('@/features/auth/utils/getAuthToken'),
+    ]);
+    const res = await fetch(`${env.apiBaseUrl}/api/me/last-activity`, { headers: await getRequestHeaders() });
+    const json = await res.json().catch(() => null);
+    const lastAt: unknown = json?.data?.lastAt;
+    if (!res.ok || typeof lastAt !== 'string' || Number.isNaN(Date.parse(lastAt)) || now - Date.parse(lastAt) >= WINDOW_MS) return;
+    const day = lastAt.slice(0, 10);
+    const stored = localStorage.getItem(LAST_ACTIVITY_KEY);
+    if (!stored || stored < day) localStorage.setItem(LAST_ACTIVITY_KEY, day);
+  } catch { /* the first-visit page until this browser is used */ }
+}

@@ -7,7 +7,8 @@ import { BOARD_THEME_PREPAINT_MARKER, boardThemePrePaintScript } from "./src/des
 import { MATCH_DAY_PREPAINT_MARKER, matchDayPrePaintScript } from "./src/features/world-championship/matchDayPrePaint";
 import { APP_THEME_PREPAINT_MARKER, appThemeHead } from "./src/design/theme/themePrePaint";
 import { THEME_CHOICE_LIVE } from "./src/design/theme/themeCore";
-import { DESIGN_V2_LIVE, HOME_V2_LIVE } from "./src/design/designFlags";
+import { DESIGN_V2_LIVE, HOME_DAY_RELEASED, HOME_V2_LIVE } from "./src/design/designFlags";
+import { homeDayPrePaintScript } from "./src/features/home/homeDayPrePaint";
 import { heroSizes, heroSrcSet } from "./src/features/home/homeAssets";
 import { isProductionApiTarget } from "./src/config/devProxyGuard";
 
@@ -69,6 +70,9 @@ const appThemePrePaint: Plugin = {
       const link = `<link rel="preload" as="image" imagesrcset="${heroSrcSet()}" imagesizes="${heroSizes()}" fetchpriority="high">`;
       withHead = withHead.replace('</head>', `<script>if(location.pathname==='/'){document.head.insertAdjacentHTML('beforeend',${JSON.stringify(link)})}</script></head>`);
     }
+    /* "Your day" (#662 D3): the returning mark before first paint, only while the switch is on. */
+    /* The config runs in Node, where import.meta.env is not the app's: the build variable is read here directly. */
+    if (HOME_DAY_RELEASED || process.env.VITE_HOME_DAY_LIVE === 'on') withHead = withHead.replace('</head>', `${homeDayPrePaintScript()}</head>`);
     /*
       DESIGN V2 IS AN ATTRIBUTE IN THE HTML, NOT A SCRIPT (redesign plan B1). Written into the
       `<html>` tag at build time, so its rules apply before first paint, the critical-CSS step

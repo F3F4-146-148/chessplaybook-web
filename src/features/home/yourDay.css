@@ -1,0 +1,76 @@
+/* "Your day" (#662 Phase D), loaded with its column. Where the slot sits is in index.css (loaded for everyone). */
+
+.yd {
+  container-type: inline-size;
+  position: relative; z-index: 2; padding: 16px; border-radius: 16px;
+  background: hsl(var(--home-glass) / 0.82);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), inset 0 1px 0 hsl(var(--foreground) / 0.06), 0 30px 80px -30px rgb(0 0 0 / 0.8);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.yd-greeting { font-size: 15px; }
+.yd-title { font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 700; line-height: 1.1; margin-top: 2px; }
+.yd-name { color: hsl(var(--link)); }
+.yd-continue {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 10px;
+  background: linear-gradient(180deg, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--primary-foreground));
+}
+.yd-continue-label { font-weight: 700; font-size: 16px; }
+.yd-continue-sub { font-size: 13px; opacity: 0.85; }
+.yd-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: hsl(var(--link)); margin-top: 2px; }
+.yd-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* The whole tile opens its feature (owner, 2026-12-03): the title's link covers the tile; the Premium line sits above
+   it as its own link. */
+.yd-tile {
+  position: relative; display: flex; flex-direction: column; gap: 6px; padding: 9px 10px; border-radius: 10px;
+  background: hsl(var(--home-bg) / 0.6); box-shadow: inset 0 0 0 1px hsl(var(--border));
+  transition: box-shadow .15s, background-color .15s;
+}
+.yd-tile:hover, .yd-tile:has(.yd-tile-title:focus-visible) {
+  background: hsl(var(--home-bg) / 0.85); box-shadow: inset 0 0 0 1px hsl(var(--gold-top) / 0.7);
+}
+.yd-tile-title { font-size: 13px; font-weight: 700; color: hsl(var(--foreground)); outline: none; }
+.yd-tile-title::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+.yd-rows { display: flex; flex-direction: column; gap: 6px; }
+.yd-row-text { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; line-height: 1.25; }
+.yd-row-label { color: hsl(var(--muted-foreground)); }
+.yd-row-count { font-weight: 600; white-space: nowrap; }
+.yd-bar { height: 4px; border-radius: 2px; background: hsl(var(--foreground) / 0.12); margin-top: 3px; overflow: hidden; }
+.yd-bar > span { display: block; height: 100%; background: hsl(var(--foreground) / 0.55); }
+.yd-tile-offer { position: relative; z-index: 1; margin-top: auto; font-size: 12px; font-weight: 600; color: hsl(var(--link)); }
+.yd-tile-offer:hover { text-decoration: underline; }
+.yd-premium {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px;
+  box-shadow: inset 0 0 0 1px hsl(var(--gold-top) / 0.6); color: hsl(var(--foreground));
+}
+.yd-premium b { color: hsl(var(--link)); }
+.yd-member { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: hsl(var(--link)); }
+.yd-premium-crown { width: 18px; height: 18px; color: hsl(var(--gold-top)); flex: none; }
+
+/* Phone: three tiles across, each row's label over its count (a 112px tile). */
+@media (max-width: 1023px) {
+  .yd { padding: 12px; gap: 8px; }
+  .yd-title { font-size: 24px; }
+  .yd-tiles { gap: 6px; }
+  .yd-tile { padding: 8px; }
+  .yd-row-text { flex-direction: column; gap: 0; }
+}
+
+@media (min-width: 1024px) and (max-height: 900px) {
+  .yd { padding: 12px; gap: 6px; }
+  .yd-title { font-size: 22px; }
+  .yd-greeting { font-size: 14px; padding: 8px 11px; }
+  .yd-continue { padding: 8px 12px; }
+  .yd-continue-label { font-size: 15px; }
+  .yd-tiles { gap: 6px; }
+  .yd-tile { padding: 7px 9px; gap: 4px; }
+  .yd-rows { gap: 4px; }
+  .yd-premium { padding: 8px 10px; font-size: 13px; }
+}
+/* A narrow column (a 380-440px day on a 1280-1536 window): the labelled counts a step smaller, so "Positions 3 of 3"
+   stays on one line without making the tiles taller (stacked, the day ran 52px past the hero at 1280x720). */
+@media (min-width: 1024px) {
+  @container (max-width: 440px) {
+    .yd-row-text { font-size: 12px; gap: 4px; }
+  }
+}

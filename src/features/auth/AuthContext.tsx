@@ -118,6 +118,8 @@ export function AuthProvider({ children, onValue }: { children?: React.ReactNode
     void (async () => {
       await linkAnonymousData();
       await migrateGuestData(user.userId);
+      // "Your day" follows the account (#662 Phase D): its last use, when recent, into this browser.
+      void import('@/services/lastActivity').then((m) => m.rememberAccountActivity());
       // The account may carry its own board theme (B4: the store loads once).
       reloadBoardTheme();
     })();

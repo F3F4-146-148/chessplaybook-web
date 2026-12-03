@@ -50,7 +50,7 @@ const GUIDED_RELEASED = true;
  */
 // `?.`: this file is also read by vite.config.ts and the build scripts in Node, where `import.meta.env` is undefined
 // (found starting the dev server: the config failed to load); there it reads as off.
-const BUILD_ENV = (import.meta as { env?: { DEV?: boolean; VITE_PROGRESS_MOMENT_LIVE?: string; VITE_GUIDED_LIVE?: string } }).env;
+const BUILD_ENV = (import.meta as { env?: { DEV?: boolean; VITE_PROGRESS_MOMENT_LIVE?: string; VITE_GUIDED_LIVE?: string; VITE_HOME_DAY_LIVE?: string } }).env;
 /* #428: see GUIDED_RELEASED above. */
 export const GUIDED_LIVE: boolean = GUIDED_RELEASED || BUILD_ENV?.VITE_GUIDED_LIVE === 'on';
 export const PROGRESS_MOMENT_LIVE: boolean = BUILD_ENV?.DEV === true || BUILD_ENV?.VITE_PROGRESS_MOMENT_LIVE === 'on';
@@ -61,3 +61,13 @@ export const PROGRESS_MOMENT_LIVE: boolean = BUILD_ENV?.DEV === true || BUILD_EN
  * `?layout=b` shows it in any build meanwhile, `?layout=a` today's page.
  */
 export const PUZZLES_NEW_LAYOUT_LIVE: boolean = true;
+
+/**
+ * "YOUR DAY" ON THE HOME PAGE (#662, plan HOMEPAGE_PREMIUM Phase D): for a visitor who used the site in the last 14
+ * days, today's free counts and the Master's greeting on the right of the hero (on a phone under the board card).
+ * Read by the build (vite.config.ts writes the pre-paint script only when on) and by `HomeHero`. Off, no browser
+ * storage can bring it back. On in a build made with `VITE_HOME_DAY_LIVE=on` (staging first, as the guided games);
+ * released by making this `true`. In DEV `?day=1` (your own record) or `?day=demo` shows it for this visit.
+ */
+export const HOME_DAY_RELEASED = false;
+export const HOME_DAY_LIVE: boolean = HOME_DAY_RELEASED || BUILD_ENV?.VITE_HOME_DAY_LIVE === 'on';

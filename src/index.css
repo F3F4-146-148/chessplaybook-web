@@ -2420,6 +2420,13 @@ html[data-theme="light"] { --home-bg: var(--background); }
 .home-hero-board { position: relative; padding-top: 58px; }
 .home-master-lean { display: block; position: absolute; right: 6px; top: 0; width: 96px; height: auto; z-index: 1; }
 .home-master-stand { display: none; }
+/* "Your day" (#662 Phase D): its slot exists on every home page, shown only with the pre-paint mark (homeDayPrePaint.ts),
+   so it costs nothing to a first visit. On a phone under the board card (owner, 2026-12-03). */
+.yd-slot { display: none; }
+html[data-home="returning"] .yd-slot { display: block; order: 2; }
+/* Its space held from the first paint on a phone (the cards below start on the first screen): a guest's day measured
+   677px at 390 wide. Desktop needs none (the slot never sizes the hero there). */
+@media (max-width: 1023px) { html[data-home="returning"] .yd-slot { min-height: 660px; } }
 .home-glass {
   position: relative; z-index: 2; padding: 12px; border-radius: 16px;
   background: hsl(var(--home-glass) / 0.78);
@@ -2508,10 +2515,22 @@ html[data-theme="light"] .home-who { color: hsl(var(--gold-top)); }
   }
   .home-glass { padding: 14px; }
   .home-band-cue { font-size: 17px; padding: 10px 14px; min-height: 64px; }
+  /* "Your day", placement B (owner, 2026-12-03): the title and the Master stay; the day on the right, over the photo. */
+  /* It never sizes the hero (contain: size): filling in after the page is shown moves nothing below it. Its column is
+     a fixed width while it shows (the title's column narrows): as the leftover space it was 194px at 1280x720. */
+  .yd-slot { grid-column: 3; grid-row: 1 / span 2; padding-top: var(--hero-top); align-self: stretch; contain: size; }
+  html[data-home="returning"] .home-hero-grid { grid-template-columns: var(--card-w) minmax(0, 1fr) clamp(380px, 28vw, 480px); }
 }
 /* SHORT DESKTOP WINDOWS (owner, 2026-12-02, mockup A: on a 1533x738 window the board card filled the screen and
    nothing showed below it). A more compact card: the band on one line, a smaller board, the Master's line shorter, so
    the top of the first row of cards is on the first screen. The card's width follows the window's height (above). */
+/* "Your day" on a narrow desktop window (under 1280 wide): no room beside the title, so it takes the title's column and
+   the standing Master gives way (placement A there). */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html[data-home="returning"] .home-hero-grid { grid-template-columns: var(--card-w) minmax(0, 1fr); }
+  html[data-home="returning"] .home-hero-title, html[data-home="returning"] .home-master-stand { display: none; }
+  html[data-home="returning"] .yd-slot { grid-column: 2; max-width: 520px; }
+}
 @media (min-width: 1024px) and (max-height: 900px) {
   .home-glass { padding: 12px; }
   .home-band-cue { min-height: 44px; font-size: 16px; padding: 8px 12px; margin-bottom: 8px; }

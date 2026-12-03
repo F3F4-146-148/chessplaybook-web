@@ -1,6 +1,9 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { RouteHeading } from '@/components/RouteHeading';
 import { highFetchPriority } from '@/lib/fetchPriority';
+import { HOME_DAY_LIVE } from '@/design/designFlags';
 import { HomeDaily } from './HomeDaily';
+import { returningVisit } from './homeDayVisit';
 import { heroSizes, heroSrc, heroSrcSet } from './homeAssets';
 
 /** The homepage's page width: the nav and footer's 1680px in v2 (index.css). */
@@ -14,7 +17,15 @@ export const HOME_WRAP = 'mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-[3.5v
   The heights are fixed per screen size so the board loading in does not move anything (`home-hero` in index.css).
   The `<h1>` is still RouteHeading's, from route-meta.json, the one source the <title>, the prerender and the ads share.
 */
+/* "Your day" (#662 Phase D): the column's code loads only for a returning visitor, after the page is shown. */
+const YourDaySlot = lazy(() => import('./YourDay'));
+
 export function HomeHero() {
+  // Never at first render: the built page has no "Your day", so the takeover matches it; filled in just after.
+  const [day, setDay] = useState(false);
+  useEffect(() => {
+    if ((HOME_DAY_LIVE || import.meta.env.DEV) && returningVisit(import.meta.env.DEV)) setDay(true);
+  }, []);
   return (
     <section className="home-hero relative isolate overflow-hidden">
       <img
@@ -36,6 +47,10 @@ export function HomeHero() {
             <span className="home-chip">A new position every day</span>
             <span className="home-chip">Free, no sign-up</span>
           </div>
+        </div>
+
+        <div className="yd-slot">
+          {day && <Suspense fallback={null}><YourDaySlot /></Suspense>}
         </div>
 
         <div className="home-hero-board">
