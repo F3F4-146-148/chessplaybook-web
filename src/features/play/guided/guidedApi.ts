@@ -8,6 +8,7 @@
  * first chunk.
  */
 import { readDailyLimit, type DailyLimit } from '@/services/freePlanLimit';
+import { markActivity } from '@/services/lastActivity';
 
 /** A line he says, with its recording (the narration's shape, for `useMasterVoice`). */
 export interface GuidedLine { kind: string; text: string; audioUrl: string; cuesUrl?: string }
@@ -57,7 +58,7 @@ export type StartAnswer = { ok: true; id: string } | { ok: false; limit: DailyLi
 export async function startGuidedGame(body: { clientGameId: string; level: string; color: 'white' | 'black'; moves: string[] }): Promise<StartAnswer> {
   const r = await post('/api/guided-games/start', body);
   const data = dataOf<{ id: string }>(r);
-  if (data?.id) return { ok: true, id: data.id };
+  if (data?.id) { markActivity(); return { ok: true, id: data.id }; }
   return { ok: false, limit: r ? readDailyLimit(r.status, r.json) : null };
 }
 

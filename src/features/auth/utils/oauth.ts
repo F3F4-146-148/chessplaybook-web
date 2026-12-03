@@ -203,6 +203,8 @@ export function clearUserLocalStorage(): void {
   */
   localStorage.removeItem('cp_anonymous_id');
   localStorage.removeItem('cp_account_linked');
+  // The new guest has used nothing yet (lastActivity.ts): no "Your day" from the previous identity.
+  localStorage.removeItem('cp_last_activity');
   // The account's Premium, remembered for the header's first paint (NavPremiumButton MEMBER_HINT_KEY), and its mark:
   // a guest after sign-out sees the Premium button without a reload (review, 2026-12-02).
   localStorage.removeItem('cp_member');

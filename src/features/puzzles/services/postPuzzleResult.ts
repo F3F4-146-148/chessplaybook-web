@@ -1,5 +1,6 @@
 import env from '@/config/env';
 import { type DailyLimit, readDailyLimit } from '@/services/freePlanLimit';
+import { markActivity } from '@/services/lastActivity';
 
 /**
  * POST a puzzle result, retrying the one failure the server says is retryable.
@@ -62,6 +63,7 @@ export async function postPuzzleResult(
 
     if (response.ok) {
       const parsed = await response.json().catch(() => null);
+      markActivity(); // a recorded attempt is use (Phase D's "Your day")
       return { ok: true, unrecorded: false, data: parsed?.data };
     }
 

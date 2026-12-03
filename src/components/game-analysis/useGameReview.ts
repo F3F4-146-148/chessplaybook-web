@@ -17,6 +17,7 @@ import { analyzeFullGame, type FullGameAnalysis } from '@/services/GameAnalysisS
 import { detectBrilliantMovesInBrowser, type Detection } from '@/services/brilliantDetection';
 import type { ChessGame } from '@/types/chess';
 import type { StructuredExplanation } from '@/types/positionExplanation';
+import { markActivity } from '@/services/lastActivity';
 
 /** Structured position explanation from V2/V3 CommentaryPipeline */
 export interface PositionExplanation {
@@ -624,6 +625,7 @@ export function useGameReview({
           structured: response.structured as StructuredExplanation | undefined,
         };
         explanationCache.current.set(cacheKey, explanation);
+        markActivity();
         setPositionExplanation(explanation);
       } else {
         // Issue #10 (2026-04-19): the backend returned 2xx but the body

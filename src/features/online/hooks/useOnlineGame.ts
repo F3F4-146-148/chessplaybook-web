@@ -3,6 +3,7 @@ import type { Key, Color, Dests } from '@lichess-org/chessground/types';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getAuthToken } from '@/features/auth/utils/getAuthToken';
 import { getAnonymousId } from '@/hooks/useAnonymousId';
+import { markActivity } from '@/services/lastActivity';
 import {
   positionFromFen,
   applyMove,
@@ -303,6 +304,7 @@ export function useOnlineGame(savedGame?: SavedEndedGame | null): [OnlineGameSta
           });
         }
         setGameResult(msg.payload);
+        markActivity();
         setPhase('ended');
         // Play game-end sound
         const { result } = msg.payload;

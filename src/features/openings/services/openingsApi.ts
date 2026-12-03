@@ -1,4 +1,5 @@
 import env from '@/config/env';
+import { markActivity } from '@/services/lastActivity';
 
 /**
  * The opening trainer's read-only API (backend `routes/openings.ts`, plan D1). Everything the page shows comes from
@@ -210,6 +211,7 @@ async function sendJson<T>(method: 'GET' | 'POST', path: string, body?: unknown,
   });
   const json = await res.json().catch(() => null);
   if (!res.ok || !json?.success) throw new OpeningsApiError(json?.error ?? `Request failed (${res.status})`, res.status, json);
+  if (method === 'POST') markActivity(); // a training session started, a move or a line recorded
   return json.data as T;
 }
 

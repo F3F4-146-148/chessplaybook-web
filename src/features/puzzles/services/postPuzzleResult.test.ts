@@ -39,6 +39,17 @@ describe('postPuzzleResult', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('saves the day of use for the home page only when the server recorded the result', async () => {
+    localStorage.removeItem('cp_last_activity');
+    vi.mocked(fetch).mockResolvedValueOnce(reply(400));
+    await postPuzzleResult(HEADERS, BODY, noWait);
+    expect(localStorage.getItem('cp_last_activity')).toBeNull();
+
+    vi.mocked(fetch).mockResolvedValueOnce(reply(200, { data: { newRating: 1234, ratingChange: 6 } }));
+    await postPuzzleResult(HEADERS, BODY, noWait);
+    expect(localStorage.getItem('cp_last_activity')).toBe(new Date().toISOString().slice(0, 10));
+  });
+
   it('retries a 503 and reports the result that finally lands', async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(reply(503, { retryable: true, tryId: 'try-1' }))

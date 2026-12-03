@@ -5,6 +5,7 @@ import type { Key } from '@lichess-org/chessground/types';
 import env from '@/config/env';
 import { applyMove, isPromotion, positionFromFen, toUci, uciToSan, type ChessPosition } from '@/components/chess/chessLogic';
 import { logGA4Event } from '@/services/analytics';
+import { markActivity } from '@/services/lastActivity';
 
 /*
   TODAY'S POSITION ON THE HOME PAGE (#662). The daily puzzle, playable in the hero, free and not counted.
@@ -204,6 +205,7 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
       } catch { /* quota or private mode: only the memory is lost */ }
     }
     setPos(p);
+    markActivity();
     logGA4Event({ name: 'home_daily', params: { action: shown ? 'shown' : 'solved', misses } });
   }, [daily, misses]);
 

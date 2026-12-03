@@ -22,6 +22,7 @@ import { APIHTTPError } from '@/services/BackendAPIClient';
 import { dailyLimitMessage, readDailyLimit, reportDailyLimit } from '@/services/freePlanLimit';
 import { analysisService } from '@/services/AnalysisService';
 import type { StructuredExplanation } from '@/types/positionExplanation';
+import { markActivity } from '@/services/lastActivity';
 
 export interface PositionExplanation {
   action?: string;
@@ -150,6 +151,7 @@ export function useExplainPosition(
         };
         cache.current.set(fen, exp);
         setExplanation(exp);
+        markActivity();
         return { ok: true, cached: !!cachedFromServer };
       } else {
         const shape = `success=${response.success} action=${!!response.action} structured=${!!response.structured}`;

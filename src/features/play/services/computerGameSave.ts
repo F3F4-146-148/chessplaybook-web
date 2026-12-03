@@ -9,6 +9,8 @@
  * - The server replays the moves and decides how the game ended; the browser's word is taken only for a
  *   resignation or a loss on time.
  */
+import { markActivity } from '@/services/lastActivity';
+
 export interface ComputerGameDraft {
   clientGameId: string;
   /** /play's level id: `master-1500`, `sf-3`. */
@@ -78,7 +80,7 @@ async function postOnce(draft: ComputerGameDraft): Promise<SaveOutcome> {
       body: JSON.stringify(draft),
     });
     const json = await res.json().catch(() => null);
-    if (res.ok && json?.success) return { ok: true, id: json.data.id as string };
+    if (res.ok && json?.success) { markActivity(); return { ok: true, id: json.data.id as string }; }
     // 429 and 5xx are worth another try; any other refusal is about the game itself.
     return { ok: false, final: res.status >= 400 && res.status < 500 && res.status !== 429 };
   } catch {

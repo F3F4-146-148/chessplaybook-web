@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchPosition, OpeningsApiError, type PositionMove, type PositionView } from '../services/openingsApi';
 import { readDailyLimit, reportDailyLimit } from '@/services/freePlanLimit';
+import { markActivity } from '@/services/lastActivity';
 
 /**
  * Learning mode's walk through one repertoire (opening trainer D3, D5).
@@ -77,6 +78,7 @@ export function useLearningWalk(repertoireId: string) {
     fetchPosition(repertoireId, viewed, ctrl.signal)
       .then((v) => {
         cache.current.set(viewedKey, v);
+        if (viewed.length) markActivity(); // a move into the line, not the repertoire's start
         setError(null);
         setLoaded((n) => n + 1);
       })
