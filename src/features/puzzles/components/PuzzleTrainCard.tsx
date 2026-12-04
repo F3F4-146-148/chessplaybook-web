@@ -53,6 +53,8 @@ export interface PuzzleTrainCardProps {
   hasPlan: boolean;
   /** #418 v3 C1: today's rating in the card's leftover space (`TodayGraph`); draws nothing where it does not fit. */
   today?: ReactNode;
+  /** In the one panel's choices overlay the overlay carries the title. */
+  hideLabel?: boolean;
 }
 
 const LENGTHS = [5, 10, 20];
@@ -65,7 +67,7 @@ const opened = () => logGA4Event({ name: 'puzzle_filter_opened', params: { surfa
 export function PuzzleTrainCard({
   theme, onThemeChange, filterMode, onFilterModeChange, ratingRange, onRatingRangeChange, bandIsFarFromRating = false,
   options, areas, selection, onSelectionChange, area, onAreaChange, total, onTotalChange,
-  onStartRun, startBlocked = null, onBlockedPress, busy = false, loading = false, runOnScreen, runFinished, runSetup, hasPlan, today,
+  onStartRun, startBlocked = null, onBlockedPress, busy = false, loading = false, runOnScreen, runFinished, runSetup, hasPlan, today, hideLabel = false,
 }: PuzzleTrainCardProps) {
   /* A finished run's result stays until it is closed; a new finish shows again. */
   const [resultClosed, setResultClosed] = useState(false);
@@ -93,10 +95,12 @@ export function PuzzleTrainCard({
 
   return (
     <>
-      <span className="card-label inline-flex items-center gap-[0.35em]">
-        <ListChecks />
-        What to train
-      </span>
+      {!hideLabel && (
+        <span className="card-label inline-flex items-center gap-[0.35em]">
+          <ListChecks />
+          What to train
+        </span>
+      )}
       <div className="card-body">
         <TrainRowPicker
           icon={<Shapes className="w-[1em] h-[1em]" />}

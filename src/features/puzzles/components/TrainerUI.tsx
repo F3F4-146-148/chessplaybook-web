@@ -428,8 +428,10 @@ export const HEADLINE_VOCABULARY = [
 ];
 
 export function LiveStatus({
-  chip, headline, detail, announce, boxed = false, noChip = false,
+  chip, headline, detail, announce, boxed = false, noChip = false, noDetail = false,
 }: {
+  /** No detail line at all, not even its reserved space (the one panel shows the Master's line in his bubble). */
+  noDetail?: boolean;
   /** Provenance — "Daily Puzzle", "Puzzle 3 of 10". Reserved even when absent. */
   chip?: ReactNode;
   /** #521: no chip row at all (the ask needs its line for its words; the puzzle's difficulty means nothing there). */
@@ -594,7 +596,7 @@ export function LiveStatus({
               <div key={s} data-sizer={s} className="[grid-area:1/-1] ps-[1.35em] before:content-[attr(data-sizer)]" />
             ))}
           </div>
-          <div className="min-h-[1.45em] text-[1em]" />
+          {!noDetail && <div className="min-h-[1.45em] text-[1em]" />}
         </div>
         {/*
           THE RESERVED SPACE IS SHARED BETWEEN THE ROWS, not parked under them
@@ -625,7 +627,7 @@ export function LiveStatus({
           <div className="text-[1.4em] font-semibold text-muted-foreground leading-tight">
             {headline}
           </div>
-          <div className="min-h-[1.45em] text-[1em] text-muted-foreground">{detail}</div>
+          {!noDetail && <div className="min-h-[1.45em] text-[1em] text-muted-foreground">{detail}</div>}
         </div>
       </div>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">

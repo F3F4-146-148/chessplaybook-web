@@ -9,7 +9,7 @@
 // Relative, not `@/`: `vite.config.ts` loads this before the path alias exists.
 import { darkTheme, lightTheme, type Hsl } from '../tokens/color.tokens';
 import { darkV2Roles } from '../tokens/designV2.tokens';
-import { DESIGN_V2_LIVE, HOME_V2_LIVE } from '../designFlags';
+import { DESIGN_V2_LIVE, HOME_ALWAYS_DARK, HOME_V2_LIVE } from '../designFlags';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
@@ -47,16 +47,19 @@ export function resolveTheme(preference: ThemePreference, systemPrefersDark: boo
  * preference. The stored preference is never touched, so leaving `/` restores the visitor's own theme.
  * The pre-paint script (themePrePaint.ts) and ThemeProvider both use these, so they cannot disagree.
  */
-export function isAlwaysDarkPath(path: string, homeV2: boolean = HOME_V2_LIVE): boolean {
+/** Whether the always-dark homepage rule applies at all: the v2 homepage with HOME_ALWAYS_DARK (off since 2026-12-04). */
+export const HOME_DARK_RULE: boolean = HOME_V2_LIVE && HOME_ALWAYS_DARK;
+
+export function isAlwaysDarkPath(path: string, homeV2: boolean = HOME_DARK_RULE): boolean {
   return homeV2 && (path === '/' || path === '');
 }
 
-export function resolveThemeForPath(path: string, preference: ThemePreference, systemPrefersDark: boolean, homeV2: boolean = HOME_V2_LIVE): ResolvedTheme {
+export function resolveThemeForPath(path: string, preference: ThemePreference, systemPrefersDark: boolean, homeV2: boolean = HOME_DARK_RULE): ResolvedTheme {
   return isAlwaysDarkPath(path, homeV2) ? 'dark' : resolveTheme(preference, systemPrefersDark);
 }
 
 /** Whether the page draws design v2: everywhere with its switch, or on the homepage that needs it. */
-export function designV2ForPath(path: string, homeV2: boolean = HOME_V2_LIVE, designV2: boolean = DESIGN_V2_LIVE): boolean {
+export function designV2ForPath(path: string, homeV2: boolean = HOME_DARK_RULE, designV2: boolean = DESIGN_V2_LIVE): boolean {
   return designV2 || isAlwaysDarkPath(path, homeV2);
 }
 

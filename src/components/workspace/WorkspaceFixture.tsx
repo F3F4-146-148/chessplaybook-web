@@ -8,6 +8,7 @@
  *
  *   ?cards=1|3|6   cards per lane (outer geometry must not change)
  *   ?foot=1        both lanes end in a foot
+ *   ?lanes=one     the board and one panel: the context lane's cards join the activity lane (board pages plan A1)
  *   ?list=1        the activity lane's first card holds a long move list
  *   ?long=1        the longest strings, to check nothing is clipped
  *   ?shares=1      shares 3, 2, 1 instead of all equal
@@ -47,6 +48,7 @@ export default function WorkspaceFixture() {
   const long = params.get('long') === '1';
   const shares = params.get('shares') === '1';
   const play = params.get('play') === '1';
+  const oneLane = params.get('lanes') === 'one';
   const { setChromeHidden, chromeHidden } = useChrome();
   const { currentTheme, changeTheme } = useBoardTheme();
   const [themeIdx, setThemeIdx] = useState(0);
@@ -150,12 +152,13 @@ export default function WorkspaceFixture() {
           />
         ) : <ChessBoard fen={FEN} viewOnly />}
         toolbar={<BoardControls onStart={() => {}} onBack={() => {}} onForward={() => {}} onFlip={() => {}} />}
+        lanes={oneLane ? 'one' : 'two'}
         activity={{
           title: 'Activity',
-          cards: activityCards,
+          cards: oneLane ? [...activityCards, ...contextCards] : activityCards,
           foot: foot ? <WorkspaceCard type="foot"><span>Activity foot</span></WorkspaceCard> : undefined,
         }}
-        context={{
+        context={oneLane ? undefined : {
           title: 'Context',
           cards: contextCards,
           foot: foot ? <WorkspaceCard type="foot"><span>Context foot</span></WorkspaceCard> : undefined,

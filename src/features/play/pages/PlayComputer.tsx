@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Color, Key } from '@lichess-org/chessground/types';
 import { parseSan } from 'chessops/san';
 import { makeUci } from 'chessops/util';
-import { ChevronDown, ChevronRight, Minimize2, Radio, Swords, Trophy, CircleUserRound } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, Minimize2, Radio, Swords, Trophy, CircleUserRound, Volume2 } from 'lucide-react';
 
 import { ChessBoard } from '@/components/chess/ChessBoard';
 import { BoardControls } from '@/components/chess/BoardControls';
@@ -33,6 +33,7 @@ import { GUIDED_LIVE, MAIA_LIVE, MASTER_LIVE } from '@/design/designFlags';
 import { MasterStrip } from '../components/MasterStrip';
 import { GUIDED_INVITATION, GuidedLimitLine, GuidedPlayBlock, GuidedSummary, GuidedSwitchRow, readGuidedMock } from '../components/GuidedMock';
 import { useGuidedLimit } from '../guided/useGuidedLimit';
+import { GuidedAsk, GUIDED_ASK_TITLE } from '../components/GuidedAsk';
 import { useGuidedSummary } from '../guided/useGuidedSummary';
 import { useOpeningStage } from '../guided/useOpeningStage';
 import { biggestMistakes, ENGINE_BUSY_LINE, useGuidedGame } from '../guided/useGuidedGame';
@@ -49,6 +50,12 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { useMasterVoice } from '@/features/master/useMasterVoice';
 import { asSpokenSentence, useReasonVoice } from '@/features/openings/reasonVoice';
 import { chosenEventLine } from '@/features/master/eventLines';
+import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
+import { BoardThemePicker } from '@/components/chess/BoardThemePicker';
+import { OnePanelOverlay, PanelBarButtons } from '@/features/puzzles/components/OnePanelCards';
+import { PuzzleMaster } from '@/features/puzzles/components/PuzzleLiveCard';
+import { Toggle } from '@/features/puzzles/components/TrainerUI';
+import { playLayoutArm } from '../lib/playLayoutArm';
 import type { MasterExpression } from '@/components/master/masterAssets';
 
 const STARTING_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -112,6 +119,26 @@ function EngineLevelPicker({ value, onChange }: { value: string; onChange: (id: 
         </div>,
         document.body,
       )}
+    </div>
+  );
+}
+
+/**
+ * A PLAYER AS A LINE ABOVE OR BELOW THE BOARD (one panel, the owner's mock frames 7-7f, 2026-12-04): the mark, the
+ * name, the level or colour, his state (Thinking..., Waiting), and the clock at the line's end when the game is timed.
+ * One line, never wrapped: the row is a fixed height the board gives up (`boardLines`).
+ */
+/* The clock on a player's line: the clock's own colours (the side to move lit), at the line's size. */
+const LINE_CLOCK_CLASS = 'px-[0.5em] py-0 text-[1.1em] leading-snug';
+
+function PlayerLine({ name, detail, status, clock, side }: { name: string; detail: string; status?: string; clock?: ReactNode; side: 'opponent' | 'you' }) {
+  return (
+    <div className="play-line" data-player-line={side}>
+      <span className="play-line-mark" aria-hidden>{name.charAt(0)}</span>
+      <span className="play-line-name">{name}</span>
+      <span className="play-line-detail">{detail}</span>
+      {status && <span className="play-line-status" data-muted={side === 'you' || undefined}>{status}</span>}
+      {clock && <span className="play-line-clock">{clock}</span>}
     </div>
   );
 }
@@ -189,6 +216,27 @@ export function PlayComputer() {
     mode from its container query, and stacking leaves focus mode.
   */
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode | null>(null);
+  /* One panel (board pages plan C1): `c` unless the tab asked for `?layout=b`. Read once; the built page is `c`. */
+  const [arm] = useState(() => playLayoutArm());
+  const oneLane = arm === 'c';
+  /* One panel: the gear opens Settings, Your game's Change opens the choices, both over the panel. */
+  const [panelOpen, setPanelOpen] = useState<'settings' | 'game' | null>(null);
+  /* Where focus goes back to when a panel closes: the control that opened it (as /puzzles). */
+  const panelOpener = useRef<HTMLElement | null>(null);
+  /* One panel: his face reports whether its speaker fits, and he says nothing where it does not (he never talks where
+     he cannot be muted, as on /puzzles; code review, 2026-12-04: on small phones the face is under the speaker's size). */
+  const [faceShown, setFaceShown] = useState(true);
+  const openPanel = useCallback((which: 'settings' | 'game') => {
+    const active = document.activeElement;
+    panelOpener.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    setPanelOpen(which);
+  }, []);
+  useEffect(() => {
+    if (panelOpen !== null || !panelOpener.current) return;
+    const opener = panelOpener.current;
+    panelOpener.current = null;
+    requestAnimationFrame(() => { if (opener.isConnected) opener.focus(); });
+  }, [panelOpen]);
   const canFocus = workspaceMode?.mode === 'columns' && workspaceMode.focusHolds;
   useEffect(() => {
     if (workspaceMode?.mode === 'stacked') setFocusMode(false);
@@ -294,10 +342,10 @@ export function PlayComputer() {
   const canMove = gameState.gameStatus === 'playing' && viewPly === null;
 
   /*
-    THE FINISHED GAME'S REPORT (owner, 2026-11-19, as on /play-online #359): the champion viewer's Game report
-    and Explain position. The model is built from the moves as a PGN (with the start position's [FEN] for a
-    game from a position, where the row offers Explain position only, D36). It reads the GAME's position at
-    the viewed move, never a what-if move made on the board after the game.
+    THE FINISHED GAME'S REPORT (owner, 2026-11-19, as on /play-online #359): the champion viewer's Game report.
+    No Explain position after the game (owner, 2026-12-04). The model is built from the moves as a PGN (with
+    the start position's [FEN] for a game from a position, where there is no report, D36). It reads the GAME's
+    position at the viewed move, never a what-if move made on the board after the game.
   */
   /* The score for the move list's result line: "White wins ...", "Black wins ...", else a draw. */
   const resultScore: '1-0' | '0-1' | '1/2-1/2' | null = !isEnded || !gameState.gameResult ? null
@@ -377,7 +425,15 @@ export function PlayComputer() {
     from a position (`?fen=`: not in v1, and the opening reasons need the starting position). Played only at his levels.
   */
   const guidedAvailable = (GUIDED_LIVE || guidedMock !== null) && MASTER_LIVE && !fromPosition && LEVELS.some((l) => l.kind === 'master');
-  const guidedActive = guidedAvailable && guidedOn && masterHere;
+  /*
+    THE GUIDED ASK (owner, 2026-12-04): when today's free guided game is used, the panel asks (Buy, Other plans, Play
+    without his help) instead of the limit dialog. `during`: after the first move of a game the server refused; `start`:
+    at New game once the browser knows, in the place of New game. Play without his help starts that one game unguided
+    (`unguidedGame`, until the next New game), so the server is not asked again.
+  */
+  const [askOpen, setAskOpen] = useState<'during' | 'start' | null>(null);
+  const [unguidedGame, setUnguidedGame] = useState(false);
+  const guidedActive = guidedAvailable && guidedOn && masterHere && !unguidedGame;
   /* Turning it on at a Stockfish level picks his nearest level (analysis 4.2); the card then shows him and his level. */
   const switchGuided = (on: boolean) => {
     setGuidedOn(on);
@@ -409,9 +465,40 @@ export function PlayComputer() {
   });
   /* D2: the guided block shows only while the server has not refused the game (the day's free one used). */
   const guidedUi = guidedActive && !guided.refused;
+  /*
+    A PANEL OVER THE CARD CLOSES WHEN THE GAME CHANGES UNDER IT (code review, 2026-12-04): a game starting, a warning
+    arriving (Take back and Play on would be covered, and the card inert), the game ending. At a warning focus goes to
+    Take back, as the warning itself asks, not back to the gear.
+  */
+  const warningNow = guidedUi && guided.warning !== null;
+  useEffect(() => {
+    setPanelOpen((open) => {
+      if (open === null) return open;
+      if (warningNow) panelOpener.current = null;
+      return null;
+    });
+    if (warningNow) requestAnimationFrame(() => (document.querySelector('[data-guided="buttons"] button') as HTMLElement | null)?.focus());
+  }, [gameState.gameStatus, warningNow]);
   warningHeldRef.current = guidedUi && guided.warning !== null;
   /* D6: today's free guided game used (the reset time the server gave), said under the switch and in a refused game. */
   const guidedLimit = useGuidedLimit(guided.refused);
+  useEffect(() => { if (guided.limitAsk) setAskOpen('during'); }, [guided.limitAsk]);
+  useEffect(() => { if (gameState.gameStatus !== 'playing') setAskOpen((a) => (a === 'during' ? null : a)); }, [gameState.gameStatus]);
+  useEffect(() => { if (!guidedOn || !guidedLimit) setAskOpen((a) => (a === 'start' ? null : a)); }, [guidedOn, guidedLimit]);
+  /* New game: the ask instead, when the next game would be guided and today's free one is known to be used. */
+  const nextIsGuided = guidedAvailable && guidedOn && MASTER_LIVE && findLevel(LEVELS, selectedLevelId).kind === 'master';
+  const pressNewGame = () => {
+    if (nextIsGuided && guidedLimit) {
+      /* After a game, as New game always does, the finished game leaves first: the ask has the clean panel. */
+      if (gameState.gameStatus !== 'idle') { actions.reset(); setViewPly(null); setReviewPosition(null); }
+      setAskOpen('start');
+      return;
+    }
+    setUnguidedGame(false);
+    startGame();
+  };
+  const playUnguided = () => { setAskOpen(null); setUnguidedGame(true); startGame(); };
+  const startAsk = <GuidedAsk moment="start" focusOnShow onPlayUnguided={playUnguided} />;
   /* D2: a warning shows the reply he threatens as an arrow in his colour (owner, 2026-11-26), as the trainer marks. */
   const himColor: Color = gameState.playerColor === 'white' ? 'black' : 'white';
   const threat = guidedUi ? guided.warning?.reply ?? null : null;
@@ -550,9 +637,16 @@ export function PlayComputer() {
   const baseLine = gameState.masterLine ?? opening;
   const [overriddenBase, setOverriddenBase] = useState<object | null>(null);
   useEffect(() => { if (guidedOverride && baseLine) setOverriddenBase(baseLine); }, [guidedOverride, baseLine]);
-  const spokenLine = !masterHere ? null
+  /*
+    BEFORE HIS END LINE (owner, 2026-12-04: after Why? and Resign he said "I push my pawn to d5." again, then "Good
+    game..."): his move's sentence only while it is still news, i.e. the move that ended the game ("... Checkmate.").
+    One he has said already, or that a guided line took his voice from, is not said again.
+  */
+  const lastMoveLine = gameState.masterLine;
+  const endWait = lastMoveLine && lastMoveLine !== heardLine && lastMoveLine !== overriddenBase ? lastMoveLine : null;
+  const spokenLine = !masterHere || (oneLane && !faceShown) ? null
     : gameState.gameStatus === 'playing' ? guidedOverride ?? (baseLine && baseLine === overriddenBase ? null : baseLine)
-    : gameState.gameStatus === 'ended' ? (endReady ? endLine : gameState.masterLine)
+    : gameState.gameStatus === 'ended' ? (endReady ? endLine : endWait)
     : null;
   const voice = useMasterVoice(spokenLine, { onEnd: () => setHeardLine(spokenLine) });
   const whySpoken = whyLines !== null && spokenLine === whyLines;
@@ -616,6 +710,270 @@ export function PlayComputer() {
     </div>
   );
 
+  /* What you play: the opponent, the time control and the colour. Game settings' card in the two-lane page, the
+     Change panel in the one panel (frame 7f): the same controls. */
+  const setupControls = (
+    <div className="card-body">
+      <EngineLevelPicker value={selectedLevelId} onChange={setSelectedLevelId} />
+      {/* Label over its control, as the engine level above it: on one
+          row, at 18px type in the 240px lane, the label truncated to
+          "TIME CONT..." (D1, 1920x947). */}
+      <div className="flex flex-col" style={{ gap: 'var(--card-air)' }}>
+        <label className="text-[0.8em] uppercase tracking-wide text-muted-foreground" htmlFor="computer-time-control">Time control</label>
+        <select id="computer-time-control" value={selectedTimeControl.id} onChange={event => setSelectedTimeControl(TIME_CONTROLS.find(control => control.id === event.target.value) ?? TIME_CONTROLS[0])} className="w-full rounded-[0.4em] border border-border bg-transparent px-[0.6em] py-[0.3em] text-[0.92em] text-foreground">
+          {TIME_CONTROLS.map(control => <option className="bg-card" key={control.id} value={control.id}>{control.label}</option>)}
+        </select>
+      </div>
+      <span className="card-row text-[0.8em] uppercase tracking-wide">Play as</span>
+      <div className="grid grid-cols-2" style={{ gap: 'calc(var(--card-air) * 2)' }}>
+        {(['white', 'black'] as Color[]).map(color => (
+          <button key={color} type="button" onClick={() => setSelectedColor(color)} aria-pressed={selectedColor === color} className={`rounded-[0.3em] border px-[0.5em] py-[0.2em] text-[0.86em] capitalize ${selectedColor === color ? 'border-primary bg-primary/10 text-link [[data-theme=light]_&]:border-transparent [[data-theme=light]_&]:bg-primary [[data-theme=light]_&]:text-primary-foreground [[data-theme=light]_&]:font-semibold' : 'border-border text-muted-foreground [[data-theme=light]_&]:border-transparent [[data-theme=light]_&]:bg-tonal [[data-theme=light]_&]:text-tonal-foreground [[data-theme=light]_&]:font-bold [[data-theme=light]_&]:hover:bg-tonal-hover'}`}>
+            {color}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  /* D6: a game the server refused goes on without his help; the line says why (owner: "Not now" left nothing). */
+  const refusedLine = (
+    <>
+      {/* The ask arrives unasked, after a move: said to screen readers from a region that is always there. */}
+      <span className="sr-only" aria-live="polite">{askOpen === 'during' ? GUIDED_ASK_TITLE : ''}</span>
+      {askOpen === 'during' ? (
+        <GuidedAsk moment="during" onPlayUnguided={() => { setAskOpen(null); guided.dismissLimitAsk(); }} />
+      ) : guidedActive && guided.refused && guidedLimit ? (
+        <p className="shrink-0 text-[0.8em] leading-snug text-muted-foreground"><GuidedLimitLine limit={guidedLimit} onPress={() => setAskOpen('during')} /></p>
+      ) : null}
+    </>
+  );
+
+  /* One panel: what the next game is, with Change, before a game AND after one (code review, 2026-12-04: after a game
+     the choices were out of reach); the selections, which New game uses. */
+  const gameLine = `${levelShort(findLevel(LEVELS, selectedLevelId))} · ${selectedTimeControl.label} · ${selectedColor === 'white' ? 'White' : 'Black'}`;
+  const yourGameRow = (
+    <div className="play-panel-group">
+      <span className="card-label">Your game</span>
+      <div className="card-row">
+        <span className="min-w-0 truncate text-foreground">{gameLine}</span>
+        <button type="button" onClick={() => openPanel('game')} className="ml-auto shrink-0 font-semibold text-link hover:underline" data-testid="play-change">Change</button>
+      </div>
+    </div>
+  );
+  /* The other ways to play, before a game and after one; from a position link, the way back to an ordinary game. */
+  const otherWaysRows = (
+    <div className="play-panel-group ws-push-end">
+      <span className="card-label">Other ways to play</span>
+      {/* From a position link, the way back to an ordinary game (E3b). */}
+      {fromPosition && (
+        <button type="button" onClick={() => { actions.reset(); navigate('/play'); }} className="card-row w-full text-left hover:text-foreground">
+          <span>Start from the beginning</span>
+          <ChevronRight className="ml-auto shrink-0" />
+        </button>
+      )}
+      <button type="button" onClick={challengeFriend} className="card-row w-full text-left hover:text-foreground">
+        <span>Challenge a friend</span>
+        <ChevronRight className="ml-auto shrink-0" />
+      </button>
+      <button type="button" onClick={() => navigate('/play-online')} className="card-row w-full text-left hover:text-foreground">
+        <span>Play online</span>
+        <ChevronRight className="ml-auto shrink-0" />
+      </button>
+    </div>
+  );
+
+  /* A game under way or over: his summary or his guided block, the moves, and the actions. Both arrangements. */
+  const gameBody = (
+    <>
+      {guidedUi && gameState.gameStatus === 'ended' && (
+        <GuidedSummary mistakes={summary.mistakes} hints={help.hintsUsed} takebacks={guided.takebacksUsed} warnings={guided.warningsGiven} workOn={summary.workOn} onGoTo={(ply) => jumpToMove(ply - 1)} />
+      )}
+      {guidedUi && gameState.gameStatus !== 'ended' && <GuidedPlayBlock warning={guided.warning} sampleWarning={guidedMock === 'warn' && !guided.warning} said={guided.said} answer={shownAnswer} busy={help.busy} moreHints={help.moreHints} onHint={() => { backToNow(); help.hint(); }} onShowMove={() => { backToNow(); help.showMove(); }} onWhy={() => { backToNow(); help.why(); }} onSelect={(i) => { setWhyPicked(whyKey); help.select(i); }} canAskWhy={heHasMoved && guided.gameId !== null} takebacksLeft={guided.takebacksLeft} onTakeBack={guided.takeBack} onPlayOn={guided.playOn} notice={guided.enginePaused ? ENGINE_BUSY_LINE : null} principles={inOpening && gameState.gameStatus === 'playing'} />}
+      <span className="card-row justify-between text-[0.8em] uppercase tracking-wide">
+        {guidedUi ? (
+          <button type="button" onClick={toggleGuidedMoves} aria-expanded={guidedMovesOpen} aria-controls="guided-moves" className="inline-flex items-center gap-[0.3em] uppercase tracking-wide hover:text-foreground" data-guided="moves-toggle">
+            {/* Closed at the card's foot, the list opens upward (owner, 2026-12-04): up to open, down to fold it back. */}
+            {guidedMovesOpen ? <ChevronDown className="shrink-0" aria-hidden /> : <ChevronUp className="shrink-0" aria-hidden />}
+            Moves
+          </button>
+        ) : (
+          <span>Moves</span>
+        )}
+        {/* No position label (owner: "Latest position" removed 2026-10-08,
+            "Move N" removed 2026-10-10): the list marks the move shown. */}
+        {/* #416: Copy and Download, at any time against the computer, in the row's empty right side. */}
+        {gameState.sanMoves.length > 0 && (
+          <GamePgnActions
+            pgn={pgnNow}
+            fileName={gamePgnFileName(pgnWhite, pgnBlack, new Date())}
+            mode={gameMode}
+            surface="play_computer"
+            /* Share only once the game is stored: a link needs the server's id (owner: after the game ends). */
+            shareId={gameState.savedGame?.status === 'saved' ? gameState.savedGame.id : null}
+          />
+        )}
+      </span>
+      {/* #428: in a guided game the moves get a constant 2 of 5 shares of the free height, his speech area 3 (owner, 2026-11-26) */}
+      <div id="guided-moves" className={`${guidedUi && !guidedMovesOpen ? 'hidden' : 'flex'} min-h-0 flex-col ${guidedUi ? 'flex-[2_1_0%]' : 'flex-1'}`}>
+        <WorkspaceList label="Moves">
+          {/* The result below the last move, as on /play-online (owner, 2026-11-19): 1-0, 0-1 or 1/2-1/2. */}
+          <GameMoveList
+            moves={gameState.sanMoves}
+            startFen={gameStartFen === STARTING_FEN ? undefined : gameStartFen}
+            currentMoveIndex={currentPly - 1}
+            onMoveClick={jumpToMove}
+            scrolls={false}
+            className="text-[0.92em]"
+            result={resultScore ?? undefined}
+          />
+        </WorkspaceList>
+      </div>
+      {gameState.gameStatus === 'playing' && (
+        <button type="button" onClick={actions.resign} className="card-btn w-full border border-destructive/50 text-destructive" style={{ background: 'transparent' }}>
+          Resign
+        </button>
+      )}
+      {isEnded && (
+        <>
+          {finishedGame && (
+            <GameReviewActions
+              fen={historyEntry?.fen ?? gameState.fen}
+              startFen={finishedGame.startFen}
+              plies={finishedGame.plies}
+              ply={currentPly - 1}
+              onGoTo={jumpToMove}
+              metadata={finishedGame.metadata}
+              gameResult={finishedGame.winner}
+              puzzles={{ perspective: gameState.playerColor }}
+              explain={false}
+            />
+          )}
+          <button type="button" onClick={pressNewGame} className="card-btn card-btn-primary w-full">{fromPosition ? 'Play this position again' : 'New game'}</button>
+          {oneLane ? <>{yourGameRow}{otherWaysRows}</> : otherWays}
+        </>
+      )}
+    </>
+  );
+
+  /*
+    THE ONE PANEL (board pages plan C3, the owner's mock frames 7-7f, 2026-12-04: "keep existing functionality and
+    combine with the new design"). One card: what this game is (his face and line, as /puzzles' card), then before a
+    game the guided switch, New game, what you play and the other ways to play; during and after it everything the
+    two-lane card holds, in the same order. The players are the lines above and below the board.
+  */
+  const turnHeading = gameState.gameStatus === 'ended' ? (gameState.gameResult ?? '')
+    : gameState.gameStatus === 'playing'
+      ? guidedUi && guided.warning ? 'Your move was risky'
+      : (gameState.turnColor === gameState.playerColor && !gameState.isThinking ? 'Your move' : masterHere ? 'His move' : "The computer's move")
+      : null;
+  const panelTitle = guidedUi && gameState.gameStatus !== 'idle' ? 'Guided game' : levelInPlay.kind === 'master' ? 'Play the Master' : 'Play computer';
+  const panelCard = (
+    <div className="card-body play-panel">
+      <div className="flex shrink-0 flex-col gap-[0.15em]">
+        <span className="card-row">
+          <span className="card-label truncate">{panelTitle}</span>
+          <span key={gameState.isEngineReady ? 'ready' : 'loading'} className="ml-auto shrink-0 text-[0.8em] text-success">Engine {gameState.isEngineReady ? 'ready' : 'loading'}</span>
+        </span>
+        {turnHeading !== null && <p className="play-panel-heading">{turnHeading}</p>}
+      </div>
+      {masterHere && (
+        <div className="panel-master">
+          <div className="panel-face">
+            <span className="panel-who">The Master</span>
+            <PuzzleMaster expression={master.expression} voice={voice} onShown={setFaceShown} />
+          </div>
+          <div className="panel-bubble play-bubble" title={master.line} data-testid="play-bubble">
+            {gameState.gameStatus === 'idle' && guidedActive && !guidedLimit ? GUIDED_INVITATION : master.line}
+          </div>
+        </div>
+      )}
+      {gameState.gameStatus === 'idle' ? (
+        <>
+          {guidedAvailable && <GuidedSwitchRow checked={guidedOn && masterHere} onChange={switchGuided} limit={askOpen === 'start' ? null : guidedLimit} onLimitPress={() => setAskOpen('start')} />}
+          {askOpen === 'start' ? startAsk : (
+          <button type="button" onClick={pressNewGame} disabled={!gameState.isEngineReady} className="card-btn card-btn-primary w-full shrink-0 disabled:opacity-50">
+            {!gameState.isEngineReady ? 'Loading engine…' : fromPosition ? 'Play from this position' : 'New game'}
+          </button>
+          )}
+          {yourGameRow}
+          {otherWaysRows}
+        </>
+      ) : (
+        <>
+          {refusedLine}
+          {gameBody}
+        </>
+      )}
+    </div>
+  );
+  const opponentName = levelInPlay.kind === 'master' ? 'The Master' : 'Stockfish';
+  const opponentDetail = levelInPlay.kind === 'master'
+    ? `${levelInPlay.approxRating}${guidedUi && gameState.gameStatus === 'playing' ? ' · guiding you' : ''}`
+    : `Level ${levelInPlay.stockfish.level} · ${levelInPlay.name} · ${levelInPlay.approxRating}`;
+  const boardLines = oneLane ? {
+    above: (
+      <PlayerLine
+        side="opponent"
+        name={opponentName}
+        detail={opponentDetail}
+        status={gameState.gameStatus !== 'playing' ? undefined : guidedUi && guided.warning ? 'Waiting' : gameState.isThinking ? 'Thinking…' : undefined}
+        clock={opponentClockMs === null ? undefined : <ChessClock timeMs={opponentClockMs} isActive={gameState.gameStatus === 'playing' && gameState.turnColor === opponentColor} isGameOver={gameState.gameStatus !== 'playing'} className={LINE_CLOCK_CLASS} />}
+      />
+    ),
+    below: (
+      <PlayerLine
+        side="you"
+        name={user?.username || 'You'}
+        detail={displayColor === 'white' ? 'White' : 'Black'}
+        /* Owner, 2026-12-04: "Unlimited" alone on the line read like a label for the player. */
+        status={playerClockMs === null ? (timeControl.initial === null ? 'No clock' : timeControl.label) : undefined}
+        clock={playerClockMs === null ? undefined : <ChessClock timeMs={playerClockMs} isActive={gameState.gameStatus === 'playing' && gameState.turnColor === displayColor} isGameOver={gameState.gameStatus !== 'playing'} className={LINE_CLOCK_CLASS} />}
+      />
+    ),
+  } : undefined;
+  const panelOverlay = !oneLane ? null
+    : panelOpen === 'settings' ? {
+      label: 'Settings',
+      content: (
+        <OnePanelOverlay title="Settings" onClose={() => setPanelOpen(null)}>
+          {/* The board theme in the card itself, as /puzzles' Settings (owner, 2026-12-04); Focus is on the board's bar. */}
+          <div className="card-body" style={{ gap: 0 }}>
+            <div className="py-[0.4em] border-b border-border/60" style={{ ['--card-w' as string]: '208px' }}>
+              <Toggle
+                icon={<Volume2 className="w-[1em] h-[1em]" />}
+                checked={soundEnabled}
+                onChange={() => setSoundEnabled(soundService.toggleEnabled())}
+                label="Sounds"
+                testId="play-sound-toggle"
+                hintLines={1}
+              />
+            </div>
+            <div className="pt-[0.8em]" data-testid="settings-board-theme">
+              <div className="mb-[0.6em] text-foreground">Board theme</div>
+              <BoardThemePicker
+                large
+                currentThemeId={currentTheme.id}
+                onSelect={(id: string) => {
+                  logGA4Event({ name: 'board_theme_changed', params: { theme_id: id, surface: 'play_computer' } });
+                  changeTheme(id);
+                }}
+              />
+            </div>
+          </div>
+        </OnePanelOverlay>
+      ),
+    }
+    : panelOpen === 'game' && gameState.gameStatus !== 'playing' ? {
+      label: 'Your game',
+      content: (
+        <OnePanelOverlay title="Your game" onClose={() => setPanelOpen(null)}>
+          <div className="play-setup">{setupControls}</div>
+          <button type="button" onClick={() => setPanelOpen(null)} className="card-btn card-btn-primary mt-auto w-full shrink-0" data-testid="play-change-done">Done</button>
+        </OnePanelOverlay>
+      ),
+    }
+    : null;
+
   return (
     <main className="contents">
       {/* Both read `src/config/route-meta.json`; the `<h1>` is `sr-only` because
@@ -623,9 +981,11 @@ export function PlayComputer() {
       <SeoHead routeKey="play" />
       <div className="sr-only"><RouteHeading routeKey="play" /></div>
 
+      {/* The mocks' look (owner, 2026-12-04): the home page's picture behind the page, as /puzzles. */}
+      {oneLane && <BoardBackdrop quiet={focusMode} />}
       {/* The toggle lives in the context lane's foot, which focus mode removes,
-          so the exit is a fixed control with the shortcut named on it. */}
-      {focusMode && (
+          so the exit is a fixed control with the shortcut named on it. One panel: the bar's Focus button is the way out. */}
+      {focusMode && !oneLane && (
         <button
           type="button"
           onClick={() => setFocusMode(false)}
@@ -640,17 +1000,37 @@ export function PlayComputer() {
       <Workspace
         focus={focusMode}
         onModeChange={setWorkspaceMode}
+        lanes={oneLane ? 'one' : 'two'}
+        stackedFit={oneLane && (isEnded || askOpen === 'start')}
+        boardLines={boardLines}
         board={
           <div data-skeleton-card="board" className="w-full" role="group" aria-label="Chess board, playing against the computer">
             <ChessBoard fen={boardFen} orientation={boardOrientation} dests={canMove ? gameState.dests : reviewPosition?.position.dests} turnColor={boardTurn} movableColor={canMove ? gameState.movableColor : isEnded ? boardTurn : undefined} lastMove={boardLastMove} check={boardCheck ? boardTurn : undefined} onMove={canMove ? actions.onMove : reviewMove} themeId={currentTheme.id} dragDistance={7} autoDragDistance={false} shapes={guidedShapes} brushes={guidedBrushes} squareClasses={guidedSquares} />
           </div>
         }
         toolbar={
-          <BoardControls onStart={() => { setReviewPosition(null); setViewPly(0); }} onBack={() => { setReviewPosition(null); setViewPly(Math.max(0, currentPly - 1)); }} onForward={() => { setReviewPosition(null); setViewPly(currentPly + 1 >= latestPly ? null : currentPly + 1); }} onReset={() => { setReviewPosition(null); setViewPly(null); }} onFlip={actions.flipBoard} historyDisabled={history.length <= 1} />
+          <BoardControls
+            onStart={() => { setReviewPosition(null); setViewPly(0); }}
+            onBack={() => { setReviewPosition(null); setViewPly(Math.max(0, currentPly - 1)); }}
+            onForward={() => { setReviewPosition(null); setViewPly(currentPly + 1 >= latestPly ? null : currentPly + 1); }}
+            onReset={() => { setReviewPosition(null); setViewPly(null); }}
+            onFlip={actions.flipBoard}
+            historyDisabled={history.length <= 1}
+            extra={oneLane ? (
+              <PanelBarButtons
+                onFocus={canFocus ? () => {
+                  logGA4Event({ name: 'focus_mode_toggled', params: { enabled: !focusMode, surface: 'play_computer' } });
+                  setFocusMode(!focusMode);
+                } : undefined}
+                focused={focusMode}
+                onSettings={() => { if (panelOpen === 'settings') setPanelOpen(null); else openPanel('settings'); }}
+              />
+            ) : undefined}
+          />
         }
         activity={{
           title: 'Game',
-          cards: [
+          cards: oneLane ? [slot('play-live', isEnded ? 'playLiveEnded' : askOpen === 'start' ? 'playLiveAsk' : 'playLive', panelCard, 1, true)] : [
             /*
               THE GAME CARD, KEPT IN FOCUS MODE. Its phase changes what it holds
               (an invitation to start, the moves, the result) but never its size:
@@ -674,7 +1054,7 @@ export function PlayComputer() {
                 {gameState.gameStatus === 'idle' ? (
                   <>
                   {/* #428: the switch at the top of the card, above his invitation (owner, 2026-11-26) */}
-                  {guidedAvailable && <GuidedSwitchRow checked={guidedOn && masterHere} onChange={switchGuided} limit={guidedLimit} />}
+                  {guidedAvailable && <GuidedSwitchRow checked={guidedOn && masterHere} onChange={switchGuided} limit={askOpen === 'start' ? null : guidedLimit} onLimitPress={() => setAskOpen('start')} />}
                   {/* BOTH ARRANGEMENTS UNTIL THE MODE IS KNOWN (2026-11-30): /play is built into its HTML, and the mode comes
                       from the Workspace's container query only after the first render. Each arrangement sits in a wrapper
                       CSS shows only in its own mode, so a phone draws its strip from the first paint (the desktop half body
@@ -682,85 +1062,20 @@ export function PlayComputer() {
                       the wrapper stays, so the visible one is never remounted. */}
                   {masterHere && (!modeKnown || !stacked) && <div className="ws-columns-only"><MasterStrip variant="invitation" stacked={false} expression={master.expression} line={guidedActive && !guidedLimit ? GUIDED_INVITATION : master.line} /></div>}
                   <div className="ws-push-end flex flex-col" style={{ gap: 'calc(var(--card-air) * 2)' }}>
-                    <button type="button" onClick={() => startGame()} disabled={!gameState.isEngineReady} className="card-btn card-btn-primary w-full disabled:opacity-50">
+                    {askOpen === 'start' ? startAsk : (
+                    <button type="button" onClick={pressNewGame} disabled={!gameState.isEngineReady} className="card-btn card-btn-primary w-full disabled:opacity-50">
                       {!gameState.isEngineReady ? 'Loading engine…' : fromPosition ? 'Play from this position' : 'New game'}
                     </button>
+                    )}
                     {otherWays}
                   </div>
                   {masterHere && (!modeKnown || stacked) && <div className="ws-stacked-only"><MasterStrip variant="invitation" stacked expression={master.expression} line={guidedActive && !guidedLimit ? GUIDED_INVITATION : master.line} /></div>}
                   </>
                 ) : (
                   <>
-                    {/* D6: a game the server refused goes on without his help; the line says why (owner: "Not now" left nothing). */}
-                    {guidedActive && guided.refused && guidedLimit && (
-                      <p className="shrink-0 text-[0.8em] leading-snug text-muted-foreground"><GuidedLimitLine limit={guidedLimit} /></p>
-                    )}
+                    {refusedLine}
                     {masterHere && <MasterStrip variant="strip" stacked={stacked} expression={master.expression} line={master.line} voice={voice} />}
-                    {guidedUi && gameState.gameStatus === 'ended' && (
-                      <GuidedSummary mistakes={summary.mistakes} hints={help.hintsUsed} takebacks={guided.takebacksUsed} warnings={guided.warningsGiven} workOn={summary.workOn} onGoTo={(ply) => jumpToMove(ply - 1)} />
-                    )}
-                    {guidedUi && gameState.gameStatus !== 'ended' && <GuidedPlayBlock warning={guided.warning} sampleWarning={guidedMock === 'warn' && !guided.warning} said={guided.said} answer={shownAnswer} busy={help.busy} moreHints={help.moreHints} onHint={() => { backToNow(); help.hint(); }} onWhy={() => { backToNow(); help.why(); }} onSelect={(i) => { setWhyPicked(whyKey); help.select(i); }} canAskWhy={heHasMoved && guided.gameId !== null} takebacksLeft={guided.takebacksLeft} onTakeBack={guided.takeBack} onPlayOn={guided.playOn} notice={guided.enginePaused ? ENGINE_BUSY_LINE : null} principles={inOpening && gameState.gameStatus === 'playing'} />}
-                    <span className="card-row justify-between text-[0.8em] uppercase tracking-wide">
-                      {guidedUi ? (
-                        <button type="button" onClick={toggleGuidedMoves} aria-expanded={guidedMovesOpen} aria-controls="guided-moves" className="inline-flex items-center gap-[0.3em] uppercase tracking-wide hover:text-foreground" data-guided="moves-toggle">
-                          {guidedMovesOpen ? <ChevronDown className="shrink-0" aria-hidden /> : <ChevronRight className="shrink-0" aria-hidden />}
-                          Moves
-                        </button>
-                      ) : (
-                        <span>Moves</span>
-                      )}
-                      {/* No position label (owner: "Latest position" removed 2026-10-08,
-                          "Move N" removed 2026-10-10): the list marks the move shown. */}
-                      {/* #416: Copy and Download, at any time against the computer, in the row's empty right side. */}
-                      {gameState.sanMoves.length > 0 && (
-                        <GamePgnActions
-                          pgn={pgnNow}
-                          fileName={gamePgnFileName(pgnWhite, pgnBlack, new Date())}
-                          mode={gameMode}
-                          surface="play_computer"
-                          /* Share only once the game is stored: a link needs the server's id (owner: after the game ends). */
-                          shareId={gameState.savedGame?.status === 'saved' ? gameState.savedGame.id : null}
-                        />
-                      )}
-                    </span>
-                    {/* #428: in a guided game the moves get a constant 2 of 5 shares of the free height, his speech area 3 (owner, 2026-11-26) */}
-                    <div id="guided-moves" className={`${guidedUi && !guidedMovesOpen ? 'hidden' : 'flex'} min-h-0 flex-col ${guidedUi ? 'flex-[2_1_0%]' : 'flex-1'}`}>
-                      <WorkspaceList label="Moves">
-                        {/* The result below the last move, as on /play-online (owner, 2026-11-19): 1-0, 0-1 or 1/2-1/2. */}
-                        <GameMoveList
-                          moves={gameState.sanMoves}
-                          startFen={gameStartFen === STARTING_FEN ? undefined : gameStartFen}
-                          currentMoveIndex={currentPly - 1}
-                          onMoveClick={jumpToMove}
-                          scrolls={false}
-                          className="text-[0.92em]"
-                          result={resultScore ?? undefined}
-                        />
-                      </WorkspaceList>
-                    </div>
-                    {gameState.gameStatus === 'playing' && (
-                      <button type="button" onClick={actions.resign} className="card-btn w-full border border-destructive/50 text-destructive" style={{ background: 'transparent' }}>
-                        Resign
-                      </button>
-                    )}
-                    {isEnded && (
-                      <>
-                        {finishedGame && (
-                          <GameReviewActions
-                            fen={historyEntry?.fen ?? gameState.fen}
-                            startFen={finishedGame.startFen}
-                            plies={finishedGame.plies}
-                            ply={currentPly - 1}
-                            onGoTo={jumpToMove}
-                            metadata={finishedGame.metadata}
-                            gameResult={finishedGame.winner}
-                            puzzles={{ perspective: gameState.playerColor }}
-                          />
-                        )}
-                        <button type="button" onClick={() => startGame()} className="card-btn card-btn-primary w-full">{fromPosition ? 'Play this position again' : 'New game'}</button>
-                        {otherWays}
-                      </>
-                    )}
+                    {gameBody}
                   </>
                 )}
               </div>
@@ -769,8 +1084,9 @@ export function PlayComputer() {
           foot: footSlot('analysis', (
             <PuzzleAnalysisCard enabled={isEnded} fen={boardFen} orientation={gameState.playerColor} surface="play_computer" />
           )),
+          overlay: panelOverlay,
         }}
-        context={{
+        context={oneLane ? undefined : {
           title: 'Game setup',
           cards: [
             slot('play-settings', 'playSettings', (
@@ -779,26 +1095,7 @@ export function PlayComputer() {
                   <Swords className="text-link" />
                   Game settings
                 </span>
-                <div className="card-body">
-                  <EngineLevelPicker value={selectedLevelId} onChange={setSelectedLevelId} />
-                  {/* Label over its control, as the engine level above it: on one
-                      row, at 18px type in the 240px lane, the label truncated to
-                      "TIME CONT..." (D1, 1920x947). */}
-                  <div className="flex flex-col" style={{ gap: 'var(--card-air)' }}>
-                    <label className="text-[0.8em] uppercase tracking-wide text-muted-foreground" htmlFor="computer-time-control">Time control</label>
-                    <select id="computer-time-control" value={selectedTimeControl.id} onChange={event => setSelectedTimeControl(TIME_CONTROLS.find(control => control.id === event.target.value) ?? TIME_CONTROLS[0])} className="w-full rounded-[0.4em] border border-border bg-transparent px-[0.6em] py-[0.3em] text-[0.92em] text-foreground">
-                      {TIME_CONTROLS.map(control => <option className="bg-card" key={control.id} value={control.id}>{control.label}</option>)}
-                    </select>
-                  </div>
-                  <span className="card-row text-[0.8em] uppercase tracking-wide">Play as</span>
-                  <div className="grid grid-cols-2" style={{ gap: 'calc(var(--card-air) * 2)' }}>
-                    {(['white', 'black'] as Color[]).map(color => (
-                      <button key={color} type="button" onClick={() => setSelectedColor(color)} aria-pressed={selectedColor === color} className={`rounded-[0.3em] border px-[0.5em] py-[0.2em] text-[0.86em] capitalize ${selectedColor === color ? 'border-primary bg-primary/10 text-link [[data-theme=light]_&]:border-transparent [[data-theme=light]_&]:bg-primary [[data-theme=light]_&]:text-primary-foreground [[data-theme=light]_&]:font-semibold' : 'border-border text-muted-foreground [[data-theme=light]_&]:border-transparent [[data-theme=light]_&]:bg-tonal [[data-theme=light]_&]:text-tonal-foreground [[data-theme=light]_&]:font-bold [[data-theme=light]_&]:hover:bg-tonal-hover'}`}>
-                        {color}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                {setupControls}
               </>
             /* Share 2: it holds the most rows in the lane. At an equal share its
                type fell under the other titles' and at 800x600 its rows overlapped. */

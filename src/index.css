@@ -1435,6 +1435,12 @@
   :where([data-theme="light"]) .card-btn:where(:hover:not(:disabled)) {
     background: hsl(var(--tonal-hover));
   }
+  /* A SELECTED TAB in light (owner, 2026-12-04: "only a thin grey line, not visible enough"; dark's gold outline is):
+     the tonal fill made both tabs the same blue, so the chosen one is the card's white with a 2px blue ring. */
+  :where([data-theme="light"]) .card-btn[role="tab"][aria-selected="true"] {
+    background: hsl(var(--card));
+    box-shadow: inset 0 0 0 1px hsl(var(--link));
+  }
   /*
     #673: THE ROWS THAT LEAD SOMEWHERE (Go to: Training record, Puzzle rankings, Next game;
     Theme and Focus) show where the pointer is, in light only. In dark their hover turns grey
@@ -2169,11 +2175,12 @@
   display: flex;
   align-items: center;
 }
+/* Under its own word, starting at the word's left edge (owner, 2026-12-04: centred, a list wider than its word reached
+   back under the item before it, so Play's list read as Train's). */
 .nav-play-list {
   position: absolute;
   top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
   padding-top: 4px;
   z-index: 50;
 }
@@ -2217,6 +2224,9 @@
   color: hsl(var(--muted-foreground));
   font-weight: 400;
 }
+/* News's list: an article's title under its head is long; cut it in a narrow window rather than run off the screen. */
+[data-nav-menu="news"] .nav-play-desc { max-width: min(30em, calc(100vw - 32em)); overflow: hidden; text-overflow: ellipsis; }
+
 
 /*
   PREMIUM IN THE HEADER (#662 A2): a gold outline and a crown, the only gold button in the bar. Its text is the
@@ -2491,6 +2501,38 @@ html[data-theme="light"] { --home-bg: var(--background); }
   position: absolute; inset: 0 0 auto 0; height: 300px; width: 100%; object-fit: cover; object-position: 66% 18%;
   z-index: -2;
 }
+/*
+  THE HOMEPAGE IN LIGHT (owner, 2026-12-04: the homepage follows the theme, with the light version the board pages
+  use): "Morning" in the photo's box, as `.board-backdrop-light` shows it behind /puzzles and /play. A background, so
+  only light visitors fetch it; the castle <img> stays the dark page's picture (and its LCP), hidden in light.
+*/
+.home-hero-photo-light {
+  display: none; position: absolute; inset: 0 0 auto 0; height: 300px; z-index: -2;
+  background-image: url(/assets/images/board-bg-v1/morning-1536.webp);
+  background-image: image-set(url(/assets/images/board-bg-v1/morning-720.webp) 1x, url(/assets/images/board-bg-v1/morning-1536.webp) 2x);
+  background-repeat: no-repeat; background-size: cover; background-position: 66% 18%;
+  filter: saturate(1.08) contrast(1.12) brightness(0.8);
+}
+html[data-theme="light"] .home-hero-photo { display: none; }
+html[data-theme="light"] .home-hero-photo-light { display: block; }
+@media (min-width: 768px) { .home-hero-photo-light { filter: saturate(1.08) contrast(1.05) brightness(0.92); } }
+/* Light: the text over the morning picture held to AA (measured 2026-12-04): a stronger shade under the phone title,
+   the board card less see-through, the full text colour for the subtitle, and a light gold for "The Master" on the
+   navy bubble. */
+@media (max-width: 1023px) {
+  html[data-theme="light"] .home-hero-shade {
+    background: linear-gradient(180deg, hsl(var(--home-bg) / 0.8) 0px, hsl(var(--home-bg) / 0.55) 70px, transparent 130px, transparent 200px, hsl(var(--home-bg)) 300px);
+  }
+}
+html[data-theme="light"] .home-glass { background: hsl(var(--home-glass) / 0.92); }
+html[data-theme="light"] .home-hero-sub { color: hsl(var(--foreground)); text-shadow: 0 0 12px hsl(var(--home-bg)), 0 0 4px hsl(var(--home-bg)); }
+@media (min-width: 1024px) {
+  .home-hero-photo-light {
+    inset: auto; height: 102%; aspect-ratio: 3 / 2; right: 0; top: 50%; transform: translateY(-50%); background-position: center;
+    background-image: url(/assets/images/board-bg-v1/morning-1536.webp);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+  }
+}
 .home-hero-shade {
   position: absolute; inset: 0; z-index: -1;
   background:
@@ -2549,7 +2591,7 @@ html[data-daily-solved] .home-daily-foot { min-height: 114px; }
 }
 .home-who { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: hsl(38 70% 32%); margin-bottom: 2px; }
 /* AA on the bubble (review, 2026-12-02): 32% is 5.1:1 on the cream bubble; in light theme the bubble is navy. */
-html[data-theme="light"] .home-who { color: hsl(var(--gold-top)); }
+html[data-theme="light"] .home-who { color: hsl(42 72% 60%); }
 .home-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; font-weight: 600;
   font-size: 14px; padding: 10px 14px; border: 1px solid transparent; white-space: nowrap; min-height: 44px; transition: filter .15s;
@@ -2665,3 +2707,149 @@ html[data-theme="light"] .home-who { color: hsl(var(--gold-top)); }
   .home-band-title { font-size: 38px; margin-top: 8px; }
   .home-band-shot { max-height: 300px; }
 }
+
+/* THE BOARD PAGES' BACKDROP (owner's mocks, 2026-12-03/04: as close to them as possible). The home page's picture in a
+   band at the top of the window under a see-through bar, fading into the home page's navy; "Morning" in light.
+   `BoardBackdrop.tsx`. Behind everything (z-index -1): nothing between it and the page's background makes a layer. */
+:root:has(.board-backdrop) body { background-color: hsl(var(--home-bg)); }
+/* The shell paints the page's colour on a layer of its own, over the picture: the page's colour moves to the body. */
+:root:has(.board-backdrop) [data-shell] { background-color: transparent; }
+/* SHOWN EXACTLY AS ON THE HOME PAGE (owner, 2026-12-04: "show it exactly like on the home page"): the same box and
+   fades as `.home-hero-photo` and `.home-hero-shade`. Phone: a 300px band under the bar, cover at 66% 18%. Desktop
+   (1024+): the picture on the right, 102% of the hero's height, faded at its left and its foot. The home hero's
+   height is measured, not set (63% of the window's height plus 160px at 635 to 947 tall), so the band takes that. */
+.board-backdrop {
+  position: absolute; left: 0; right: 0; top: var(--nav-block, 52px); height: 300px;
+  z-index: -1; pointer-events: none; overflow: hidden;
+}
+/* A CSS BACKGROUND, NOT AN <img> (measured 2026-12-04 on the slow-phone setting: the lazy <img> was the page's LCP at
+   2.77s, waiting behind the scripts). Only the theme's picture is fetched (a `display: none` background is not), and
+   the inline critical CSS asks for it as soon as the page is parsed. Phone: 720 or 1200 by the screen's density. */
+.board-backdrop-pic {
+  position: absolute; inset: 0; background-repeat: no-repeat; background-size: cover; background-position: 66% 18%;
+  filter: saturate(1.08) contrast(1.12) brightness(0.8);
+}
+.board-backdrop-dark {
+  background-image: url(/assets/images/hero-v2/sunset-toon-1200.webp);
+  background-image: image-set(url(/assets/images/hero-v2/sunset-toon-720.webp) 1x, url(/assets/images/hero-v2/sunset-toon-1200.webp) 2x);
+}
+.board-backdrop-light {
+  display: none;
+  background-image: url(/assets/images/board-bg-v1/morning-1536.webp);
+  background-image: image-set(url(/assets/images/board-bg-v1/morning-720.webp) 1x, url(/assets/images/board-bg-v1/morning-1536.webp) 2x);
+}
+html[data-theme="light"] .board-backdrop-dark { display: none; }
+html[data-theme="light"] .board-backdrop-light { display: block; }
+/* Focus mode: no picture (owner, 2026-12-04). The bar's Focus button shows it is on. */
+.board-backdrop[data-quiet] { display: none; }
+.board-controls__fbt[data-pressed] { background: hsl(var(--primary) / 0.18); color: hsl(var(--link)); box-shadow: inset 0 0 0 1px hsl(var(--link) / 0.6); }
+.board-backdrop-shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, hsl(var(--home-bg) / 0.35) 0px, transparent 120px, transparent 200px, hsl(var(--home-bg)) 300px);
+}
+@media (min-width: 768px) {
+  .board-backdrop-pic { filter: saturate(1.08) contrast(1.05) brightness(0.92); }
+}
+@media (min-width: 1024px) {
+  /* Never past the window's foot: on a window under ~560px tall the band made the board page scroll (A7, 2026-12-04). */
+  .board-backdrop { height: min(calc(63svh + 160px), calc(100svh - var(--nav-block, 52px))); }
+  /* The picture's own box, 3:2 as the files, so the left fade is on its edge as on the home page. */
+  .board-backdrop-pic {
+    inset: auto; height: 102%; aspect-ratio: 3 / 2; right: 0; top: 50%; transform: translateY(-50%); background-position: center;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+  }
+  .board-backdrop-dark {
+    background-image: url(/assets/images/hero-v2/sunset-toon-1200.webp);
+    background-image: image-set(url(/assets/images/hero-v2/sunset-toon-1200.webp) 1x, url(/assets/images/hero-v2/sunset-toon-2400.webp) 2x);
+  }
+  .board-backdrop-light { background-image: url(/assets/images/board-bg-v1/morning-1536.webp); }
+  .board-backdrop-shade { background: linear-gradient(0deg, hsl(var(--home-bg)) 0%, transparent 22%); }
+}
+/* The bar over it is see-through, as in the mock: the page's navy at 55%, no blur; light, its grey at 30%. */
+:root:has(.board-backdrop) nav { background-color: hsl(218 42% 9% / 0.55); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme="light"]:has(.board-backdrop) nav { background-color: hsl(40 16% 93% / 0.3); }
+/* THE CARDS ON IT ARE THE HOME PAGE'S GLASS (the mocks' .glass): see-through navy, blurred, the warm hairline, a long
+   soft shadow; in light, white with the grey edge and a faint navy shadow, opaque, no blur. Every surface of the page:
+   the cards, the board's bar, the foot, a panel opened over the lane. */
+:root:has(.board-backdrop) :is(.workspace-card, .workspace-foot, .workspace-lane-overlay, .board-controls, .workspace-line) {
+  border-radius: 16px;
+  background: hsl(var(--home-glass) / 0.78);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), inset 0 1px 0 hsl(var(--foreground) / 0.06), 0 30px 80px -30px rgb(0 0 0 / 0.8);
+}
+html[data-theme="light"]:has(.board-backdrop) :is(.workspace-card, .workspace-foot, .workspace-lane-overlay, .board-controls, .workspace-line) {
+  background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px rgb(212 217 223), 0 2px 12px rgb(16 26 46 / 0.12);
+}
+/* A panel opened over the lane is read, not looked through: solid. */
+:root:has(.board-backdrop) .workspace-lane-overlay { background: hsl(var(--home-glass)); }
+/* THE ONE PANEL'S PUZZLE CARD (PuzzleLiveCard `panel`, the mocks 2b-2e). The task as the heading; the Master's face with
+   his name above it, his line in a bubble of ONE size (owner, 2026-12-03: the bubble never changes size with his line;
+   two lines hold the longest of his 139 puzzle lines); the free count; the buttons side by side. */
+.panel-top { display: flex; flex-direction: column; gap: calc(var(--card-air, 0.3em) * 2.4); min-height: 0; }
+.panel-master { display: flex; align-items: flex-end; gap: 0.75em; }
+.panel-face { display: flex; flex-direction: column; align-items: center; gap: 0.25em; flex: none; }
+.panel-who { font-size: max(11px, 0.68em); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: hsl(var(--link)); white-space: nowrap; }
+[data-skeleton-card] .panel-face .master-face { display: block; width: 4.5em; margin: 0; }
+.panel-bubble {
+  flex: 1; min-width: 0; display: flex; align-items: center; box-sizing: border-box; overflow: hidden;
+  height: calc(2 * 1.4em + 1.3em); padding: 0.65em 0.85em; line-height: 1.4;
+  background: hsl(var(--foreground)); color: hsl(var(--home-bg)); border-radius: 0.9em; border-left: 4px solid hsl(var(--gold-top));
+}
+.panel-bubble * { color: inherit !important; }
+/* Light (owner, 2026-12-04, option B of three): the cream his bubble has in dark, navy text, a hairline edge; the
+   inverted navy read heaviest on the page. One look for his speech in both themes. */
+[data-theme="light"] .panel-bubble { background: hsl(42 78% 95%); color: hsl(218 40% 12%); box-shadow: inset 0 0 0 1px hsl(40 40% 84%); }
+/* What is not one of his lines, in the master row's place: its height at least, more if it needs it. */
+.panel-note { min-height: calc(5em + 1.2em); display: flex; flex-direction: column; justify-content: center; gap: 0.5em; line-height: 1.4; }
+.panel-count { display: flex; align-items: center; gap: 0.6em; font-size: 0.95em; white-space: nowrap; }
+.panel-dots { display: flex; gap: 0.3em; }
+.panel-dots i { width: 0.6em; height: 0.6em; border-radius: 50%; background: hsl(var(--gold-top)); }
+.panel-dots i.off { background: transparent; box-shadow: inset 0 0 0 1.5px hsl(var(--muted-foreground)); }
+.panel-prem { display: inline-flex; align-items: center; gap: 0.35em; font-weight: 600; color: hsl(var(--link)); }
+.panel-prem:hover { text-decoration: underline; }
+.panel-prem-short { display: none; }
+@container (max-width: 400px) { .panel-prem-long { display: none; } .panel-prem-short { display: inline; } }
+.panel-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; align-items: stretch; }
+.panel-actions > * { margin: 0 !important; min-width: 0; }
+.panel-actions .live-reveal-row > * { height: 100%; }
+/* The mock's face size (72px on a laptop), its name centred over it; his speaker stays on the face's corner. */
+[data-skeleton-card] .panel-face .master-face { width: 5em; }
+/* The card's spare height is shared between its rows (the heading at the top, the buttons at the foot), never left as
+   one gap above the buttons. */
+.panel-top { flex: 1 1 auto; justify-content: space-between; }
+/* The mocks' card titles: small, bold, spaced capitals in the accent colour (gold in dark, blue in light). */
+:root:has(.board-backdrop) .card-label { color: hsl(var(--link)); font-weight: 700; letter-spacing: 0.14em; }
+/* On a phone the mock's face is 52px (frame 2e). */
+@container (max-width: 440px) { [data-skeleton-card] .panel-face .master-face { width: 3.4em; } }
+/* /PLAY IN THE ONE PANEL (board pages plan C, the owner's mock frames 7-7f, 2026-12-04). The players as one line each,
+   above and below the board, on the page's glass (`boardLines`); the clock at the line's end, the side to move lit. */
+.play-line { display: flex; align-items: center; gap: 0.6em; inline-size: 100%; block-size: 100%; padding-inline: 0.6em; white-space: nowrap; }
+.play-line-mark { flex: none; display: grid; place-items: center; inline-size: 1.6em; block-size: 1.6em; border-radius: 0.35em; font-size: 0.85em; font-weight: 600; background: hsl(var(--foreground) / 0.12); color: hsl(var(--foreground)); }
+/* A long name (Google sign-ins carry real names) shortens with an ellipsis; the detail gives way first; the clock never does. */
+.play-line-name { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: hsl(var(--foreground)); }
+.play-line-detail { flex: 0 100 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; color: hsl(var(--muted-foreground)); }
+.play-line-status { margin-inline-start: auto; flex: none; font-weight: 600; color: hsl(var(--link)); }
+.play-line-status[data-muted] { font-weight: 400; color: hsl(var(--muted-foreground)); }
+.play-line-clock { margin-inline-start: auto; flex: none; }
+.play-line-status + .play-line-clock { margin-inline-start: 0.6em; }
+/* Your game's choices, opened over the panel: the rows apart, as the mock's frame 7f. */
+.play-setup .card-body { gap: 0.9em !important; }
+.play-setup .grid { gap: 0.5em !important; }
+/* The panel's one card: its rows at the card's rhythm; the heading as /puzzles' task; his bubble holds three lines
+   here (about 1 in 10 of his move sentences needs three). */
+.play-panel { gap: calc(var(--card-air, 0.3em) * 2.4) !important; }
+.play-panel-heading { flex: none; font-size: 1.2em; font-weight: 700; line-height: 1.25; color: hsl(var(--foreground)); }
+.play-panel-group { display: flex; flex-direction: column; gap: 0.35em; padding-top: 0.6em; border-top: 1px solid hsl(var(--border) / 0.6); }
+.play-panel .panel-master { flex: none; }
+.panel-bubble.play-bubble { height: calc(3 * 1.4em + 1.3em); }
+
+/* The one panel's buttons at the mock's size (44px, the site's tap target), not a share of the card's height; the card
+   is as tall as its content (`puzzleLivePanel` fitHeight), its rows tight as in the mock. */
+.panel-actions > * { height: auto !important; }
+.panel-actions :is(button, a) { min-height: 44px !important; height: 44px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+.panel-top { flex: none; justify-content: flex-start; }
+/* What the card has to spare is shared between its rows (heading, the Master, the count), never one gap above the
+   buttons: the buttons follow the count at the panel's usual gap. */
+.panel-top { flex: 1 1 auto; justify-content: space-between; }

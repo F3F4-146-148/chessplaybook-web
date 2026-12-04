@@ -60,6 +60,57 @@ describe('Hint and Why? (#428 D3, D3b)', () => {
     expect(api.calls.length).toBe(1); // one request for the position
   });
 
+  it('Show the move (owner, 2026-12-04): after Hint, the searched move as an arrow and by name, counted', async () => {
+    api.hints = { stage: 'opening', hints: [{ key: 'capture', text: 'Look for a capture.' }] };
+    const { h, guided } = setup({ best: 'e4d5' });
+    act(() => h.result.current.showMove()); // nothing before Hint
+    expect(h.result.current.answer).toBeNull();
+    await press(h);
+    expect(h.result.current.answer?.revealable).toBe(true);
+    act(() => h.result.current.showMove());
+    expect(h.result.current.answer).toMatchObject({ lines: ['Look for a capture.'], marks: 'e4d5', move: 'exd5', revealable: false });
+    expect(guided.noteHint).toHaveBeenCalledTimes(2);
+  });
+
+  it('Hint after Show the move keeps the move shown, counted once (Fable review, 2026-12-04)', async () => {
+    api.hints = { stage: 'opening', hints: [{ key: 'capture', text: 'Look for a capture.' }] };
+    const { h, guided } = setup({ best: 'e4d5' });
+    await press(h);
+    act(() => h.result.current.showMove());
+    await press(h); // was: the piece dot, the move gone and Show the move offered again
+    expect(h.result.current.answer).toMatchObject({ marks: 'e4d5', move: 'exd5', revealable: false });
+    api.reasons = [{ text: 'It attacks the centre.', marks: 'e5' }];
+    act(() => h.result.current.why());
+    await flush();
+    expect(h.result.current.answer?.kind).toBe('why');
+    await press(h); // and back from Why?
+    expect(h.result.current.answer).toMatchObject({ kind: 'hint', marks: 'e4d5', move: 'exd5' });
+    expect(h.result.current.moreHints).toBe(true);
+    expect(guided.noteHint).toHaveBeenCalledTimes(2);
+  });
+
+  it('Show the move with no hints: the server failing, or before it knows the game', async () => {
+    api.hints = null; // the request failed
+    const failed = setup({ best: 'g1f3' });
+    await press(failed.h);
+    expect(failed.h.result.current.answer).toMatchObject({ lines: [], marks: '*g1', revealable: true });
+    act(() => failed.h.result.current.showMove());
+    expect(failed.h.result.current.answer).toMatchObject({ marks: 'g1f3', move: 'Nf3' });
+    const early = setup({ gameId: null, best: 'b1c3' });
+    await press(early.h);
+    act(() => early.h.result.current.showMove());
+    expect(early.h.result.current.answer).toMatchObject({ marks: 'b1c3', move: 'Nc3' });
+  });
+
+  it('no Show the move in an endgame (Hint gives the move there)', async () => {
+    api.hints = { stage: 'endgame', hints: [] };
+    const { h } = setup({ best: 'a2a4' });
+    await press(h);
+    expect(h.result.current.answer?.revealable).toBe(false);
+    act(() => h.result.current.showMove());
+    expect(h.result.current.answer?.marks).toBe('*a2');
+  });
+
   it("in an endgame: the piece, then SF's move as an arrow (owner: until the endgame explainer, #545)", async () => {
     api.hints = { stage: 'endgame', hints: [] };
     const { h } = setup({ best: 'a3a4' });

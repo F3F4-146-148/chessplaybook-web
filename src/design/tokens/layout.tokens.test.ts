@@ -75,8 +75,22 @@ describe('layout tokens', () => {
     for (let w = columnsMinInline(); w <= 3000; w += 50) expect(lane(t.laneContext, w)).toBeLessThan(lane(t.laneActivity, w));
   });
 
+  it('one lane shares the columns threshold, and there its panel at its minimum leaves the board above boardMin', () => {
+    const t = layoutTokens;
+    const cqw = columnsMinInline();
+    const panel = Math.min(t.laneOne.max, Math.max(t.laneOne.min, t.laneOne.share * cqw));
+    const board = cqw - 2 * t.padColumns - t.gapCol.min - panel;
+    expect(board).toBeGreaterThanOrEqual(t.boardMin);
+  });
+
+  it('the one panel is wider than the activity lane at every columns width (it holds what two lanes held)', () => {
+    const t = layoutTokens;
+    const lane = (f: { min: number; share: number; max: number }, w: number) => Math.min(f.max, Math.max(f.min, f.share * w));
+    for (let w = columnsMinInline(); w <= 3000; w += 50) expect(lane(t.laneOne, w)).toBeGreaterThan(lane(t.laneActivity, w));
+  });
+
   it('every bound is ordered and every share is a fraction', () => {
-    for (const f of [layoutTokens.gapCol, layoutTokens.toolbar, layoutTokens.laneContext, layoutTokens.laneActivity]) {
+    for (const f of [layoutTokens.gapCol, layoutTokens.toolbar, layoutTokens.laneContext, layoutTokens.laneActivity, layoutTokens.laneOne]) {
       expect(f.min).toBeLessThanOrEqual(f.max);
       expect(f.share).toBeGreaterThan(0);
       expect(f.share).toBeLessThan(1);
@@ -89,6 +103,7 @@ describe('layout tokens', () => {
     for (const value of Object.values(props)) expect(value).not.toMatch(/cq[whib]|cqmin|cqmax/);
     expect(props['--lane-ctx-min']).toBe('176px');
     expect(props['--lane-act-min']).toBe('224px');
+    expect(props['--lane-one-max']).toBe('480px');
     expect(props['--toolbar-share']).toBe('6.54');
   });
 

@@ -59,6 +59,29 @@ describe('Workspace API (spec §9)', () => {
     expect(container.querySelector('[data-lane="context"]')).not.toBeNull();
   });
 
+  it('one lane: the board and the activity lane only, marked for the one-lane grid (board pages plan A1)', () => {
+    const { container } = render(
+      <Workspace board={board} toolbar={toolbar} focus={false} lanes="one" activity={{ title: 'A', cards: [card('a')] }} />,
+    );
+    expect(container.querySelector('.workspace-canvas')!.getAttribute('data-lanes')).toBe('one');
+    expect(container.querySelector('[data-lane="context"]')).toBeNull();
+    expect(container.querySelector('[data-lane="activity"]')).not.toBeNull();
+  });
+
+  it('one lane refuses a context lane, so a page cannot keep content in a lane that is not drawn', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(() => render(
+      <Workspace board={board} toolbar={toolbar} focus={false} lanes="one"
+        activity={{ title: 'A', cards: [card('a')] }} context={{ title: 'C', cards: [card('c')] }} />,
+    )).toThrow(/one-lane page passes no context lane/);
+    spy.mockRestore();
+  });
+
+  it('two lanes (the default) carry no lanes marker', () => {
+    const { container } = render(<Workspace board={board} toolbar={toolbar} focus={false} activity={{ title: 'A', cards: [card('a')] }} />);
+    expect(container.querySelector('.workspace-canvas')!.hasAttribute('data-lanes')).toBe(false);
+  });
+
   it('draws an overlay over the lane cards without removing them, and makes them inert', () => {
     const lane = (overlay: { label: string; content: JSX.Element } | null) => (
       <Workspace board={board} toolbar={toolbar} focus={false}

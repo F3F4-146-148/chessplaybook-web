@@ -16,15 +16,16 @@
  */
 import {
   DEFAULT_PREFERENCE,
+  HOME_DARK_RULE,
   THEME_STORAGE_KEY,
   themeColor,
   themeColorFor,
 } from './themeCore';
-import { DESIGN_V2_LIVE, HOME_V2_LIVE } from '../designFlags';
+import { DESIGN_V2_LIVE } from '../designFlags';
 
 export const APP_THEME_PREPAINT_MARKER = '<!-- app-theme-prepaint -->';
 
-export function appThemeHead(choiceEnabled: boolean, homeV2: boolean = HOME_V2_LIVE, designV2: boolean = DESIGN_V2_LIVE): string {
+export function appThemeHead(choiceEnabled: boolean, homeV2: boolean = HOME_DARK_RULE, designV2: boolean = DESIGN_V2_LIVE): string {
   const dark = themeColorFor('dark', designV2);
   const light = themeColor('light');
   /*

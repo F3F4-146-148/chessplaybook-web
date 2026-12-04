@@ -55,10 +55,13 @@ interface NavMenuProps {
   /** A click on the item while this is true re-opens its page from scratch (the nav's own rule for an active item). */
   resetsOn: (pathname: string) => boolean;
   onItemClick: (item: NavMenuItem, surface: NavMenuSurface) => void;
+  /** Live's pill (owner, 2026-12-04: Live gets a list too): its mark on the link, its class and dot on the word. */
+  live?: { mark?: 'live' | 'day'; className: string; dot?: ReactNode; highlighted: boolean };
 }
 
 /** The desktop row's item with its list. */
-export function NavMenu({ menuId, to, label, icon, items, groupLabel, isActive, resetsOn, onItemClick }: NavMenuProps) {
+export function NavMenu({ menuId, to, label, icon, items, groupLabel, isActive, resetsOn, onItemClick, live }: NavMenuProps) {
+  const highlighted = live ? live.highlighted : isActive;
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -132,6 +135,7 @@ export function NavMenu({ menuId, to, label, icon, items, groupLabel, isActive, 
       <Link
         ref={triggerRef}
         to={to}
+        data-nav-live={live?.mark}
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls={listId}
@@ -164,13 +168,14 @@ export function NavMenu({ menuId, to, label, icon, items, groupLabel, isActive, 
         }}
       >
         <Button
-          variant={isActive ? 'default' : 'ghost'}
+          variant={highlighted ? 'default' : 'ghost'}
           size="sm"
-          data-active={isActive ? 'true' : undefined}
-          className="gap-2 relative"
+          data-active={highlighted ? 'true' : undefined}
+          className={`gap-2 relative${live ? ` ${live.className}` : ''}`}
           tabIndex={-1}
         >
           {icon}
+          {live?.dot}
           <NavLabel text={label} />
         </Button>
       </Link>

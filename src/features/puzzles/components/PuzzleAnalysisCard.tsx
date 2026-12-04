@@ -484,7 +484,7 @@ export function PuzzleAnalysisCard({
           on the page and the only one below WCAG 2.5.8's minimum.
         */
         className={
-          'ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 text-sm font-medium ' +
+          'ml-auto inline-flex min-h-10 shrink-0 items-center gap-0.5 pr-1 text-sm font-medium ' +
           'underline-offset-4 transition-colors ' +
           (enabled
             ? 'text-muted-foreground hover:text-foreground hover:underline'

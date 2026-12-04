@@ -15,6 +15,11 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Chess } from 'chessops/chess';
+import { parseFen } from 'chessops/fen';
+import { makeSan } from 'chessops/san';
+import { parseUci } from 'chessops/util';
+
 import { logGA4Event } from '@/services/analytics';
 import { fetchGuidedAction, fetchHints, fetchWhy, type GuidedHint, type HintStage } from './guidedApi';
 import type { GuidedGame } from './useGuidedGame';
@@ -43,6 +48,10 @@ export interface HelpAnswer {
   /** Board marks in the trainer's format, and whose they are (the plain marks' colour). */
   marks: string;
   mover: 'white' | 'black';
+  /** Hint outside an endgame: the best move can be shown on request (owner, 2026-12-04). */
+  revealable?: boolean;
+  /** The best move, once shown ("Nf3"). */
+  move?: string;
 }
 
 export interface GuidedHelp {
@@ -56,6 +65,8 @@ export interface GuidedHelp {
   /** Hints used this game, rung by rung (D4's summary). */
   hintsUsed: number;
   hint: () => void;
+  /** After Hint (not in an endgame, where Hint gives the move): the best move as an arrow and its name. */
+  showMove: () => void;
   why: () => void;
   /** Why? in the opening: mark the reason pressed. */
   select: (i: number) => void;
@@ -85,9 +96,13 @@ export function useGuidedHelp({ guided, enabled, fen, moves, playerColor, player
   const askRef = useRef(0);
   /* D3b: the hint ladder for the position on the board, fetched at the first press. */
   const ladderRef = useRef<{ best: string; hints: GuidedHint[]; stage: HintStage | null } | null>(null);
+  /* The best move Hint searched for this position, kept even when the server gave no hints (Show the move needs it). */
+  const bestRef = useRef<string | null>(null);
+  /* The move once shown for this position: a later Hint brings it back instead of taking it away (Fable review). */
+  const shownRef = useRef<HelpAnswer | null>(null);
 
   const plies = moves.length;
-  useEffect(() => { rungRef.current = 0; ladderRef.current = null; setMoreHints(true); askRef.current++; setAnswer(null); setVoice(null); setBusy(false); }, [plies, fen]);
+  useEffect(() => { rungRef.current = 0; ladderRef.current = null; bestRef.current = null; shownRef.current = null; setMoreHints(true); askRef.current++; setAnswer(null); setVoice(null); setBusy(false); }, [plies, fen]);
   useEffect(() => { if (guided.warning) { askRef.current++; setAnswer(null); setVoice(null); setBusy(false); } }, [guided.warning]);
 
   const movesRef = useRef(moves);
@@ -101,6 +116,8 @@ export function useGuidedHelp({ guided, enabled, fen, moves, playerColor, player
   */
   const hint = useCallback(() => {
     if (!enabled || !playersTurn || busy) return;
+    // The move is already shown for this position: show it again, counted once (Fable review, 2026-12-04)
+    if (shownRef.current) { askRef.current++; show(shownRef.current); return; }
     const ask = ++askRef.current;
     const id = guided.gameId;
     const line = [...movesRef.current];
@@ -119,8 +136,9 @@ export function useGuidedHelp({ guided, enabled, fen, moves, playerColor, player
       setMoreHints(i + 1 < steps.length);
       guided.noteHint(); // E2: counted with the game, so a reload keeps it
       logGA4Event({ name: 'guided_hint', params: { kind: steps[i] } });
+      bestRef.current = ladder.best;
       const marks = steps[i] === 'hints' ? '' : steps[i] === 'piece' ? `*${ladder.best.slice(0, 2)}` : ladder.best.slice(0, 4);
-      show({ kind: 'hint', lines: ladder.hints.map((x) => x.text), items: ladder.hints, voice: null, marks, mover: playerColor });
+      show({ kind: 'hint', lines: ladder.hints.map((x) => x.text), items: ladder.hints, voice: null, marks, mover: playerColor, revealable: ladder.stage !== 'endgame' });
     };
     if (ladderRef.current) { step(ladderRef.current); return; }
     setBusy(true);
@@ -141,6 +159,28 @@ export function useGuidedHelp({ guided, enabled, fen, moves, playerColor, player
       setMoreHints(true);
     })();
   }, [enabled, playersTurn, busy, guided, fen, playerColor, show]);
+
+  /*
+    SHOW THE MOVE (owner, 2026-12-04: "not always is very obvious from the hints, which is the best move"): one press,
+    after Hint, outside an endgame (there Hint's last step is the move). The same move the hints describe (the search
+    Hint asked for), as an arrow and by name. Counted with the hints, so the game's record says help was used.
+  */
+  const showMove = useCallback(() => {
+    const best = bestRef.current;
+    if (!enabled || !playersTurn || busy || !best || !answer?.revealable || answer.kind !== 'hint') return;
+    let san = '';
+    try {
+      const setup = parseFen(fen);
+      const m = parseUci(best);
+      if (setup.isOk && m) san = makeSan(Chess.fromSetup(setup.value).unwrap(), m);
+    } catch { /* an unreadable position: the arrow alone */ }
+    guided.noteHint();
+    logGA4Event({ name: 'guided_hint', params: { kind: 'move' } });
+    const shown: HelpAnswer = { ...answer, marks: best.slice(0, 4), move: san || undefined, revealable: false };
+    shownRef.current = shown;
+    setMoreHints(true); // Hint stays pressable and brings the move back after Why?
+    show(shown);
+  }, [enabled, playersTurn, busy, answer, fen, guided, show]);
 
   const why = useCallback(() => {
     const id = guided.gameId;
@@ -185,5 +225,5 @@ export function useGuidedHelp({ guided, enabled, fen, moves, playerColor, player
     setAnswer((a) => (a?.items?.[i] ? { ...a, selected: i, marks: a.items[i].marks ?? '' } : a));
   }, []);
 
-  return { answer, busy, voice, moreHints, hintsUsed: guided.hintsUsed, hint, why, select };
+  return { answer, busy, voice, moreHints, hintsUsed: guided.hintsUsed, hint, showMove, why, select };
 }

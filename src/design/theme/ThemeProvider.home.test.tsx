@@ -1,7 +1,7 @@
 /**
  * The homepage is always dark while the v2 homepage is on (owner D3; visual redesign plan C3), through IN-APP
- * navigation too: the pre-paint script covers a full load only. The switches are mocked on here; with them off
- * the provider behaves exactly as ThemeProvider.test.tsx pins.
+ * navigation too: the pre-paint script covers a full load only. The switches are mocked on here (HOME_ALWAYS_DARK too,
+ * off since 2026-12-04: ThemeProvider.homeFollows.test.tsx); with them off the provider behaves as ThemeProvider.test.tsx pins.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
@@ -9,7 +9,7 @@ import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { ThemeProvider, ThemeRouteSync } from './ThemeProvider';
 import { NavThemeButton } from '@/components/ThemeToggle';
 
-vi.mock('@/design/designFlags', () => ({ DESIGN_V2_LIVE: false, HOME_V2_LIVE: true }));
+vi.mock('@/design/designFlags', () => ({ DESIGN_V2_LIVE: false, HOME_V2_LIVE: true, HOME_ALWAYS_DARK: true }));
 vi.mock('@/services/analytics', () => ({ logGA4Event: () => {} }));
 
 let go: (to: string) => void = () => {};

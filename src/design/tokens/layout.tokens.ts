@@ -84,6 +84,13 @@ export interface LayoutTokens {
    */
   laneContext: FluidLength;
   laneActivity: FluidLength;
+  /**
+   * THE ONE PANEL of a one-lane page (`lanes="one"`, board pages plan A1, owner's layout B, 2026-12-03): the board
+   * and one lane, no context lane. Wider than the activity lane (it holds both lanes' content): the mock's 460px at
+   * 1280 wide. It uses the same columns threshold as two lanes (the threshold is a container-query literal, one per
+   * stylesheet), and its minimum keeps the board at `boardMin` well inside it.
+   */
+  laneOne: FluidLength;
   /** Smallest board columns mode may produce, px. */
   boardMin: number;
   /** Largest board, px. Bounded by height in practice (v3's value). */
@@ -118,6 +125,7 @@ export const layoutTokens: LayoutTokens = {
   toolbar: { min: 56, share: 0.0654, max: 96 },
   laneContext: { min: 176, share: 0.19, max: 240 },
   laneActivity: { min: 224, share: 0.2916, max: 416 },
+  laneOne: { min: 320, share: 0.36, max: 480 },
   boardMin: 320,
   boardMax: 2400,
   stackedShare: { activity: 0.68, context: 0.64 },
@@ -175,6 +183,9 @@ export function layoutCustomProperties(t: LayoutTokens = layoutTokens): Record<s
     '--lane-act-min': px(t.laneActivity.min),
     '--lane-act-share': String(pct(t.laneActivity.share)),
     '--lane-act-max': px(t.laneActivity.max),
+    '--lane-one-min': px(t.laneOne.min),
+    '--lane-one-share': String(pct(t.laneOne.share)),
+    '--lane-one-max': px(t.laneOne.max),
     '--board-min': px(t.boardMin),
     '--board-max': px(t.boardMax),
     '--activity-share-stacked': String(t.stackedShare.activity),

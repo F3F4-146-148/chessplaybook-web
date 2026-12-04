@@ -162,6 +162,14 @@ export interface PuzzleLiveCardProps {
     /** Under the button (owner, 2026-12-03): "Other plans", to /premium. */ more?: { label: string; onPress: () => void } | null } | null;
   /** This clean solve is still waiting for the server's answer: his ordinary line waits up to MOMENT_HOLD_MS. */
   momentPending?: boolean;
+  /**
+   * THE ONE PANEL'S CARD (owner's mocks 2b-2e, 2026-12-04: as close to them as possible): the task as the heading,
+   * the Master's face with his name above it and his line in a bubble of one fixed size beside it, the day's free
+   * count, the two buttons side by side. Same words, states and buttons as the card above; only the arrangement.
+   */
+  panel?: boolean;
+  /** The panel's free count row ("4 of 5 free today", Premium), under the Master. */
+  count?: ReactNode;
 }
 
 export function PuzzleLiveCard({
@@ -170,7 +178,7 @@ export function PuzzleLiveCard({
   filterFoundNothing = false, onClearFilter, runOutcome = null,
   serverUnreachable = false, offer = null,
   onNextPuzzle, onShowSolution, onExplain, onTryLines, puzzleId = null, gameLines = null, onVoiceBusyChange,
-  playerRating = null, returning = false, moment = null, momentPending = false, ask = null,
+  playerRating = null, returning = false, moment = null, momentPending = false, ask = null, panel = false, count = null,
 }: PuzzleLiveCardProps) {
   /*
     A WRONG MOVE IS REMEMBERED FOR THE PUZZLE, because `failed` lasts 700 ms: auto-revert returns the status
@@ -492,7 +500,7 @@ export function PuzzleLiveCard({
     else onShowSolution();
   };
 
-  const statusRegion = (
+  const renderStatus = (withDetail: boolean) => (
       <LiveStatus
         noChip={ask !== null}
         chip={(
@@ -551,15 +559,36 @@ export function PuzzleLiveCard({
             <span>{ask ? ask.title : headlineText}</span>
           </span>
         )}
-        detail={ask ? ask.line : detail}
+        detail={withDetail ? (ask ? ask.line : detail) : undefined}
+        noDetail={!withDetail}
         announce={ask ? `${ask.title} ${ask.spoken}` : announcement}
       />
   );
+  const statusRegion = renderStatus(true);
+  const inPanel = panel && !ask;
 
   return (
     <>
-      {/* #521 B: the ask takes the card's full width (its words wrapped past the card beside his face). */}
-      {master && !ask ? (
+      {inPanel ? (
+        <div className="panel-top">
+          {renderStatus(false)}
+          {/* The bubble holds two lines (code review, 2026-12-04): his lines, the prompt, a run's result and a game's
+              move fit. The reminder offer (with its buttons) and the two longer notices (the server unreachable, a
+              filter that found nothing) take the row his face and bubble use instead, and are never cut. */}
+          {master && cardDetail.kind !== 'offer' && !serverUnreachable && !filterFoundNothing ? (
+            <div className="panel-master">
+              <div className="panel-face">
+                <span className="panel-who">The Master</span>
+                <PuzzleMaster expression={master.expression} voice={voice} onShown={setFaceShown} />
+              </div>
+              <div ref={statusRef} className="panel-bubble" data-testid="panel-bubble">{detail}</div>
+            </div>
+          ) : (
+            <div ref={statusRef} className="panel-note" data-testid="panel-note">{detail}</div>
+          )}
+          {count}
+        </div>
+      ) : master && !ask ? (
         /* B1 (#186): his face in a column beside the status region, never under it. See `PuzzleMaster`. */
         <div className="master-row">
           <div ref={statusRef} className="master-row-status">{statusRegion}</div>
@@ -572,7 +601,7 @@ export function PuzzleLiveCard({
           pre-Workspace page). */}
       {/* The ask's actions sit at the card's foot (owner, 2026-12-03: "too close to the items above it ... plenty of
           unused space below"); its invisible row takes no room then. The card's size is the Workspace's, not its own. */}
-      <div ref={actionsRef} className={`live-actions shrink-0${ask ? ' mt-auto' : ''}`}>
+      <div ref={actionsRef} className={`live-actions shrink-0${ask ? ' mt-auto' : ''}${inPanel ? ' panel-actions' : ''}`}>
         {/* Same slot, same geometry: the recovery is the primary's LABEL, the
             way Start run becomes Stop run. Pressing New Puzzle again would ask
             the server the same impossible question. */}

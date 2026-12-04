@@ -19,6 +19,12 @@
  */
 export const DESIGN_V2_LIVE: boolean = true;
 export const HOME_V2_LIVE: boolean = true;
+/**
+ * HOME_ALWAYS_DARK  the homepage drawn dark whatever the visitor chose (owner D3, 2026-11-13: its photo stage was built
+ *                   for dark). Off since 2026-12-04 (owner): the homepage follows the theme, with the board pages' light
+ *                   picture ("Morning") in light, and the sun/moon switch shows there too. On again restores the rule.
+ */
+export const HOME_ALWAYS_DARK: boolean = false;
 
 /**
  * THE MASTER'S TWO SWITCHES (MASTER_CHARACTER_IMPLEMENTATION_PLAN A2, #186).
@@ -61,6 +67,21 @@ export const PROGRESS_MOMENT_LIVE: boolean = BUILD_ENV?.DEV === true || BUILD_EN
  * `?layout=b` shows it in any build meanwhile, `?layout=a` today's page.
  */
 export const PUZZLES_NEW_LAYOUT_LIVE: boolean = true;
+
+/**
+ * THE ONE-PANEL /PUZZLES (board pages plan, the owner's mocks; released with the owner's go, 2026-12-04): the board
+ * and one panel on the home page's picture. `layoutArm.ts`. `?layout=b` brings back the two-lane page for a tab.
+ * Off: the two-lane page again for everyone (the built page follows the switch: rebuild and deploy).
+ */
+export const PUZZLES_ONE_PANEL_LIVE: boolean = true;
+
+/**
+ * THE ONE-PANEL /PLAY (board pages plan Phase C, the owner's mock frames 7-7f, 2026-12-04: "keep existing
+ * functionality and combine with the new design"): the board with the players above and below it, and one panel on
+ * the home page's picture. `features/play/lib/playLayoutArm.ts`. `?layout=b` brings back the two-lane page for a tab.
+ * Off: the two-lane page again for everyone (the built page follows the switch: rebuild and deploy).
+ */
+export const PLAY_ONE_PANEL_LIVE: boolean = true;
 
 /**
  * "YOUR DAY" ON THE HOME PAGE (#662, plan HOMEPAGE_PREMIUM Phase D): for a visitor who used the site in the last 14

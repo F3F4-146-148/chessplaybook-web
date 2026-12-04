@@ -32,7 +32,7 @@ export function AskBuyer({ plan, country, onChange, onFailed, place = 'puzzle_as
   country: string | null;
   /** Where the button is, for GA4: the puzzle ask, the limit dialog of another feature, or the opening trainer's
       refused Start (owner, 2026-12-03: it buys, never "Back tomorrow"). */
-  place?: 'puzzle_ask' | 'limit_dialog' | 'opening_button';
+  place?: 'puzzle_ask' | 'limit_dialog' | 'opening_button' | 'guided_ask';
   onChange: (buy: AskBuy | null) => void;
   /** The checkout could not be opened (its reason is on /premium): the trainer sends the visitor there. */
   onFailed: () => void;
@@ -68,7 +68,9 @@ export function AskBuyer({ plan, country, onChange, onFailed, place = 'puzzle_as
 
   /* The price is on screen while Buy can be pressed: the server records it (the sales test, 2026-12-03). */
   /* The trainer's button shows only beside the limit dialog, which records the view itself. */
-  useEffect(() => (canBuy && place !== 'opening_button' ? recordPremiumSeen(place) : undefined), [canBuy, place]);
+  /* The guided ask (owner, 2026-12-04) is the limit dialog's moment in the card: recorded on the server as the dialog, so
+     the server's list of places is unchanged; GA4 tells them apart (`control`). */
+  useEffect(() => (canBuy && place !== 'opening_button' ? recordPremiumSeen(place === 'guided_ask' ? 'limit_dialog' : place) : undefined), [canBuy, place]);
 
   useEffect(() => () => onChange(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 

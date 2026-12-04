@@ -176,6 +176,17 @@ export function useComputerGame(options: { guideRef?: { current: Guide | null } 
       stockfishReadyRef.current = null;
       maiaRef.current?.dispose();
       maiaRef.current = null;
+      /*
+        THE GAME STORE OUTLIVES THE PAGE, the board and its moves do not (owner, 2026-12-04): leaving /play
+        through the nav and coming back found the store still "playing" over a new board, so there was only
+        Resign, no move was taken, and a guided game was never continued (that waits for "idle"). Cleared
+        with the page: a guided game continues as after a reload, any other game offers New game.
+        His reply in flight is dropped first (Codex and Fable review, 2026-12-04): left during his pause, it would
+        otherwise pass its checks and write a move into the store this cleanup has just cleared.
+      */
+      gameIdRef.current++;
+      revisionRef.current++;
+      usePlayGameStore.getState().reset();
     };
   }, [stockfish]);
 

@@ -12,7 +12,7 @@
  * The words come from the server (D2: /api/guided-games/:id/warning, worded from the board and SF), with their
  * recording; the approved fixed lines (A3) are the fallback when it cannot be reached. The server's game is started
  * once the player's first move is graded (the free plan's one a day is taken there); a refusal ends the guidance for
- * this game and opens the limit dialog, and the game goes on unguided.
+ * this game and hands the page the limit to ask about in its panel (`limitAsk`), and the game goes on unguided.
  *
  * After his reply he may say what the player's move missed (a mate, or a piece kept once the exchange is over), when
  * that move lost MISSED_LOSS or more and drew no warning.
@@ -27,7 +27,7 @@ import { findLevel, playLevels } from '../services/playLevels';
 import { confirmed, gate, playerWin, type GateKind } from './gate';
 import { fetchMissed, fetchWarning, startGuidedGame, type GuidedLine } from './guidedApi';
 import { newClientGameId } from '../services/computerGameSave';
-import { reportDailyLimit } from '@/services/freePlanLimit';
+import { recordDailyLimit, type DailyLimit } from '@/services/freePlanLimit';
 import { logGA4Event } from '@/services/analytics';
 
 export const TAKEBACKS = 3;
@@ -108,6 +108,10 @@ export interface GuidedGame {
   enginePaused: boolean;
   /** D2: the server refused this game (the day's free one is used): no guidance, the game goes on as an ordinary one. */
   refused: boolean;
+  /** The day's limit to ask about in the panel (owner, 2026-12-04: the ask in the card, not a dialog): set once, at the
+      first refusal of the day while the game is played; null after `dismissLimitAsk` or the next game. */
+  limitAsk: DailyLimit | null;
+  dismissLimitAsk: () => void;
   /** D2: a missed chance he says after his reply, until the next move. */
   said: GuidedLine | null;
   /** D3: the server's id for this game once it is started (Hint and Why? are bound to it), else null. */
@@ -174,6 +178,8 @@ export function useGuidedGame({ enabled, guideRef, game, actions, timed = false,
   const startingRef = useRef<Promise<string | null> | null>(null);
   const refusedRef = useRef(false);
   const [refused, setRefused] = useState(false);
+  const [limitAsk, setLimitAsk] = useState<DailyLimit | null>(null);
+  const dismissLimitAsk = useCallback(() => setLimitAsk(null), []);
   const [gameId, setGameId] = useState<string | null>(null);
   /* D3: the search of the position after the player's last move (his turn), to judge his reply (Why? on a weak move). */
   const lastAfterRef = useRef<{ plies: number; score: SearchScore } | null>(null);
@@ -217,7 +223,7 @@ export function useGuidedGame({ enabled, guideRef, game, actions, timed = false,
           try { localStorage.setItem(LIMIT_KEY, limit.resetsAt); } catch { /* private window */ }
           /* E2 (Fable): the dialog and `limit_reached` once a day, not at every game after it: the line says it. */
           // and never once the game is over (resigned or out of time while it asked: Codex, round 2)
-          if (!knownRefused && playingRef.current) reportDailyLimit(limit);
+          if (!knownRefused && playingRef.current) { recordDailyLimit(limit); setLimitAsk(limit); }
         }
         return null; // unreachable or refused: no server words this time, the fixed lines stay
       });
@@ -273,6 +279,7 @@ export function useGuidedGame({ enabled, guideRef, game, actions, timed = false,
     startingRef.current = null;
     refusedRef.current = false;
     setRefused(false);
+    setLimitAsk(null);
     pendingMissedRef.current = null;
   }, [playing]);
 
@@ -445,5 +452,5 @@ export function useGuidedGame({ enabled, guideRef, game, actions, timed = false,
     return now ? playerWin(now, true) - playerWin(last.score, false) : null;
   }, [searchHere]);
 
-  return { warning, takebacksLeft, checking, enginePaused, refused, said: said?.line ?? null, gameId, searchHere, hisMoveGift, grades, warningsGiven, takebacksUsed, hintsUsed, noteHint, takeBack, playOn };
+  return { warning, takebacksLeft, checking, enginePaused, refused, limitAsk, dismissLimitAsk, said: said?.line ?? null, gameId, searchHere, hisMoveGift, grades, warningsGiven, takebacksUsed, hintsUsed, noteHint, takeBack, playOn };
 }

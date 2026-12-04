@@ -9,7 +9,7 @@
  * Only in a development build (`import.meta.env.DEV`): a production build never reads the parameter.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Lightbulb, Play, Undo2, UserRoundCheck } from 'lucide-react';
+import { ArrowRight, Eye, Lightbulb, Play, Undo2, UserRoundCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { Toggle } from '@/features/puzzles/components/TrainerUI';
@@ -33,14 +33,14 @@ export const GUIDED_INVITATION = "I'll help you this time. Ask me anything.";
 const LONGEST_WARNING = 'Wait. That repeats the position a third time.';
 
 /**
- * D6 (owner-approved wording, 2026-11-26): once today's free guided game is used, the line says when the next one is,
- * and a tap on it opens the limit dialog again (what is used, when it is back, Premium).
+ * D6 (owner-approved wording, 2026-11-26): once today's free guided game is used, the line says so, and a tap on it
+ * shows the ask again (`onPress`, owner 2026-12-04: the ask in the panel), else the limit dialog.
  */
-export function GuidedLimitLine({ limit }: { limit: DailyLimit }) {
+export function GuidedLimitLine({ limit, onPress }: { limit: DailyLimit; onPress?: () => void }) {
   return (
     <button
       type="button"
-      onClick={() => openDailyLimitDialog(limit)}
+      onClick={() => (onPress ? onPress() : openDailyLimitDialog(limit))}
       className="text-left underline decoration-muted-foreground/50 underline-offset-2 hover:text-foreground hover:decoration-foreground"
       data-guided="limit-line"
     >
@@ -49,7 +49,7 @@ export function GuidedLimitLine({ limit }: { limit: DailyLimit }) {
   );
 }
 
-export function GuidedSwitchRow({ checked, onChange, limit = null }: { checked: boolean; onChange: (next: boolean) => void; limit?: DailyLimit | null }) {
+export function GuidedSwitchRow({ checked, onChange, limit = null, onLimitPress }: { checked: boolean; onChange: (next: boolean) => void; limit?: DailyLimit | null; onLimitPress?: () => void }) {
   return (
     <div data-guided="switch">
       <Toggle
@@ -57,7 +57,7 @@ export function GuidedSwitchRow({ checked, onChange, limit = null }: { checked: 
         checked={checked}
         onChange={onChange}
         label="Guided game"
-        hint={limit ? <GuidedLimitLine limit={limit} /> : 'The Master helps you as you play'}
+        hint={limit ? <GuidedLimitLine limit={limit} onPress={onLimitPress} /> : 'The Master helps you as you play'}
         hintLines={1}
       />
     </div>
@@ -76,7 +76,7 @@ export const SPEECH_EMPTY_FIRST = 'Ask me for a hint.';
  * Hint or Why? (D3), or a missed chance after his reply (D2). Only `?guidedMock=warn` shows a SAMPLE warning, for
  * the layout, and says so.
  */
-export function GuidedPlayBlock({ warning, sampleWarning, said = null, answer = null, busy = false, moreHints = true, onHint, onWhy, onSelect, canAskWhy = true, takebacksLeft, onTakeBack, onPlayOn, notice, principles = false }: {
+export function GuidedPlayBlock({ warning, sampleWarning, said = null, answer = null, busy = false, moreHints = true, onHint, onShowMove, onWhy, onSelect, canAskWhy = true, takebacksLeft, onTakeBack, onPlayOn, notice, principles = false }: {
   /** A real warning (B4): his reply is held until Take back or Play on. */
   warning: { text: string } | null;
   /** `?guidedMock=warn`: a sample warning for the layout while no real one is held. */
@@ -84,7 +84,7 @@ export function GuidedPlayBlock({ warning, sampleWarning, said = null, answer = 
   /** D2: a missed chance he says after his reply ("You could have won my rook on e5 last move."). */
   said?: { text: string } | null;
   /** D3: the answer to Hint or Why?, line by line. */
-  answer?: { kind: 'hint' | 'why'; lines: string[]; items?: Array<{ key?: string; text: string }>; selected?: number } | null;
+  answer?: { kind: 'hint' | 'why'; lines: string[]; items?: Array<{ key?: string; text: string }>; selected?: number; marks?: string; revealable?: boolean; move?: string } | null;
   /** Why? in the opening: the reason pressed is the one marked on the board. */
   onSelect?: (i: number) => void;
   /** D3: an answer is on its way (the buttons wait). */
@@ -92,6 +92,8 @@ export function GuidedPlayBlock({ warning, sampleWarning, said = null, answer = 
   /** D3b: Hint has more to give (owner: the button always says "Hint"); off when it has none. */
   moreHints?: boolean;
   onHint?: () => void;
+  /** After Hint: show the best move (owner, 2026-12-04). */
+  onShowMove?: () => void;
   onWhy?: () => void;
   /** False before his first move (Why? has nothing to answer yet). */
   canAskWhy?: boolean;
@@ -105,7 +107,11 @@ export function GuidedPlayBlock({ warning, sampleWarning, said = null, answer = 
 }) {
   const showWarning = warning !== null || sampleWarning;
   /* A warning first; then an answer asked for; then a missed chance. */
-  const lines = warning ? [warning.text] : sampleWarning ? [LONGEST_WARNING] : answer ? answer.lines : said ? [said.text] : null;
+  /* Hint with no hints (none for the move, the server unreachable, an endgame): say what the board shows. */
+  const noHints = answer?.kind === 'hint' && answer.lines.length === 0
+    ? [answer.marks && answer.marks.length === 4 ? 'The best move is shown on the board.' : 'The piece to move is marked on the board.']
+    : null;
+  const lines = warning ? [warning.text] : sampleWarning ? [LONGEST_WARNING] : answer ? noHints ?? answer.lines : said ? [said.text] : null;
   const sample = !warning && sampleWarning;
   /*
     D3c (owner, 2026-11-26): THE OPENING PRINCIPLES AS A TAB of this area while the game is in the opening: the
@@ -153,8 +159,21 @@ export function GuidedPlayBlock({ warning, sampleWarning, said = null, answer = 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [warning, onPlayOn]);
+  /*
+    SHOW THE MOVE KEEPS THE FOCUS (Codex and Fable review, 2026-12-04): the pressed button is replaced by the move, so
+    focus moves to the move's line instead of falling to the page; the move is announced by a live region that is
+    always in the page (one that arrives with its text in it is often not read).
+  */
+  const moveRef = useRef<HTMLParagraphElement>(null);
+  const moveFocusRef = useRef(false);
+  const shownMove = answer?.kind === 'hint' ? answer.move : undefined;
+  useEffect(() => {
+    if (shownMove && moveFocusRef.current) moveRef.current?.focus();
+    moveFocusRef.current = false;
+  }, [shownMove]);
   return (
     <div className="flex min-h-0 flex-[3_1_0%] flex-col" style={{ gap: 'var(--card-air)' }} data-guided="play">
+      <span className="sr-only" aria-live="polite">{shownMove && !showWarning ? `The move is ${shownMove}.` : ''}</span>
       {/*
         TWO-LINE BUTTONS (owner, 2026-11-26: "Why is not really describing what it does"): the word, and under it what
         it is for, smaller. Equal widths, so every small line fits (measured: by content, Hint was 48px at 800x600 and
@@ -238,7 +257,7 @@ export function GuidedPlayBlock({ warning, sampleWarning, said = null, answer = 
             </span>
             <ReasonList reasons={answer.items ?? answer.lines.map((text) => ({ text }))} empty="" />
           </div>
-        ) : !warning && !sampleWarning && answer?.items ? (
+        ) : !warning && !sampleWarning && answer?.kind === 'why' && answer.items ? (
           /* His reasons in the opening, as the trainer lists them (#177); a press marks that reason's squares (#324). */
           <div aria-label="Why I played my move" className="flex flex-col gap-[0.5em]">
             <ReasonList reasons={answer.items} empty="" active={answer.selected ?? 0} onSelect={onSelect} />
@@ -257,6 +276,25 @@ export function GuidedPlayBlock({ warning, sampleWarning, said = null, answer = 
           <p className="text-muted-foreground">{notice ?? (canAskWhy ? SPEECH_EMPTY : SPEECH_EMPTY_FIRST)}</p>
         )}
       </div>
+      {/*
+        SHOW THE MOVE (owner, 2026-12-04): under the hints, OUTSIDE the area that scrolls, so it is on screen however many
+        hints there are (on a phone they scroll). Only after Hint, for that position; the move replaces the button.
+      */}
+      {/* Also with no hints (none for the move, the server unreachable, before your first move): the piece is marked. */}
+      {!showWarning && !showPrinciples && answer?.kind === 'hint' && (answer.move || (answer.revealable && onShowMove)) && (
+        answer.move ? (
+          /* The button's height, so nothing below moves when the move replaces it. */
+          <p className="flex w-full shrink-0 items-center justify-center gap-[0.4em] rounded-[calc(var(--card-type)*0.4)] border border-link bg-muted/50" style={{ height: 'calc(var(--card-type) * 1.9)' }} data-guided="best-move" ref={moveRef} tabIndex={-1}>
+            <Eye className="shrink-0 text-link" aria-hidden />
+            <span>The move is <strong className="font-semibold">{answer.move}</strong>.</span>
+          </p>
+        ) : (
+          <button type="button" onClick={(e) => { moveFocusRef.current = document.activeElement === e.currentTarget; onShowMove?.(); }} disabled={busy} className="card-btn w-full shrink-0 border border-border disabled:opacity-50" style={{ height: 'calc(var(--card-type) * 1.9)' }} data-guided="show-move">
+            <Eye className="shrink-0" aria-hidden />
+            Show the move
+          </button>
+        )
+      )}
     </div>
   );
 }

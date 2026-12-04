@@ -24,7 +24,8 @@ import { type TodayLine } from '../lib/daySummary';
 export const TODAY_GRAPH_MIN_H = 96;
 let shownDay: string | null = null;
 
-export function TodayGraph({ line, offerAccount = false }: { line: TodayLine | null; offerAccount?: boolean }) {
+export function TodayGraph({ line, offerAccount = false, bare = false }: { line: TodayLine | null; offerAccount?: boolean;
+  /** Without its own "Today 1218" line: the one panel's Today card says it just above. */ bare?: boolean }) {
   const [ref, box] = useBox<HTMLDivElement>();
   const points = line?.points ?? [];
   const hasGraph = points.length >= 2 && box.h >= TODAY_GRAPH_MIN_H && box.w > 0;
@@ -45,16 +46,16 @@ export function TodayGraph({ line, offerAccount = false }: { line: TodayLine | n
     <div ref={ref} className="card-fill relative" data-testid="today-graph-slot" data-today-shown={hasGraph ? 'graph' : quiet ? 'quiet' : 'none'}>
       {hasGraph && (
         <div className="absolute inset-0 flex flex-col gap-[0.25em]" data-testid="today-graph">
-          <div className="flex items-baseline gap-[0.5em] text-[length:var(--card-type,14px)]">
+          {!bare && <div className="flex items-baseline gap-[0.5em] text-[length:var(--card-type,14px)]">
             <span className="text-muted-foreground">Today</span>
             <span className="font-semibold tabular-nums">{now}</span>
             <RatingChange points={points} />
-          </div>
+          </div>}
           <div className="relative flex-1 min-h-0">
             <SittingChart
               points={points}
               w={box.w}
-              h={Math.max(40, box.h - 26 - accountH)}
+              h={Math.max(40, box.h - (bare ? 0 : 26) - accountH)}
               compact
               label={`Your rating today, from ${points[0]} to ${now}`}
             />

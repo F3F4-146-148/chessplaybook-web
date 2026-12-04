@@ -7,7 +7,7 @@ import { BOARD_THEME_PREPAINT_MARKER, boardThemePrePaintScript } from "./src/des
 import { MATCH_DAY_PREPAINT_MARKER, matchDayPrePaintScript } from "./src/features/world-championship/matchDayPrePaint";
 import { APP_THEME_PREPAINT_MARKER, appThemeHead } from "./src/design/theme/themePrePaint";
 import { THEME_CHOICE_LIVE } from "./src/design/theme/themeCore";
-import { DESIGN_V2_LIVE, HOME_DAY_RELEASED, HOME_V2_LIVE } from "./src/design/designFlags";
+import { DESIGN_V2_LIVE, HOME_DAY_RELEASED, HOME_V2_LIVE, PLAY_ONE_PANEL_LIVE, PUZZLES_ONE_PANEL_LIVE } from "./src/design/designFlags";
 import { homeDayPrePaintScript } from "./src/features/home/homeDayPrePaint";
 import { heroSizes, heroSrcSet } from "./src/features/home/homeAssets";
 import { isProductionApiTarget } from "./src/config/devProxyGuard";
@@ -69,6 +69,22 @@ const appThemePrePaint: Plugin = {
     if (HOME_V2_LIVE) {
       const link = `<link rel="preload" as="image" imagesrcset="${heroSrcSet()}" imagesizes="${heroSizes()}" fetchpriority="high">`;
       withHead = withHead.replace('</head>', `<script>if(location.pathname==='/'){document.head.insertAdjacentHTML('beforeend',${JSON.stringify(link)})}</script></head>`);
+    }
+    /*
+      /PUZZLES' PICTURE STARTS DURING HTML PARSE TOO (board pages, 2026-12-04): measured on the slow-phone setting, the
+      castle behind the one panel was the page's LCP at 2.8s, fetched behind the scripts. The theme's picture only (the
+      pre-paint script above has set `data-theme`), and exactly the files the CSS asks for (`.board-backdrop-*` in
+      index.css: image-set by density, under 1024px wide and from it), so it is fetched once.
+    */
+    if (PUZZLES_ONE_PANEL_LIVE || PLAY_ONE_PANEL_LIVE) {
+      const pics = {
+        dark: [['(max-width: 1023px)', '/assets/images/hero-v2/sunset-toon-720.webp 1x, /assets/images/hero-v2/sunset-toon-1200.webp 2x'],
+          ['(min-width: 1024px)', '/assets/images/hero-v2/sunset-toon-1200.webp 1x, /assets/images/hero-v2/sunset-toon-2400.webp 2x']],
+        light: [['(max-width: 1023px)', '/assets/images/board-bg-v1/morning-720.webp 1x, /assets/images/board-bg-v1/morning-1536.webp 2x'],
+          ['(min-width: 1024px)', '/assets/images/board-bg-v1/morning-1536.webp 1x']],
+      };
+      const links = (t: 'dark' | 'light') => pics[t].map(([m, set]) => `<link rel="preload" as="image" imagesrcset="${set}" media="${m}" fetchpriority="high">`).join('');
+      withHead = withHead.replace('</head>', `<script>if(${JSON.stringify([PUZZLES_ONE_PANEL_LIVE && '/puzzles', PLAY_ONE_PANEL_LIVE && '/play'].filter(Boolean))}.indexOf(location.pathname)>=0){document.head.insertAdjacentHTML('beforeend',document.documentElement.getAttribute('data-theme')==='light'?${JSON.stringify(links('light'))}:${JSON.stringify(links('dark'))})}</script></head>`);
     }
     /* "Your day" (#662 D3): the returning mark before first paint, only while the switch is on. */
     /* The config runs in Node, where import.meta.env is not the app's: the build variable is read here directly. */

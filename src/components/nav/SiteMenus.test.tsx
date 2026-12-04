@@ -15,9 +15,9 @@ function inRouter(ui: React.ReactElement, path = '/') {
 beforeEach(() => logGA4Event.mockClear());
 
 describe('the five-menu header: the lists (#662 A1)', () => {
-  it('Train holds puzzles first (owner, 2026-12-02), the openings trainer, then puzzles from your games', () => {
+  it('Train holds puzzles first (owner, 2026-12-02), the openings trainer, puzzles from your games, the training plan, the rankings', () => {
     expect(trainItems('x').map((i) => [i.id, i.to])).toEqual([
-      ['puzzles', '/puzzles'], ['openings', '/openings'], ['my_games', '/puzzles/from-games'],
+      ['puzzles', '/puzzles'], ['openings', '/openings'], ['my_games', '/puzzles/from-games'], ['plan', '/puzzles/plan'], ['rankings', '/leaderboard?tc=puzzle'],
     ]);
   });
 

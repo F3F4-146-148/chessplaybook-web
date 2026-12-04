@@ -13,7 +13,8 @@ import { PuzzleStandingsCard } from './PuzzleStandingsCard';
 import { AboutTrainerText, PuzzleAboutPanel } from './PuzzleAboutPanel';
 import { ABOUT_TRAINER_TITLE } from '../aboutTrainer';
 import { PuzzleAnalysisCard } from './PuzzleAnalysisCard';
-import { PuzzleRunSetupCard } from './PuzzleRunSetupCard';
+import { AREA_LABEL, PuzzleRunSetupCard, SELECTION_LABEL } from './PuzzleRunSetupCard';
+import type { SessionArea, SessionSelection } from '../services/PuzzleSessionApi';
 import { PuzzleTrainCard } from './PuzzleTrainCard';
 import { ProgressMomentCard } from './ProgressMomentCard';
 import { MASTER_VOICE_KEY } from '@/features/master/useMasterVoice';
@@ -41,6 +42,12 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { useReminderOffer } from '@/features/reminders/useReminderOffer';
 import { layoutArm } from '../lib/layoutArm';
 import { ReminderOfferLine } from '@/features/reminders/ReminderOfferLine';
+import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
+import { BoardThemePicker } from '@/components/chess/BoardThemePicker';
+import { PanelFreeCount } from './OnePanelCards';
+import { OnePanelOverlay, PanelBarButtons, PuzzleChoicesPanel, PuzzlePracticeCard, PuzzleTodayCard } from './OnePanelCards';
+import { Toggle } from './TrainerUI';
+import { PUZZLE_THEMES, RATING_PRESETS } from '../hooks/usePuzzleSettings';
 import RouteHeading from '@/components/RouteHeading';
 import { useVisitorCountry } from '@/features/premium/useVisitorCountry';
 import { plansForCountry } from '@/features/premium/premiumPlans';
@@ -52,7 +59,7 @@ import { RecordFoot } from './RecordFoot';
 import { DaySummaryCard } from './DaySummaryCard';
 import { AskBuyer, type AskBuy } from '@/features/premium/AskBuyer';
 import { asDaySummary } from '../lib/daySummary';
-import { BookOpen, CheckCircle2, Clock, Crown, History, Infinity as InfinityIcon, Minimize2, PieChart, Swords, TrendingUp, XCircle, Zap } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock, Crown, FastForward, History, Infinity as InfinityIcon, Minimize2, PieChart, Swords, TrendingUp, XCircle, Zap } from 'lucide-react';
 
 /**
  * The address's query string, read once in state initialisers. Empty in the build's render (prerender plan B2a): the
@@ -105,6 +112,21 @@ export default function TrainerLayoutSkeleton() {
   /* ...and a Game report's "Solve them" starts a run of that game's puzzles (#510). */
   const [linkedGame] = useState(() => linkedRunGame(new URLSearchParams(addressSearch())));
   const run = usePuzzleRun(linkedRun, linkedTheme, linkedGame);
+  /*
+    ONE PANEL: A RUN KEEPS THE THEME AND STRENGTH IT WAS STARTED WITH (code review, 2026-12-04). The Practice card
+    says "Forks · Advanced · Rated" above "Run of 10", so the run must be what it says. The choices are taken at Start
+    and kept with that run's id (and across a reload), so a run of another origin (a plan day, a run started on the
+    two-lane page) never takes them, and changing them later does not change a run under way.
+  */
+  const [runFilters, setRunFilters] = useState<RunFilters | null>(readRunFilters);
+  const keepRunFilters = useCallback((next: RunFilters | null) => {
+    setRunFilters(next);
+    try {
+      if (next) localStorage.setItem(RUN_FILTERS_KEY, JSON.stringify(next));
+      else localStorage.removeItem(RUN_FILTERS_KEY);
+    } catch { /* storage refused: the run keeps them until a reload */ }
+  }, []);
+  const runOwnFilters = run.session && runFilters?.sessionId === run.session.id ? runFilters : null;
   /*
     A LINK THAT NAMES A FILTER WINS OVER THE REMEMBERED ONE (C9).
 
@@ -166,6 +188,8 @@ export default function TrainerLayoutSkeleton() {
     url.searchParams.delete('id');
     navigate(`${url.pathname}${url.search}${url.hash}`, { replace: true });
   }, [navigate]);
+  /* Which arrangement the page shows (`layoutArm.ts`); read before the draw, which depends on it. */
+  const [arm] = useState(layoutArm);
   const puzzle = usePuzzleBoard({
     linkedPuzzleId,
     onLinkedPuzzleOpened: dropLinkedPuzzleId,
@@ -173,7 +197,18 @@ export default function TrainerLayoutSkeleton() {
     /* Only a filter that arrived in the URL skips the daily puzzle. */
     arrivedWithFilter: linked.fromLink,
     dailyDate,
-    draw: run.draw ?? {
+    /*
+      One panel (owner, 2026-12-04: "the strength is being set just above"): a run of all puzzles follows Strength. In
+      auto it is the adaptive mode (the window derived server-side); with a band it is started as `random`, the mode
+      that takes a window, and every draw of it carries the band.
+    */
+    draw: run.draw && arm === 'c' && runOwnFilters
+      ? {
+        ...run.draw,
+        theme: runOwnFilters.theme || undefined,
+        ...(runOwnFilters.band ? { minRating: runOwnFilters.band.min, maxRating: runOwnFilters.band.max } : {}),
+      }
+      : run.draw ?? {
       /* Free solving: `adaptive` in auto mode, so the window is derived from the
          player's own attempt log server-side rather than from a streak counter
          that resets on every page load. A pinned preset beats a derived window,
@@ -544,11 +579,14 @@ export default function TrainerLayoutSkeleton() {
           <InfinityIcon className="w-[1em] h-[1em] mt-[0.2em] shrink-0" aria-hidden />
           <span>Unlimited puzzles with Premium</span>
         </span>
+        {/* Owner, 2026-12-04: say that the links below are open to them. The one panel only: it has the room (the
+            two-lane card's ask fits its three rows by a few pixels). Never "today" (owner, 2026-11-28). */}
+        {arm === 'c' && <span className="mt-[0.5em] text-muted-foreground">You can still try these for free:</span>}
         {askOffers.map(offerRow)}
       </span>
     ),
     /* For screen readers only (the card's announcement): the Master never reads the ask. */
-    spoken: `Unlimited puzzles with Premium. ${askOffers.map(offerText).join(' ')}`,
+    spoken: `Unlimited puzzles with Premium. ${arm === 'c' ? 'You can still try these for free: ' : ''}${askOffers.map(offerText).join(' ')}`,
     /* Owner, 2026-12-03 (replacing 2026-11-26's "See Premium, no price"): the button buys, with the price on it,
        as /premium's does; "Other plans" under it for the monthly plan and what Premium includes. Until buying here is
        possible (AskBuyer), "See Premium" to /premium as before. */
@@ -567,8 +605,24 @@ export default function TrainerLayoutSkeleton() {
     : null);
   const runStartBlocked = knownLimit ? 'See Premium' : null;
   const onRunBlockedPress = useCallback(() => openPremiumFromAsk('puzzle_run_button'), [askPlan]); // eslint-disable-line react-hooks/exhaustive-deps
-  /* #521 B2: which arrangement the page shows ('b' the new one), the same for everyone (`layoutArm.ts`). */
-  const [arm] = useState(layoutArm);
+  /* `c` is `b`'s cards in one panel (board pages plan A2): every rule of the new half applies to both. */
+  const newHalf = arm !== 'a';
+  const oneLane = arm === 'c';
+  /* One panel: the gear opens Settings, Practice's Change opens the choices, both over the panel. */
+  const [panelOpen, setPanelOpen] = useState<'settings' | 'choices' | 'choices-run' | null>(null);
+  /* Where focus goes back to when a panel closes: the control that opened it (code review, 2026-12-04). */
+  const panelOpener = useRef<HTMLElement | null>(null);
+  const openPanel = useCallback((which: 'settings' | 'choices' | 'choices-run') => {
+    const active = document.activeElement;
+    panelOpener.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    setPanelOpen(which);
+  }, []);
+  useEffect(() => {
+    if (panelOpen !== null || !panelOpener.current) return;
+    const opener = panelOpener.current;
+    panelOpener.current = null;
+    requestAnimationFrame(() => { if (opener.isConnected) opener.focus(); });
+  }, [panelOpen]);
   /* #521 (owner, 2026-11-26): stacked, the new half puts the record above the settings; columns keep their order. */
   const recordFirstWhenStacked = (cards: ReactElement[]) => {
     if (arm !== 'b' || workspaceMode?.mode !== 'stacked') return cards;
@@ -586,8 +640,8 @@ export default function TrainerLayoutSkeleton() {
     <PuzzleRunSetupCard
       onClose={onClose}
       /* #521: the new half names the two lists Mode and Area (owner, 2026-11-26). */
-      modeLabel={arm === 'b' ? 'Mode' : undefined}
-      areaLabel={arm === 'b' ? 'Area' : undefined}
+      modeLabel={newHalf ? 'Mode' : undefined}
+      areaLabel={newHalf ? 'Area' : undefined}
       options={run.options}
       areas={run.areas}
       selection={run.selection}
@@ -790,7 +844,7 @@ export default function TrainerLayoutSkeleton() {
     });
   }, [currentPuzzleId, fetchedExplanation, puzzle]);
 
-  const closeExplanation = useCallback((via: 'close' | 'next_puzzle') => {
+  const closeExplanation = useCallback((via: 'close' | 'next_puzzle' | 'other_panel') => {
     if (!explain) return;
     logGA4Event({ name: 'puzzle_explanation_closed', params: { ms_open: Date.now() - explain.openedAt, via } });
     setExplain(null);
@@ -814,7 +868,7 @@ export default function TrainerLayoutSkeleton() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const closeAbout = useCallback(() => {
     setAboutOpen(false);
-    requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="go-to-about"]')?.focus());
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="go-to-about"], [data-testid="panel-about"]')?.focus());
   }, []);
   useEffect(() => {
     if (!aboutOpen) return;
@@ -822,6 +876,17 @@ export default function TrainerLayoutSkeleton() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [aboutOpen, closeAbout]);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+    /* Escape in an open dropdown closes the dropdown only: its list is still in the page when this runs. */
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || (e.target instanceof Element && e.target.closest('[role="listbox"], [data-radix-popper-content-wrapper]'))) return;
+      setPanelOpen(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [panelOpen]);
 
   const startPlanSession = useCallback(async (item: PlanItem) => {
     if (!await plan.start(item.id)) return;
@@ -854,6 +919,25 @@ export default function TrainerLayoutSkeleton() {
     ? `Puzzle board. ${puzzle.puzzleState.puzzle.opening || puzzle.puzzleState.puzzle.prompt || 'Find the best move'}`
     : 'Puzzle board';
 
+  /* One panel, Practice: what is being practised, in words (owner, 2026-12-03: "All themes · Your level · Rated"). */
+  const practiceTheme = linked.theme || settings.theme;
+  const practiceStrength = settings.filterMode === 'auto'
+    ? 'Matched to you'
+    : RATING_PRESETS.find(p => p.min === settings.ratingRange.min && p.max === settings.ratingRange.max)?.label
+      ?? `${settings.ratingRange.min}-${settings.ratingRange.max}`;
+  const practiceSummary = [
+    practiceTheme ? (PUZZLE_THEMES.find(t => t.value === practiceTheme)?.label ?? practiceTheme) : 'All themes',
+    practiceStrength,
+    settings.rated ? 'Rated' : 'Practice',
+  ].join(' · ');
+  /* Today's plan session, when one is due and none is under way: its own row above the choices. */
+  const planNext = plan.plan && !plan.activeItem ? plan.nextItem : null;
+  const planDue = planNext && planNext.scheduledOn <= new Date().toLocaleDateString('en-CA') ? {
+    label: `${planNext.kind === 'review' ? 'Review' : AREA_LABEL[planNext.area] ?? planNext.area}, ${plan.nextDayTotal} positions`,
+    onStart: () => { void startPlanSession(planNext); },
+    busy: plan.busy,
+  } : null;
+
   return (
     /*
       `display: contents`: the page keeps its `main` landmark without adding a
@@ -883,7 +967,10 @@ export default function TrainerLayoutSkeleton() {
         foot, which focus mode removes, so the exit is a fixed control with the
         shortcut named on it.
       */}
-      {focusMode && (
+      {/* The mocks' look (owner, 2026-12-04): the home page's picture behind the page, one panel only for now. */}
+      {oneLane && <BoardBackdrop quiet={focusMode} />}
+      {/* One panel: the bar's Focus button is the way out (it stays in focus mode); no button over the puzzle card. */}
+      {focusMode && !oneLane && (
         <button
           type="button"
           onClick={leaveFocus}
@@ -905,7 +992,8 @@ export default function TrainerLayoutSkeleton() {
         focus={focusMode}
         onModeChange={setWorkspaceMode}
         /* #521: on a phone the new half's cards are as tall as what they hold, not a share of the screen. */
-        stackedFit={arm === 'b'}
+        stackedFit={newHalf}
+        lanes={oneLane ? 'one' : 'two'}
         board={
           /*
             The wheel listener lives on this wrapper, so scrolling anywhere over
@@ -954,12 +1042,33 @@ export default function TrainerLayoutSkeleton() {
             onBack={puzzle.onBack}
             onForward={() => puzzle.stepTo((puzzle.reviewIndex ?? puzzle.navCeiling) + 1)}
             onReset={puzzle.onReset}
+            extra={oneLane ? (
+              <PanelBarButtons
+                onFocus={canFocus ? () => {
+                  logGA4Event({ name: 'focus_mode_toggled', params: { enabled: !focusMode, surface: 'puzzles' } });
+                  setFocusMode(!focusMode);
+                } : undefined}
+                focused={focusMode}
+                /* Over the explanation the explanation closes first, or the press would show nothing until it did. */
+                onAbout={() => {
+                  if (explainOpen) closeExplanation('other_panel');
+                  logGA4Event({ name: 'puzzle_about_opened', params: { in_run: run.running } });
+                  setPanelOpen(null);
+                  setAboutOpen(true);
+                }}
+                onSettings={() => {
+                  if (explainOpen) closeExplanation('other_panel');
+                  setAboutOpen(false);
+                  if (panelOpen === 'settings') setPanelOpen(null); else openPanel('settings');
+                }}
+              />
+            ) : undefined}
           />
         }
         activity={{
           title: 'Puzzle',
           cards: [
-            slot('live', 'puzzleLive', (
+            slot('live', oneLane ? 'puzzleLivePanel' : 'puzzleLive', (
               <PuzzleLiveCard
                 status={puzzle.puzzleState.status}
                 lastMoveWrong={puzzle.puzzleState.lastMoveWrong}
@@ -1030,10 +1139,69 @@ export default function TrainerLayoutSkeleton() {
                 /* A puzzle made from a game has no explanation (#245 B2): no button, so the
                    reserved row stays empty after the solve, as it does offline. */
                 onExplain={puzzle.serverUnreachable || isGeneratedPuzzleId(currentPuzzleId) ? undefined : openExplanation}
-                onTryLines={arm === 'b' ? tryLines : undefined}
+                onTryLines={newHalf && !oneLane ? tryLines : undefined}
+                panel={oneLane}
+                count={oneLane && allowance?.puzzle ? (
+                  <PanelFreeCount left={allowance.puzzle.left} limit={allowance.puzzle.limit}
+                    onPremium={() => logGA4Event({ name: 'premium_link_clicked', params: { from: 'puzzle_count' } })} />
+                ) : null}
               />
             ), 2, true),
-            ...(arm === 'b' ? [
+            ...(oneLane ? [
+              /* One panel (owner, 2026-12-03, frames 2b-2e): Practice, then Today. The day's summary and the progress
+                 moment take Practice's place, as they take the train card's. */
+              daySummary || shownMoment
+                ? slot('train', 'puzzleTrain', daySummary ? <DaySummaryCard summary={daySummary} offerAccount={!user && !authLoading} /> : <ProgressMomentCard moment={shownMoment!} offerAccount={!user && !authLoading} />, 3)
+                : slot('practice', planDue ? 'puzzlePracticePlan' : 'puzzlePractice', (
+                  <PuzzlePracticeCard
+                    summary={!run.running ? practiceSummary
+                      : planItemForRun ? (planItemForRun.kind === 'review' ? 'Review, all areas' : AREA_LABEL[planItemForRun.area] ?? planItemForRun.area)
+                        : runOwnFilters?.summary ?? practiceSummary}
+                    onChange={() => { logGA4Event({ name: 'puzzle_filter_opened', params: { surface: 'practice' } }); setAboutOpen(false); openPanel('choices'); }}
+                    onOptions={() => { logGA4Event({ name: 'puzzle_filter_opened', params: { surface: 'practice' } }); setAboutOpen(false); openPanel('choices-run'); }}
+                    total={run.total}
+                    onTotalChange={(n) => {
+                      logGA4Event({ name: 'puzzle_filter_changed', params: { kind: 'length', value: String(n), surface: 'practice' } });
+                      run.setTotal(n);
+                    }}
+                    /* All puzzles with a fixed Strength starts as `random`, the mode that takes a band (see `draw`). */
+                    onStartRun={() => {
+                      const band = settings.filterMode === 'manual' ? { min: settings.ratingRange.min, max: settings.ratingRange.max } : null;
+                      const choices = { theme: practiceTheme || '', band, summary: practiceSummary };
+                      void run.startRun({
+                        total: run.total,
+                        selection: run.selection === 'adaptive' && band ? 'random' : run.selection,
+                        area: run.selection === 'weak_areas' ? null : run.area,
+                      }, settings.rated).then((started) => {
+                        if (started && started.status === 'active') keepRunFilters({ sessionId: started.id, ...choices });
+                      });
+                    }}
+                    startBlocked={runStartBlocked}
+                    onBlockedPress={onRunBlockedPress}
+                    busy={run.starting || run.loading}
+                    planDue={planDue}
+                    run={(runOnScreen || runFinished) && run.session ? {
+                      total: run.session.total,
+                      /* Pinned to the puzzle on screen: its number, not the count of attempts so far. */
+                      at: Math.min(run.session.total, run.session.progress.completed + (attemptRecorded ? 0 : 1)),
+                      solved: run.session.progress.solved,
+                      over: runFinished,
+                      plan: planItemForRun != null,
+                    } : null}
+                    onStop={run.stopRun}
+                  />
+                )),
+              slot('today', 'puzzleToday', (
+                <PuzzleTodayCard
+                  rating={record.progress.estimatedRating}
+                  provisional={isRatingProvisional(record.progress)}
+                  change={todayLine && todayLine.points.length > 1 ? todayLine.points[todayLine.points.length - 1] - todayLine.points[0] : null}
+                  solvedToday={todayLine?.solved ?? null}
+                  daysInARow={todayLine?.days?.inARow ?? null}
+                  graph={<TodayGraph line={todayLine} offerAccount={!user && !authLoading} bare />}
+                />
+              )),
+            ] : newHalf ? [
               /*
                 #521 B2: the run setup and the plan card become one "What to train" card, three shares (theirs), so
                 the live card keeps today's size. The progress moment (#418) keeps this slot.
@@ -1115,7 +1283,77 @@ export default function TrainerLayoutSkeleton() {
               orientation={puzzle.displayedOrientation}
             />
           )),
-          overlay: explainOpen ? {
+          overlay: oneLane && !explainOpen ? (
+            aboutOpen ? { label: ABOUT_TRAINER_TITLE, content: <PuzzleAboutPanel onClose={closeAbout} /> }
+              : panelOpen === 'settings' ? {
+                label: 'Settings',
+                content: (
+                  <OnePanelOverlay title="Settings" onClose={() => setPanelOpen(null)}>
+                    {/* The board theme in the card itself (owner, 2026-12-04), not behind a Theme button; Focus is
+                        on the board's bar. Auto next keeps its switch, with the row's own spacing. */}
+                    <div className="card-body" style={{ gap: 0 }}>
+                      <div className="py-[0.4em] border-b border-border/60" style={{ ['--card-w' as string]: '208px' }}>
+                        <Toggle
+                          icon={<FastForward className="w-[1em] h-[1em]" />}
+                          checked={settings.autoAdvance}
+                          onChange={settings.setAutoAdvance}
+                          label="Auto next"
+                          testId="auto-advance-toggle"
+                          hintLines={1}
+                        />
+                      </div>
+                      <div className="pt-[0.8em]" data-testid="settings-board-theme">
+                        <div className="mb-[0.6em] text-foreground">Board theme</div>
+                        <BoardThemePicker
+                          large
+                          currentThemeId={currentTheme.id}
+                          onSelect={(id: string) => {
+                            logGA4Event({ name: 'board_theme_changed', params: { theme_id: id, surface: 'puzzles' } });
+                            changeTheme(id);
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </OnePanelOverlay>
+                ),
+              }
+              : panelOpen === 'choices' || panelOpen === 'choices-run' ? {
+                label: panelOpen === 'choices' ? 'What to practise' : 'Run options',
+                content: (
+                  <OnePanelOverlay title={panelOpen === 'choices' ? 'What to practise' : 'Run options'} onClose={() => setPanelOpen(null)}>
+                    <PuzzleChoicesPanel
+                      rated={settings.rated}
+                      onRatedChange={settings.setRated}
+                      theme={linked.theme || settings.theme}
+                      onThemeChange={(theme) => { setLinked(l => ({ ...l, theme: '' })); settings.setTheme(theme); }}
+                      filterMode={settings.filterMode}
+                      onFilterModeChange={settings.setFilterMode}
+                      ratingRange={settings.ratingRange}
+                      onRatingRangeChange={settings.setRatingRange}
+                      bandIsFarFromRating={record.bandIsFarFromRating}
+                      /* Where a run's puzzles come from (owner, 2026-12-04): "Your level" and "Mixed" are strengths, and
+                         Strength has its own row under Change, so adaptive reads "All puzzles" here and random is left out. */
+                      modes={(run.options?.length ? run.options : Object.keys(SELECTION_LABEL).map(id => ({ id, available: false }))).filter(m => m.id !== 'random')}
+                      selection={run.selection}
+                      onSelectionChange={(v) => run.setSelection(v as SessionSelection)}
+                      areas={run.areas?.length ? run.areas : Object.keys(AREA_LABEL)}
+                      area={run.area}
+                      onAreaChange={(v) => run.setArea(v as SessionArea | null)}
+                      onDone={() => setPanelOpen(null)}
+                      part={panelOpen === 'choices' ? 'practice' : 'run'}
+                      themes={PUZZLE_THEMES}
+                      presets={RATING_PRESETS}
+                      selectionLabel={{ ...SELECTION_LABEL, adaptive: 'All puzzles' }}
+                      areaLabel={AREA_LABEL}
+                      onChanged={(kind, value) => {
+                        if (kind !== 'rated') logGA4Event({ name: 'puzzle_filter_changed', params: { kind, value, surface: 'train' } });
+                      }}
+                    />
+                  </OnePanelOverlay>
+                ),
+              }
+              : null
+          ) : explainOpen ? {
             label: 'Explanation',
             content: (
               <PuzzleExplanationPanel
@@ -1128,7 +1366,7 @@ export default function TrainerLayoutSkeleton() {
             ),
           } : null,
         }}
-        context={{
+        context={oneLane ? undefined : {
           title: 'Your record',
           cards: recordFirstWhenStacked([
             slot('settings', 'puzzleSettings', (
@@ -1295,4 +1533,15 @@ export default function TrainerLayoutSkeleton() {
       />
     </main>
   );
+}
+
+/** The one panel's practice choices a run was started with (see `runFilters`). */
+interface RunFilters { sessionId: string; theme: string; band: { min: number; max: number } | null; summary: string }
+const RUN_FILTERS_KEY = 'cp_run_filters';
+function readRunFilters(): RunFilters | null {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(RUN_FILTERS_KEY);
+    const v = raw ? JSON.parse(raw) : null;
+    return v && typeof v.sessionId === 'string' && typeof v.theme === 'string' && typeof v.summary === 'string' ? v : null;
+  } catch { return null; }
 }

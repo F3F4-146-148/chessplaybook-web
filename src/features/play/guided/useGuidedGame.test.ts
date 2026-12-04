@@ -62,7 +62,7 @@ vi.mock('./guidedApi', () => ({
   fetchWarning: () => { api.calls.push('warning'); return Promise.resolve(api.warning); },
   fetchMissed: (_id: string, b: { pv: string[] }) => { api.calls.push(`missed ${b.pv.join(' ')}`); return Promise.resolve(api.missed); },
 }));
-vi.mock('@/services/freePlanLimit', async (orig) => ({ ...(await orig<object>()), reportDailyLimit: () => { api.calls.push('limit dialog'); } }));
+vi.mock('@/services/freePlanLimit', async (orig) => ({ ...(await orig<object>()), recordDailyLimit: () => { api.calls.push('limit dialog'); } }));
 vi.mock('../services/computerGameSave', () => ({ newClientGameId: () => 'g', savePendingGame: () => Promise.resolve(), saveFinishedGame: () => Promise.resolve({ ok: true, id: 'x' }) }));
 
 const { useComputerGame } = await import('../hooks/useComputerGame');
@@ -299,7 +299,7 @@ describe('the guided loop (#428 B4)', () => {
     expect(h.result.current.guided.refused).toBe(false);
   });
 
-  it("a refused start (the day's game used): no warning, the dialog, and the game goes on unguided", async () => {
+  it("a refused start (the day's game used): no warning, the ask in the panel, and the game goes on unguided", async () => {
     scoreFor = blunderAfterE4;
     api.start = { ok: false, limit: { feature: 'guided_game', limit: 1, resetsAt: '2026-11-27T22:00:00.000Z' } };
     replies.push('e7e5');
@@ -310,8 +310,11 @@ describe('the guided loop (#428 B4)', () => {
     expect(h.result.current.guided.warning).toBeNull();
     expect(h.result.current.guided.refused).toBe(true);
     expect(usePlayGameStore.getState().moves).toEqual(['e2e4', 'e7e5']); // his own reply, not held
-    expect(api.calls).toEqual(['start', 'limit dialog']);
+    expect(api.calls).toEqual(['start', 'limit dialog']); // limit_reached recorded, no dialog
+    expect(h.result.current.guided.limitAsk).toMatchObject({ feature: 'guided_game', resetsAt: '2026-11-27T22:00:00.000Z' });
     expect(localStorage.getItem(LIMIT_KEY)).toBe('2026-11-27T22:00:00.000Z');
+    act(() => h.result.current.guided.dismissLimitAsk());
+    expect(h.result.current.guided.limitAsk).toBeNull();
   });
 
   it('a chance missed (18-20 win% lost, no warning) is said after his reply, and the next move drops it', async () => {
@@ -363,6 +366,7 @@ describe('the guided loop (#428 B4)', () => {
     await release();
     expect(h.result.current.guided.refused).toBe(true);
     expect(api.calls).not.toContain('limit dialog');
+    expect(h.result.current.guided.limitAsk).toBeNull();
   });
 
   it('E2: a game the server starts clears the stored limit (Premium bought, a grant, the next day)', async () => {
@@ -412,6 +416,7 @@ describe('the guided loop (#428 B4)', () => {
     act(() => h.result.current.actions.resign());
     await act(async () => { release(); await vi.runAllTimersAsync(); });
     expect(api.calls).not.toContain('limit dialog');
+    expect(h.result.current.guided.limitAsk).toBeNull();
     expect(localStorage.getItem(LIMIT_KEY)).not.toBeNull(); // still known for the next game
   });
 });

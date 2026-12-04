@@ -58,6 +58,32 @@ describe('useComputerGame (#428 B1, B2)', () => {
   }
   const play = (h: ReturnType<typeof start>, u: string) => act(() => h.result.current[1].onMove(...(sq(u) as [never, never])));
 
+  it('leaving the page ends the game in the store, so coming back is never a dead "playing" board (owner, 2026-12-04)', async () => {
+    replies.push('e7e5');
+    const h = start();
+    play(h, 'e2e4');
+    await letHimMove();
+    expect(usePlayGameStore.getState().status).toBe('playing');
+    h.unmount();
+    expect(usePlayGameStore.getState().status).toBe('idle');
+    expect(usePlayGameStore.getState().moves).toEqual([]);
+    const back = renderHook(() => useComputerGame());
+    expect(back.result.current[0].gameStatus).toBe('idle');
+  });
+
+  it('leaving during his pause drops his reply: it never lands in the next visit\'s game (Codex and Fable, 2026-12-04)', async () => {
+    replies.push('e7e5');
+    const h = start();
+    play(h, 'e2e4');
+    expect(h.result.current[0].isThinking).toBe(true);
+    h.unmount();
+    const back = start();
+    await letHimMove();
+    expect(usePlayGameStore.getState().status).toBe('playing');
+    expect(usePlayGameStore.getState().moves).toEqual([]);
+    expect(back.result.current[0].sanMoves).toEqual([]);
+  });
+
   it('a takeback during his pause drops his reply (it never lands on the position taken back)', async () => {
     replies.push('e7e5');
     const h = start();

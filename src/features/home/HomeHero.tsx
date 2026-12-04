@@ -37,6 +37,9 @@ export function HomeHero() {
         className="home-hero-photo v2-stage-img"
         {...highFetchPriority(true)}
       />
+      {/* LIGHT: "Morning", the board pages' light picture, in the photo's box (owner, 2026-12-04: the homepage follows
+          the theme too). A CSS background (index.css, `.home-hero-photo-light`), fetched only in light. */}
+      <div className="home-hero-photo-light" aria-hidden />
       <div className="home-hero-shade" aria-hidden />
 
       <div className={`${HOME_WRAP} home-hero-grid relative`}>

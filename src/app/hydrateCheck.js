@@ -43,6 +43,15 @@ export function shouldHydrate(search, routeKey, storage) {
   // The World Championship recaps hold the same game viewer (every game's recap, so by prefix). Missing until
   // 2026-11-30 (SEO audit): a visitor with a chosen board theme saw the default board on every recap.
   if (/^news\/world-championship-2026\/game-\d+$/.test(routeKey)) remembered[routeKey] = ['chessplaybook_board_theme', 'boardTheme'];
+  // /puzzles: a tab that chose its arrangement (`?layout=`, kept in sessionStorage by layoutArm.ts) renders another
+  // page than the built one (the one panel since 2026-12-04).
+  if (routeKey === 'puzzles') {
+    try { if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('cp_puzzles_layout') !== null) return false; } catch (e) { return false; }
+  }
+  // /play, the same (the one panel, playLayoutArm.ts).
+  if (routeKey === 'play') {
+    try { if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('cp_play_layout') !== null) return false; } catch (e) { return false; }
+  }
   var keys = remembered[routeKey] || [];
   for (var k = 0; k < keys.length; k++) {
     try { if (storage && storage.getItem(keys[k]) !== null) return false; } catch (e) { return false; }

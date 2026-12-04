@@ -1,4 +1,4 @@
-import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useMatch } from 'react-router-dom';
 import { NavLabel } from '@/components/nav/NavLabel';
 import { Button } from '@/components/ui/button';
 import { NavThemeButton, MenuThemeChoice } from '@/components/ThemeToggle';
@@ -12,7 +12,8 @@ import { endLiveWithResult } from '@/features/world-championship/finishedGames';
 import { startTransition, Suspense, useState, useEffect, useRef, type CSSProperties } from 'react';
 import { preloadWithEveryBuiltPage, prerenderable } from '@/app/prerenderRoutes';
 import { PlayMenu, PlayMenuGroup, isPlayPath } from '@/components/nav/PlayMenu';
-import { SiteMenu, SiteMenuGroup, isAnalysisPath, isChampionsPath, isTrainPath } from '@/components/nav/SiteMenus';
+import { SiteMenu, SiteMenuGroup, isAnalysisPath, isChampionsPath, isTrainPath, liveItems, logLiveMenuClick, newsItems, logNewsMenuClick } from '@/components/nav/SiteMenus';
+import { NavMenu } from '@/components/nav/NavMenu';
 import { NavPremiumButton } from '@/components/nav/NavPremiumButton';
 
 // Lazy-load auth (perf: defers 125KB aws-amplify vendor chunk from initial load)
@@ -87,7 +88,6 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
   */
   const devSkeleton = useMatch('/dev/puzzles-layout/*');
   const activePath = devSkeleton ? '/puzzles' : location.pathname;
-  const navigate = useNavigate();
   const [isEventLive, setIsEventLive] = useState(false);
   const [isTournamentDay, setIsTournamentDay] = useState(false);
   const [liveTarget, setLiveTarget] = useState<string | null>(null);
@@ -207,6 +207,17 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
 
+          {/* #662 A3, IN THE BAR (owner, 2026-12-04): during an event, a green Live beside the menu button. It was a line
+              under the bar, and its 33px put New Puzzle below a phone's first screen on /puzzles. Always in the HTML and
+              shown by `html[data-match-day]` (index.css), set before the first paint (#662 A5), so it never appears late;
+              in the bar it takes no height, so nothing moves either way. The space beside the menu button is free on a
+              phone (62px at 320 wide; the name is centred on the bar). A champion's page has its back link in that
+              place, so Live is not shown there (the two ran together and into the name at 320 wide, measured). */}
+          {!inChampionSubPage && <Link to={liveTo} data-nav-live-line aria-label={isEventLive ? 'Live now' : 'Live today'} className="navrow:hidden inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-live">
+            <span aria-hidden="true" className={`w-2 h-2 bg-live rounded-full ${isEventLive ? 'animate-pulse' : ''}`} />
+            <span aria-hidden="true">Live</span>
+          </Link>}
+
           {/* Left side - Logo/Home + Breadcrumbs.
               `min-w-0` lets this group absorb the squeeze, so a long breadcrumb
               truncates instead of forcing the row to overflow. */}
@@ -281,20 +292,32 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
             <PlayMenu isActive={isPlayPath(activePath)} />
             <SiteMenu menu="champions" isActive={isChampionsPath(activePath)} />
             <SiteMenu menu="analysis" isActive={isAnalysisPath(activePath)} />
-            <Link
+            <NavMenu
+              menuId="news"
               to="/news"
-              onClick={isNewsActive ? (e) => { e.preventDefault(); navigate('/news', { state: { t: Date.now(), reset: true } }); } : undefined}
-            >
-              <Button variant={isNewsActive ? 'default' : 'ghost'} size="sm" data-active={isNewsActive ? 'true' : undefined}>
-                <NavLabel text="News" />
-              </Button>
-            </Link>
-            <Link to={liveTo} data-nav-live={liveOn ? (isEventLive ? 'live' : 'day') : undefined}>
-              <Button variant={isLiveActive && !liveOn ? 'default' : 'ghost'} size="sm" data-active={isLiveActive && !liveOn ? 'true' : undefined} className="nav-live">
-                {liveOn && <span aria-hidden="true" className={`nav-live-dot ${isEventLive ? 'animate-pulse' : ''}`} />}
-                <NavLabel text="Live" />
-              </Button>
-            </Link>
+              label="News"
+              items={newsItems('nav-play-item-icon')}
+              groupLabel="Latest news"
+              isActive={isNewsActive}
+              resetsOn={(pathname) => pathname === '/news'}
+              onItemClick={logNewsMenuClick}
+            />
+            <NavMenu
+              menuId="live"
+              to={liveTo}
+              label="Live"
+              items={liveItems('nav-play-item-icon', liveTarget ?? MATCH_PATH)}
+              groupLabel="Live events"
+              isActive={isLiveActive}
+              resetsOn={() => false}
+              onItemClick={logLiveMenuClick}
+              live={{
+                mark: liveOn ? (isEventLive ? 'live' : 'day') : undefined,
+                className: 'nav-live',
+                highlighted: isLiveActive && !liveOn,
+                dot: liveOn ? <span aria-hidden="true" className={`nav-live-dot ${isEventLive ? 'animate-pulse' : ''}`} /> : undefined,
+              }}
+            />
             </div>
             {/* The site theme (F3): a direct child, so the row's rules size it.
                 It is why the row starts at 840 rather than 800: with it, the
@@ -322,14 +345,6 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
           </div>
 
         </div>
-
-        {/* #662 A3: during an event, a thin Live line under the phone's bar. Always in the HTML and shown by
-            `html[data-match-day]` (index.css), set before the first paint (#662 A5): rendered only once the app had
-            read the calendar, it appeared late and pushed every page down 33px on match days. */}
-        <Link to={liveTo} data-nav-live-line className="navrow:hidden flex items-center gap-2 py-1.5 text-sm text-live border-t border-border/50">
-          <span aria-hidden="true" className={`w-2 h-2 bg-live rounded-full ${isEventLive ? 'animate-pulse' : ''}`} />
-          <span>{isEventLive ? 'Live now' : 'Live today'}</span>
-        </Link>
 
         {/* Mobile menu */}
         {mobileMenuOpen && (

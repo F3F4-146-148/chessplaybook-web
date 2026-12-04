@@ -109,10 +109,13 @@
   /* Stacked (spec §3, Stacked mode). The height term is required here too: a
      phone held sideways stacks, and without it the board would be taller
      than the page region. */
+  /* The rows above and below the board (`boardLines`, plan A4): 0 unless a page asks for them. */
+  --centre-line: 0px;
+  --centre-lines: 0px;
   --board: max(0px, min(
     var(--board-max),
     calc(100cqw - var(--pad-l) - var(--pad-r)),
-    calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar))
+    calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar) - var(--centre-lines))
   ));
 
   min-inline-size: 0;
@@ -163,11 +166,11 @@
     );
     --board: max(0px, min(
       var(--board-max),
-      calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar)),
+      calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar) - var(--centre-lines)),
       calc(100cqw - var(--pad-l) - var(--pad-r) - var(--lane-act) - var(--gap-col) - var(--context-on) * (var(--lane-ctx) + var(--gap-col)))
     ));
     grid-template-columns: var(--lane-ctx) var(--board) var(--lane-act);
-    grid-template-rows: calc(var(--board) + var(--gap-toolbar) + var(--toolbar));
+    grid-template-rows: calc(var(--board) + var(--gap-toolbar) + var(--toolbar) + var(--centre-lines));
     column-gap: var(--gap-col);
     row-gap: 0;
     align-content: center;
@@ -203,6 +206,48 @@
   }
   .workspace-canvas[data-focus] > .workspace-centre { grid-column: 1; }
   .workspace-canvas[data-focus] > .workspace-lane[data-lane="activity"] { grid-column: 2; }
+
+  /*
+    ONE LANE (`lanes="one"`, board pages plan A1, the owner's layout B, 2026-12-03): the board and one panel, as
+    focus mode's grid, but every card stays and the nav stays. The panel takes the wider `--lane-one-*` width (it
+    holds what two lanes held); `--context-on: 0` takes the context track out of the board's width term. Same
+    threshold as two lanes (one container-query literal per stylesheet): a one-lane page between ~670 and 760px
+    wide stacks, as before.
+  */
+  .workspace-canvas[data-lanes="one"] {
+    --context-on: 0;
+    --lane-act: clamp(var(--lane-one-min), calc(var(--lane-one-share) * 1cqw), var(--lane-one-max));
+    grid-template-columns: var(--board) var(--lane-act);
+  }
+  .workspace-canvas[data-lanes="one"] > .workspace-centre { grid-column: 1; }
+  .workspace-canvas[data-lanes="one"] > .workspace-lane[data-lane="activity"] { grid-column: 2; }
+  /* A card whose type declares `fitHeight` is exactly that tall in the lane's base type; the share cards divide the
+     rest (A2: a share each for the panel's two small cards squeezed the live card). */
+  .workspace-canvas[data-lanes="one"] .workspace-lane-stack > .workspace-card[data-panel-fit] {
+    flex: none;
+    block-size: calc(var(--fit-h) * 1em);
+  }
+  .workspace-canvas[data-lanes="one"] .workspace-card[data-panel-fit] > .workspace-card-content {
+    font-size: 1em;
+    --card-unit: 0.4em;
+  }
+}
+
+/* The rows above and below the board (plan A4): one line each, a fixed height the board gives up. */
+.workspace-canvas[data-board-lines] {
+  --centre-line: clamp(26px, 4.2cqh, 38px);
+  --centre-lines: calc(2 * (var(--centre-line) + var(--gap-toolbar)));
+}
+.workspace-canvas[data-board-lines] .workspace-centre {
+  grid-template-rows: var(--centre-line) var(--board) var(--centre-line) var(--toolbar);
+}
+.workspace-line {
+  min-block-size: 0;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: clamp(12px, calc(var(--centre-line) * 0.44), 16px);
 }
 
 /* The centre: board then toolbar. `overflow: clip` absorbs chessground's
@@ -477,4 +522,14 @@
 /* Hidden lanes and cards (focus mode) leave the layout entirely. */
 .workspace-canvas [hidden] {
   display: none !important;
+}
+
+/*
+  ONE PANEL, STACKED (the owner's mocks, frame 2e, 2026-12-04): the puzzle card follows the board's bar and the analysis
+  band comes after the panel (the mock's note: "the analysis bar comes after"). The panel's puzzle card declares its
+  own height for its content (`puzzleLivePanel`): a card is size-contained, so "as tall as its content" is zero.
+*/
+@container workspace not ((min-width: theme('workspace.columnsMinInline')) and (min-height: theme('workspace.columnsMinBlock')) and (min-aspect-ratio: theme('workspace.columnsMinAspect'))) {
+  .workspace-canvas[data-lanes="one"] > .workspace-lane[data-lane="activity"][data-has-foot] { grid-template-rows: minmax(0, 1fr) var(--toolbar); }
+  .workspace-canvas[data-lanes="one"] > .workspace-lane[data-lane="activity"] > .workspace-foot { order: 1; }
 }

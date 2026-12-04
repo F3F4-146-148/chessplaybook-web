@@ -52,6 +52,13 @@ export interface CardTypeSpec {
    * 12.49, settings 7.26, Go to 10.03 (a guest's four rows); each declared with half a type of margin.
    */
   stackHeight?: number;
+  /**
+   * IN A ONE-LANE PANEL, COLUMNS MODE (`lanes="one"`, board pages plan A2): the card is exactly this tall, in multiples
+   * of the lane's base type (which is also its own type), and the cards with shares divide the rest. For a small card
+   * whose few rows a share would over-size and so squeeze the others (the panel's Settings/More rows and record row:
+   * at 1354x635 a share each took the live card from 198 to 137px). Measured like `stackHeight`.
+   */
+  fitHeight?: number;
 }
 
 export const CARD_TYPES = {
@@ -83,6 +90,13 @@ export const CARD_TYPES = {
     controls: 'clamp(28px, 21cqh, 64px) + clamp(26px, 17cqh, 52px)',
     gaps: 1, spacers: 0, nested: 6,
   },
+  /** The one panel's puzzle card (the mocks 2b-2e): the task, the Master's row, the free count, the buttons side by side.
+   *  Columns: the live card's own rule. Stacked: as tall as that content (`stackHeight`, measured at 360-430 wide). */
+  puzzleLivePanel: {
+    rows: 4, reserve: 0.36, content: 6.15,
+    controls: 'clamp(28px, 21cqh, 64px) + clamp(26px, 17cqh, 52px)',
+    gaps: 1, spacers: 0, nested: 6, stackHeight: 18.8, fitHeight: 18.8,
+  },
   /** Run setup: length, mode and the start control. */
   puzzleRunSetup: { rows: 7, reserve: 0, content: 10.99, gaps: 5, spacers: 4, nested: 4 },
   /** "What to train" (#521, the new /puzzles half): the run setup and the plan in three shares. `rows` 10.5 keeps the
@@ -91,6 +105,13 @@ export const CARD_TYPES = {
   puzzleTrain: { rows: 10.5, reserve: 0, content: 10.99, gaps: 5, spacers: 4, nested: 4, stackHeight: 15 },
   /** The training plan entry: title, today's line, one action. */
   puzzlePlan: { rows: 3, reserve: 0, content: 4.9, gaps: 1, spacers: 0, nested: 0, lead: 4.9 },
+  /** One panel (arm `c`): Practice, the choices row and the run row; `fitHeight` measured on the matrix (A2). */
+  puzzlePractice: { rows: 3, reserve: 0, content: 5.6, gaps: 1, spacers: 0, nested: 0, fitHeight: 8 },
+  /** One panel: Practice with today's plan session above the choices. */
+  puzzlePracticePlan: { rows: 4, reserve: 0, content: 7.4, gaps: 1, spacers: 0, nested: 0, fitHeight: 10 },
+  /** One panel: Today, one line that may wrap to two (held at two, so a wrap never moves the panel). */
+  /** One panel: Today, its line and, in the space left in the lane, today's rating graph (not fitted: it takes the rest). */
+  puzzleToday: { rows: 2, reserve: 0, content: 3.8, gaps: 1, spacers: 0, nested: 0, stackHeight: 6.4 },
   /** Puzzle settings: three toggles. */
   puzzleSettings: { rows: 3, reserve: 0, content: 6.52, gaps: 3, spacers: 0, nested: 0, stackHeight: 7.75 },
   /** A record card (session or overall): a title over a two-column stat grid. */
@@ -115,6 +136,14 @@ export const CARD_TYPES = {
   /** The game card: title, level line, then either the start actions or the moves
    *  (a `WorkspaceList` taking the remaining height), the result and the actions. */
   playLive: { rows: 7, reserve: 0, content: 10.2, gaps: 5, spacers: 0, nested: 0 },
+  /** The one panel (arm `c`) after the game, STACKED (owner, 2026-12-04): its share of a phone's screen left the Master's
+   *  summary 15px under everything an ended game adds, so the card is as tall as that content (`stackHeight`, measured
+   *  at 360-430 wide in its tallest state: a guided game's full summary). Columns: `playLive`'s own rule. */
+  playLiveEnded: { rows: 7, reserve: 0, content: 10.2, gaps: 5, spacers: 0, nested: 0, stackHeight: 43 },
+  /** The one panel before a game with the guided ask in New game's place (owner, 2026-12-04), STACKED: the ask is taller
+   *  than the button, and the panel's share left Other ways to play under its foot (the rows fit from 34.25em at 360-430 wide;
+   *  one wrapped line of room). Columns: `playLive`'s own rule. */
+  playLiveAsk: { rows: 7, reserve: 0, content: 10.2, gaps: 5, spacers: 0, nested: 0, stackHeight: 35.75 },
   /** Game settings: engine level, time control, play as. */
   playSettings: { rows: 7, reserve: 0, content: 10.4, gaps: 3, spacers: 0, nested: 0 },
   /** A player: name, detail, the clock. */

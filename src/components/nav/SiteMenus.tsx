@@ -1,4 +1,5 @@
-import { BarChart3, BookOpen, Crown, History, Lightbulb, Library, Puzzle, Users } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarDays, Crown, FileText, History, Lightbulb, Library, Newspaper, Puzzle, Radio, Trophy, Users } from 'lucide-react';
+import { newsArticles } from '@/config/newsArticles';
 import { NavMenu, NavMenuGroup, type NavMenuItem, type NavMenuSurface } from '@/components/nav/NavMenu';
 import { logGA4Event } from '@/services/analytics';
 
@@ -13,7 +14,7 @@ import { logGA4Event } from '@/services/analytics';
   Each item carries one line saying what it is, shown in the desktop list only.
 */
 
-export type TrainItemId = 'openings' | 'puzzles' | 'my_games';
+export type TrainItemId = 'openings' | 'puzzles' | 'my_games' | 'plan' | 'rankings';
 export type ChampionsItemId = 'champions' | 'games' | 'challenge';
 export type AnalysisItemId = 'board' | 'explain';
 export type SiteMenuId = 'train' | 'champions' | 'analysis';
@@ -23,6 +24,9 @@ export function trainItems(iconClass: string): NavMenuItem[] {
     { id: 'puzzles', to: '/puzzles', label: 'Puzzles', description: "Today's position, runs, your record", icon: <Puzzle className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
     { id: 'openings', to: '/openings', label: 'Openings', description: 'Learn a repertoire move by move', icon: <BookOpen className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
     { id: 'my_games', to: '/puzzles/from-games', label: 'From My Games', description: 'Puzzles made from your own games', icon: <History className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
+    /* Out of the /puzzles panel (owner, 2026-12-03): it holds only this puzzle and this session. Here guests reach it too. */
+    { id: 'plan', to: '/puzzles/plan', label: 'Training plan', description: 'A plan with a session each day', icon: <CalendarDays className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
+    { id: 'rankings', to: '/leaderboard?tc=puzzle', label: 'Puzzle rankings', description: 'Where you stand among players', icon: <Trophy className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
   ];
 }
 
@@ -39,6 +43,45 @@ export function analysisItems(iconClass: string): NavMenuItem[] {
     { id: 'board', to: '/analysis', label: 'Analysis board', description: 'Any position, with the engine', icon: <BarChart3 className={`${iconClass} text-feature-play`} aria-hidden="true" /> },
     { id: 'explain', to: '/explain', label: 'Explain a position', description: 'Why it works, in plain English', icon: <Lightbulb className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
   ];
+}
+
+/**
+ * LIVE'S LIST (owner, 2026-12-04: "on the Live menu, can we have past events? similar to the other menus"). The
+ * match while it is on (the word itself goes to today's game), then the finished events, then the events page.
+ */
+export function liveItems(iconClass: string, matchTo: string): NavMenuItem[] {
+  return [
+    { id: 'match', to: matchTo, label: 'World Championship 2026', description: 'Gukesh v Sindarov, Geneva', icon: <Radio className={`${iconClass} text-live`} aria-hidden="true" /> },
+    { id: 'candidates', to: '/candidates-2026', label: 'Candidates 2026', description: 'Sindarov won in Cyprus', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
+    { id: 'world_cup', to: '/world-cup-2025', label: 'World Cup 2025', description: 'Goa, India', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
+    { id: 'all', to: '/live-events', label: 'All events', description: 'On now, coming up and past', icon: <CalendarDays className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+  ];
+}
+
+/**
+ * NEWS'S LIST (owner, 2026-12-04: "the same with the News menu"): the three newest articles, from the one list
+ * `/news` shows (`newsArticles.ts`), then all the news. A title "Game 5: A gift from Gukesh..." reads as "Game 5"
+ * with the rest under it; the line under it is cut with an ellipsis in a narrow window (`.nav-news` in index.css).
+ */
+export function newsItems(iconClass: string): NavMenuItem[] {
+  const latest = newsArticles.slice(0, 3).map((a): NavMenuItem => {
+    const cut = a.title.indexOf(': ');
+    const head = cut > 0 && cut <= 30 ? a.title.slice(0, cut) : a.category;
+    const rest = cut > 0 && cut <= 30 ? a.title.slice(cut + 2) : a.title;
+    return { id: a.href.replace(/^\/news\//, ''), to: a.href, label: head, description: rest, icon: <FileText className={`${iconClass} text-feature-explain`} aria-hidden="true" /> };
+  });
+  return [
+    ...latest,
+    { id: 'all', to: '/news', label: 'All news', description: 'Every article, newest first', icon: <Newspaper className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+  ];
+}
+
+export function logNewsMenuClick(item: NavMenuItem, surface: NavMenuSurface) {
+  logGA4Event({ name: 'nav_menu_clicked', params: { menu: 'news', item: item.id === 'all' ? 'all' : 'article', surface } });
+}
+
+export function logLiveMenuClick(item: NavMenuItem, surface: NavMenuSurface) {
+  logGA4Event({ name: 'nav_menu_clicked', params: { menu: 'live', item: item.id, surface } });
 }
 
 /** Train is current on the openings trainer and the puzzles pages. */

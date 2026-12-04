@@ -33,8 +33,10 @@ import type { ChessGame } from '@/types/chess';
  * position alone and stays, taking the whole row.
  */
 export function GameReviewActions({
-  fen, startFen, plies, ply, onGoTo, metadata, gameResult, puzzles,
+  fen, startFen, plies, ply, onGoTo, metadata, gameResult, puzzles, explain = true,
 }: {
+  /** Offer Explain position. /play leaves it out after a game (owner, 2026-12-04). */
+  explain?: boolean;
   /**
    * #510: offer puzzles from this game (a game played here, or one brought to /analysis; never a
    * champion's or a broadcast game, R2). `perspective` is the player's side when the page knows
@@ -122,7 +124,7 @@ export function GameReviewActions({
 
   return (
     <>
-      <div className={`grid ${canReport ? 'grid-cols-2' : 'grid-cols-1'}`} style={{ gap: 'calc(var(--card-air) * 2)' }}>
+      {(canReport || explain) && <div className={`grid ${canReport && explain ? 'grid-cols-2' : 'grid-cols-1'}`} style={{ gap: 'calc(var(--card-air) * 2)' }}>
         {canReport && <button
           ref={reportRef}
           type="button"
@@ -137,7 +139,7 @@ export function GameReviewActions({
         </button>}
         {/* Not at the starting position (owner, 2026-10-10): no move has been
             played, so there is nothing to explain yet. */}
-        <button
+        {explain && <button
           ref={explainRef}
           type="button"
           disabled={ply < 0}
@@ -146,8 +148,8 @@ export function GameReviewActions({
         >
           <Lightbulb className="shrink-0" aria-hidden />
           <span className="truncate">Explain position</span>
-        </button>
-      </div>
+        </button>}
+      </div>}
       {puzzlesLine && <div style={{ marginTop: 'calc(var(--card-air) * 2)' }}>{puzzlesLine}</div>}
       <ExplanationOverlay
         open={explainedPly !== null}

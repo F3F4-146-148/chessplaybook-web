@@ -335,13 +335,13 @@ type GA4Event =
   // the run setup card. `value` is the choice ('auto' or a band label for strength, a theme key, an area, a length).
   // "Try other lines" pressed after a puzzle (#521, the new arrangement).
   | { name: 'puzzle_try_lines'; params: { outcome: 'solved' | 'revealed' } }
-  | { name: 'puzzle_filter_opened'; params: { surface: 'settings' | 'train' } }
-  | { name: 'puzzle_filter_changed'; params: { kind: 'theme' | 'strength' | 'area' | 'mode' | 'length'; value: string; surface: 'settings' | 'run_setup' | 'train' } }
+  | { name: 'puzzle_filter_opened'; params: { surface: 'settings' | 'train' | 'practice' } }
+  | { name: 'puzzle_filter_changed'; params: { kind: 'theme' | 'strength' | 'area' | 'mode' | 'length'; value: string; surface: 'settings' | 'run_setup' | 'train' | 'practice' } }
   // A card of /puzzles at least half on screen, once per card per page load (#521): whether stacked (phone)
   // visitors ever reach the lower cards.
   | { name: 'puzzle_card_seen'; params: { card: string; layout: 'columns' | 'stacked' } }
   | { name: 'puzzle_explanation_result'; params: { status: 'ready' | 'pending' | 'limited' | 'unavailable' } }
-  | { name: 'puzzle_explanation_closed'; params: { ms_open: number; via: 'close' | 'next_puzzle' } }
+  | { name: 'puzzle_explanation_closed'; params: { ms_open: number; via: 'close' | 'next_puzzle' | 'other_panel' } }
   /** B3: the "About this trainer" panel opened from the Go to card. */
   | { name: 'puzzle_about_opened'; params: { in_run: boolean } }
   // ── Board workspace controls (2026-08-13) ───────────────────────────────
@@ -404,6 +404,10 @@ type GA4Event =
   */
   // the server started the guided game (the day's free one taken), at his level's rating
   | { name: 'guided_game_started'; params: { level: number } }
+  /* The ask in the panel when today's free guided game is used (owner, 2026-12-04): after the first move of a refused
+     game (`during`), or at New game once the browser knows (`start`); and Play without his help pressed. */
+  | { name: 'guided_ask_shown'; params: { moment: 'during' | 'start' } }
+  | { name: 'guided_ask_unguided'; params: { moment: 'during' | 'start' } }
   | { name: 'guided_warning_shown'; params: { kind: 'mate_allowed' | 'loss' | 'draw_thrown' } }
   // free: after a warning; counted: one of the game's three
   | { name: 'guided_takeback'; params: { kind: 'free' | 'counted' } }
@@ -488,7 +492,7 @@ type GA4Event =
   /* The way to Premium from the daily-limit dialog, and which feature ran out. */
   | { name: 'premium_link_clicked'; params: { from: 'limit_dialog'; feature: 'game_report' | 'explain_position' | 'challenge_session' | 'opening_session' | 'opening_variation' | 'game_puzzles' | 'puzzle_explanation' | 'puzzle' | 'guided_game' } }
   /* The other ways to Premium and the Membership page (#467 plan B6): where the visitor came from. */
-  | { name: 'premium_link_clicked'; params: { from: 'account_menu' | 'membership' | 'profile' | 'footer' | 'pending_line' | 'explanation_panel' | 'puzzle_ask' | 'puzzle_run_button' | 'header' | 'mobile_menu' | 'home_band' } }
+  | { name: 'premium_link_clicked'; params: { from: 'account_menu' | 'membership' | 'profile' | 'footer' | 'pending_line' | 'explanation_panel' | 'puzzle_ask' | 'puzzle_run_button' | 'header' | 'mobile_menu' | 'home_band' | 'puzzle_count' | 'guided_ask' } }
   /** #559: the ask's offers to stay on the site, pressed: where it led. */
   | { name: 'puzzle_ask_offer'; params: { to: 'guided_game' | 'opening_session' | 'champions' } }
   /** A link to one of our own accounts elsewhere (2026-11-25: the YouTube channel, from the footer). */
@@ -506,7 +510,7 @@ type GA4Event =
   | { name: 'game_puzzles_run_started'; params: { games: number } }
   | { name: 'game_puzzles_run_ended'; params: { outcome: 'done' | 'stopped' | 'limit'; games_saved: number; puzzles: number } }
   /* A plan's buy button on the Premium page; `signed_in` false means it led to sign-in first. */
-  | { name: 'premium_buy_clicked'; params: { plan: 'yearly' | 'monthly' | 'one_year'; signed_in: boolean; control?: 'plans' | 'sticky_bar' | 'extend' | 'ask' | 'membership' | 'limit_dialog' | 'opening_button';
+  | { name: 'premium_buy_clicked'; params: { plan: 'yearly' | 'monthly' | 'one_year'; signed_in: boolean; control?: 'plans' | 'sticky_bar' | 'extend' | 'ask' | 'membership' | 'limit_dialog' | 'opening_button' | 'guided_ask';
     /* #521 B3: the visit came from the puzzle ask (its link carries `from=puzzle_ask`, kept through sign-in). */
     from?: 'puzzle_ask' } }
   /* #521 B: a checkout opened by itself after "Sign in to buy" (the page redirects to Stripe). `control` says how,
@@ -563,7 +567,7 @@ type GA4Event =
   /* The Puzzles list in the nav, the same shape as Play's: `puzzles` is the trainer, `my_games` the own-game puzzles. */
   | { name: 'nav_puzzles_menu_clicked'; params: { item: 'puzzles' | 'my_games'; surface: 'desktop' | 'mobile' } }
   /** #662: the five-menu header's Train, Champions and Analysis lists (Play keeps nav_play_menu_clicked). */
-  | { name: 'nav_menu_clicked'; params: { menu: 'train' | 'champions' | 'analysis'; item: string; surface: 'desktop' | 'mobile' } }
+  | { name: 'nav_menu_clicked'; params: { menu: 'train' | 'champions' | 'analysis' | 'live' | 'news'; item: string; surface: 'desktop' | 'mobile' } }
   /* Any link pressed in the nav (owner, 2026-11-29): `to` the path it goes to, `from` the page it was pressed on.
      For the improver campaign: a visitor who lands on `/` and chooses from the nav, not a chooser card, is counted. */
   | { name: 'nav_link_clicked'; params: { to: string; from: string } }

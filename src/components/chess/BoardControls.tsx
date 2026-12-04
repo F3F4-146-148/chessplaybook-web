@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { ArrowUpDown, ChevronLeft, ChevronRight, SkipBack, SkipForward } from 'lucide-react';
 
 /**
@@ -66,6 +66,8 @@ interface BoardControlsProps {
    * than hiding them, so the reader can see they exist and are waiting.
    */
   historyDisabled?: boolean;
+  /** Buttons after Flip, each a `board-controls__fbt` (the one /puzzles panel: Focus, How it works, the gear). */
+  extra?: ReactNode;
   className?: string;
 }
 
@@ -102,7 +104,7 @@ interface BoardControlsProps {
  */
 export function BoardControls({
   onStart, onBack, onForward, onFlip, onReset,
-  historyDisabled = false, className = '',
+  historyDisabled = false, extra, className = '',
 }: BoardControlsProps) {
   /*
     A LONE FLIP IS NOT A BAR.
@@ -212,6 +214,7 @@ export function BoardControls({
           <ArrowUpDown className="w-5 h-5" />
         </button>
       )}
+      {extra}
     </div>
   );
 }

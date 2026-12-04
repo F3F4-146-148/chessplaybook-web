@@ -68,6 +68,16 @@ export interface WorkspaceProps {
    * a share of the screen (#521, owner 2026-11-26, /puzzles only for now). Columns mode is unchanged.
    */
   stackedFit?: boolean;
+  /**
+   * `one`: the board and ONE panel, no context lane (board pages plan A1, the owner's layout B, 2026-12-03). A page
+   * declares it and passes only `activity`; the panel is wider (`laneOne`). Default `two`, today's three columns.
+   */
+  lanes?: 'one' | 'two';
+  /**
+   * A ROW ABOVE AND A ROW BELOW THE BOARD (board pages plan A4, /play's players, 2026-12-04): each one line, a fixed
+   * height (`--centre-line`) that the board's size gives up, so the board shrinks to make room and nothing overflows.
+   */
+  boardLines?: { above: ReactNode; below: ReactNode };
 }
 
 /**
@@ -250,7 +260,7 @@ function Lane({ role, lane, focus }: { role: 'activity' | 'context'; lane?: Work
       >
         {(cards as ReactElement<WorkspaceCardProps>[]).map((c, i) => {
           const { share = 1, type, keepInFocus, children } = c.props;
-          const stackHeight = (CARD_TYPES[type] as CardTypeSpec).stackHeight;
+          const { stackHeight, fitHeight } = CARD_TYPES[type] as CardTypeSpec;
           return (
             <div
               key={c.key ?? i}
@@ -258,7 +268,12 @@ function Lane({ role, lane, focus }: { role: 'activity' | 'context'; lane?: Work
               data-card-type={type}
               data-keep-in-focus={keepInFocus || undefined}
               data-stack-fit={stackHeight ? '' : undefined}
-              style={{ ['--share' as string]: share, ...(stackHeight ? { ['--stack-h' as string]: stackHeight } : {}) }}
+              data-panel-fit={fitHeight ? '' : undefined}
+              style={{
+                ['--share' as string]: share,
+                ...(stackHeight ? { ['--stack-h' as string]: stackHeight } : {}),
+                ...(fitHeight ? { ['--fit-h' as string]: fitHeight } : {}),
+              }}
               hidden={(focus && !keepInFocus) || undefined}
               /* Under an overlay a card is covered, so it must not take focus
                  or be read out either. */
@@ -290,7 +305,10 @@ function Lane({ role, lane, focus }: { role: 'activity' | 'context'; lane?: Work
   );
 }
 
-export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit }: WorkspaceProps) {
+export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit, lanes = 'two', boardLines }: WorkspaceProps) {
+  if (lanes === 'one' && context) {
+    throw new Error('Workspace: a one-lane page passes no context lane; its panel is the activity lane (board pages plan A1).');
+  }
   const chrome = useContext(ChromeContext);
   const isFocus = focus ?? chrome?.chromeHidden ?? false;
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -300,13 +318,16 @@ export function Workspace({ board, toolbar, activity, context, focus, onModeChan
   /* DOM order is the reading order in both modes: centre, activity, context (spec §4). */
   return (
     <div className="workspace-viewport" ref={viewportRef}>
-      <div className="workspace-canvas" ref={canvasRef} data-focus={isFocus || undefined} data-stacked-fit={stackedFit || undefined}>
+      <div className="workspace-canvas" ref={canvasRef} data-focus={isFocus || undefined} data-stacked-fit={stackedFit || undefined}
+        data-lanes={lanes === 'one' ? 'one' : undefined} data-board-lines={boardLines ? '' : undefined}>
         <div className="workspace-centre">
+          {boardLines && <div className="workspace-line" data-line="above">{boardLines.above}</div>}
           <div className="workspace-board">{board}</div>
+          {boardLines && <div className="workspace-line" data-line="below">{boardLines.below}</div>}
           <div className="workspace-toolbar">{toolbar}</div>
         </div>
         <Lane role="activity" lane={activity} focus={isFocus} />
-        <Lane role="context" lane={context} focus={isFocus} />
+        {lanes !== 'one' && <Lane role="context" lane={context} focus={isFocus} />}
       </div>
     </div>
   );

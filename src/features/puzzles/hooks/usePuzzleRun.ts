@@ -103,12 +103,14 @@ export function usePuzzleRun(
     setStarting(true);
     /* `rated` is the SETTINGS card's switch, read at the moment the run starts.
        There is one control for it and it is not this card. */
-    await start({
+    const started = await start({
       ...input,
       rated,
       ...(input.selection === 'failed_review' && theme ? { theme } : {}),
     });
     setStarting(false);
+    /* The run started (or the one already under way, adopted): the one panel ties its practice choices to it. */
+    return started;
   }, [start, theme]);
 
   /*
