@@ -33,13 +33,30 @@ export function useLiveAnalysisBoard({
   initialOrientation = 'white',
   onPositionChange,
 }: LiveAnalysisBoardOptions): { board: ReactNode; toolbar: ReactNode; pgn: () => string } {
+  /*
+    ONE SOURCE OF TRUTH (#732): the line of moves played (SAN) and how many of
+    them are on the board. Every position is rebuilt from the two, so the board,
+    its legal moves and the history can never disagree. They are refs because the
+    toolbar's hold-to-repeat and the wheel call the handlers from timers and
+    listeners that would otherwise read the line and the ply of an earlier render.
+
+    Before this, a move played after stepping back went onto a board object the
+    hook had just replaced: the history gained the move, the board did not, the
+    other side's pieces could not be dropped, and every Back threw
+    "Invalid move" while replaying the history.
+  */
   const baseFenRef = useRef(initialFen);
+  // Read at call time, so a parent passing a new callback each render never
+  // re-runs the reset below (which would wipe the line on every render).
+  const onPositionChangeRef = useRef(onPositionChange);
+  onPositionChangeRef.current = onPositionChange;
+  const lineRef = useRef<string[]>([]);
+  const plyRef = useRef(0);
   const chessRef = useRef(new Chess(initialFen));
   const [fen, setFen] = useState(initialFen);
   const [orientation, setOrientation] = useState<'white' | 'black'>(initialOrientation);
   const [lastMove, setLastMove] = useState<Key[] | undefined>(undefined);
-  const [moveHistory, setMoveHistory] = useState<string[]>([]);
-  const [viewIndex, setViewIndex] = useState(0); // 0 = current position
+  const [lineLength, setLineLength] = useState(0);
 
   // Compute legal dests for current position
   const getDests = useCallback(() => {
@@ -59,83 +76,54 @@ export function useLiveAnalysisBoard({
   const turnColor = chessRef.current.turn() === 'w' ? 'white' : 'black';
   const isCheck = chessRef.current.isCheck();
 
-  const updateState = useCallback(() => {
-    const newFen = chessRef.current.fen();
+  // Puts the position after `ply` moves of the line on the board.
+  const show = useCallback((ply: number) => {
+    const chess = new Chess(baseFenRef.current);
+    for (const san of lineRef.current.slice(0, ply)) chess.move(san);
+    chessRef.current = chess;
+    plyRef.current = ply;
+    const played = chess.history({ verbose: true });
+    const last = played[played.length - 1];
+    setLastMove(last ? [last.from as Key, last.to as Key] : undefined);
+    const newFen = chess.fen();
     setFen(newFen);
     setDests(getDests());
-    onPositionChange?.(newFen);
-  }, [getDests, onPositionChange]);
+    onPositionChangeRef.current?.(newFen);
+  }, [getDests]);
 
-  // Handle piece move
+  // Handle piece move: from an earlier position it cuts the line there.
   const handleMove = useCallback((orig: Key, dest: Key) => {
     if (disabled) return;
-
-    const chess = chessRef.current;
-
-    // If viewing history, truncate future moves and resume from here
-    if (viewIndex > 0) {
-      const newHistory = moveHistory.slice(0, moveHistory.length - viewIndex);
-      setMoveHistory(newHistory);
-      setViewIndex(0);
-      // Replay position from start
-      const replay = new Chess(baseFenRef.current);
-      for (const san of newHistory) replay.move(san);
-      chessRef.current = replay;
+    const probe = new Chess(chessRef.current.fen());
+    let san: string;
+    try {
+      san = probe.move({ from: orig, to: dest, promotion: 'q' }).san;
+    } catch {
+      show(plyRef.current); // not legal here: put the board back as it was
+      return;
     }
-
-    // Try the move (handle promotions)
-    const move = chess.move({ from: orig, to: dest, promotion: 'q' });
-    if (!move) return;
-
-    setMoveHistory(prev => [...prev, move.san]);
-    setLastMove([orig, dest]);
-    updateState();
-  }, [disabled, viewIndex, moveHistory, updateState]);
+    const line = [...lineRef.current.slice(0, plyRef.current), san];
+    lineRef.current = line;
+    setLineLength(line.length);
+    show(line.length);
+  }, [disabled, show]);
 
   // Navigation
-  const goToStart = useCallback(() => {
-    const chess = new Chess(baseFenRef.current);
-    chessRef.current = chess;
-    setViewIndex(moveHistory.length);
-    setLastMove(undefined);
-    updateState();
-  }, [moveHistory.length, updateState]);
+  const goToStart = useCallback(() => show(0), [show]);
 
   const goBack = useCallback(() => {
-    if (viewIndex >= moveHistory.length) return;
-    const newViewIndex = viewIndex + 1;
-    const replay = new Chess(baseFenRef.current);
-    const movesToPlay = moveHistory.slice(0, moveHistory.length - newViewIndex);
-    for (const san of movesToPlay) replay.move(san);
-    chessRef.current = replay;
-    setViewIndex(newViewIndex);
-    const history = replay.history({ verbose: true });
-    const lastMv = history[history.length - 1];
-    setLastMove(lastMv ? [lastMv.from as Key, lastMv.to as Key] : undefined);
-    updateState();
-  }, [viewIndex, moveHistory, updateState]);
+    if (plyRef.current > 0) show(plyRef.current - 1);
+  }, [show]);
 
   const goForward = useCallback(() => {
-    if (viewIndex <= 0) return;
-    const newViewIndex = viewIndex - 1;
-    const replay = new Chess(baseFenRef.current);
-    const movesToPlay = moveHistory.slice(0, moveHistory.length - newViewIndex);
-    for (const san of movesToPlay) replay.move(san);
-    chessRef.current = replay;
-    setViewIndex(newViewIndex);
-    const history = replay.history({ verbose: true });
-    const lastMv = history[history.length - 1];
-    setLastMove(lastMv ? [lastMv.from as Key, lastMv.to as Key] : undefined);
-    updateState();
-  }, [viewIndex, moveHistory, updateState]);
+    if (plyRef.current < lineRef.current.length) show(plyRef.current + 1);
+  }, [show]);
 
   const resetBoard = useCallback(() => {
-    chessRef.current = new Chess(baseFenRef.current);
-    setMoveHistory([]);
-    setViewIndex(0);
-    setLastMove(undefined);
-    updateState();
-  }, [updateState]);
+    lineRef.current = [];
+    setLineLength(0);
+    show(0);
+  }, [show]);
 
   const flipBoard = useCallback(() => {
     setOrientation(prev => prev === 'white' ? 'black' : 'white');
@@ -147,7 +135,7 @@ export function useLiveAnalysisBoard({
     through: with no moves played the wheel scrolls the page as usual.
   */
   const attachWheel = useBoardStepInput({
-    enabled: moveHistory.length > 0,
+    enabled: lineLength > 0,
     onBack: goBack,
     onForward: goForward,
   });
@@ -155,15 +143,11 @@ export function useLiveAnalysisBoard({
   // Reset when a reusable analysis tab receives another linked position.
   useEffect(() => {
     baseFenRef.current = initialFen;
-    chessRef.current = new Chess(initialFen);
-    setFen(initialFen);
+    lineRef.current = [];
+    setLineLength(0);
     setOrientation(initialOrientation);
-    setMoveHistory([]);
-    setViewIndex(0);
-    setLastMove(undefined);
-    setDests(getDests());
-    onPositionChange?.(initialFen);
-  }, [getDests, initialFen, initialOrientation, onPositionChange]);
+    show(0);
+  }, [initialFen, initialOrientation, show]);
 
 
   const board = (
@@ -207,13 +191,13 @@ export function useLiveAnalysisBoard({
   */
   const pgn = useCallback(() => {
     const game = new Chess(baseFenRef.current);
-    for (const san of moveHistory) game.move(san);
+    for (const san of lineRef.current) game.move(san);
     const today = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
     game.setHeader('Event', 'Chess Playbook analysis board');
     game.setHeader('Site', 'https://www.chessplaybook.com/analysis');
     game.setHeader('Date', today);
     return game.pgn();
-  }, [moveHistory]);
+  }, []);
 
   return { board, toolbar, pgn };
 }
