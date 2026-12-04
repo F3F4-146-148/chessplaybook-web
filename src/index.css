@@ -2529,6 +2529,9 @@ html[data-home="returning"] .yd-slot { display: block; order: 2; }
 @media (max-width: 1023px) { html[data-home="returning"] .yd-slot { min-height: 660px; } }
 /* Folded by the visitor (YourDay.tsx): the greeting and the title, 124px measured from 360 to 768 wide. */
 @media (max-width: 1023px) { html[data-home="returning"][data-home-folded] .yd-slot { min-height: 124px; } }
+/* Once the day is drawn, the slot is as tall as it (owner, 2026-12-04: a shorter day left a gap under it). The held
+   space starts at 723-793px on a phone, below the first screen, so letting it go moves nothing on screen. */
+@media (max-width: 1023px) { html[data-home="returning"] .yd-slot:has(.yd) { min-height: 0; } }
 .home-glass {
   position: relative; z-index: 2; padding: 12px; border-radius: 16px;
   background: hsl(var(--home-glass) / 0.78);
