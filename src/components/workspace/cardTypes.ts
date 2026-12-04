@@ -95,7 +95,7 @@ export const CARD_TYPES = {
   puzzleLivePanel: {
     rows: 4, reserve: 0.36, content: 6.15,
     controls: 'clamp(28px, 21cqh, 64px) + clamp(26px, 17cqh, 52px)',
-    gaps: 1, spacers: 0, nested: 6, stackHeight: 18.8, fitHeight: 18.8,
+    gaps: 1, spacers: 0, nested: 6, stackHeight: 17, fitHeight: 18.8,
   },
   /** Run setup: length, mode and the start control. */
   puzzleRunSetup: { rows: 7, reserve: 0, content: 10.99, gaps: 5, spacers: 4, nested: 4 },

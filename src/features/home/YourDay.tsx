@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Crown } from 'lucide-react';
+import { ChevronDown, Crown } from 'lucide-react';
 import { AuthContext } from '@/features/auth/authContextValue';
 import { plansForCountry } from '@/features/premium/premiumPlans';
 import { useVisitorCountry } from '@/features/premium/useVisitorCountry';
@@ -89,14 +89,43 @@ function Tile({ tile }: { tile: DayTile }) {
   );
 }
 
+/* FOLDED (owner, 2026-12-04): a quiet chevron beside the title folds the day to the greeting and the title; the choice
+   stays (this key, read before the first paint too by homeDayPrePaint.ts, so the space held on a phone fits it). */
+export const YOUR_DAY_FOLDED_KEY = 'cp_your_day_folded';
+
+function readFolded(): boolean {
+  try { return localStorage.getItem(YOUR_DAY_FOLDED_KEY) === '1'; } catch { return false; }
+}
+
 export function YourDay({ data, member = false }: { data: YourDayData; member?: boolean }) {
+  const [folded, setFolded] = useState(readFolded);
+  // The mark the phone's held space reads (index.css); the pre-paint script sets it first where it runs.
+  useEffect(() => {
+    if (folded) document.documentElement.setAttribute('data-home-folded', '');
+    else document.documentElement.removeAttribute('data-home-folded');
+  }, [folded]);
+  const toggle = () => {
+    const next = !folded;
+    setFolded(next);
+    try {
+      if (next) localStorage.setItem(YOUR_DAY_FOLDED_KEY, '1'); else localStorage.removeItem(YOUR_DAY_FOLDED_KEY);
+    } catch { /* storage refused: folded for this visit only */ }
+    logGA4Event({ name: 'home_day_fold', params: { state: next ? 'folded' : 'open' } });
+  };
   return (
-    <div className="yd">
+    <div className="yd" data-folded={folded || undefined}>
       <div className="home-bubble yd-greeting">
         <span className="home-who">The Master</span>
         {data.greeting}
       </div>
-      <h2 className="yd-title">Your day{data.name ? <>, <span className="yd-name">{data.name}</span></> : null}</h2>
+      <div className="yd-title-row">
+        <h2 className="yd-title">Your day{data.name ? <>, <span className="yd-name">{data.name}</span></> : null}</h2>
+        <button type="button" className="yd-fold" onClick={toggle} aria-expanded={!folded} aria-controls="yd-body"
+          aria-label={folded ? 'Show your day' : 'Fold your day'}>
+          <ChevronDown className="yd-fold-icon" aria-hidden />
+        </button>
+      </div>
+      {!folded && <div id="yd-body" className="yd-body">
       {data.continueTo && (
         <Link to={data.continueTo.href} className="yd-continue" onClick={() => logDayClick('continue', data.continueTo!.href)}>
           <span className="yd-continue-label">Continue: {data.continueTo.label} →</span>
@@ -122,6 +151,7 @@ export function YourDay({ data, member = false }: { data: YourDayData; member?: 
           </Link>
         </>
       )}
+      </div>}
     </div>
   );
 }

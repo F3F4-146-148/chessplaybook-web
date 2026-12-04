@@ -145,6 +145,7 @@ type GA4Event =
      tile), `to` the path. All four are registered GA4 dimensions already. */
   | { name: 'home_day_shown'; params: { kind: 'free' | 'member'; card: 'continue' | 'none' } }
   | { name: 'home_day_click'; params: { card: 'continue' | 'tile' | 'tile_offer' | 'premium'; feature: string; to: string } }
+  | { name: 'home_day_fold'; params: { state: 'folded' | 'open' } }
   // `explain_onward_click` and `feature_strip_click` were removed on 2026-08-02
   // together with `FeatureStrip`, their only emitter. They measured whether that
   // strip routed mismatched intent or cannibalised each page's own CTA — a

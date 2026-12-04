@@ -74,3 +74,16 @@
     .yd-row-text { font-size: 12px; gap: 4px; }
   }
 }
+
+/* The fold (owner, 2026-12-04): a quiet chevron beside the title; folded, the greeting and the title only. */
+.yd-body { display: contents; }
+.yd-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.yd-fold {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-top: 2px;
+  border-radius: 8px; color: hsl(var(--muted-foreground)); opacity: 0.75; transition: opacity .15s, background-color .15s;
+}
+.yd-fold:hover, .yd-fold:focus-visible { opacity: 1; background: hsl(var(--foreground) / 0.08); }
+.yd-fold:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.yd-fold-icon { width: 20px; height: 20px; transform: rotate(180deg); transition: transform .2s; }
+.yd[data-folded] .yd-fold-icon { transform: none; }
+@media (prefers-reduced-motion: reduce) { .yd-fold-icon { transition: none; } }

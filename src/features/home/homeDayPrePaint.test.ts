@@ -29,6 +29,20 @@ describe('the pre-paint script', () => {
     const today = new Date().toISOString().slice(0, 10);
     expect(run(today)).toBe('returning');
   });
+  it('marks a folded day too, only on a returning visit', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const folded = (stored: string | null) => {
+      document.documentElement.removeAttribute('data-home');
+      document.documentElement.removeAttribute('data-home-folded');
+      localStorage.clear();
+      if (stored !== null) localStorage.setItem('cp_last_activity', stored);
+      localStorage.setItem('cp_your_day_folded', '1');
+      new Function(homeDayPrePaintScript().replace(/^<script>|<\/script>$/g, ''))();
+      return document.documentElement.hasAttribute('data-home-folded');
+    };
+    expect(folded(today)).toBe(true);
+    expect(folded(null)).toBe(false);
+  });
   it('leaves the page unmarked and deletes an old date', () => {
     expect(run('2001-01-01')).toBeNull();
     expect(localStorage.getItem('cp_last_activity')).toBeNull();

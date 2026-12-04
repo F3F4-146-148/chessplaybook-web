@@ -238,6 +238,29 @@
   --centre-line: clamp(26px, 4.2cqh, 38px);
   --centre-lines: calc(2 * (var(--centre-line) + var(--gap-toolbar)));
 }
+/*
+  STACKED, THE CARD UNDER THE BOARD ON THE FIRST SCREEN (owner, 2026-12-04: /puzzles' New Puzzle was 11-66px below
+  the fold on phones). The board gives up that card's height (`stackedReserve`, the card's `stackHeight` in the lane's
+  base type, the same expression as `.workspace-lane`'s font-size) and the gap above it, but never more than a quarter
+  of the size it would have, so a phone held sideways keeps a usable board. Stacked only: columns set their own.
+*/
+@container workspace not ((min-width: theme('workspace.columnsMinInline')) and (min-height: theme('workspace.columnsMinBlock')) and (min-aspect-ratio: theme('workspace.columnsMinAspect'))) {
+  .workspace-canvas[data-stacked-reserve] {
+    --board-plain: max(0px, min(
+      var(--board-max),
+      calc(100cqw - var(--pad-l) - var(--pad-r)),
+      calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar) - var(--centre-lines))
+    ));
+    --board: min(
+      var(--board-plain),
+      max(
+        calc(var(--board-plain) * 0.75),
+        calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar) - var(--centre-lines)
+          - var(--gap-card) - var(--stacked-reserve-em) * clamp(12px, 2.07cqh, 18px))
+      )
+    );
+  }
+}
 .workspace-canvas[data-board-lines] .workspace-centre {
   grid-template-rows: var(--centre-line) var(--board) var(--centre-line) var(--toolbar);
 }

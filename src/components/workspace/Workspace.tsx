@@ -78,6 +78,12 @@ export interface WorkspaceProps {
    * height (`--centre-line`) that the board's size gives up, so the board shrinks to make room and nothing overflows.
    */
   boardLines?: { above: ReactNode; below: ReactNode };
+  /**
+   * STACKED, THE FIRST CARD ON THE FIRST SCREEN (owner, 2026-12-04: New Puzzle was below the fold on phones): the
+   * height, in the lane's base type (em), of the card under the board, which the board's size gives up. With
+   * `stackedFit` and that card's `stackHeight`. The board never gives up more than a quarter (a phone held sideways).
+   */
+  stackedReserve?: number;
 }
 
 /**
@@ -305,7 +311,7 @@ function Lane({ role, lane, focus }: { role: 'activity' | 'context'; lane?: Work
   );
 }
 
-export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit, lanes = 'two', boardLines }: WorkspaceProps) {
+export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit, lanes = 'two', boardLines, stackedReserve }: WorkspaceProps) {
   if (lanes === 'one' && context) {
     throw new Error('Workspace: a one-lane page passes no context lane; its panel is the activity lane (board pages plan A1).');
   }
@@ -319,7 +325,9 @@ export function Workspace({ board, toolbar, activity, context, focus, onModeChan
   return (
     <div className="workspace-viewport" ref={viewportRef}>
       <div className="workspace-canvas" ref={canvasRef} data-focus={isFocus || undefined} data-stacked-fit={stackedFit || undefined}
-        data-lanes={lanes === 'one' ? 'one' : undefined} data-board-lines={boardLines ? '' : undefined}>
+        data-lanes={lanes === 'one' ? 'one' : undefined} data-board-lines={boardLines ? '' : undefined}
+        data-stacked-reserve={stackedFit && stackedReserve ? '' : undefined}
+        style={stackedFit && stackedReserve ? { ['--stacked-reserve-em' as string]: stackedReserve } : undefined}>
         <div className="workspace-centre">
           {boardLines && <div className="workspace-line" data-line="above">{boardLines.above}</div>}
           <div className="workspace-board">{board}</div>

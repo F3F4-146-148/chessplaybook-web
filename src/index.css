@@ -1115,33 +1115,6 @@
     border-radius: 0;
     padding: 0;
   }
-  /*
-    COORDINATES OFF UNDER 480px (2026-08-14), as a container query now. On the
-    Workspace the board's size is CSS (C5b), so the `coordinates={board >= 480}`
-    prop had no number to read. Chessground draws them INSIDE the squares, and on
-    a small board the file letters print over the back-rank pieces.
-  */
-  /* ON EVERY WORKSPACE BOARD, not only /puzzles' (Dg, 2026-10-08): it was keyed
-     on /puzzles' card name, so a board moved onto the Workspace from another
-     page would have printed coordinates over its pieces. `.workspace-board` is
-     100% wide and square, so inline-size containment cannot change its size. */
-  /* And on a Document page's board (E7 `ArticleGameViewer`, E8 `LiveGameCard`): the
-     same reason, the same threshold. Measured at 390x844: a 327px board printed the H
-     off its edge. */
-  /* A Document page's board shows them at every size since 2026-12-02 (a reader could not read them): its labels
-     are placed in percentages and scale with the board (`chessboard.css`), so the reason for hiding them is gone. */
-  .workspace-board {
-    container: workspace-board / inline-size;
-  }
-  /* `!important` because chessground's `.cg-wrap coords { display: flex }` is
-     UNLAYERED and this rule is in `utilities`: an unlayered rule beats a layered
-     one whatever the specificity, and only a layered `!important` beats it back.
-     Measured: without it the coordinates showed on 309-340px boards. */
-  @container workspace-board (max-width: 479.98px) {
-    .workspace-board coords {
-      display: none !important;
-    }
-  }
   .workspace-foot [data-skeleton-card='analysis'] > section {
     /* `auto`, not the component's `w-full`: a fixed width ignores the margin. */
     inline-size: auto;
@@ -2554,6 +2527,8 @@ html[data-home="returning"] .yd-slot { display: block; order: 2; }
 /* Its space held from the first paint on a phone (the cards below start on the first screen): a guest's day measured
    677px at 390 wide. Desktop needs none (the slot never sizes the hero there). */
 @media (max-width: 1023px) { html[data-home="returning"] .yd-slot { min-height: 660px; } }
+/* Folded by the visitor (YourDay.tsx): the greeting and the title, 124px measured from 360 to 768 wide. */
+@media (max-width: 1023px) { html[data-home="returning"][data-home-folded] .yd-slot { min-height: 124px; } }
 .home-glass {
   position: relative; z-index: 2; padding: 12px; border-radius: 16px;
   background: hsl(var(--home-glass) / 0.78);
@@ -2590,8 +2565,10 @@ html[data-daily-solved] .home-daily-foot { min-height: 114px; }
   border-left: 4px solid hsl(var(--gold-top));
 }
 .home-who { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: hsl(38 70% 32%); margin-bottom: 2px; }
-/* AA on the bubble (review, 2026-12-02): 32% is 5.1:1 on the cream bubble; in light theme the bubble is navy. */
-html[data-theme="light"] .home-who { color: hsl(42 72% 60%); }
+/* AA on the bubble (review, 2026-12-02): 32% is 5.1:1 on the cream bubble. */
+/* Light (owner, 2026-12-04): his bubble as on the board pages (`.panel-bubble`): cream, navy text, a hairline edge;
+   "The Master" keeps the dark gold it has on the cream bubble in dark (5.1:1). */
+html[data-theme="light"] .home-bubble { background: hsl(42 78% 95%); color: hsl(218 40% 12%); box-shadow: inset 0 0 0 1px hsl(40 40% 84%); }
 .home-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; font-weight: 600;
   font-size: 14px; padding: 10px 14px; border: 1px solid transparent; white-space: nowrap; min-height: 44px; transition: filter .15s;
@@ -2749,6 +2726,17 @@ html[data-theme="light"] .board-backdrop-light { display: block; }
 }
 @media (min-width: 768px) {
   .board-backdrop-pic { filter: saturate(1.08) contrast(1.05) brightness(0.92); }
+}
+/* PHONES AND TABLETS (owner, 2026-12-04, the mock 7e): the picture starts at the very top, behind the bar, so the
+   castle shows in the bar's row and beside the board; the bar is more see-through there. */
+@media (max-width: 1023px) {
+  .board-backdrop { top: 0; height: calc(var(--nav-block, 52px) + 300px); }
+  .board-backdrop-pic { background-size: auto 430px; background-position: 74% 0; }
+  .board-backdrop-shade {
+    background: linear-gradient(180deg, transparent 0px, transparent calc(var(--nav-block, 52px) + 140px), hsl(var(--home-bg)) calc(var(--nav-block, 52px) + 300px));
+  }
+  :root:has(.board-backdrop:not([data-quiet])) nav { background-color: hsl(218 42% 9% / 0.3); }
+  html[data-theme="light"]:has(.board-backdrop:not([data-quiet])) nav { background-color: hsl(40 16% 93% / 0.3); }
 }
 @media (min-width: 1024px) {
   /* Never past the window's foot: on a window under ~560px tall the band made the board page scroll (A7, 2026-12-04). */

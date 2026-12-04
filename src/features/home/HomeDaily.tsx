@@ -304,9 +304,8 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
               lastMove={lastMove}
               check={pos.isCheck ? pos.turnColor : false}
               viewOnly={phase !== 'playing'}
-              // No letters or numbers: the site's boards drop them under 480px (index.css, workspace-board), and on this
-              // 316-372px board they sat under the pieces and one square off (review, 2026-12-02).
-              coordinates={false}
+              // Letters and numbers on (owner, 2026-12-04): every board shows them, placed in their square's corner and
+              // sized with the board (chessboard.css), which ended the 2026-12-02 problem of labels one square off.
               size="100%"
               onMove={onMove}
             />

@@ -36,6 +36,7 @@ import { logGA4Event } from '@/services/analytics';
 import { StatGrid } from './TrainerUI';
 import { Workspace, type WorkspaceMode } from '@/components/workspace/Workspace';
 import { slot, footSlot } from '@/components/workspace/slots';
+import { CARD_TYPES } from '@/components/workspace/cardTypes';
 import { isRatingProvisional } from '../lib/provisionalRating';
 import SeoHead from '@/components/SeoHead';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -993,6 +994,8 @@ export default function TrainerLayoutSkeleton() {
         onModeChange={setWorkspaceMode}
         /* #521: on a phone the new half's cards are as tall as what they hold, not a share of the screen. */
         stackedFit={newHalf}
+        /* One panel on a phone: the puzzle card under the board, New Puzzle included, on the first screen (owner). */
+        stackedReserve={oneLane ? CARD_TYPES.puzzleLivePanel.stackHeight : undefined}
         lanes={oneLane ? 'one' : 'two'}
         board={
           /*

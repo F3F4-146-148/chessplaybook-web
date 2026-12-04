@@ -4,6 +4,8 @@
  * "Your day" is held from the first paint and nothing moves when it fills in. An older date is deleted. Set by use,
  * not by a second visit or a stored session (owner, 2026-12-02 and 2026-12-03).
  *
+ * Folded by the visitor (`cp_your_day_folded`, YourDay.tsx): `data-home-folded` too, so a phone holds the folded height.
+ *
  * Imported by vite.config.ts (checked without the DOM's types): no imports, no DOM. The visit's check is homeDayVisit.ts.
  */
 export const HOME_DAY_WINDOW_DAYS = 14;
@@ -17,5 +19,5 @@ export function isRecentActivity(value: string | null, now: number = Date.now())
 
 export function homeDayPrePaintScript(): string {
   const days = HOME_DAY_WINDOW_DAYS + 1;
-  return `<script>try{if(location.pathname==='/'){var v=localStorage.getItem('cp_last_activity'),t=v&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)?Date.parse(v+'T00:00:00Z'):NaN,n=Date.now();if(t>n-${days}*864e5&&t<=n+864e5)document.documentElement.setAttribute('data-home','returning');else if(v)localStorage.removeItem('cp_last_activity')}}catch(e){}</script>`;
+  return `<script>try{if(location.pathname==='/'){var v=localStorage.getItem('cp_last_activity'),t=v&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)?Date.parse(v+'T00:00:00Z'):NaN,n=Date.now();if(t>n-${days}*864e5&&t<=n+864e5){document.documentElement.setAttribute('data-home','returning');if(localStorage.getItem('cp_your_day_folded')==='1')document.documentElement.setAttribute('data-home-folded','')}else if(v)localStorage.removeItem('cp_last_activity')}}catch(e){}</script>`;
 }
