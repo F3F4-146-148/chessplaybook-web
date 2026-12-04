@@ -17,9 +17,10 @@ import { GAME_5_RECAP } from './game-5';
 import { GAME_6_RECAP } from './game-6';
 import { GAME_7_RECAP } from './game-7';
 import { GAME_8_RECAP } from './game-8';
+import { GAME_9_RECAP } from './game-9';
 
 /** Published recaps, in game order. Each is read by the owner before it goes here (owner, 2026-11-23). */
-export const PUBLISHED_RECAPS: readonly GameRecap[] = [GAME_1_RECAP, GAME_2_RECAP, GAME_3_RECAP, GAME_4_RECAP, GAME_5_RECAP, GAME_6_RECAP, GAME_7_RECAP, GAME_8_RECAP];
+export const PUBLISHED_RECAPS: readonly GameRecap[] = [GAME_1_RECAP, GAME_2_RECAP, GAME_3_RECAP, GAME_4_RECAP, GAME_5_RECAP, GAME_6_RECAP, GAME_7_RECAP, GAME_8_RECAP, GAME_9_RECAP];
 
 const DRAFTS: readonly GameRecap[] = import.meta.env.DEV ? [DRAFT_WCH2024_GAME_14] : [];
 

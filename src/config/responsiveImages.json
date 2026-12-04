@@ -534,5 +534,27 @@
   800,
   1200,
   1400
+ ],
+ "/assets/news/wch-2026-game-9/card-split.webp": [
+  480,
+  600
+ ],
+ "/assets/news/wch-2026-game-9/gukesh-thinking.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-9/players-at-the-board.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-9/sindarov-thinking.webp": [
+  480,
+  800,
+  1200,
+  1400
  ]
 }
