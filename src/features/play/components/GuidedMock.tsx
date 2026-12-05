@@ -28,7 +28,7 @@ export function readGuidedMock(search: string): GuidedMock | null {
 }
 
 /** A3, owner-approved wordings. */
-export const GUIDED_INVITATION = "I'll help you this time. Ask me anything.";
+export const GUIDED_INVITATION = "Let's play a game. I'll guide you as we go.";
 /** The longest approved warning (46 characters). */
 const LONGEST_WARNING = 'Wait. That repeats the position a third time.';
 
