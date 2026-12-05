@@ -237,7 +237,7 @@ export async function recordVisit(options: { fetchImpl?: typeof fetch; now?: Dat
 }
 
 /** Where a Premium price was on screen (backend/src/routes/funnel.ts `PREMIUM_VIEW_PLACES`). */
-export type PremiumViewPlace = 'puzzle_ask' | 'limit_dialog' | 'premium_page' | 'membership';
+export type PremiumViewPlace = 'puzzle_ask' | 'limit_dialog' | 'premium_page' | 'membership' | 'guided_ask';
 
 const premiumSeen = new Set<string>();
 
