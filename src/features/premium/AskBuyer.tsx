@@ -68,9 +68,9 @@ export function AskBuyer({ plan, country, onChange, onFailed, place = 'puzzle_as
 
   /* The price is on screen while Buy can be pressed: the server records it (the sales test, 2026-12-03). */
   /* The trainer's button shows only beside the limit dialog, which records the view itself. */
-  /* The guided ask (owner, 2026-12-04) has its own place since 2026-12-05 (the India guided-games test reads it: someone
-     who wanted a second guided game today saw the price). The backend must accept 'guided_ask' first: deploy it first. */
-  useEffect(() => (canBuy && place !== 'opening_button' ? recordPremiumSeen(place) : undefined), [canBuy, place]);
+  /* The guided ask (owner, 2026-12-04) is the limit dialog's moment in the card: recorded on the server as the dialog, so
+     the server's list of places is unchanged; GA4 tells them apart (`control`). */
+  useEffect(() => (canBuy && place !== 'opening_button' ? recordPremiumSeen(place === 'guided_ask' ? 'limit_dialog' : place) : undefined), [canBuy, place]);
 
   useEffect(() => () => onChange(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
