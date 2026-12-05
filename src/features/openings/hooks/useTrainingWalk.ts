@@ -4,7 +4,7 @@ import { positionFromFen } from '@/components/chess/chessLogic';
 import {
   fetchExport, type RepertoireExport, type ExportMove, type TrainingScope, type TrainingSession, type MoveOutcome,
 } from '../services/openingsApi';
-import { linesInScope, makeTrainedCheck, isLineEnd, repeatsPosition, pickReply, moveOutcome, startsWith, type Line } from '../training/trainingLines';
+import { linesInScope, moveNumberAt, makeTrainedCheck, isLineEnd, repeatsPosition, pickReply, moveOutcome, startsWith, type Line } from '../training/trainingLines';
 
 /**
  * Training mode (opening trainer E2-E7): the player plays the repertoire's side, the trainer the opponent's.
@@ -81,6 +81,19 @@ export interface TrainingWalkOptions {
    * is done once none of its positions is wanted any more.
    */
   focusKeys?: readonly string[] | null;
+  /**
+   * One-panel plan C5, Train this line: the line just learned, from the root to its end. On the session's first line,
+   * while the moves so far follow it, the opponent plays its reply instead of `pickReply`'s; off it (the player's own
+   * book alternative) or after the first line, the walk is as before.
+   */
+  path?: readonly string[] | null;
+  /** One-panel plan C9: the level, the last move number a line goes to; null, the book's end. */
+  maxMove?: number | null;
+  /**
+   * One-panel plan D1: a guide is open over the line. The one-minute hint timer stops and keeps what is left; a reply
+   * already on its way lands (it is the opponent's move, not an answer). The page takes no moves meanwhile.
+   */
+  paused?: boolean;
 }
 
 const REPLY_DELAY_MS = 600;
@@ -91,6 +104,7 @@ const newLineId = () => crypto.randomUUID();
 
 export function useTrainingWalk(repertoireId: string, active: boolean, opts: TrainingWalkOptions) {
   const { session, scope, cleanPaths } = opts;
+  const maxMove = opts.maxMove ?? null;
   /*
     E7, as the owner ruled on 2026-11-19: "Train from here" only reaches that variation without the risk of the
     opponent's replies never going there. It starts a new session's FIRST line; it is never the returning point. Next
@@ -101,6 +115,8 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
   const running = !!session && session.status === 'active';
   const [data, setData] = useState<RepertoireExport | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** One-panel plan C6: Try again after the repertoire failed to load. */
+  const [loadTry, setLoadTry] = useState(0);
   const [line, setLine] = useState<PlayedMove[]>([]);
   const [lineId, setLineId] = useState<string>(newLineId);
   const [status, setStatus] = useState<TrainingStatus>({ kind: 'loading' });
@@ -112,6 +128,12 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
   /** E6: what happened at the current position before the right move (reset when the position changes). */
   const attempt = useRef({ wrongTries: 0, revealed: false });
   const reported = useRef<string | null>(null);
+  /** C5: the session's first line, the only one a `path` steers. */
+  const firstLine = useRef<string | null>(null);
+  const pathRef = useRef(opts.path ?? null);
+  pathRef.current = opts.path ?? null;
+  /** Train it again (owner, 2026-12-05): the line just ended, played again; its replies follow that line. */
+  const again = useRef<{ lineId: string; path: string[] } | null>(null);
   const callbacks = useRef(opts);
   callbacks.current = opts;
 
@@ -124,7 +146,7 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
       .then((d) => { setData(d); setLine([]); })
       .catch((e) => { if (!ctrl.signal.aborted) setError(e instanceof Error ? e.message : 'Could not load the repertoire.'); });
     return () => ctrl.abort();
-  }, [repertoireId, active]);
+  }, [repertoireId, active, loadTry]);
 
   /*
     A session starts from its saved line (Resume), or from the root. The saved line is replayed through the export;
@@ -155,7 +177,9 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
     setLine(first);
     setBase(session.currentLine.length ? 0 : first.length);
     setStatus({ kind: 'loading' }); // never the last line's end, with this line already in place
-    setLineId(session.currentLineId ?? newLineId());
+    const id0 = session.currentLineId ?? newLineId();
+    setLineId(id0);
+    firstLine.current = id0;
     setLineResult(null);
     reported.current = null;
     // Only a new session restarts the line; the session object changes on every save otherwise.
@@ -189,12 +213,12 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
   }, [data]);
   const lines = useMemo<Line[]>(() => {
     if (!data) return [];
-    const all = linesInScope(data, scope);
+    const all = linesInScope(data, scope, maxMove);
     if (!focusing) return all;
     const keys = startFocus?.keys ?? new Set(focusKeys);
     return all.filter((l) => ourKeys(l).some((k) => keys.has(k)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, scope, focusing, startFocus, ourKeys]);
+  }, [data, scope, maxMove, focusing, startFocus, ourKeys]);
   const cleanCheck = useMemo(() => makeTrainedCheck(cleanPaths), [cleanPaths]);
   const wrongNow = useMemo(() => new Set(focusKeys ?? []), [focusKeys]);
   const isTrained = useMemo(
@@ -221,10 +245,11 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
     /** Why the line ended (owner, 2026-11-11: the end must be said): the position repeats one already in the line
      *  (#179), the book has no more moves, or the scope's line stops here while the book goes on (main lines stop
      *  where no reply is main). */
-    const endReason: 'repetition' | 'book' | 'scope' | null =
-      !ended ? null : repeats ? 'repetition' : bookEnds ? 'book' : 'scope';
+    const atLevel = maxMove !== null && moveNumberAt(p.t === 'o' ? ply : ply + 1) > maxMove;
+    const endReason: 'repetition' | 'book' | 'level' | 'scope' | null =
+      !ended ? null : repeats ? 'repetition' : bookEnds ? 'book' : atLevel ? 'level' : 'scope';
     return { key, p, ply, ours: p.t === 'o', ended, endReason };
-  }, [data, line, lines, ucis]);
+  }, [data, line, lines, ucis, maxMove]);
 
   // What happens next, after every change of position.
   useEffect(() => {
@@ -241,7 +266,11 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
     }
     setStatus((s) => (s.kind === 'right' ? s : { kind: 'their-move' }));
     replyTimer.current = setTimeout(() => {
-      const r = pickReply(here.p.m, ucis, lines, isTrained);
+      const path = again.current && again.current.lineId === lineId ? again.current.path
+        : lineId === firstLine.current ? pathRef.current : null;
+      const steered = path && path.length > ucis.length && startsWith(path as string[], ucis)
+        ? here.p.m.find((m) => m.uci === path[ucis.length]) ?? null : null;
+      const r = steered ?? pickReply(here.p.m, ucis, lines, isTrained);
       if (r) setLine((l) => [...l, { uci: r.uci, san: r.san, ours: false, explanation: r.explanation, marks: r.marks, said: r.said, announce: r.announce }]);
       else setStatus({ kind: 'line-end' });
     }, REPLY_DELAY_MS);
@@ -291,12 +320,28 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
     setHintsShown(0);
     attempt.current = { wrongTries: 0, revealed: false };
   }, [here?.key, line.length]);
-  // After a minute at our turn without a move, the first hint appears by itself (owner, E0).
+  // After a minute at our turn without a move, the first hint appears by itself (owner, E0). D1: paused, it keeps what is
+  // left of the minute for this position and resumes with it.
+  const paused = !!opts.paused;
+  const pausedNow = useRef(paused);
+  pausedNow.current = paused;
+  const hintLeft = useRef<{ key: string; ms: number }>({ key: '', ms: HINT_AFTER_MS });
+  const hintKey = `${lineId}:${ucis.length}:${here?.key ?? ''}`;
+  if (hintLeft.current.key !== hintKey) hintLeft.current = { key: hintKey, ms: HINT_AFTER_MS };
   useEffect(() => {
-    if (!active || status.kind !== 'your-move' || hintsShown > 0 || !ladder.length) return;
-    const t = setTimeout(() => setHintsShown((n) => Math.max(n, 1)), HINT_AFTER_MS);
-    return () => clearTimeout(t);
-  }, [active, status.kind, hintsShown, ladder.length, here?.key]);
+    if (!active || paused || status.kind !== 'your-move' || hintsShown > 0 || !ladder.length) return;
+    const began = Date.now();
+    const key = hintKey;
+    const t = setTimeout(() => setHintsShown((n) => Math.max(n, 1)), hintLeft.current.ms);
+    return () => {
+      clearTimeout(t);
+      // only a pause keeps the remainder (a wrong try restarts the minute, as before); a new position has its own
+      // minute (set at render, before this cleanup runs)
+      if (hintLeft.current.key === key) {
+        hintLeft.current = { key, ms: pausedNow.current ? Math.max(0, hintLeft.current.ms - (Date.now() - began)) : HINT_AFTER_MS };
+      }
+    };
+  }, [active, paused, status.kind, hintsShown, ladder.length, hintKey]);
   const hint = useCallback(() => setHintsShown((n) => Math.min(n + 1, ladder.length)), [ladder.length]);
 
   /** The board's legal moves (owner, E0): only whether a piece can go to a square. */
@@ -367,6 +412,17 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
     setLineResult(null);
     reported.current = null;
   }, []);
+  /** The same line again, from the root: the opponent replies as he did; a new line for the record. */
+  const lineAgain = useCallback(() => {
+    const id = newLineId();
+    again.current = { lineId: id, path: ucis.slice() };
+    setLine([]);
+    setBase(0);
+    setStatus({ kind: 'loading' });
+    setLineId(id);
+    setLineResult(null);
+    reported.current = null;
+  }, [ucis]);
 
   const last = line.length ? line[line.length - 1] : null;
   return {
@@ -375,6 +431,8 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
     line,
     /** The line played, as UCI moves from the root (what Pause saves). */
     ucis,
+    /** The line under way (a new one at Next line and Train it again). */
+    lineId,
     /** E7: the position the current line was started from, while it is the line begun there (else []). */
     fromLine: base > 0 && session && !session.currentLine.length && !session.resumedFrom ? startLine.slice(0, base) : [],
     last,
@@ -391,6 +449,9 @@ export function useTrainingWalk(repertoireId: string, active: boolean, opts: Tra
     reveal,
     tryAgain,
     nextLine,
+    lineAgain,
+    /** Load the repertoire again after an error. */
+    reload: () => setLoadTry((n) => n + 1),
     /** The hints shown so far at this position, least pointing first; and whether more remain. */
     hints: ladder.slice(0, hintsShown),
     moreHints: hintsShown < ladder.length,

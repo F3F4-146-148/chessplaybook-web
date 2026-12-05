@@ -363,6 +363,8 @@ describe('the real route table', () => {
     'src/pages/WorldChampionship2026Game.tsx': 'src/components/game-viewer/GameViewerWorkspace.tsx',
     /* #416: a shared game loads the stored game and renders the same shared component. */
     'src/pages/SharedGame.tsx': 'src/components/game-viewer/GameViewerWorkspace.tsx',
+    /* The opening trainer's one panel (one-panel plan A4): the page renders today's view or this one (`?layout=`). */
+    'src/features/openings/pages/OpeningTrainer.tsx': 'src/features/openings/panel/OnePanelTrainerView.tsx',
   };
   const rendersWorkspace = (file: string) =>
     /<Workspace[\s>]/.test(readFileSync(WORKSPACE_VIA[file] ?? file, 'utf8'));

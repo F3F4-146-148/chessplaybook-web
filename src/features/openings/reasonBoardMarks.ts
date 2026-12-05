@@ -50,5 +50,7 @@ export function reasonBrushes(): Record<string, { color: string; opacity: number
   return {
     'mark-white': { color: role('board-mark-them'), opacity: 0.85, lineWidth: 11 },
     'mark-black': { color: role('board-mark'), opacity: 0.85, lineWidth: 11 },
+    // E1: the move to play, in green (the repertoire's move in Learn, the move after Reveal); the sides keep theirs
+    move: { color: role('board-mark-move'), opacity: 0.85, lineWidth: 11 },
   };
 }

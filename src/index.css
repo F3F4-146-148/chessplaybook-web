@@ -2792,6 +2792,143 @@ html[data-theme="light"]:has(.board-backdrop) :is(.workspace-card, .workspace-fo
 /* Light (owner, 2026-12-04, option B of three): the cream his bubble has in dark, navy text, a hairline edge; the
    inverted navy read heaviest on the page. One look for his speech in both themes. */
 [data-theme="light"] .panel-bubble { background: hsl(42 78% 95%); color: hsl(218 40% 12%); box-shadow: inset 0 0 0 1px hsl(40 40% 84%); }
+/* THE OPENING TRAINER'S ONE PANEL (one-panel plan A4): four parts in a fixed order. The Master's card takes what is
+   left and scrolls its reasons inside; the second card is as tall as it needs up to 45% (the A1 split); the action row
+   is always at the foot. On a phone it is pinned to the foot of the screen (A1, owner 2026-12-04). */
+.openings-panel { display: flex; flex-direction: column; gap: calc(var(--card-air, 0.3em) * 2.4); min-height: 0; }
+/* The head's type stops at 15.5px (the mock's 15): at 1920x947 the panel's type is 18px in a panel no wider than at
+   1366, and the longest name (Caro-Kann Defense) was cut by 27px (measured, B1). */
+/* The head row's type is bounded by the card's width too (measured 2026-12-05: in em, one row needs about 24.75em in
+   columns and 20.3em stacked for the longest name, "Caro-Kann Defense"; by the window's size alone it was cut by
+   26 px at 1024x768 and 16 px at 360x800). Never under 12px. */
+.openings-panel-head { flex: none; display: flex; flex-direction: column; gap: 0.5em; font-size: min(1em, 15.5px, max(12px, 3.6cqi)); }
+.openings-panel-head[data-stacked] { font-size: min(1em, 15.5px, max(12px, 4.55cqi)); }
+.openings-head-row { display: flex; align-items: center; gap: 0.4em; min-width: 0; }
+.openings-picker {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.55em; padding: 0.5em 0.7em; border-radius: 0.65em;
+  font-weight: 600; text-align: left; color: hsl(var(--foreground)); background: transparent;
+  box-shadow: inset 0 0 0 1px hsl(var(--gold-top) / 0.4); transition: background-color 0.15s;
+}
+.openings-picker:hover { background: hsl(var(--foreground) / 0.05); }
+.openings-picker:focus-visible, .openings-guides-btn:focus-visible, .openings-mode button:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--ring)); }
+.openings-home-icon { flex: none; width: 1.4em; height: 1.4em; stroke-width: 2.5; color: hsl(var(--link)); }
+.openings-home[aria-current] { cursor: default; box-shadow: none; padding-left: 0.2em; }
+.openings-home[aria-current]:hover { background: transparent; }
+.openings-side-dot { flex: none; width: 0.72em; height: 0.72em; border-radius: 50%; }
+.openings-side-dot--white { background: #f4f1ea; box-shadow: inset 0 0 0 1.5px hsl(var(--muted-foreground)); }
+.openings-side-dot--black { background: #111; box-shadow: 0 0 0 1.5px #c9c1b0; }
+.openings-mode { flex: none; display: flex; gap: 3px; padding: 3px; border-radius: 0.65em; background: hsl(var(--foreground) / 0.07); box-shadow: inset 0 0 0 1px hsl(var(--border) / 0.6); }
+.openings-mode button { padding: 0.35em 0.65em; font-size: 0.92em; border-radius: 0.5em; font-weight: 600; color: hsl(var(--muted-foreground)); }
+.openings-mode button[data-on] { background-image: linear-gradient(to bottom, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--primary-foreground)); }
+.openings-panel-head[data-stacked] .openings-mode { display: grid; grid-template-columns: 1fr 1fr; }
+.openings-guides-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 0.35em; padding: 0.5em 0.7em; border-radius: 0.65em;
+  font-weight: 600; color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--gold-top) / 0.45);
+}
+.openings-guides-btn svg { width: 1.1em; height: 1.1em; }
+.openings-guides-btn[aria-disabled] { opacity: 0.55; cursor: default; }
+.openings-picker-group { padding: 0.6em 0.7em 0.2em; font-size: 0.72em; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+.openings-picker-name { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; font-weight: 600; }
+.openings-panel-master { flex: 1 1 0%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: calc(var(--card-air, 0.3em) * 2); }
+/* B2: his face and bubble. The bubble is the board pages' look, but as tall as its text (an introduction runs to 400
+   characters), at least two lines so a move's head never moves the reasons, and scrolls inside the card past that. */
+.openings-master-row { flex: 0 1 auto; min-height: 0; align-items: flex-start; }
+.panel-bubble.openings-bubble {
+  height: auto; min-height: calc(2 * 1.4em + 1.3em); max-height: 100%; overflow-y: auto;
+  /* `safe`: text taller than the bubble starts at its top and scrolls; plain `center` spilled it off the top too, where
+     no scroll reaches ("The London System." was cut on a phone, found by the contrast check 2026-12-05) */
+  flex-direction: column; align-items: stretch; justify-content: safe center;
+}
+.openings-move-head { display: flex; align-items: baseline; gap: 0.5em; min-width: 0; }
+.openings-move-head b { font-size: 1.1em; }
+.openings-move-head span { font-size: 0.86em; opacity: 0.75; }
+/* The name wraps rather than cut (it was cut on phones and at 800x600, measured B2): the bubble grows with its text. */
+.openings-position-name { font-size: 0.86em; opacity: 0.8; line-height: 1.3; }
+.openings-master-note { flex: none; font-size: 0.92em; color: hsl(var(--muted-foreground)); }
+.openings-reasons { flex: 1 1 0%; min-height: 4em; display: flex; flex-direction: column; }
+/* At a line's end the result follows the reasons, so they take their own height, not the rest of the card. */
+.openings-reasons[data-sized] { flex: 0 1 auto; }
+.openings-panel-second { flex: 0 1 auto; max-height: 45%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0.45em; }
+/* B3: "This line" over the moves here. The line wraps and scrolls past three rows; the moves' list scrolls in the rest. */
+.openings-eyebrow { display: block; font-size: max(10px, 0.72em); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin-bottom: 0.2em; }
+.openings-line { flex: none; }
+.openings-line-row { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 0.15em 0.35em; height: calc(3 * 1.75em); padding-bottom: 0.5em; overflow-y: auto; font-size: 0.92em; }
+/* The padding lets the row scroll by whole rows to its last one (scrollRowTo): without it the last scroll stopped a few
+   pixels short and the row above showed its underlines at the top edge. */
+.openings-line-row li { display: inline-flex; align-items: baseline; gap: 0.15em; }
+.openings-line-num { color: hsl(var(--muted-foreground)); }
+/* The end of a training line, after its last move (owner, 2026-12-05). */
+.openings-line-row .openings-line-end { gap: 0.35em; padding-left: 0.2em; }
+.openings-line-move { padding: 0.1em 0.3em; border-radius: 0.35em; color: hsl(var(--foreground)); }
+.openings-line-move:hover { background: hsl(var(--foreground) / 0.08); }
+.openings-line-move:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 1px; }
+.openings-line-move[data-junction] { box-shadow: inset 0 -2px 0 hsl(var(--link)); }
+.openings-line-move[data-on] { background: linear-gradient(180deg, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--primary-foreground)); font-weight: 700; }
+.openings-moves { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid hsl(var(--border) / 0.6); padding-top: 0.45em; }
+.openings-line + .openings-moves { margin-top: 0.1em; }
+.openings-moves > [data-workspace-list] { flex: 0 1 auto; }
+/* Owner, 2026-12-04: nothing moves as the content changes. In Learn the second card has a fixed size in rows: the
+   line keeps room for three rows (above) and the moves' list for three moves (2.15em each, measured), scrolling past
+   that (1 to 3 moves in 9 of 10 positions); his card takes the rest and its reasons scroll inside it. */
+.openings-panel-second[data-fixed] { flex: none; max-height: none; }
+.openings-panel-second[data-fixed] .openings-moves > [data-workspace-list] { flex: none; height: calc(3 * 2.15em); }
+.openings-panel-actions { flex: none; margin-top: auto; }
+/* B4: the buttons share the row equally (one alone takes it all), as the mock draws them. */
+.openings-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5em; }
+/* B5: the first visit. His bubble, the three steps, the openings listed open (they scroll in what is left), the
+   principles line at the foot. Opening principles shows his card with the goals under a Back. */
+/* One-panel plan D2: a guide in the panel. The head row is Back, the title, close; the body scrolls in its card. */
+.openings-guide-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5em; min-height: 2.4em; }
+.openings-guide-head .openings-back { align-self: center; }
+.openings-guide-title { flex: 1 1 0%; min-width: 0; text-align: center; font-weight: 700; color: hsl(var(--foreground)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.openings-guide { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.openings-guide > .openings-panel-master { flex: 1 1 auto; }
+.openings-continue { flex: none; display: flex; flex-direction: column; gap: 0.5em; }
+.openings-continue-row { display: flex; align-items: center; gap: 0.5em; }
+.openings-continue-row small { display: block; font-size: 0.86em; }
+.openings-first { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--card-air, 0.3em) * 2.4); }
+.openings-steps { flex: none; display: flex; flex-direction: column; gap: 0.45em; font-size: 0.95em; line-height: 1.35; }
+.openings-steps li { display: flex; align-items: flex-start; gap: 0.6em; }
+.openings-step-num { flex: none; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; font-size: 0.85em; font-weight: 700; background: hsl(var(--gold-top) / 0.18); color: hsl(var(--link)); }
+.openings-first-list { flex: 1 1 0%; min-height: 4em; display: flex; flex-direction: column; border-top: 1px solid hsl(var(--border) / 0.6); padding-top: 0.3em; }
+.openings-first-option { display: flex; flex-direction: column; gap: 0.15em; width: 100%; text-align: left; padding: 0.5em 0.6em; border-radius: 0.5em; }
+.openings-first-option:hover { background: hsl(var(--foreground) / 0.07); }
+.openings-first-option:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; }
+.openings-first-option small { font-size: 0.86em; color: hsl(var(--muted-foreground)); }
+.openings-first-chevron { width: 1em; height: 1em; opacity: 0.5; }
+.openings-first-foot { flex: none; font-size: 0.92em; color: hsl(var(--muted-foreground)); }
+.openings-text-link { color: hsl(var(--link)); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.openings-back { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 0.2em; color: hsl(var(--link)); font-weight: 600; font-size: 0.92em; }
+.openings-back svg { width: 1.1em; height: 1.1em; }
+/* C2: Train before Start. One summary row ("Next: Main lines · 12 trained" and Change), the position trained from. */
+.openings-summary { flex: none; gap: 0.35em; border-top: 1px solid hsl(var(--border) / 0.6); padding-top: 0.5em; }
+.openings-summary-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6em; }
+/* C3: Change. Radios with their counts, Reset progress at the foot; the recap in his card after a session. */
+.openings-change { gap: 0.35em; }
+.openings-radio { display: flex; align-items: center; gap: 0.6em; width: 100%; padding: 0.45em 0.4em; border-radius: 0.45em; text-align: left; color: hsl(var(--foreground)); }
+.openings-radio:hover:not(:disabled) { background: hsl(var(--foreground) / 0.07); }
+.openings-radio:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; }
+.openings-radio:disabled { color: hsl(var(--muted-foreground)); }
+.openings-radio i { flex: none; width: 1em; height: 1em; border-radius: 50%; box-shadow: inset 0 0 0 2px hsl(var(--muted-foreground)); }
+.openings-radio[data-on] i { box-shadow: inset 0 0 0 2px hsl(var(--gold-top)), inset 0 0 0 4.5px hsl(var(--card)), inset 0 0 0 9px hsl(var(--gold-top)); }
+.openings-radio[data-on] { font-weight: 600; }
+.openings-radio-count { font-size: 0.86em; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.openings-radio-sep { display: block; height: 1px; margin: 0.3em 0; background: hsl(var(--border) / 0.6); }
+.openings-change > [data-workspace-list] { flex: 1 1 0%; }
+.openings-level-row { flex: none; display: flex; flex-direction: column; gap: 0.3em; padding-top: 0.5em; }
+.openings-level { display: grid; grid-template-columns: repeat(3, 1fr); }
+.openings-change-foot { flex: none; display: flex; flex-direction: column; padding-top: 0.4em; }
+/* C4: in a line. A second sentence in his bubble; the line's result and the hints in an edged box, as the recap. */
+.openings-bubble-sub { display: block; font-size: 0.92em; margin-top: 0.15em; }
+.openings-result { flex: none; display: flex; flex-direction: column; gap: 0.3em; border-left: 3px solid hsl(var(--gold-top)); padding: 0.45em 0.7em; border-radius: 0.4em; background: hsl(var(--foreground) / 0.05); }
+.openings-hints li { font-size: 1.05em; line-height: 1.35; }
+.openings-recap { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.35em; border-left: 3px solid hsl(var(--gold-top)); padding: 0.4em 0.6em; border-radius: 0.4em; background: hsl(var(--foreground) / 0.05); }
+.openings-pinned-actions {
+  position: fixed; left: 0; right: 0; bottom: var(--consent-banner-h, 0px); z-index: 40;
+  padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  background: hsl(var(--card) / 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 -1px 0 hsl(var(--border)), 0 -6px 18px rgb(0 0 0 / 0.18);
+}
 /* What is not one of his lines, in the master row's place: its height at least, more if it needs it. */
 .panel-note { min-height: calc(5em + 1.2em); display: flex; flex-direction: column; justify-content: center; gap: 0.5em; line-height: 1.4; }
 .panel-count { display: flex; align-items: center; gap: 0.6em; font-size: 0.95em; white-space: nowrap; }

@@ -144,6 +144,10 @@ export const CARD_TYPES = {
    *  than the button, and the panel's share left Other ways to play under its foot (the rows fit from 34.25em at 360-430 wide;
    *  one wrapped line of room). Columns: `playLive`'s own rule. */
   playLiveAsk: { rows: 7, reserve: 0, content: 10.2, gaps: 5, spacers: 0, nested: 0, stackHeight: 35.75 },
+  /** The opening trainer's one panel (one-panel plan A4): the head, the Master's card, Moves or the session, the action
+   *  row, all inside one card kept in focus mode. Its lists scroll inside it (the reasons, the replies), so the card's
+   *  rows are /play's panel's; the A1 split sets the inner cards (Moves at most 45%, the Master's card the rest). */
+  openingsPanel: { rows: 7, reserve: 0, content: 10.2, gaps: 5, spacers: 0, nested: 0 },
   /** Game settings: engine level, time control, play as. */
   playSettings: { rows: 7, reserve: 0, content: 10.4, gaps: 3, spacers: 0, nested: 0 },
   /** A player: name, detail, the clock. */

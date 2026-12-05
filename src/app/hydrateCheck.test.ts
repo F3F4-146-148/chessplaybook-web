@@ -6,6 +6,7 @@ import { MASTER_VOICE_KEY, OPENINGS_VOICE_KEY, VOLUME_KEY } from '@/features/mas
 import { FILTERS_KEY } from '@/features/puzzles/hooks/usePuzzleSettings';
 import { PROGRESS_STORAGE_KEY } from '@/features/puzzles/hooks/usePuzzleRecord';
 import { BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY } from '@/config/boardThemes';
+import { OPENINGS_LAYOUT_KEY } from '@/features/openings/lib/openingsLayoutArm';
 
 /**
  * The page part of the hydrate check (prerender plan B1b/B2b). hydrateCheck.js cannot import (its source is inlined into
@@ -56,6 +57,20 @@ describe('shouldHydrate', () => {
   it('does not apply one page\'s keys to another', () => {
     expect(shouldHydrate('', 'terms', storageWith({ [BOARD_THEME_STORAGE_KEY]: 'green' }))).toBe(true);
     expect(shouldHydrate('', 'openings', storageWith({ [FILTERS_KEY]: '{}' }))).toBe(true);
+  });
+
+  it('builds /openings from scratch in a tab that chose its arrangement (one-panel plan A3)', () => {
+    // The arm is kept in sessionStorage, which the check reads itself (the key named as openingsLayoutArm.ts names it).
+    try {
+      for (const arm of ['b', 'c']) {
+        sessionStorage.setItem(OPENINGS_LAYOUT_KEY, arm);
+        expect(shouldHydrate('', 'openings', storageWith({}))).toBe(false);
+      }
+      expect(shouldHydrate('', 'puzzles', storageWith({}))).toBe(true);
+    } finally {
+      sessionStorage.removeItem(OPENINGS_LAYOUT_KEY);
+    }
+    expect(shouldHydrate('', 'openings', storageWith({}))).toBe(true);
   });
 
   it('reads no storage as a first visit, and a storage that throws as a returning one', () => {

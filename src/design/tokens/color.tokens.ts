@@ -59,7 +59,7 @@ export const COLOR_ROLES = [
   'move-brilliant', 'move-best', 'move-great', 'move-excellent', 'move-good',
   'move-inaccuracy', 'move-mistake', 'move-blunder', 'move-severe-blunder',
   'board-ink-dark', 'board-ink-dark-muted', 'board-ink-light', 'board-ink-light-muted',
-  'board-mark', 'board-mark-edge', 'board-mark-them', 'board-mark-them-edge', 'board-mark-idea', 'board-mark-idea-edge',
+  'board-mark', 'board-mark-edge', 'board-mark-them', 'board-mark-them-edge', 'board-mark-idea', 'board-mark-idea-edge', 'board-mark-move',
   'eval-white', 'eval-black',
   'graph-white', 'graph-black', 'graph-axis',
   'medal-gold', 'medal-silver', 'medal-bronze',
@@ -332,6 +332,8 @@ export const darkTheme: ColorTheme = {
     'board-mark-them-edge': '221 83% 33%',
     'board-mark-idea': '30 100% 50%',
     'board-mark-idea-edge': '26 90% 32%',
+    // one-panel plan E1: the move to play (the repertoire's in Learn, the one shown by Reveal), the mock's green
+    'board-mark-move': '138 45% 43%',
 
     /*
       B6. The evaluation rail's two halves are the two SIDES, not page colours:
@@ -581,6 +583,8 @@ export const lightTheme: ColorTheme = {
     'board-mark-them-edge': '221 83% 33%',
     'board-mark-idea': '30 100% 50%',
     'board-mark-idea-edge': '26 90% 32%',
+    // one-panel plan E1: the move to play (the repertoire's in Learn, the one shown by Reveal), the mock's green
+    'board-mark-move': '138 45% 43%',
 
     'eval-white': '0 0% 100%',
     'eval-black': '223 41% 3.3%',
@@ -705,7 +709,7 @@ export function tailwindColors() {
     },
     'board-mark': {
       DEFAULT: ref('board-mark'), edge: ref('board-mark-edge'), them: ref('board-mark-them'), 'them-edge': ref('board-mark-them-edge'),
-      idea: ref('board-mark-idea'), 'idea-edge': ref('board-mark-idea-edge'),
+      idea: ref('board-mark-idea'), 'idea-edge': ref('board-mark-idea-edge'), move: ref('board-mark-move'),
     },
     medal: { gold: ref('medal-gold'), silver: ref('medal-silver'), bronze: ref('medal-bronze') },
     clock: {

@@ -199,6 +199,8 @@ export interface TrainingState {
   /** #339: the positions due for review now, and when the next one not yet due will be (absent from an older server). */
   due?: TrainingDue[];
   nextReviewAt?: string | null;
+  /** Owner, 2026-12-05: each of our moves' score (0, 0.5 or 1) by position key, from its latest result (absent from an older server). */
+  scores?: Record<string, number>;
 }
 
 async function sendJson<T>(method: 'GET' | 'POST', path: string, body?: unknown, signal?: AbortSignal): Promise<T> {

@@ -19,8 +19,14 @@ import type { RepertoireExport, ExportMove, TrainingScope } from '../services/op
 
 export type Line = string[];
 
-/** Every line of the scope, in book order (each position's moves as the export lists them). */
-export function linesInScope(data: RepertoireExport, scope: TrainingScope): Line[] {
+/** The full move number of the move played at this ply (0 is White's first move). */
+export const moveNumberAt = (ply: number) => Math.floor(ply / 2) + 1;
+
+/**
+ * Every line of the scope, in book order. `maxMove` (one-panel plan C9, owner 2026-12-05: a level, move 6, move 10
+ * or the whole book): a line ends on our move at that move number; null or absent, the book's own end.
+ */
+export function linesInScope(data: RepertoireExport, scope: TrainingScope, maxMove: number | null = null): Line[] {
   const out: Line[] = [];
   const walk = (key: string, ply: number, path: string[], deviated: boolean, seen: Set<string>) => {
     const p = data.positions[key];
@@ -28,6 +34,8 @@ export function linesInScope(data: RepertoireExport, scope: TrainingScope): Line
     // The depth is the position's (owner, 2026-11-12: one position, one set of moves): the export gives a position past
     // the repertoire's depth no moves, by every route, so the line's own ply never cuts it.
     if (!p || !p.m.length || seen.has(key)) return end();
+    // the level: our move here, or our next move after their reply, would be past it
+    if (maxMove !== null && moveNumberAt(p.t === 'o' ? ply : ply + 1) > maxMove) return end();
     const below = new Set(seen).add(key);
     if (p.t === 'o') {
       const c = p.m.find((m) => m.flag === 1);

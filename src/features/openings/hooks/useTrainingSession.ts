@@ -1,3 +1,4 @@
+import { moveScore } from '../training/score';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   trainingApi, OpeningsApiError, type TrainingFocus, type TrainingMistake, type TrainingScope, type TrainingSession, type TrainingState,
@@ -63,7 +64,7 @@ export function useTrainingSession(repertoireId: string, active: boolean, from: 
         if (signal?.aborted) return;
         setLoadError(true);
         // Owner, 2026-11-17: a failed read never stops training; it starts from no progress, said on the card.
-        setState((st) => st ?? { bookVersion: '', open: null, lastScope: null, cleanPaths: [], linesPlayed: 0, mistakes: [], due: [], nextReviewAt: null });
+        setState((st) => st ?? { bookVersion: '', open: null, lastScope: null, cleanPaths: [], linesPlayed: 0, mistakes: [], due: [], nextReviewAt: null, scores: {} });
       });
   }, [repertoireId]);
 
@@ -90,10 +91,14 @@ export function useTrainingSession(repertoireId: string, active: boolean, from: 
     );
   };
 
-  /** `mistakes`: start a session of only the mistakes now, whatever is chosen (#338: "Train them now"). */
-  const begin = useCallback(async (resume: boolean, mistakes = false) => {
-    const f: TrainingFocus | null = resume ? null : mistakes ? 'mistakes' : focus;
-    const sc: TrainingScope = mistakes ? 'both' : scope;
+  /**
+   * One-panel plan C1: `choice` starts the session with the scope and focus it is given, never the last render's
+   * (the panel picks what to train and starts it in one press). Without it, the current choice, as today's view does.
+   * #338's "Train them now" is the choice { both, mistakes }.
+   */
+  const begin = useCallback(async (resume: boolean, choice?: { scope: TrainingScope; focus: TrainingFocus | null }) => {
+    const f: TrainingFocus | null = resume ? null : choice ? choice.focus : focus;
+    const sc: TrainingScope = choice ? choice.scope : scope;
     setBusy(true);
     setSaveError(null);
     setJustEnded(null);
@@ -104,7 +109,7 @@ export function useTrainingSession(repertoireId: string, active: boolean, from: 
       logGA4Event({ name: 'opening_session_started', params: { repertoire: repertoireId, scope: s.scope, resumed: resume, from_position: from.length > 0, ...(s.focus ? { focus: s.focus } : {}) } });
       setSession(s);
       setState((st) => (st ? { ...st, open: s, lastScope: s.scope } : st));
-      if (resume || mistakes) { setScopeState(s.scope); setFocus(s.focus ?? f); }
+      if (resume || choice) { setScopeState(s.scope); setFocus(s.focus ?? f); }
     } catch (e) {
       // The free plan's one session a day (a Resume of today's session is free).
       const limit = e instanceof OpeningsApiError ? readDailyLimit(e.status, e.body) : null;
@@ -178,7 +183,7 @@ export function useTrainingSession(repertoireId: string, active: boolean, from: 
         // The part's lines stop counting; the count of lines played is re-read from the server.
         await load();
       } else {
-        setState((st) => (st ? { ...st, cleanPaths: [], linesPlayed: 0, mistakes: [], due: [], nextReviewAt: null } : st));
+        setState((st) => (st ? { ...st, cleanPaths: [], linesPlayed: 0, mistakes: [], due: [], nextReviewAt: null, scores: {} } : st));
       }
     } catch (e) {
       failed(e);
@@ -198,7 +203,13 @@ export function useTrainingSession(repertoireId: string, active: boolean, from: 
       if (!st) return st;
       const rest = (st.mistakes ?? []).filter((x) => x.key !== m.key);
       // #339: a due position played, right or not, is not due any more (right: the next step; wrong: in a day)
-      return { ...st, mistakes: r.outcome === 'first_time' ? rest : [...rest, m], due: (st.due ?? []).filter((x) => x.key !== m.key) };
+      return {
+        ...st,
+        mistakes: r.outcome === 'first_time' ? rest : [...rest, m],
+        due: (st.due ?? []).filter((x) => x.key !== m.key),
+        // the score kept as the server keeps it: the latest result per position
+        scores: { ...(st.scores ?? {}), [m.key]: moveScore(r.outcome, r.wrongTries) },
+      };
     });
     if (s.local) return;
     trainingApi.move(s.id, r).then(() => setSaveError(null)).catch(failed);
@@ -260,7 +271,9 @@ export function useTrainingSession(repertoireId: string, active: boolean, from: 
     justEnded,
     start: () => begin(false),
     /** #338: "Train them now", a session of only the mistakes. */
-    startMistakes: () => begin(false, true),
+    startMistakes: () => begin(false, { scope: 'both', focus: 'mistakes' }),
+    /** C1: start with this choice (the one panel's Start, its pick or the player's from Change). */
+    startWith: (choice: { scope: TrainingScope; focus: TrainingFocus | null }) => begin(false, choice),
     resume: () => begin(true),
     pause: (line: string[]) => end('paused', line),
     stop: () => end('stopped', []),

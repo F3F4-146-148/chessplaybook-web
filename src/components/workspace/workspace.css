@@ -121,9 +121,9 @@
   min-inline-size: 0;
   min-block-size: 0;
   padding: var(--pad-t) var(--pad-r) var(--pad-b) var(--pad-l);
-  /* Stacked: room under the last card for the cookie banner while it is open, so nothing stays under it
-     (ConsentBanner.tsx). Only this padding, never --pad-b: the board's size reads --pad-b. Columns undo it. */
-  padding-block-end: calc(var(--pad-b) + var(--consent-banner-h, 0px));
+  /* Stacked: room under the last card for the cookie banner while it is open, and for the opening trainer's pinned
+     action row (PinnedActions.tsx), so nothing stays under them (ConsentBanner.tsx). Only this padding, never --pad-b: the board's size reads --pad-b. Columns undo it. */
+  padding-block-end: calc(var(--pad-b) + var(--consent-banner-h, 0px) + var(--pinned-actions-h, 0px));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto;

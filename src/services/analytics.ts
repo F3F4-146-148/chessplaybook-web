@@ -398,6 +398,10 @@ type GA4Event =
   | { name: 'opening_repertoire_chosen'; params: { repertoire: string; from_welcome: boolean } }
   // the Opening principles item at the top of the list (2026-11-26)
   | { name: 'opening_principles_opened'; params: { from_repertoire: string } }
+  // One-panel plan F4: a move between Learn and Train by the player (the tab, Train from here, Train this line), and a
+  // guide opened (from the head's list, the list while a training session runs, his suggestion, the main page).
+  | { name: 'opening_mode_switched'; params: { to: 'learn' | 'train'; from: 'tab' | 'train_from_here' | 'train_this_line' } }
+  | { name: 'opening_guide_opened'; params: { guide: string; from: 'head' | 'master' | 'first_visit' | 'during_line' } }
   /*
     #428 D7, GUIDED GAMES (analysis 3.8). Parameter names reuse the registered ones (`kind`, `outcome`, `to`); new
     ones to register: `level` (also computer_game_finished's), and the end's counts as custom metrics (hints,

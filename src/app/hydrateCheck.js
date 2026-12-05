@@ -52,6 +52,10 @@ export function shouldHydrate(search, routeKey, storage) {
   if (routeKey === 'play') {
     try { if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('cp_play_layout') !== null) return false; } catch (e) { return false; }
   }
+  // /openings, the same (the one panel, openingsLayoutArm.ts).
+  if (routeKey === 'openings') {
+    try { if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('cp_openings_layout') !== null) return false; } catch (e) { return false; }
+  }
   var keys = remembered[routeKey] || [];
   for (var k = 0; k < keys.length; k++) {
     try { if (storage && storage.getItem(keys[k]) !== null) return false; } catch (e) { return false; }

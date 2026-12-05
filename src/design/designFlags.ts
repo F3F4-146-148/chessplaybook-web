@@ -84,6 +84,14 @@ export const PUZZLES_ONE_PANEL_LIVE: boolean = true;
 export const PLAY_ONE_PANEL_LIVE: boolean = true;
 
 /**
+ * THE ONE-PANEL /OPENINGS (opening trainer one-panel plan, approved by the owner 2026-12-04): the board and one panel
+ * (the opening as a dropdown, Learn | Train, Guides; the Master; Moves or the session; one action row).
+ * `features/openings/lib/openingsLayoutArm.ts`. `?layout=c` shows it for a tab while this is off; `?layout=b` brings
+ * back the two-lane page for a tab once it is on. The built page follows the switch: rebuild and deploy.
+ */
+export const OPENINGS_ONE_PANEL_LIVE: boolean = true;
+
+/**
  * "YOUR DAY" ON THE HOME PAGE (#662, plan HOMEPAGE_PREMIUM Phase D): for a visitor who used the site in the last 14
  * days, today's free counts and the Master's greeting on the right of the hero (on a phone under the board card).
  * Read by the build (vite.config.ts writes the pre-paint script only when on) and by `HomeHero`. Off, no browser
