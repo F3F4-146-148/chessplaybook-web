@@ -96,7 +96,7 @@ const LASTMOD = {
     overstated one, which is the worse of the two: a sitemap that overstates gets
     its lastmod distrusted wholesale, and then the honest entries stop working.
   */
-  home: '2026-11-14', // the new homepage (design v2, HOME_V2_LIVE): headline, cards and copy rewritten
+  home: '2026-12-06', // rebuilt 2 Dec (#662), light theme 4 Dec, champions strip order 6 Dec; audit 2026-12-06
   /*
     The puzzles feature pages, on their own key because they change on their own
     cadence — and did so on a different date from the homepage. `/puzzles` stopped
@@ -104,7 +104,7 @@ const LASTMOD = {
     adaptive selection, bounded runs, a training plan and a progress record.
     Sharing `core` would have meant one of the two dates was always wrong.
   */
-  puzzles: '2026-11-28', // the new arrangement (26 Nov), 5 free a day and the ask (27-28 Nov); audit 2026-11-30
+  puzzles: '2026-12-04', // one panel in the home look (#717, 4 Dec); audit 2026-12-06
   openings: '2026-11-26', // the opening principles first in the list, shown by example (26 Nov); audit 2026-11-30
   /*
     THE SAME KEY WENT STALE THE SAME WAY, and this is the second time.
@@ -128,7 +128,9 @@ const LASTMOD = {
     Workspace (layout redesign D1/D2), so one key is still right for the pair -
     and it moves when the redesign merges, since both pages change then.
   */
-  play: '2026-11-27', // guided games against the Master released (#428, 27 Nov); audit 2026-11-30
+  play: '2026-12-04', // /play in one panel with the guided ask (#719, 4 Dec); audit 2026-12-06
+  playOnline: '2026-11-27', // split from play (audit 2026-12-06): /play-online did not change on 4 Dec
+  premium: '2026-12-02', // the redesigned /premium (#663, 2 Dec); was on legal's date
   /*
     /analysis, 2026-08-09 (42584789): the board is sized to the window instead of
     a constant 600px, the move list below the board was removed, and the wheel
@@ -376,7 +378,7 @@ function generateSitemap() {
 
   urls.push(createUrlEntry(
     DOMAIN + '/premium',
-    LASTMOD.legal,
+    LASTMOD.premium,
     CHANGEFREQ.legal,
     PRIORITIES.legal
   ));
@@ -441,7 +443,7 @@ function generateSitemap() {
   // Play & Puzzles — public feature pages, absent from the sitemap until the
   // 2026-07-27 audit (P2 #15); static HTML added the same day.
   urls.push(createUrlEntry(DOMAIN + '/play', LASTMOD.play, 'monthly', PRIORITIES.educational));
-  urls.push(createUrlEntry(DOMAIN + '/play-online', LASTMOD.play, 'monthly', PRIORITIES.educational));
+  urls.push(createUrlEntry(DOMAIN + '/play-online', LASTMOD.playOnline, 'monthly', PRIORITIES.educational));
   urls.push(createUrlEntry(DOMAIN + '/puzzles', LASTMOD.puzzles, 'weekly', PRIORITIES.educational));
   urls.push(createUrlEntry(DOMAIN + '/openings', LASTMOD.openings, 'weekly', PRIORITIES.educational));
 
