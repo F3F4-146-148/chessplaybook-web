@@ -105,7 +105,7 @@ const LASTMOD = {
     Sharing `core` would have meant one of the two dates was always wrong.
   */
   puzzles: '2026-12-04', // one panel in the home look (#717, 4 Dec); audit 2026-12-06
-  openings: '2026-11-26', // the opening principles first in the list, shown by example (26 Nov); audit 2026-11-30
+  openings: '2026-12-05', // the one-panel trainer for everyone (#739, 5 Dec); audit 2026-12-06
   /*
     THE SAME KEY WENT STALE THE SAME WAY, and this is the second time.
 
