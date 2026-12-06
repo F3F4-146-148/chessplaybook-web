@@ -35,10 +35,10 @@ describe('HomeSections: every link is measured', () => {
 
   it('a strip card at its slot, and the strip\'s "All champions" at -1', () => {
     renderSections();
-    fireEvent.click(screen.getByRole('link', { name: 'Capablanca' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Fischer' }));
     fireEvent.click(screen.getByRole('link', { name: /All champions/ }));
     expect(sectionEvents()).toEqual([
-      { section: 'strip', to: '/champions/capablanca/games', position: 0 },
+      { section: 'strip', to: '/champions/fischer/games', position: 0 },
       { section: 'strip', to: '/champions', position: -1 },
     ]);
   });

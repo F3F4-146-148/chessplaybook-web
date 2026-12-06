@@ -6,7 +6,8 @@ import { NO_IMAGE, usePauseHandlers, useTicker } from './homeMotion';
 import { SectionHeader } from './SectionHeader';
 import { useAfterHydration } from '@/hooks/useAfterHydration';
 
-const START = ['Capablanca', 'Alekhine', 'Botvinnik', 'Fischer', 'Kasparov', 'Carlsen', 'Gukesh'];
+// Phones show the first 3, tablets the first 4 (owner, 2026-12-06: Fischer, Kasparov, Carlsen on phones).
+const START = ['Fischer', 'Kasparov', 'Carlsen', 'Gukesh', 'Capablanca', 'Alekhine', 'Botvinnik'];
 const ALL_CHAMPIONS = ['Steinitz', 'Lasker', 'Capablanca', 'Alekhine', 'Euwe', 'Botvinnik', 'Smyslov', 'Tal', 'Petrosian', 'Spassky', 'Fischer', 'Karpov', 'Kasparov', 'Kramnik', 'Anand', 'Carlsen', 'Ding', 'Gukesh'];
 
 /**
