@@ -1,0 +1,191 @@
+{
+  "engine": "Stockfish 18 lite, depth 20",
+  "bakedAt": "",
+  "moments": [
+    {
+      "ply": 33,
+      "moveNumber": 17,
+      "color": "white",
+      "san": "Ng5",
+      "lastMove": [
+        "f3",
+        "g5"
+      ],
+      "fen": "1r3rk1/ppp2ppp/2np1b2/6Nb/q6P/2PBB3/PPP2PPQ/1K1R3R b - - 14 17",
+      "before": {
+        "eval": 0.55,
+        "line": [
+          "Ng5",
+          "Bxd1",
+          "Rxd1",
+          "g6",
+          "Ne4",
+          "Be5",
+          "f4",
+          "Bg7"
+        ]
+      },
+      "after": {
+        "eval": 0.13,
+        "line": [
+          "Bxd1",
+          "Bxh7+",
+          "Kh8",
+          "Rxd1",
+          "Rbe8",
+          "Bd3",
+          "Ne5",
+          "Nh7"
+        ]
+      }
+    },
+    {
+      "ply": 46,
+      "moveNumber": 23,
+      "color": "black",
+      "san": "Qe5",
+      "lastMove": [
+        "f6",
+        "e5"
+      ],
+      "fen": "1r3k2/ppp2pp1/2np4/4q3/8/2PBQ3/PPP2PP1/1K5R w - - 1 24",
+      "before": {
+        "eval": 0.33,
+        "line": [
+          "g5",
+          "Qh3",
+          "Ke7",
+          "Re1+",
+          "Ne5",
+          "Qe3",
+          "b6",
+          "g3"
+        ]
+      },
+      "after": {
+        "eval": 0.88,
+        "line": [
+          "Qd2",
+          "Re8",
+          "f4",
+          "Qe6",
+          "b3",
+          "Qg4",
+          "g3",
+          "Ke7"
+        ]
+      }
+    },
+    {
+      "ply": 65,
+      "moveNumber": 33,
+      "color": "white",
+      "san": "Rh7",
+      "lastMove": [
+        "h1",
+        "h7"
+      ],
+      "fen": "3nr3/ppk2ppR/2p5/3pqP2/P5Q1/2PB4/1PP3P1/1K6 b - - 1 33",
+      "before": {
+        "eval": 0.39,
+        "line": [
+          "Rh5",
+          "Qf6",
+          "Rh7",
+          "Rg8",
+          "c4",
+          "a6",
+          "c3",
+          "Qe5"
+        ]
+      },
+      "after": {
+        "eval": -0.09,
+        "line": [
+          "c5",
+          "f6",
+          "g5",
+          "Bb5",
+          "Re6",
+          "Rh5",
+          "a6",
+          "Bd3"
+        ]
+      }
+    },
+    {
+      "ply": 67,
+      "moveNumber": 34,
+      "color": "white",
+      "san": "Ka2",
+      "lastMove": [
+        "b1",
+        "a2"
+      ],
+      "fen": "3nr3/ppk2ppR/8/2ppqP2/P5Q1/2PB4/KPP3P1/8 b - - 1 34",
+      "before": {
+        "eval": -0.19,
+        "line": [
+          "Bb5",
+          "Re7",
+          "Rxg7",
+          "a6",
+          "Bd3",
+          "c4",
+          "f6",
+          "Re6"
+        ]
+      },
+      "after": {
+        "eval": -0.69,
+        "line": [
+          "c4",
+          "Bf1",
+          "Qe4",
+          "Qg3+",
+          "Kc6",
+          "Qf2",
+          "Re5",
+          "Rh5"
+        ]
+      }
+    },
+    {
+      "ply": 77,
+      "moveNumber": 39,
+      "color": "white",
+      "san": "f6",
+      "lastMove": [
+        "f5",
+        "f6"
+      ],
+      "fen": "3nr3/pp1k1ppR/5P2/3p4/P1p5/2P2Q2/KPPq2P1/5B2 b - - 0 39",
+      "before": {
+        "eval": -0.63,
+        "line": [
+          "f6",
+          "g6",
+          "Bd3",
+          "Qg5",
+          "Be2",
+          "Kd6",
+          "Rh1",
+          "Re3"
+        ]
+      },
+      "after": {
+        "eval": -0.43,
+        "line": [
+          "g6",
+          "Bd3",
+          "Qg5",
+          "Be2",
+          "Kd6",
+          "Rh1",
+          "Qe3",
+          "Rd1"
+        ]
+      }
+    }
+  ]
+}

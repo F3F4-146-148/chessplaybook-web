@@ -54,6 +54,17 @@ const JSON_LD = {
     address: { '@type': 'PostalAddress', addressLocality: 'Cologny', addressRegion: 'Geneva', addressCountry: 'CH' },
   },
   organizer: { '@type': 'Organization', name: 'FIDE', url: 'https://www.fide.com' },
+  // Search Console "Missing field offers" (2026-12-06): FIDE's ticket shop, read 2026-12-07. Fan Zone from CHF 54
+  // (ages 7-17; standard 74), VIP day pass to CHF 569; prices are dynamic and tickets limited.
+  offers: {
+    '@type': 'AggregateOffer',
+    url: 'https://tickets.fide.com/',
+    lowPrice: 54,
+    highPrice: 569,
+    priceCurrency: 'CHF',
+    availability: 'https://schema.org/LimitedAvailability',
+    validFrom: '2026-10-14',
+  },
   competitor: [
     { '@type': 'Person', name: 'Gukesh Dommaraju' },
     { '@type': 'Person', name: 'Javokhir Sindarov' },

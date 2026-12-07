@@ -1,0 +1,456 @@
+{
+  "pipelineVersion": "4.9.6",
+  "notes": [
+    {
+      "ply": 33,
+      "san": "Ng5",
+      "fen": "1r3rk1/ppp2ppp/2np1b2/6Nb/q6P/2PBB3/PPP2PPQ/1K1R3R b - - 14 17",
+      "action": "White is maneuvering to strengthen the advantage. Black's best move is Bxd1. Centralize pieces actively. The key break is ...c5 to challenge d4.",
+      "structured": {
+        "verdict": {
+          "eval": "White has a clear advantage",
+          "opening": "Petrov (Russian Game) structure",
+          "phase": "middlegame",
+          "reason": "White's pieces are aimed at Black's king, the less safe of the two."
+        },
+        "action": "White is maneuvering to strengthen the advantage. Black's best move is Bxd1. Centralize pieces actively. The key break is ...c5 to challenge d4.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White threatens a bishop check that would win the initiative. Black must address it before pursuing any other plan.",
+            "items": [
+              {
+                "text": "White threatens a bishop check that would win the initiative. Black must address it before pursuing any other plan.",
+                "side": "white",
+                "priority": 92,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Two pieces converge on Black's king: the bishop on d3 and the knight on g5 are pressing in.",
+            "items": [
+              {
+                "text": "Two pieces converge on Black's king: the bishop on d3 and the knight on g5 are pressing in.",
+                "side": "black",
+                "priority": 80
+              },
+              {
+                "text": "White's bishop can capture on h7 with check.",
+                "side": "white",
+                "priority": 78
+              }
+            ]
+          },
+          "material": {
+            "summary": "The material is even.",
+            "items": [
+              {
+                "text": "The material is even.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "From d3, White's bishop cuts across the board toward the opposing king.",
+            "items": [
+              {
+                "text": "From d3, White's bishop cuts across the board toward the opposing king.",
+                "side": "white",
+                "priority": 65
+              },
+              {
+                "text": "White's rook on d1 sits on the half-open d-file, pressing the d6 pawn.",
+                "side": "white",
+                "priority": 60
+              },
+              {
+                "text": "White's rook on h1 doesn't need to move: the h-pawn pushed to h4 is doing the work for it.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "Black's rook on b8, knight on c6, and queen on a4 are deployed on the queenside, a clear local concentration of forces.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "The open e-file is a potential source of pressure for whoever can make use of it first.",
+                "side": "neutral",
+                "priority": 35
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "Black keeps a central pawn on the d-file and White has none there, a classic asymmetric centre.",
+            "items": [
+              {
+                "text": "Black keeps a central pawn on the d-file and White has none there, a classic asymmetric centre.",
+                "side": "both",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 46,
+      "san": "Qe5",
+      "fen": "1r3k2/ppp2pp1/2np4/4q3/8/2PBQ3/PPP2PP1/1K5R w - - 1 24",
+      "action": "White is maneuvering to strengthen the advantage. Be4: White's bishop centralizes on e4. Exploit the open e-file with rooks.",
+      "structured": {
+        "verdict": {
+          "eval": "White has a clear advantage",
+          "opening": "Petrov (Russian Game) structure",
+          "phase": "middlegame"
+        },
+        "action": "White is maneuvering to strengthen the advantage. Be4: White's bishop centralizes on e4. Exploit the open e-file with rooks.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "The trade on e5 is an even swap, but it dissolves White's pressure. Exchanges favour Black.",
+            "items": [
+              {
+                "text": "The trade on e5 is an even swap, but it dissolves White's pressure. Exchanges favour Black.",
+                "side": "black",
+                "priority": 75,
+                "tag": "warning"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "The bishop on d3 is the only attacker on Black's king.",
+            "items": [
+              {
+                "text": "The bishop on d3 is the only attacker on Black's king.",
+                "side": "black",
+                "priority": 78
+              },
+              {
+                "text": "White has a check available: the rook can move to h8.",
+                "side": "white",
+                "priority": 78
+              },
+              {
+                "text": "White has castled queenside, tucking the king into safety.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "White's castled-king pawn shield is intact.",
+                "side": "white",
+                "priority": 45
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is level.",
+            "items": [
+              {
+                "text": "Material is level.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's rook on b8 and knight on c6 concentrate on the queenside, outnumbering the opponent there.",
+            "items": [
+              {
+                "text": "Black's rook on b8 and knight on c6 concentrate on the queenside, outnumbering the opponent there.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "The open e-file is a potential source of pressure for whoever can make use of it first.",
+                "side": "black",
+                "priority": 35
+              },
+              {
+                "text": "White's rook on h1 stakes a claim on the open h-file.",
+                "side": "white",
+                "priority": 60
+              },
+              {
+                "text": "White is dictating the play, creating problems that the opponent must solve before doing anything else.",
+                "side": "white",
+                "priority": 58
+              },
+              {
+                "text": "The d-file is half-open for White, offering a potential avenue for rook activity.",
+                "side": "white",
+                "priority": 35
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "White plays for two results, a win or a draw; Black is playing for the draw.",
+            "items": [
+              {
+                "text": "White plays for two results, a win or a draw; Black is playing for the draw.",
+                "side": "white",
+                "priority": 86
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 65,
+      "san": "Rh7",
+      "fen": "3nr3/ppk2ppR/2p5/3pqP2/P5Q1/2PB4/1PP3P1/1K6 b - - 1 33",
+      "action": "c5. Maintain equilibrium. Centralize pieces actively.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "opening": "Petrov (Russian Game) structure",
+          "phase": "middlegame"
+        },
+        "action": "c5. Maintain equilibrium. Centralize pieces actively.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "The queen on e5 aims at White's king.",
+            "items": [
+              {
+                "text": "The queen on e5 aims at White's king.",
+                "side": "white",
+                "priority": 78
+              },
+              {
+                "text": "Black's rook can move to e1 with check.",
+                "side": "black",
+                "priority": 78
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is balanced; the result will turn on activity, structure, and king safety.",
+            "items": [
+              {
+                "text": "Material is balanced; the result will turn on activity, structure, and king safety.",
+                "side": "neutral",
+                "priority": 25
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's rook has infiltrated to the seventh rank, a classic positional achievement.",
+            "items": [
+              {
+                "text": "White's rook has infiltrated to the seventh rank, a classic positional achievement.",
+                "side": "white",
+                "priority": 65
+              },
+              {
+                "text": "White's rook on h7 and queen on g4 give it the heavier presence on the kingside.",
+                "side": "white",
+                "priority": 62
+              },
+              {
+                "text": "Black's rook on e8 sits on the open e-file, giving Black potential pressure along this line.",
+                "side": "black",
+                "priority": 60
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "The position is level but the complexity is immense. Both sides must play with extreme care.",
+            "items": [
+              {
+                "text": "The position is level but the complexity is immense. Both sides must play with extreme care.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "White plays for two results, a win or a draw; Black is playing for the draw.",
+                "side": "white",
+                "priority": 86
+              },
+              {
+                "text": "The doubled pawns on the c-file hamper White's structure. The rear pawn is especially difficult to advance.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 67,
+      "san": "Ka2",
+      "fen": "3nr3/ppk2ppR/8/2ppqP2/P5Q1/2PB4/KPP3P1/8 b - - 1 34",
+      "action": "c4. Maintain equilibrium. Centralize pieces actively.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a slight edge",
+          "opening": "Petrov (Russian Game) structure",
+          "phase": "middlegame"
+        },
+        "action": "c4. Maintain equilibrium. Centralize pieces actively.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Black's c5-d5 phalanx is rolling toward White's king.",
+            "items": [
+              {
+                "text": "Black's c5-d5 phalanx is rolling toward White's king.",
+                "side": "black",
+                "priority": 75,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Neither king is in immediate danger, though both remain in the centre. Safety depends on timely development.",
+            "items": [
+              {
+                "text": "Neither king is in immediate danger, though both remain in the centre. Safety depends on timely development.",
+                "side": "both",
+                "priority": 35
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is balanced; the result will turn on activity, structure, and king safety.",
+            "items": [
+              {
+                "text": "Material is balanced; the result will turn on activity, structure, and king safety.",
+                "side": "neutral",
+                "priority": 25
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's rook on h7 and queen on g4 concentrate on the kingside, outnumbering the opponent there.",
+            "items": [
+              {
+                "text": "White's rook on h7 and queen on g4 concentrate on the kingside, outnumbering the opponent there.",
+                "side": "white",
+                "priority": 62
+              },
+              {
+                "text": "Black's rook on e8 sits on the open e-file, giving Black potential pressure along this line.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "Black has the initiative. The opponent must respond to the threats before pursuing their own plans.",
+                "side": "black",
+                "priority": 58
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "There is play for both sides here.",
+            "items": [
+              {
+                "text": "There is play for both sides here.",
+                "side": "both",
+                "priority": 88
+              },
+              {
+                "text": "With doubled pawns on the c-file, White has a lasting structural blemish that the opponent can target.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 77,
+      "san": "f6",
+      "fen": "3nr3/pp1k1ppR/5P2/3p4/P1p5/2P2Q2/KPPq2P1/5B2 b - - 0 39",
+      "action": "Black must deal with White's threat of fxg7, winning the undefended pawn on g7.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a slight edge",
+          "opening": "Petrov (Russian Game) structure",
+          "phase": "middlegame"
+        },
+        "action": "Black must deal with White's threat of fxg7, winning the undefended pawn on g7.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White's rook on h7 threatens to capture Black's hanging pawn on g7.",
+            "items": [
+              {
+                "text": "White's rook on h7 threatens to capture Black's hanging pawn on g7.",
+                "side": "white",
+                "priority": 85,
+                "tag": "problem"
+              },
+              {
+                "text": "White's pawn on c2 is undefended and attacked by Black's queen on d2. It must be saved or lost.",
+                "side": "black",
+                "priority": 85,
+                "tag": "problem"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "The pawns in front of White's king on a2 have advanced past their defensive posts. The queenside cover is looser than it looks.",
+            "items": [
+              {
+                "text": "The pawns in front of White's king on a2 have advanced past their defensive posts. The queenside cover is looser than it looks.",
+                "side": "white",
+                "priority": 70
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is level. Neither side enjoys a material edge.",
+            "items": [
+              {
+                "text": "Material is level. Neither side enjoys a material edge.",
+                "side": "neutral",
+                "priority": 25
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's rook on h7 and queen on f3 give it the heavier presence on the kingside.",
+            "items": [
+              {
+                "text": "White's rook on h7 and queen on f3 give it the heavier presence on the kingside.",
+                "side": "white",
+                "priority": 62
+              },
+              {
+                "text": "Black's rook on e8 stakes a claim on the open e-file.",
+                "side": "black",
+                "priority": 60
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "The position offers both sides something to play for.",
+            "items": [
+              {
+                "text": "The position offers both sides something to play for.",
+                "side": "both",
+                "priority": 88
+              },
+              {
+                "text": "With doubled pawns on the c-file, White has a lasting structural blemish that the opponent can target.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
