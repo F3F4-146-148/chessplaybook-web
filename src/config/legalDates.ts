@@ -11,7 +11,7 @@
  */
 export const LEGAL_LAST_UPDATED = {
   privacy: '2026-12-01',
-  terms: '2026-11-27',
+  terms: '2026-12-08',
   refund: '2026-11-24',
 } as const;
 

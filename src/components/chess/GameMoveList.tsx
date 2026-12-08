@@ -1,5 +1,7 @@
 import { useRef, useEffect, type KeyboardEvent } from 'react';
 import { announceMove, pliesBefore } from '@/lib/game/moveSpeech';
+import { MoveClassIcon } from '@/components/game-analysis/MoveClassIcon';
+import type { ClassKey } from '@/components/game-analysis/reportView';
 
 interface GameMoveListProps {
   /** Array of SAN moves ["e4", "e5", "Nf3", ...] */
@@ -34,7 +36,17 @@ interface GameMoveListProps {
    * result only, no reason (owner).
    */
   result?: '1-0' | '0-1' | '1/2-1/2';
+  /**
+   * A move's quality from the Game report, by move index (#761, the review page, as chess.com marks its moves): a
+   * small icon after the move. The class is also said to a screen reader, so the icon never carries it alone.
+   */
+  marks?: Partial<Record<number, ClassKey>>;
 }
+
+const MARK_WORDS: Record<ClassKey, string> = {
+  brilliant: 'brilliant', best: 'best', excellent: 'excellent', good: 'good',
+  inaccuracy: 'inaccuracy', mistake: 'mistake', blunder: 'blunder', severe_blunder: 'severe blunder',
+};
 
 /* What a screen reader says for the score, which reads poorly as figures. */
 const RESULT_WORDS = { '1-0': 'White won', '0-1': 'Black won', '1/2-1/2': 'draw' } as const;
@@ -59,6 +71,7 @@ export function GameMoveList({
   scrolls = true,
   startFen,
   result,
+  marks,
 }: GameMoveListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeMoveRef = useRef<HTMLElement | null>(null);
@@ -153,12 +166,20 @@ export function GameMoveList({
 
   const renderMove = (san: string, index: number, extra: string) => {
     const isCurrent = current === index;
+    const mark = marks?.[index];
+    const label = mark ? (
+      <span className="inline-flex items-center gap-[0.25em]">
+        {san}
+        <MoveClassIcon classKey={mark} size={13} />
+        <span className="sr-only">, {MARK_WORDS[mark]}</span>
+      </span>
+    ) : san;
     const look = `px-1 rounded ${extra} ${isCurrent ? 'bg-accent text-accent-foreground font-bold' : ''}`;
     if (!onMoveClick) {
       return (
         <span ref={isCurrent ? (el => { activeMoveRef.current = el; }) : undefined} translate="no" className={look}
           aria-current={isCurrent ? 'step' : undefined}>
-          {san}
+          {label}
         </span>
       );
     }
@@ -172,7 +193,7 @@ export function GameMoveList({
         tabIndex={index === tabStop ? 0 : -1}
         onClick={() => onMoveClick(index)}
       >
-        {san}
+        {label}
       </button>
     );
   };
@@ -190,8 +211,8 @@ export function GameMoveList({
               {pair.number}.
             </span>
             {pair.white !== undefined
-              ? renderMove(moves[pair.white], pair.white, 'w-14 shrink-0')
-              : <span className="w-14 shrink-0 px-1 text-muted-foreground" aria-hidden>...</span>}
+              ? renderMove(moves[pair.white], pair.white, marks ? 'w-[4.6rem] shrink-0' : 'w-14 shrink-0')
+              : <span className={`${marks ? 'w-[4.6rem]' : 'w-14'} shrink-0 px-1 text-muted-foreground`} aria-hidden>...</span>}
             {pair.black !== undefined && renderMove(moves[pair.black], pair.black, '')}
           </div>
         ))}

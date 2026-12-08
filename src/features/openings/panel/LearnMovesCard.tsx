@@ -41,6 +41,15 @@ function ThisLine({ m }: { m: OpeningTrainerModel }) {
     <div className="openings-line" data-trainer-line>
       <span className="openings-eyebrow">This line</span>
       <ol ref={rowRef} className="openings-line-row" aria-label="This line" data-workspace-list>
+        {/* How the opening starts, before the first move of its own: quieter and not pressable (the board's own
+            moves begin after it). Shown always, so the row reads as the whole line from 1.e4 or 1.d4. */}
+        {m.rootSans.map((san, i) => (
+          <li key={`root-${i}`} className="openings-line-root">
+            {i % 2 === 0 && <span className="openings-line-num" aria-hidden>{i / 2 + 1}.</span>}
+            <span>{san}</span>
+          </li>
+        ))}
+        {m.rootSans.length === 0 && sans.length === 0 && <li className="openings-line-root">The starting position</li>}
         {sans.map((san, i) => {
           const ply = i + 1; // the ply this move reaches
           const before = rootPlies + i; // half-moves played before it since the start of the game

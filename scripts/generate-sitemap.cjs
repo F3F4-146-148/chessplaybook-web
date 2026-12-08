@@ -96,7 +96,7 @@ const LASTMOD = {
     overstated one, which is the worse of the two: a sitemap that overstates gets
     its lastmod distrusted wholesale, and then the honest entries stop working.
   */
-  home: '2026-12-06', // rebuilt 2 Dec (#662), light theme 4 Dec, champions strip order 6 Dec; audit 2026-12-06
+  home: '2026-12-08', // rebuilt 2 Dec (#662), light theme 4 Dec, champions strip order 6 Dec; Puzzles card free (#766, 8 Dec)
   /*
     The puzzles feature pages, on their own key because they change on their own
     cadence — and did so on a different date from the homepage. `/puzzles` stopped
@@ -104,7 +104,7 @@ const LASTMOD = {
     adaptive selection, bounded runs, a training plan and a progress record.
     Sharing `core` would have meant one of the two dates was always wrong.
   */
-  puzzles: '2026-12-04', // one panel in the home look (#717, 4 Dec); audit 2026-12-06
+  puzzles: '2026-12-08', // one panel in the home look (#717, 4 Dec); free and unlimited (#766, 8 Dec)
   openings: '2026-12-05', // the one-panel trainer for everyone (#739, 5 Dec); audit 2026-12-06
   /*
     THE SAME KEY WENT STALE THE SAME WAY, and this is the second time.
@@ -130,13 +130,14 @@ const LASTMOD = {
   */
   play: '2026-12-04', // /play in one panel with the guided ask (#719, 4 Dec); audit 2026-12-06
   playOnline: '2026-11-27', // split from play (audit 2026-12-06): /play-online did not change on 4 Dec
-  premium: '2026-12-02', // the redesigned /premium (#663, 2 Dec); was on legal's date
+  premium: '2026-12-08', // the redesigned /premium (#663, 2 Dec); puzzles and game reports free (#766, #767, 8 Dec)
   /*
     /analysis, 2026-08-09 (42584789): the board is sized to the window instead of
     a constant 600px, the move list below the board was removed, and the wheel
     steps through the moves.
   */
-  analysis: '2026-08-09',
+  analysis: '2026-12-08', // the game report free and unlimited (#767)
+  gameReview: '2026-12-08', // /game-review, the free game review landing page (#761)
   /*
     /leaderboard, 2026-08-20: guests appear on every board under allocated
     handles, and the puzzle ratings board merged the guest and account sources —
@@ -162,7 +163,7 @@ const LASTMOD = {
   articleWch2026Geneva: '2026-11-11',
   articleSindarovGukesh: '2026-07-27',
   articleVaishaliJu: '2026-07-27',
-  legal: '2026-12-01',
+  legal: '2026-12-08', // Terms and the Contact FAQ: puzzles and the game report free (#766, #767)
 };
 
 /*
@@ -402,6 +403,14 @@ function generateSitemap() {
     LASTMOD.legal,
     CHANGEFREQ.legal,
     PRIORITIES.legal
+  ));
+
+  // Free chess game review (#761): the landing page for game review searches; the report opens on /analysis.
+  urls.push(createUrlEntry(
+    DOMAIN + '/game-review',
+    LASTMOD.gameReview,
+    'weekly',
+    '0.9'
   ));
 
   // Analysis page — free game analysis tool

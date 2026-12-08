@@ -37,11 +37,10 @@ const perDay = (n: number) => `${n} a day`;
 const ROWS: Array<{ feature: string; free: string; premium: string }> = [
   { feature: 'Opening variations to learn', free: perDay(FREE_PLAN_ALLOWANCE.opening_variation), premium: 'Unlimited' },
   { feature: 'Opening training sessions', free: perDay(FREE_PLAN_ALLOWANCE.opening_session), premium: 'Unlimited' },
-  { feature: 'Game reports', free: perDay(FREE_PLAN_ALLOWANCE.game_report), premium: 'Unlimited' },
   { feature: 'Position explanations', free: perDay(FREE_PLAN_ALLOWANCE.explain_position), premium: 'Unlimited' },
   { feature: 'Puzzle explanations', free: perDay(FREE_PLAN_ALLOWANCE.puzzle_explanation), premium: 'Unlimited' },
   { feature: 'Champion Challenge', free: perDay(FREE_PLAN_ALLOWANCE.challenge_session), premium: 'Unlimited' },
-  { feature: 'Puzzles', free: perDay(FREE_PLAN_ALLOWANCE.puzzle), premium: 'Unlimited' },
+  { feature: 'Puzzles and game reports', free: 'Unlimited', premium: 'Unlimited' },
   { feature: 'Champion games, play and news', free: 'Unlimited', premium: 'Unlimited' },
 ];
 

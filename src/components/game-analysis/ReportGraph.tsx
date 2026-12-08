@@ -7,7 +7,7 @@
  * dots shrinking to about 1.4px on a phone. Here a ResizeObserver gives the width and
  * the drawing uses it, so the graph fills its box and the dots stay round at 8px.
  *
- * COLOURS ARE ROLES: `graph-white`, `graph-black`, `graph-axis`, the `move-*` roles
+ * COLOURS ARE ROLES (#761: drawn as the progress moment's rating graph, the line in `link`): the `move-*` roles
  * for the dots, `link` for the current move; every mark has a `popover` ring so it
  * stands out from both areas (contrast.test.ts, "the report graph").
  *
@@ -96,11 +96,14 @@ export function ReportGraph({
   const x = useCallback((p: number) => (p / last) * width, [last, width]);
   const y = useCallback((cp: number) => mid - sigmoid(cp) * (mid - 3), [mid, sigmoid]);
 
-  const whiteArea = useMemo(() => {
+  /* #761 (owner, 2026-12-08: "looks very good" on the mock): drawn as the rating graph of the Master's progress moment,
+     a glowing line in the accent (gold in dark, blue in light) with its fade under it, no box. */
+  const linePath = useMemo(() => {
     if (!width || evals.length === 0) return '';
-    const pts = evals.map((cp, i) => `${x(i).toFixed(1)},${y(cp).toFixed(1)}`).join(' ');
-    return `${pts} ${width.toFixed(1)},${height} 0,${height}`;
-  }, [evals, width, height, x, y]);
+    return evals.map((cp, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(cp).toFixed(1)}`).join(' ');
+  }, [evals, width, x, y]);
+  const areaPath = linePath ? `${linePath} L${x(evals.length - 1).toFixed(1)},${height} L0,${height} Z` : '';
+  const fadeId = `${clipId}-fade`;
 
   /* The marked point: a tap (touch) or the keyboard sets it; null when none. */
   const [mark, setMark] = useState<number | null>(null);
@@ -158,13 +161,15 @@ export function ReportGraph({
           ))}
         </div>
       )}
-      {/* The hairline edge: in light theme White's area is the dialog's own white. */}
-      <div ref={wrapRef} className="relative w-full rounded-md border border-border" style={{ height: height + 2 }}>
+      <div className="report-graph-sides relative">
+      <span className="report-graph-side top-0" aria-hidden>White better</span>
+      <span className="report-graph-side bottom-0" aria-hidden>Black better</span>
+      <div ref={wrapRef} className="relative w-full" style={{ height }}>
         {width > 0 && (
           <svg
             width={width}
             height={height}
-            className="block cursor-pointer touch-manipulation rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="block cursor-pointer touch-manipulation overflow-visible rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             role="img"
             tabIndex={0}
             aria-label="Evaluation graph. Arrow keys move along the game, Enter goes to the move."
@@ -177,22 +182,28 @@ export function ReportGraph({
             onBlur={() => { if (!touchMarked) setMark(null); }}
           >
             <defs>
-              <clipPath id={clipId}><rect width={width} height={height} rx={6} ry={6} /></clipPath>
+              <linearGradient id={fadeId} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor="hsl(var(--link))" stopOpacity={0.32} />
+                <stop offset="100%" stopColor="hsl(var(--link))" stopOpacity={0} />
+              </linearGradient>
             </defs>
-            <g clipPath={`url(#${clipId})`}>
-              <rect width={width} height={height} fill="hsl(var(--graph-black))" />
-              <polygon points={whiteArea} fill="hsl(var(--graph-white))" />
-              <line x1={0} x2={width} y1={mid} y2={mid} stroke="hsl(var(--graph-axis))" strokeWidth={1} />
+            <g>
+              <line x1={0} x2={width} y1={mid} y2={mid} stroke="hsl(var(--border))" strokeWidth={1} />
               {phases.slice(1).map(ph => (
                 <line key={ph.name} data-phase-line={ph.name} x1={x(ph.from)} x2={x(ph.from)} y1={0} y2={height}
-                  stroke="hsl(var(--graph-axis))" strokeWidth={1} strokeDasharray="3 3" />
+                  stroke="hsl(var(--border))" strokeWidth={1} strokeDasharray="4 4" />
               ))}
-              <line x1={x(marker)} x2={x(marker)} y1={0} y2={height} stroke="hsl(var(--popover))" strokeWidth={4} />
-              <line data-graph-marker x1={x(marker)} x2={x(marker)} y1={0} y2={height} stroke="hsl(var(--link))" strokeWidth={2} />
+              <path d={areaPath} fill={`url(#${fadeId})`} data-graph-area />
+              <path d={linePath} fill="none" stroke="hsl(var(--link))" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round"
+                className="report-graph-line" data-graph-line />
+              <line data-graph-marker x1={x(marker)} x2={x(marker)} y1={0} y2={height} stroke="hsl(var(--foreground) / 0.55)" strokeWidth={1.5} />
               {dots.map(d => DOT_FILL[d.key] && evals[d.position] !== undefined && (
                 <circle key={`${d.position}-${d.key}`} data-graph-dot={d.key} cx={x(d.position)} cy={y(evals[d.position])} r={4}
-                  fill={DOT_FILL[d.key]} stroke="hsl(var(--popover))" strokeWidth={1.5} />
+                  fill={DOT_FILL[d.key]} stroke="hsl(var(--background))" strokeWidth={1.5} />
               ))}
+              {evals.length > 0 && (
+                <circle cx={x(evals.length - 1)} cy={y(evals[evals.length - 1])} r={5} fill="hsl(var(--link))" className="report-graph-line" aria-hidden />
+              )}
             </g>
           </svg>
         )}
@@ -216,6 +227,7 @@ export function ReportGraph({
             {goToLabel(mark)}
           </button>
         )}
+      </div>
       </div>
     </div>
   );

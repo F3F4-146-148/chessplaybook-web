@@ -210,8 +210,16 @@ const GAME_SHELL = {
   description: 'Replay it move by move, copy or download the PGN.',
 };
 
+/** 2026-12-08: a player's public profile (/player/<name>): one person's page, never in search, served this shell. */
+const PLAYER_SHELL = {
+  title: 'A player on Chess Playbook',
+  description: 'Ratings and recent games of a Chess Playbook player.',
+};
+
 // `set-password` (2026-11-27, #521 Phase F): one person's link from the email after a purchase without an account.
-const NOINDEX_ROUTES = new Set(['puzzles/plan', 'puzzles/progress', 'puzzles/from-games', 'reminders', 'membership', 'set-password']);
+// `courses-and-books` (2026-12-07, #721): a "Coming soon" page; nothing to search for until the section opens.
+// `game-review/game` (2026-12-08, #761): one visitor's game under review; the landing `/game-review` is the page for search.
+const NOINDEX_ROUTES = new Set(['puzzles/plan', 'puzzles/progress', 'puzzles/from-games', 'reminders', 'membership', 'set-password', 'courses-and-books', 'game-review/game']);
 
 /*
   A NON-PRODUCTION SITE IS noindex IN FULL (#34).
@@ -672,6 +680,24 @@ async function generate() {
     gameShell = setRobotsNoindex(gameShell);
     fs.writeFileSync(path.join(DIST_DIR, 'game-shell.html'), gameShell, 'utf-8');
     console.log('  Shared game shell written to dist/game-shell.html (noindex, one preview for every game)');
+
+    /*
+      A PLAYER'S PROFILE (/player/<name>) HAS A SHELL OF ITS OWN (2026-12-08). Its page names a real person, so it
+      must never be in search. The page has said `noindex` since 2026-11-15, but only once React ran: through
+      index.html the served HTML carried no robots tag, and Search Console still showed two players' pages in
+      results on 17 Nov, 22 Nov and 2 Dec. The CloudFront function serves /player/<name> from /player-shell.html,
+      with `noindex` in what is served (the 2026-07-28 rule), and a preview that names no one.
+    */
+    let playerShell = stripWebsiteJsonLd(shell, 'player/:username');
+    playerShell = setTitle(playerShell, PLAYER_SHELL.title);
+    playerShell = setMeta(playerShell, 'name', 'description', PLAYER_SHELL.description);
+    playerShell = setMeta(playerShell, 'property', 'og:title', PLAYER_SHELL.title);
+    playerShell = setMeta(playerShell, 'property', 'og:description', PLAYER_SHELL.description);
+    playerShell = setMeta(playerShell, 'name', 'twitter:title', PLAYER_SHELL.title);
+    playerShell = setMeta(playerShell, 'name', 'twitter:description', PLAYER_SHELL.description);
+    playerShell = setRobotsNoindex(playerShell);
+    fs.writeFileSync(path.join(DIST_DIR, 'player-shell.html'), playerShell, 'utf-8');
+    console.log('  Player profile shell written to dist/player-shell.html (noindex)');
 
     // P2 (2026-11-14): the homepage's own prerendered object, with the noscript <h1> and text every other route
     // has. It cannot go into index.html, which is also the shell for every route without its own file (game,

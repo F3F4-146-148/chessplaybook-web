@@ -14,7 +14,7 @@ import { useIsMember } from './useIsMember';
 */
 const LINES: Record<string, { free: string; premium: string }> = {
   '/openings': { free: `Free: ${A.opening_variation} new line and ${A.opening_session} training session a day`, premium: 'Your whole repertoire, at your own pace' },
-  '/puzzles': { free: `Free: ${A.puzzle} a day`, premium: 'Train as long as you like' },
+  '/puzzles': { free: 'Free, as many as you like', premium: 'Every solution explained' },
   '/explain': { free: `Free: ${A.explain_position} positions a day`, premium: 'Any position, any time' },
   '/play': { free: `Free: ${A.guided_game} guided game a day`, premium: 'Every game guided' },
   '/champion-challenge': { free: `Free: ${A.challenge_session} session a day`, premium: 'All 18 champions, as often as you like' },
@@ -56,6 +56,9 @@ export function HomeCards({ className = '' }: { className?: string }) {
           const Icon = f.href === '/puzzles' ? PuzzlePieceIcon : f.icon;
           const lines = LINES[f.href];
           const adds = lines && lines.premium !== lines.free;
+          // The card is one link: its name is the title, its description the rest (2026-12-08). Without these a screen
+          // reader read the title, the description and the plan lines as the link's name, up to 210 characters.
+          const id = `home-card-${f.href.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`;
           return (
             <Link
               key={f.href}
@@ -63,11 +66,13 @@ export function HomeCards({ className = '' }: { className?: string }) {
               // The position the visitor saw: on a phone the cards are in PHONE_ORDER.
               onClick={(e) => logGA4Event({ name: 'home_choice_click', params: { to: f.href, position: getComputedStyle(e.currentTarget).order !== '0' ? PHONE_ORDER.indexOf(f.href) : index } })}
               style={{ ['--phone-order' as string]: PHONE_ORDER.indexOf(f.href) + 1 }}
+              aria-labelledby={`${id}-title`}
+              aria-describedby={`${id}-desc`}
               className="home-card v2-card-glass group hover:-translate-y-0.5 active:translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Icon className="home-card-icon v2-gold-icon text-link" {...({ strokeWidth: 1.5 } as object)} />
-              <h2 className="font-playfair font-semibold text-[20px] md:text-[21px] leading-tight">{f.title}</h2>
-              <p className="home-card-desc text-[13px] text-muted-foreground leading-snug">{f.description}</p>
+              <h2 id={`${id}-title`} className="font-playfair font-semibold text-[20px] md:text-[21px] leading-tight">{f.title}</h2>
+              <p id={`${id}-desc`} className="home-card-desc text-[13px] text-muted-foreground leading-snug">{f.description}</p>
               {lines && (
                 <div className="home-card-plan">
                   {!(member && adds) && <p data-plan-free={adds ? '' : undefined}>{lines.free}</p>}

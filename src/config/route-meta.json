@@ -9,14 +9,32 @@
     "headingAccentWords": 2,
     "body": "Pick where to start: learn an opening, solve a puzzle, play a game, explain a position, or study the champions."
   },
+  "game-review": {
+    "title": "Free Chess Game Review, Unlimited | Chess Playbook",
+    "description": "Review your chess games for free, as often as you like. Paste a game or a Chess.com or Lichess link to see every mistake, your accuracy and puzzles from it.",
+    "ogTitle": "Free Chess Game Review",
+    "ogDescription": "Review your chess games for free, as often as you like. Paste a game or a Chess.com or Lichess link to see every mistake, your accuracy and puzzles from it.",
+    "keywords": "free chess game review, chess game review, chess review free, chess.com game review free",
+    "heading": "Free Chess Game Review",
+    "body": "Paste a game and see where it was won and lost. Free, as many games as you like, no account needed."
+  },
+  "game-review/game": {
+    "title": "Your Game Review | Chess Playbook",
+    "description": "The review of the game you brought: accuracy, every move graded, the turning points and puzzles from your mistakes.",
+    "ogTitle": "Your Game Review",
+    "ogDescription": "Accuracy, every move graded, the turning points and puzzles from your mistakes.",
+    "keywords": "chess game review",
+    "heading": "Your Game Review",
+    "body": "The review of the game you brought to Chess Playbook."
+  },
   "analysis": {
-    "title": "Free Chess Game Analysis with Stockfish | Chess Playbook",
-    "description": "Analyze any chess game with Stockfish: accuracy scores, move classifications, and plain-English position explanations.",
-    "ogTitle": "Free Chess Game Analysis",
-    "ogDescription": "Analyze any chess game with Stockfish: accuracy scores, move classifications, and position explanations.",
-    "keywords": "free chess analysis, chess game report, stockfish analysis, chess accuracy",
-    "heading": "Free Chess Game Analysis",
-    "body": "Analyze any chess game with Stockfish. Accuracy scores, move classifications, and a plain-English position explainer."
+    "title": "Chess Analysis Board with Stockfish, Free | Chess Playbook",
+    "description": "A free chess analysis board with Stockfish. Set up any position or load a game, play moves and see the engine's best lines.",
+    "ogTitle": "Chess Analysis Board",
+    "ogDescription": "A free chess analysis board with Stockfish. Set up any position or load a game and see the engine's best lines.",
+    "keywords": "chess analysis board, stockfish analysis board, free chess analysis",
+    "heading": "Chess Analysis Board",
+    "body": "A free chess analysis board with Stockfish. Set up any position or load a game, play moves and see the engine's best lines."
   },
   "candidates-2026": {
     "title": "FIDE Candidates 2026: Results and Coverage | Chess Playbook",
@@ -90,6 +108,15 @@
     "keywords": "chess playbook account, password",
     "heading": "Set your password",
     "body": "Choose the password for your Chess Playbook account."
+  },
+  "courses-and-books": {
+    "title": "Courses & Books | Chess Playbook",
+    "description": "Chess courses and books we recommend, by level and topic. Coming soon.",
+    "ogTitle": "Courses & Books",
+    "ogDescription": "Chess courses and books we recommend, by level and topic. Coming soon.",
+    "keywords": "chess courses, chess books",
+    "heading": "Courses & Books",
+    "body": "This section is not open yet."
   },
   "reminders": {
     "title": "Reminder Emails | Chess Playbook",
@@ -340,6 +367,32 @@
     "datePublished": "2026-12-06",
     "dateModified": "2026-12-06"
   },
+  "news/world-championship-2026/game-11": {
+    "title": "World Championship Game 11: Gukesh Wins, Sindarov Leads 6-5",
+    "description": "Gukesh won game 11 of the 2026 World Chess Championship. At 6-4 Sindarov took a risk he did not need, then lost a rook ending he could hold with 54.Rc4.",
+    "ogTitle": "World Championship Game 11: Sindarov's unnecessary risk, and Gukesh wins",
+    "ogDescription": "At 6-4 Sindarov chose a fight he did not need. Gukesh missed his chances again, but Sindarov lost a holdable rook ending, and the match is 6-5.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/wch-2026-game-11.jpg",
+    "keywords": "World Chess Championship 2026 game 11, Sindarov vs Gukesh, Sindarov Gukesh game 11, world championship report",
+    "heading": "Game 11: Sindarov’s unnecessary risk, and Gukesh wins",
+    "body": "Gukesh won game 11 of the 2026 World Chess Championship in Geneva, and Sindarov leads 6-5 with three games left. At 6-4 Sindarov chose a sharp game he did not need. Gukesh had chances in the middlegame and could not make the most of them, but Sindarov went wrong in a rook ending he could hold, with 54.Rc4.",
+    "articleType": "NewsArticle",
+    "datePublished": "2026-12-07",
+    "dateModified": "2026-12-07"
+  },
+  "news/world-championship-2026/game-12": {
+    "title": "World Championship Game 12: Sindarov's Masterpiece, Leads 7-5",
+    "description": "Sindarov won game 12 of the 2026 World Chess Championship without a mistake and with a stunning queen sacrifice. He leads 7-5 and needs one draw.",
+    "ogTitle": "World Championship Game 12: Sindarov's masterpiece, finished with a stunning queen sacrifice",
+    "ogDescription": "Thirty-three moves, not one mistake, and 33...Qe2+!! to finish. Sindarov leads 7-5 and is one draw from the crown.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/wch-2026-game-12-v2.jpg",
+    "keywords": "World Chess Championship 2026 game 12, Gukesh vs Sindarov, Gukesh Sindarov game 12, Sindarov queen sacrifice, world championship report",
+    "heading": "Game 12: Sindarov’s masterpiece, finished with a stunning queen sacrifice",
+    "body": "Thirty-three moves, not one mistake, and a stunning queen sacrifice to finish. In game 12 of the 2026 World Chess Championship in Geneva, Gukesh came to test Sindarov’s nerves, and Sindarov answered with the best game of the match, ending it with 33...Qe2+!!. He leads 7-5 with two games left and is one draw from the crown.",
+    "articleType": "NewsArticle",
+    "datePublished": "2026-12-08",
+    "dateModified": "2026-12-08"
+  },
   "news/sindarov-gukesh-head-to-head": {
     "title": "Sindarov vs Gukesh: The Champion Is Ranked 26th",
     "description": "Sindarov is the world number 4. Gukesh, the champion he must beat, is ranked 26th and 91 points below his peak. Their head-to-head record, and what it hides.",
@@ -462,12 +515,12 @@
   },
   "premium": {
     "title": "Chess Playbook Premium: Train With No Daily Limits",
-    "description": "Premium removes the daily limits on puzzles, guided games, opening training, game reports, explanations and Champion Challenge. Full refund within 30 days.",
+    "description": "Premium removes the daily limits on guided games, opening training, explanations and Champion Challenge. Full refund within 30 days.",
     "ogTitle": "Chess Playbook Premium",
-    "ogDescription": "Train as much as you want, every day. No daily limits on puzzles, guided games, opening training, game reports, explanations and Champion Challenge.",
+    "ogDescription": "Train as much as you want, every day. No daily limits on guided games, opening training, explanations and Champion Challenge.",
     "keywords": "chess playbook premium, chess training subscription, opening trainer, chess game report",
     "heading": "Premium",
-    "body": "Train as much as you want, every day. Premium removes the free plan's daily limits on puzzles, guided games with the Master, opening training, game reports, position explanations and Champion Challenge."
+    "body": "Train as much as you want, every day. Premium removes the free plan's daily limits on guided games with the Master, opening training, position explanations and Champion Challenge."
   },
   "world-championship-cycle": {
     "title": "World Championship Cycle: How to Become World Champion",

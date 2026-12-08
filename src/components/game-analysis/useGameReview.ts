@@ -38,9 +38,9 @@ export interface GameSummaryResult {
   summary: string;
   cta: string;
   /** `side`: the colour the champion's counted games were played with (#374); absent in old cached reports. */
-  championLink: { championName: string; championKey: string; url: string; side?: 'white' | 'black' } | null;
+  championLink: { championName: string; championKey: string; url: string; side?: 'white' | 'black'; games?: number; bothColours?: boolean } | null;
   /** #374: the champion who met the opening best from the other colour; absent or null when none. */
-  counterLink?: { championName: string; championKey: string; url: string; side: 'white' | 'black' } | null;
+  counterLink?: { championName: string; championKey: string; url: string; side: 'white' | 'black'; games?: number; bothColours?: boolean } | null;
   criticalMoveIndex: number | null;
 }
 
@@ -54,6 +54,11 @@ export interface UseGameReviewOptions {
   metadata?: ChessGame;
   /** Plies played to reach the board (0 = the start), from the game model. */
   moveIndex: number;
+  /**
+   * Where the report is kept in the tab's session storage (#761): /analysis keeps `analysis_*`, /game-review/game its
+   * own, so opening one in the same tab never wipes the other's report.
+   */
+  storage?: string;
 }
 
 /*
@@ -61,21 +66,36 @@ export interface UseGameReviewOptions {
   rule changed has the old brilliant moves and button, so it is not restored; the report is run again (and is
   usually a server cache hit). Raise it with the server's SUMMARY_RULES_REVISION.
 */
-const REPORT_REVISION = 5;
+const REPORT_REVISION = 6;
+
+/** A short hash of every move (FNV-1a, 32 bits, twice with different seeds): two different games never share a key in practice. */
+function gameHash(moves: string[]): string {
+  const text = moves.join(' ');
+  let a = 0x811c9dc5;
+  let b = 0x01000193 ^ text.length;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193);
+    b = Math.imul(b ^ c, 0x5bd1e995);
+  }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
 
 export function useGameReview({
-  currentFen, moves, gameResult, metadata, moveIndex,
+  currentFen, moves, gameResult, metadata, moveIndex, storage = 'analysis',
 }: UseGameReviewOptions) {
   // Game identity — used to invalidate cached analysis when game changes
-  const gameKey = moves.length > 0 ? `r${REPORT_REVISION}:` + moves.slice(0, 5).join(',') + ':' + moves.length : '';
+  /* THE WHOLE GAME (#761, Fable and Codex): the key was the first 5 moves and the length, so two games with one
+     opening and one length showed each other's report. */
+  const gameKey = moves.length > 0 ? `r${REPORT_REVISION}:` + moves.length + ':' + gameHash(moves) : '';
 
   // Game Analysis state — restore from sessionStorage only if same game
   const [gameAnalysis, setGameAnalysis] = useState<FullGameAnalysis | null>(() => {
     try {
-      const storedKey = sessionStorage.getItem('analysis_gameKey');
+      const storedKey = sessionStorage.getItem(`${storage}_gameKey`);
       if (storedKey === gameKey && gameKey) {
-        const stored = sessionStorage.getItem('analysis_gameReport');
-        return stored ? JSON.parse(stored) : null;
+        const stored = sessionStorage.getItem(`${storage}_gameReport`);
+        return stored && sessionStorage.getItem(`${storage}_gameSummary`) ? JSON.parse(stored) : null;
       }
       return null;
     } catch { return null; }
@@ -83,9 +103,9 @@ export function useGameReview({
   const [reportButtonState, setReportButtonState] = useState<GameReportButtonState>(
     () => {
       try {
-        const storedKey = sessionStorage.getItem('analysis_gameKey');
+        const storedKey = sessionStorage.getItem(`${storage}_gameKey`);
         if (storedKey === gameKey && gameKey) {
-          return sessionStorage.getItem('analysis_gameReport') ? 'ready' : 'initial';
+          return sessionStorage.getItem(`${storage}_gameReport`) && sessionStorage.getItem(`${storage}_gameSummary`) ? 'ready' : 'initial';
         }
         return 'initial';
       } catch { return 'initial'; }
@@ -123,8 +143,8 @@ export function useGameReview({
   */
   const [gameSummary, setGameSummary] = useState<GameSummaryResult | null>(() => {
     try {
-      if (!gameKey || sessionStorage.getItem('analysis_gameKey') !== gameKey) return null;
-      const stored = sessionStorage.getItem('analysis_gameSummary');
+      if (!gameKey || sessionStorage.getItem(`${storage}_gameKey`) !== gameKey) return null;
+      const stored = sessionStorage.getItem(`${storage}_gameSummary`);
       return stored ? JSON.parse(stored) as GameSummaryResult : null;
     } catch { return null; }
   });
@@ -147,35 +167,36 @@ export function useGameReview({
   // Persist game analysis to sessionStorage (with game key for invalidation)
   useEffect(() => {
     try {
-      if (gameAnalysis && reportComplete) {
-        sessionStorage.setItem('analysis_gameReport', JSON.stringify(gameAnalysis));
-        sessionStorage.setItem('analysis_gameKey', gameKey);
+      /* And only with its summary (#761): a report whose summary request failed is run again on the next press. */
+      if (gameAnalysis && reportComplete && gameSummary) {
+        sessionStorage.setItem(`${storage}_gameReport`, JSON.stringify(gameAnalysis));
+        sessionStorage.setItem(`${storage}_gameKey`, gameKey);
       } else {
-        sessionStorage.removeItem('analysis_gameReport');
-        sessionStorage.removeItem('analysis_gameKey');
+        sessionStorage.removeItem(`${storage}_gameReport`);
+        sessionStorage.removeItem(`${storage}_gameKey`);
       }
     } catch { /* storage full — ignore */ }
-  }, [gameAnalysis, gameKey, reportComplete]);
+  }, [gameAnalysis, gameKey, reportComplete, gameSummary]);
 
   // The summary goes with the analysis, under the same game key.
   useEffect(() => {
     try {
-      if (gameSummary && gameAnalysis && reportComplete) sessionStorage.setItem('analysis_gameSummary', JSON.stringify(gameSummary));
-      else sessionStorage.removeItem('analysis_gameSummary');
+      if (gameSummary && gameAnalysis && reportComplete) sessionStorage.setItem(`${storage}_gameSummary`, JSON.stringify(gameSummary));
+      else sessionStorage.removeItem(`${storage}_gameSummary`);
     } catch { /* storage full — ignore */ }
   }, [gameSummary, gameAnalysis, reportComplete]);
 
   // Clear stale analysis when game changes
   useEffect(() => {
-    const storedKey = sessionStorage.getItem('analysis_gameKey');
+    const storedKey = sessionStorage.getItem(`${storage}_gameKey`);
     if (storedKey && storedKey !== gameKey) {
       setGameAnalysis(null);
       setGameSummary(null);
       setReportArrays(null);
       setReportButtonState('initial');
-      sessionStorage.removeItem('analysis_gameReport');
-      sessionStorage.removeItem('analysis_gameKey');
-      sessionStorage.removeItem('analysis_gameSummary');
+      sessionStorage.removeItem(`${storage}_gameReport`);
+      sessionStorage.removeItem(`${storage}_gameKey`);
+      sessionStorage.removeItem(`${storage}_gameSummary`);
     }
   }, [gameKey]);
 
@@ -214,8 +235,16 @@ export function useGameReview({
   //   2. analyzeFullGame on cached evals/bestMoves/mateIn + the detection
   //   3. Render summary from the cached bundle
   //   No Stockfish run, no Maia — all purely client-side reconstruction.
+  /* ONE RUN AT A TIME (#761, Fable and Codex): a new run, or the page leaving, stops the previous engine pass, so a
+     replaced game's late results never land and the one Stockfish is not kept busy for nothing. */
+  const runRef = useRef<AbortController | null>(null);
+  useEffect(() => () => runRef.current?.abort(), []);
+
   const handleGameReport = useCallback(async () => {
     if (moves.length === 0) return;
+    runRef.current?.abort();
+    const run = new AbortController();
+    runRef.current = run;
     setReportButtonState('analyzing');
     setReportError(null);
     setReportProgress(null);
@@ -324,6 +353,7 @@ export function useGameReview({
       const batch = await analysisService.analyzeFullGameClientSide(
         moves,
         ({ current, total }) => setReportProgress({ current, total }),
+        run.signal,
       );
 
       // ── Step 3: the classes, no brilliant move yet ───────────────────
@@ -432,6 +462,7 @@ export function useGameReview({
       }
       setReportButtonState('ready');
     } catch (err: unknown) {
+      if (run.signal.aborted) return;
       const message = err instanceof Error ? err.message : String(err);
       console.error('[GameAnalysisWrapper] Game Report failed:', err);
       setReportError(`Error: ${message}`);

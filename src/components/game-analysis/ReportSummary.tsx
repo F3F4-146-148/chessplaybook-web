@@ -6,82 +6,121 @@
  * explainer...") is not shown: the button replaces its first sentence, and its second
  * is the same in every report (plan §2, confirmed by the owner at review).
  */
-import { ArrowRight } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import type { GameSummaryResult } from './useGameReview';
 import type { ReportView } from './reportView';
+import { CHAMPION_ROSTER } from '@/features/champions/championRoster';
 
-const LINK = 'w-fit text-[13px] text-link underline decoration-link/40 underline-offset-[3px] hover:decoration-link';
 // The games open in a NEW TAB (owner, 2026-11-20): the game and its report stay where they
 // are. noopener: the new tab gets no handle on this one (and gtag's linker stays out of it).
 const NEW_TAB = { target: '_blank', rel: 'noopener' } as const;
 const sideWord = (side: 'white' | 'black') => (side === 'white' ? 'White' : 'Black');
 
+type ChampionGamesLink = NonNullable<GameSummaryResult['championLink']>;
+
+/** "2000-2002, 2007-2013" from the roster's "World Champion 2000-2002, 2007-2013"; "since 2024" for a reign still on. */
+export function reignYears(championshipYears: string | undefined): string {
+  const years = (championshipYears ?? '').replace(/^World Champion\s*/i, '').trim();
+  const now = /^(\d{4})-Present$/i.exec(years);
+  return now ? `since ${now[1]}` : years;
+}
+
+/**
+ * THE CHAMPION'S GAMES AS MODEL GAMES (#761, owner's option A, 2026-12-08). A visitor may not know who Anand is, so
+ * he is named as World Champion with his full name and years; the sentence says what the games are for. Nothing
+ * claims success: in 12 of 65 opening families the champion scored 55% or less. A report stored before the count
+ * was sent says the sentence without it.
+ *   "To learn this opening, study the games of World Champion Viswanathan Anand (2000-2002, 2007-2013), who played
+ *    it 57 times with Black."
+ *   "With White, see World Champion Vladimir Kramnik (2000-2007)."
+ */
+export function ChampionModelGames({ summary }: { summary: GameSummaryResult }) {
+  const main = summary.championLink;
+  if (!main?.championName) return null;
+  const counter = summary.counterLink?.championName ? summary.counterLink : null;
+  const champion = (l: ChampionGamesLink) => {
+    const info = CHAMPION_ROSTER[l.championName];
+    const name = info?.fullName ?? l.championName;
+    const years = reignYears(info?.championshipYears);
+    return (
+      <>
+        World Champion{' '}
+        <a href={l.url} {...NEW_TAB} className="font-semibold text-link underline decoration-link/40 underline-offset-[3px] hover:decoration-link"
+          aria-label={`${name}'s games in this opening (opens in a new tab)`}>{name}</a>
+        {years ? ` (${years})` : ''}
+      </>
+    );
+  };
+  const played = main.games
+    ? `, who played it ${main.games} times${main.bothColours || !main.side ? '' : ` with ${sideWord(main.side)}`}.`
+    : '.';
+  return (
+    <div className="flex flex-col gap-1 text-[13px] text-muted-foreground" data-report-champion-links>
+      <p className="m-0 text-pretty">To learn this opening, study the games of {champion(main)}{played}</p>
+      {counter && <p className="m-0 text-pretty">With {sideWord(counter.side)}, see {champion(counter)}.</p>}
+    </div>
+  );
+}
+
 export function ReportSummary({
-  summary, critical, onMoveClick,
+  summary, critical, onMoveClick, clamp = false,
 }: {
   summary: GameSummaryResult;
   critical: ReportView['critical'];
   onMoveClick: (position: number) => void;
+  /**
+   * About four lines with a More to open the rest (#761, the review page's column: the summary's length varies,
+   * and it is the column's one block with no bound; Fable). The button and links stay under it, always shown.
+   */
+  clamp?: boolean;
 }) {
   const paragraphs = summary.summary.split('\n\n').filter(p => p.trim());
+  const textRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [cut, setCut] = useState(false);
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!clamp || !el || open) return;
+    const measure = () => setCut(el.scrollHeight - el.clientHeight > 2);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [clamp, open, summary.summary]);
   return (
-    <div className="flex flex-col gap-2 text-sm leading-relaxed" data-report-summary>
-      {paragraphs.map((p, i) => (
-        <p key={i} className={`m-0 text-pretty ${i === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>{p}</p>
-      ))}
-      {/* The critical move and the reference games share ONE row (owner, 2026-11-20: the
-          links were made compact so they sit to the right of the button); they wrap under it
-          only when the row is too narrow. */}
-      {(critical || summary.championLink?.championName) && (
+    <div className="report-summary flex flex-col gap-2.5 leading-relaxed" data-report-summary>
+      <div ref={textRef} className="flex flex-col gap-2.5" data-summary-text data-clamped={clamp && !open ? '' : undefined}>
+        {paragraphs.map((p, i) => (
+          <p key={i} className={`m-0 text-pretty ${i === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>{p}</p>
+        ))}
+      </div>
+      {clamp && (cut || open) && (
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="inline-flex w-fit items-center gap-1 text-[13px] text-link hover:underline" data-summary-more>
+          {open ? 'Less' : 'More'}
+          {open ? <ChevronUp className="h-3.5 w-3.5" aria-hidden /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden />}
+        </button>
+      )}
+      {/* The critical move, then the champion's games as model games (#761, option A; under the button so the button stays in the first screen). The old "Reference games:
+          White · Black" row beside the button is gone: the sentence names the champion and what the games are for. */}
+      {critical && (
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2" data-report-summary-actions>
       {critical && (
           <button
             type="button"
             onClick={() => onMoveClick(critical.position)}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-primary/70 bg-primary/10 px-3 text-[13px] font-semibold text-link hover:bg-primary/20"
+            /* #761: the panels' outlined button (as "Run of" on /puzzles), not the gold one (owner's mock, round 3). */
+            className="report-critical"
             data-report-critical
           >
             {critical.label}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </button>
       )}
-      {/* The champion's games in this opening, with the colour they played it with, and the
-          champion who met it best from the other colour (owner, 2026-11-19: "how to combat a
-          specific opening with white" is instructive). ONE LINE (owner: two full-width links
-          made the report look worse): "Games in this opening: Kramnik with Black · Anand with
-          White". A report cached before the colour was added keeps its one old link. */}
-      {summary.championLink?.championName && (
-        summary.championLink.side ? (
-          /* Owner, 2026-11-20: "Reference games: White · Black", White first; the champion
-             behind each link is in its title and accessible name. */
-          <p className="m-0 text-[13px] text-muted-foreground" data-report-champion-links>
-            Reference games:{' '}
-            {[summary.championLink, summary.counterLink]
-              .filter((l): l is NonNullable<typeof l> & { side: 'white' | 'black' } => !!l?.championName && !!l.side)
-              .sort((a, b) => (a.side === 'white' ? 0 : 1) - (b.side === 'white' ? 0 : 1))
-              .map((l, i) => (
-                <span key={l.side}>
-                  {i > 0 && <span aria-hidden> · </span>}
-                  <a
-                    href={l.url}
-                    {...NEW_TAB}
-                    className={LINK}
-                    title={`${l.championName}'s games with ${sideWord(l.side)} in this opening`}
-                    aria-label={`${l.championName}'s games with ${sideWord(l.side)} in this opening (opens in a new tab)`}
-                  >
-                    {sideWord(l.side)}
-                  </a>
-                </span>
-              ))}
-          </p>
-        ) : (
-          <a href={summary.championLink.url} {...NEW_TAB} className={LINK} data-report-champion-links>
-            {summary.championLink.championName}&apos;s best games in this opening
-          </a>
-        )
-      )}
       </div>
       )}
+      <ChampionModelGames summary={summary} />
     </div>
   );
 }

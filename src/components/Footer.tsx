@@ -46,7 +46,8 @@ export const Footer = () => {
       links: [
         { label: "Opening Trainer", to: "/openings" },
         { label: "Explain a Position", to: "/explain" },
-        { label: "Game Analysis", to: "/analysis" },
+        { label: "Free Game Review", to: "/game-review" },
+        { label: "Analysis Board", to: "/analysis" },
         { label: "World Champions", to: "/champions" },
         { label: "Champions List", to: "/champions/list" },
         { label: "News & Articles", to: "/news" },
@@ -115,7 +116,8 @@ export const Footer = () => {
           {/* Link columns */}
           {footerSections.map((section) => (
             <div key={section.title}>
-              <h4 className="font-semibold text-foreground text-sm mb-4">{section.title}</h4>
+              {/* h2, not h4 (2026-12-08): the page's sections are h2, so an h4 skipped a level for screen readers. */}
+              <h2 className="font-semibold text-foreground text-sm mb-4">{section.title}</h2>
               <ul className="space-y-0.5 sm:space-y-1">
                 {section.links.map((link) => (
                   <li key={link.label}>

@@ -23,17 +23,18 @@ function Player({ player, side }: { player: ReportPlayer; side: 'white' | 'black
   );
   return (
     <div className={`flex min-w-0 flex-col gap-0.5 ${right ? 'items-end text-right' : ''}`} data-report-player={side}>
-      <div className="flex min-w-0 max-w-full items-center gap-1.5 text-[15px] font-semibold">
+      <div className="report-who flex min-w-0 max-w-full items-center gap-2 font-semibold">
         {!right && chip}
         <span className="truncate" title={player.name}>{player.name}</span>
         {right && chip}
       </div>
-      <div className="text-[30px] font-bold leading-none tabular-nums tracking-tight">
+      <div className="report-acc">
         {player.accuracy.toFixed(1)}
-        <span className="ml-px text-[15px] font-semibold text-muted-foreground">%</span>
+        <small>%</small>
       </div>
-      <div className="text-[11px] uppercase tracking-[0.07em] text-muted-foreground">
-        <span className="sr-only">{side === 'white' ? 'White' : 'Black'}: </span>Accuracy · {player.outcome}
+      {/* The result is said once, in the title row (#761 mock, round 7); here only the accuracy. */}
+      <div className="report-meta">
+        <span className="sr-only">{side === 'white' ? 'White' : 'Black'}, {player.outcome.toLowerCase()}: </span>Accuracy
       </div>
     </div>
   );
@@ -52,7 +53,7 @@ function Ring({ rating, size }: { rating: ReportView['rating']; size: number }) 
         aria-label={`Game rating ${rating.value.toFixed(1)}, ${rating.label}`}
       >
         <svg width={size} height={size} className="absolute inset-0" aria-hidden>
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" className="stroke-muted" strokeWidth={6} />
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" className="stroke-border" strokeWidth={6} />
           <circle
             cx={size / 2} cy={size / 2} r={r} fill="none" className={ARC[rating.band]} strokeWidth={6} strokeLinecap="round"
             strokeDasharray={`${(c * f).toFixed(1)} ${c.toFixed(1)}`} transform={`rotate(-90 ${size / 2} ${size / 2})`}
@@ -63,7 +64,7 @@ function Ring({ rating, size }: { rating: ReportView['rating']; size: number }) 
           <div className="mt-0.5 text-[11px] text-muted-foreground">{rating.label}</div>
         </div>
       </div>
-      <div className="mt-1 text-[9.5px] uppercase tracking-[0.08em] text-muted-foreground" aria-hidden>Game rating</div>
+      <div className="report-meta mt-1" aria-hidden>Game rating</div>
     </div>
   );
 }

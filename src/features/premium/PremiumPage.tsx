@@ -81,7 +81,7 @@ const BENEFITS = [
        scripts/guided/capture-premium-report.cjs). The hero keeps report-v3. */
     icon: BarChart3, title: 'Game reports and their puzzles', img: 'report-v4', line: 'See your accuracy and the moves that changed the game, then solve puzzles made from it.',
     points: ['Accuracy for both players, and every move rated from Brilliant to Blunder.', 'Puzzles from the moments where you or your opponent missed something, ready to solve.', 'A link to the critical moment of the game.', "When World Champions played your opening, links to their games in it, with White and with Black."],
-    free: `Free: ${A.game_report} game report a day, with its puzzles.`,
+    free: 'Free: every game report, with its puzzles.',
   },
   {
     icon: Lightbulb, title: 'Explain a Position', img: 'explain', line: 'Get any position explained in plain English, not engine numbers.',
@@ -100,6 +100,9 @@ const BENEFITS = [
    day's puzzles and hold at most FREE_MAX_POSITIONS each: "no limits" was no longer true of them.
    The live broadcasts left it too (owner, 2026-12-02: a shorter list). */
 const ALWAYS_FREE = [
+  /* #766, #767 (owner, 2026-12-08): puzzles and game reports are free and unlimited. */
+  'Puzzles, as many as you like',
+  'Game reports, with their puzzles',
   "Every World Champion's games and their best games",
   'Play online against other players',
   'Play the computer, from Beginner to Grandmaster',
@@ -293,7 +296,7 @@ export default function PremiumPage() {
             <h1 className="font-playfair text-[48px] font-semibold leading-[1.02] md:text-[length:calc(64*var(--pu))] short:text-[length:calc(52*var(--pu))]">
               Premium
             </h1>
-            <p className="mt-1 font-playfair text-[24px] leading-tight md:text-[length:calc(28*var(--pu))]">Unlimited puzzles, every day</p>
+            <p className="mt-1 font-playfair text-[24px] leading-tight md:text-[length:calc(28*var(--pu))]">Train without daily limits</p>
             {/* THREE SHORT LINES FROM 1280px WIDE, as the home page's Premium band (owner, 2026-12-02, pick P2): one
                 sentence at the subtitle's size read louder than the subtitle. Narrower windows and phones keep the one
                 short sentence: in a narrower column the lines wrap, +50px at 1024 and +206px at 768 (measured with

@@ -26,7 +26,8 @@ import { ReportPhases } from './ReportPhases';
  * the close button, a click outside): the dialog is controlled and its button is not a
  * Radix trigger, so nothing did that before.
  */
-const GRAPH_DOTS: ClassKey[] = ['brilliant', 'inaccuracy', 'mistake', 'blunder', 'severe_blunder'];
+const RESULT_LINE: Record<string, string> = { '1-0': '1-0 · White won', '0-1': '0-1 · Black won', '1/2-1/2': '½-½ · Draw' };
+const GRAPH_DOTS: ClassKey[] =['brilliant', 'inaccuracy', 'mistake', 'blunder', 'severe_blunder'];
 
 export function GameReportDialog({
   open, onOpenChange, analysis, summary, moveIndex, onMoveClick, metadata, sans, gameResult, returnFocusTo, puzzles,
@@ -79,12 +80,18 @@ export function GameReportDialog({
     [analysis],
   );
 
+  /* THE RESULT, ONCE, IN THE TITLE ROW (#761 mock, round 7): "1-0 · White won". None for an unfinished game. */
+  const resultLine = RESULT_LINE[metadata?.result ?? ''] ?? null;
+  /* The mock's taller graph only where the window is tall: at 1524x731 the critical move must stay in the first
+     screen (#374 C1, verify-game-report). */
+  const graphHeight = typeof window !== 'undefined' && window.innerHeight >= 860 ? 150 : 104;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={contentRef}
         onScroll={measureMore}
-        className="max-h-[85dvh] max-w-[calc(100vw-16px)] gap-0 overflow-y-auto bg-popover p-[18px] sm:max-w-[680px] sm:p-[26px]"
+        className="report-v2 rounded-[16px] sm:rounded-[16px] max-h-[85dvh] max-w-[calc(100vw-16px)] gap-0 overflow-y-auto p-[16px] sm:max-w-[720px] sm:p-[22px]"
         /* Open on the dialog itself, not its first focusable element: that is now the
            graph, which would open with a focus outline and a marked point. */
         onOpenAutoFocus={e => { e.preventDefault(); (e.currentTarget as HTMLElement | null)?.focus(); }}
@@ -94,8 +101,9 @@ export function GameReportDialog({
         }}
         data-game-report
       >
-        <DialogHeader className="space-y-0 text-left">
-          <DialogTitle className="text-lg">Game report</DialogTitle>
+        <DialogHeader className="report-head space-y-0 text-left">
+          <DialogTitle className="report-label">Game report</DialogTitle>
+          {resultLine && <span className="report-result" data-report-result>{resultLine}</span>}
           <DialogDescription className="sr-only">
             Accuracy, the evaluation through the game, the summary, and the moves by quality.
           </DialogDescription>
@@ -103,36 +111,43 @@ export function GameReportDialog({
         {view && analysis && (
           <div className="mt-3.5 flex min-w-0 flex-col">
             <ReportHeader view={view} />
-            <div className="mt-4">
+            <div className="mt-5">
               <div className="hidden sm:block">
                 <ReportGraph evals={analysis.evalGraph} phases={view.phases} dots={dots} currentPosition={moveIndex}
-                  onMoveClick={goTo} sans={sans} height={120} />
+                  onMoveClick={goTo} sans={sans} height={graphHeight} />
               </div>
               <div className="sm:hidden">
                 <ReportGraph evals={analysis.evalGraph} phases={view.phases} dots={dots} currentPosition={moveIndex}
-                  onMoveClick={goTo} sans={sans} height={96} />
+                  onMoveClick={goTo} sans={sans} height={110} />
               </div>
             </div>
-            {puzzles && <div className="mt-3.5" data-report-puzzles-in-dialog>{puzzles}</div>}
+            {puzzles && <div className="report-puz-strip mt-4" data-report-puzzles-in-dialog>{puzzles}</div>}
             {summary && (
               <>
-                <div className="mt-[18px]"><ReportSummary summary={summary} critical={view.critical} onMoveClick={goTo} /></div>
-                <div className="mt-[18px] h-px bg-border" aria-hidden />
+                <div className="report-rule" aria-hidden />
+                <ReportSummary summary={summary} critical={view.critical} onMoveClick={goTo} />
               </>
             )}
-            <div className="mt-4"><MoveClassTable classes={view.classes} onMoveClick={goTo} /></div>
-            <div className="mt-4 h-px bg-border" aria-hidden />
-            <div className="mt-3.5"><ReportPhases phases={view.phases} bonus={view.bonus} /></div>
+            <div className="report-rule" aria-hidden />
+            <span className="report-label">Moves</span>
+            <div className="mt-2"><MoveClassTable classes={view.classes} onMoveClick={goTo} /></div>
+            {(view.phases.length > 0 || view.bonus) && (
+              <>
+                <div className="report-rule" aria-hidden />
+                <span className="report-label">By phase</span>
+                <div className="mt-2"><ReportPhases phases={view.phases} bonus={view.bonus} /></div>
+              </>
+            )}
           </div>
         )}
         {more && (
-          <div className="pointer-events-none sticky bottom-0 -mx-[18px] -mb-[18px] h-0 sm:-mx-[26px] sm:-mb-[26px]" aria-hidden data-report-more>
-            <div className="absolute inset-x-0 bottom-0 flex h-9 items-end justify-center bg-gradient-to-t from-popover to-transparent pb-1.5">
+          <div className="pointer-events-none sticky bottom-0 -mx-[16px] -mb-[16px] h-0 sm:-mx-[22px] sm:-mb-[22px]" aria-hidden data-report-more>
+            <div className="report-more">
               <button
                 type="button"
                 tabIndex={-1}
                 onClick={() => contentRef.current?.scrollBy({ top: contentRef.current.clientHeight * 0.7, behavior: 'smooth' })}
-                className="pointer-events-auto inline-flex min-h-[28px] items-center gap-1 rounded-full border border-border-strong bg-popover px-3 text-xs text-muted-foreground shadow hover:text-foreground"
+                className="pointer-events-auto"
               >
                 More below <ChevronDown className="h-3.5 w-3.5" />
               </button>

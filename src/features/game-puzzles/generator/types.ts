@@ -34,6 +34,11 @@ export interface PuzzleEngine {
    * becomes a puzzle (owner, PR #304).
    */
   analyse(fen: string, multiPv: number, depth: number): Promise<EngineLine[] | null>;
+  /**
+   * V8 (#761 E1): how likely a club player (Maia 1500) is to play one of `moves` after the game's moves so far
+   * (UCI from the start). 0-1, or null when it cannot be read. Optional: without it no puzzle is judged obvious.
+   */
+  humanShare?(history: string[], moves: string[]): Promise<number | null>;
 }
 
 /**
@@ -94,6 +99,17 @@ export interface Thresholds {
    * missed twice).
    */
   sameIdeaPlies: number;
+  /**
+   * V8 (#761 E1, owner 2026-12-08: "the answer is just taking the queen"): a puzzle whose accepted first moves a
+   * club player finds this often or more (`PuzzleEngine.humanShare`) is obvious, not a puzzle. Mates are kept. 0: off.
+   */
+  obviousShare: number;
+  /**
+   * V8: a material puzzle must end with the solver this many centipawns AHEAD of where it started (a trade, a check
+   * blocked, or a line stopped at a check is no material lesson). Its line runs on, past the one-clear-answer rule,
+   * until it gets there, within `maxSolverMoves`. 0: V7, keeping the material was enough.
+   */
+  materialMinGain: number;
 }
 
 export interface GeneratorSettings {

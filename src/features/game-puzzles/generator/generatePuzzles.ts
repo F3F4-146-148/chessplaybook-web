@@ -32,12 +32,14 @@ import type {
  * the owner chose after the 200-game measurement (spec 13.7); "V7" (#510, owner: "all the way down")
  * plays a forced mate of up to 5 moves to the mate, and any other line on while the solver's next
  * move is again the one clear answer, up to 5 solver moves (V6: mates of up to 2, other lines at
- * most 2 moves, a material puzzle 1). Change it with any change to the rules
+ * most 2 moves, a material puzzle 1); "V8" (#761 E1, owner 2026-12-08, after marking 33 puzzles from his own
+ * games) adds `V8_THRESHOLDS` to V7's. Change it with any change to the rules
  * or DEFAULT_THRESHOLDS, so puzzles made by different rules can be told apart.
  */
-export const RULES_VERSION = 'V7';
+export const RULES_VERSION = 'V8';
 
-export const DEFAULT_THRESHOLDS: Thresholds = {
+/** V7's thresholds, kept so the comparison script can still run them beside V8. */
+export const V7_THRESHOLDS: Thresholds = {
   minFullMoves: 4,
   excludeBullet: true,
   passDepth: 12,
@@ -59,7 +61,33 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   checkMinLegalMoves: 4,
   maxPuzzlesPerGame: 0,
   sameIdeaPlies: 6,
+  obviousShare: 0,
+  materialMinGain: 0,
 };
+
+/**
+ * V8 (#761 E1, owner 2026-12-08, after the puzzles from his own game: a queen taken back, a check blocked, a line
+ * stopped at a check, and 14...Nh5 winning the exchange never made). PROVISIONAL: measured on a bench of real games
+ * and the owner's marks (`scripts/compare-game-puzzle-rules.ts`); the default since 2026-12-08. Scored on his 33 marks:
+ * V7 kept 28 of them, 17 bad; V8 keeps 24, 11 bad, and loses 1 good one. The Maia share did NOT tell good from bad
+ * (0.3 lost 7 good ones at the same bad rate), so the bar only drops the nearly automatic answer. Maia runs only in
+ * the comparison script: the browser has no `humanShare`, so the bar is skipped there.
+ * - the answer must be hard to find: a club player (Maia 1500) plays an accepted move under `obviousShare`;
+ * - a material puzzle must WIN material (`materialMinGain`), its line run on to the gain;
+ * - a move that gives up about the exchange is a candidate, and wins it as a material puzzle;
+ * - a win or a save stopped before its material is collected runs on to it.
+ */
+export const V8_THRESHOLDS: Partial<Thresholds> = {
+  candidateCpLoss: 150,
+  materialGap: 150,
+  // 0.3 dropped good puzzles in the owner's marks (Ndb5, Ra1, Qc6 found by 50-86% of club players): only the
+  // nearly automatic answer goes.
+  obviousShare: 0.9,
+  materialMinGain: 150,
+};
+
+/** The rules in use: V7 with V8's changes (owner, 2026-12-08). */
+export const DEFAULT_THRESHOLDS: Thresholds = { ...V7_THRESHOLDS, ...V8_THRESHOLDS };
 
 /** Centipawns for the side to move, a mate as +-MATE_CP, others clamped to it. */
 const MATE_CP = 3000;
@@ -511,6 +539,13 @@ export async function generateForGame(
     const bestTo = co.parseUci(best.uci)?.to;
     if (goal !== 'mate' && setup.wasCapture && bestTo === setup.to) return 'recapture';
 
+    // V8: an answer a club player finds anyway is not a puzzle (a queen taken back, the one block of a check).
+    if (t.obviousShare > 0 && goal !== 'mate' && engine.humanShare) {
+      const history = rp!.plies.slice(0, c.p).map((pl) => pl.uci);
+      const share = await engine.humanShare(history, accepted);
+      if (share !== null && share >= t.obviousShare) return 'obvious';
+    }
+
     const bestFrom = co.parseUci(best.uci)?.from;
     const piece = pos.board.getRole(bestFrom) as PieceRole | undefined;
     if (!piece) return 'engine-move-unreadable';
@@ -526,6 +561,8 @@ export async function generateForGame(
     // A position seen before ends the line (a perpetual or a piece shuffling back is no lesson).
     const posKey = () => co.makeFen(walk.toSetup()).split(' ').slice(0, 4).join(' ');
     const seen = new Set([posKey()]);
+    const startBalance = materialBalance(positionFromFen(co, fen), c.solver);
+    const toGain = goal === 'material' && t.materialMinGain > 0;
     // A mate is played to the mate; any other line goes on while the solver's next move is again
     // the one clear answer, up to maxSolverMoves (owner, #510 testing: "all the way down").
     while (goal === 'mate' || solverMoves < t.maxSolverMoves) {
@@ -547,7 +584,10 @@ export async function generateForGame(
         const nextCps = next.map(lineCp);
         nextAccepted = next.filter((_, k) => nextCps[k] >= nextCps[0] - t.materialAccept).map((l) => l.uci);
         const rej = next.findIndex((l) => !nextAccepted.includes(l.uci));
-        if (rej < 0 || nextAccepted.length > t.maxAccepted || nextCps[0] - nextCps[rej] < t.materialGap) break;
+        // V8: once ahead by the gain, the lesson is shown; before that the line goes on to it, clear or not.
+        const gained = (materialBalance(walk, c.solver) - startBalance) * 100 >= t.materialMinGain;
+        if (toGain && gained) break;
+        if (!toGain && (rej < 0 || nextAccepted.length > t.maxAccepted || nextCps[0] - nextCps[rej] < t.materialGap)) break;
       } else {
         nextAccepted = next.filter((_, k) => nextWins[k] >= threshold).map((l) => l.uci);
         const all = nextAccepted.length === next.length && next.length === t.confirmMultiPv;
@@ -563,11 +603,65 @@ export async function generateForGame(
     // A mate goal whose line stops before the mate is a "win" puzzle.
     if (goal === 'mate' && !(line.mate === 1)) { goal = 'win'; mateIn = null; }
 
+    // V8: a win or a save whose line stops before the material is collected runs on to it, along the engine's
+    // line, accepting every move that keeps the result (owner's game 22 mark: after ...Rxg3 Kxg3, ...Qb4 picks up
+    // the rook, and the puzzle must show it). If the gain never comes within the limit, the line is left as it was.
+    if ((goal === 'win' || goal === 'save') && t.materialMinGain > 0) {
+      const ext = positionFromFen(co, fen);
+      let ok = true;
+      for (let k = 1; k < moves.length; k++) if (!applyUci(co, ext, moves[k])) { ok = false; break; }
+      const gainAfter = (p: any, answer: string | null | undefined) => {
+        const settled = positionFromFen(co, co.makeFen(p.toSetup()));
+        if (answer) applyUci(co, settled, answer);
+        return (materialBalance(settled, c.solver) - startBalance) * 100 >= t.materialMinGain;
+      };
+      const extSeen = new Set(seen);
+      const keepMoves = moves.length;
+      let extLine = line;
+      let extSolver = solverMoves;
+      let gained = ok && gainAfter(ext, extLine.pv[1]);
+      while (ok && !gained && extSolver < t.maxSolverMoves) {
+        const reply = extLine.pv[1];
+        if (!reply || !applyUci(co, ext, reply) || ext.isEnd()) break;
+        const key = co.makeFen(ext.toSetup()).split(' ').slice(0, 4).join(' ');
+        if (extSeen.has(key)) break;
+        extSeen.add(key);
+        const next = await search(co.makeFen(ext.toSetup()), t.confirmMultiPv, t.confirmDepth);
+        if (!next || !next.length) break;
+        const nextAccepted = next.filter((l) => lineWin(l) >= threshold).map((l) => l.uci);
+        if (!nextAccepted.length || !applyUci(co, ext, next[0].uci)) break;
+        moves.push(reply, next[0].uci);
+        acceptedMoves.push(nextAccepted);
+        extLine = next[0];
+        extSolver++;
+        gained = gainAfter(ext, extLine.pv[1]);
+      }
+      if (gained && moves.length > keepMoves) { line = extLine; solverMoves = extSolver; }
+      else { moves.length = keepMoves; acceptedMoves.length = keepMoves / 2; }
+    }
+
     // A material line ends on its last solver move where the solver is not behind the material they
     // started with (the server refuses one that is, and that refused the whole game's save, #510: a
     // longer line can stop mid-exchange). None: not a material puzzle.
     let reply: string | null = line.pv[1] ?? null;
-    if (goal === 'material') {
+    if (toGain) {
+      const walkGain = positionFromFen(co, fen);
+      let cut = -1;
+      for (let k = 1; k < moves.length; k += 2) {
+        if (!applyUci(co, walkGain, moves[k])) break;
+        const answer = k + 1 < moves.length ? moves[k + 1] : reply;
+        const settled = positionFromFen(co, co.makeFen(walkGain.toSetup()));
+        if (answer) applyUci(co, settled, answer);
+        if ((materialBalance(settled, c.solver) - startBalance) * 100 >= t.materialMinGain) { cut = k; break; }
+        if (k + 1 < moves.length && !applyUci(co, walkGain, moves[k + 1])) break;
+      }
+      if (cut < 0) return 'no-gain';
+      if (cut + 1 < moves.length) {
+        reply = moves[cut + 1];
+        moves.length = cut + 1;
+        acceptedMoves.length = (cut + 1) / 2;
+      }
+    } else if (goal === 'material') {
       const start = materialBalance(positionFromFen(co, fen), c.solver);
       const walkBack = positionFromFen(co, fen);
       let keep = 0;

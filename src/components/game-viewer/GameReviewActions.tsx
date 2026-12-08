@@ -33,8 +33,12 @@ import type { ChessGame } from '@/types/chess';
  * position alone and stays, taking the whole row.
  */
 export function GameReviewActions({
-  fen, startFen, plies, ply, onGoTo, metadata, gameResult, puzzles, explain = true,
+  fen, startFen, plies, ply, onGoTo, metadata, gameResult, puzzles, explain = true, autoReport = false, onAutoReportStarted,
 }: {
+  /** Start the report once, as if pressed (a game sent from /game-review, #761: "Paste a game and the review starts"). */
+  autoReport?: boolean;
+  /** Told when the auto start ran, so the page does not ask again for the same game. */
+  onAutoReportStarted?: () => void;
   /** Offer Explain position. /play leaves it out after a game (owner, 2026-12-04). */
   explain?: boolean;
   /**
@@ -73,12 +77,21 @@ export function GameReviewActions({
     if (reportWanted && review.reportError) setReportWanted(false);
   }, [reportWanted, review.reportButtonState, review.reportError]);
   const onReport = () => {
-    if (review.reportButtonState === 'ready') { setReportOpen(true); return; }
+    /* A report without its summary (the summary request failed) is run again, not reopened as it is (#761). */
+    if (review.reportButtonState === 'ready' && review.gameSummary) { setReportOpen(true); return; }
     if (review.reportButtonState === 'analyzing') return;
     setReportWanted(true);
     void review.handleGameReport();
   };
   const canReport = isInitialPosition(startFen);
+  /* Once per mount, and the page clears its request, so going back to the board and returning does not run it again. */
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoReport || autoStarted.current || !canReport || plies.length === 0) return;
+    autoStarted.current = true;
+    onAutoReportStarted?.();
+    onReport();
+  }, [autoReport, canReport, plies.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const reportPuzzles = useReportPuzzles({
     offered: !!puzzles && canReport,
     ready: review.reportButtonState === 'ready',

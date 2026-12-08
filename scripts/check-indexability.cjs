@@ -341,6 +341,9 @@ function main() {
  * empty loading state.
  */
 const DELIBERATELY_UNSITEMAPPED = new Map([
+  ['/game-review/game',
+    "one visitor's own game under review (#761); with nothing kept in the tab it sends the reader to " +
+    '/game-review, the landing page that is in the sitemap'],
   ['/puzzles/progress',
     "one person's own training record; it renders empty to a crawler and its " +
     'content belongs to whoever is signed in or holding an anonymous id'],
@@ -360,6 +363,8 @@ const DELIBERATELY_UNSITEMAPPED = new Map([
   ['/membership',
     "one person's own Premium: their plan, managing it, and the plans for a free account; it " +
     'is reached from the account menu, and a crawler sees an empty state'],
+  ['/courses-and-books',
+    'a "Coming soon" page behind the Train menu (#721 step one); nothing to index until the section opens'],
 ]);
 
   /*

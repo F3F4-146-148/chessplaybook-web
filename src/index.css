@@ -2857,6 +2857,7 @@ html[data-theme="light"]:has(.board-backdrop) :is(.workspace-card, .workspace-fo
    pixels short and the row above showed its underlines at the top edge. */
 .openings-line-row li { display: inline-flex; align-items: baseline; gap: 0.15em; }
 .openings-line-num { color: hsl(var(--muted-foreground)); }
+.openings-line-root { color: hsl(var(--muted-foreground)); padding: 0.1em 0; }
 /* The end of a training line, after its last move (owner, 2026-12-05). */
 .openings-line-row .openings-line-end { gap: 0.35em; padding-left: 0.2em; }
 .openings-line-move { padding: 0.1em 0.3em; border-radius: 0.35em; color: hsl(var(--foreground)); }
@@ -2981,3 +2982,153 @@ html[data-theme="light"]:has(.board-backdrop) :is(.workspace-card, .workspace-fo
 /* What the card has to spare is shared between its rows (heading, the Master, the count), never one gap above the
    buttons: the buttons follow the count at the panel's usual gap. */
 .panel-top { flex: 1 1 auto; justify-content: space-between; }
+/* /GAME-REVIEW (#761, owner 2026-12-08): a Document in the board pages' look. The castle behind its top
+   (BoardBackdrop), the home page's glass (.home-glass) and gold buttons (.home-btn-gold). It scrolls. */
+.game-review-heading h1 {
+  font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 600; letter-spacing: -0.01em;
+  font-size: clamp(32px, 4.2vw, 52px); line-height: 1.08; text-shadow: 0 2px 24px hsl(var(--background));
+}
+.game-review-heading p {
+  margin-top: 0.6rem; font-size: clamp(15px, 1.4vw, 18px); color: hsl(var(--foreground) / 0.9);
+  text-shadow: 0 1px 12px hsl(var(--background)); max-width: 36rem;
+}
+html[data-theme="light"] .game-review-heading :is(h1, p) { text-shadow: 0 1px 14px hsl(var(--background) / 0.9); }
+.game-review-import { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.game-review-input {
+  width: 100%; resize: vertical; min-height: 104px; border-radius: 10px; padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.45;
+  background: hsl(var(--home-bg) / 0.75); color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--gold-top) / 0.35);
+}
+.game-review-input::placeholder { color: hsl(var(--muted-foreground)); font-family: inherit; }
+.game-review-input:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 1px; }
+html[data-theme="light"] .game-review-input { background: hsl(var(--background)); }
+.game-review-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.game-review-actions .home-btn { font-size: 16px; font-weight: 700; }
+.game-review-actions .home-btn:disabled { opacity: 0.6; cursor: default; filter: none; }
+/* One line always held, so an error arriving moves nothing below it. */
+.game-review-error { min-height: 1.4em; font-size: 14px; line-height: 1.4; color: hsl(var(--destructive)); }
+.game-review-h2 {
+  font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 600; font-size: clamp(22px, 2.4vw, 28px);
+  margin-bottom: 12px;
+}
+.game-review-h3 { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: hsl(var(--link)); }
+.game-review-text { margin-top: 4px; font-size: 15px; line-height: 1.5; color: hsl(var(--foreground) / 0.9); }
+.game-review .home-glass { padding: 16px; }
+.game-review-picture { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 16px; box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), 0 30px 80px -30px rgb(0 0 0 / 0.8); }
+/* THE GAME REPORT IN THE BOARD PAGES' LOOK (#761, the owner's mock design-lab/game-report-mock.html, 2026-12-08).
+   The card is the board pages' glass (the .workspace-card values on a board page); labels in the accent (--link: gold
+   in dark, blue in light); the result once in the title row; the puzzles in a strip of their own; a visible scrollbar. */
+.report-v2 {
+  font-size: 16px; color: hsl(var(--foreground));
+  border: 0; border-radius: 16px;
+  background: hsl(var(--home-glass) / 0.94);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), inset 0 1px 0 hsl(var(--foreground) / 0.06), 0 30px 80px -30px rgb(0 0 0 / 0.8);
+  scrollbar-width: thin; scrollbar-color: hsl(var(--link) / 0.55) transparent;
+}
+@media (min-width: 640px) { .report-v2 { font-size: 17px; } }
+html[data-theme="light"] .report-v2 {
+  background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px rgb(212 217 223), 0 2px 12px rgb(16 26 46 / 0.12);
+}
+.report-v2::-webkit-scrollbar { width: 6px; }
+.report-v2::-webkit-scrollbar-thumb { background: hsl(var(--link) / 0.55); border-radius: 999px; }
+.report-v2::-webkit-scrollbar-track { background: transparent; }
+/* The dialog's own close button: a round button in the panels' style, in the title row. */
+.report-v2 > button.absolute {
+  top: 16px; right: 16px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; opacity: 1;
+  border: 1px solid hsl(var(--border)); background: hsl(var(--home-glass)); color: hsl(var(--link));
+}
+@media (min-width: 640px) { .report-v2 > button.absolute { top: 20px; right: 22px; } }
+html[data-theme="light"] .report-v2 > button.absolute { background: #fff; }
+.report-head { display: flex !important; flex-direction: row !important; align-items: center; gap: 14px; min-height: 28px; padding-right: 40px; }
+.report-label { font-size: 0.86em; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--link)); line-height: 1.35; }
+.report-head .report-label { flex: none; }
+.report-result { flex: 1; text-align: center; font-weight: 600; font-size: 0.92em; white-space: nowrap; }
+.report-who { font-size: 1em; }
+.report-acc { font-size: 2.2em; font-weight: 700; line-height: 1.05; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.report-acc small { font-size: 0.45em; color: hsl(var(--muted-foreground)); font-weight: 500; margin-left: 1px; }
+@media (max-width: 639px) { .report-acc { font-size: 1.75em; } .report-who { font-size: 0.9em; } }
+.report-meta { font-size: 0.72em; letter-spacing: 0.1em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin-top: 3px; }
+.report-rule { height: 1px; background: hsl(var(--border)); margin: 14px 0 12px; }
+/* The graph: the phases above it, and which side is better on its left. */
+.report-v2 [data-phase-caption] { font-size: 12px; letter-spacing: 0.12em; }
+.report-graph-sides { padding: 16px 0; }
+.report-graph-side { position: absolute; left: 0; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.report-graph-line { filter: drop-shadow(0 0 6px hsl(var(--link) / 0.65)); }
+/* The puzzles: a strip with a faint accent tint and the accent's edge on its left; Solve them as the outlined button. */
+.report-puz-strip { padding: 10px 12px; border-radius: 12px; background: hsl(var(--link) / 0.08);
+  box-shadow: inset 0 0 0 1px hsl(var(--link) / 0.25); border-left: 4px solid hsl(var(--link)); }
+.report-puz-strip p, .report-puz-strip label { font-size: 1em; gap: 12px; }
+.report-puz-strip [data-report-puzzles="saved"] { color: hsl(var(--foreground)); font-weight: 600; }
+.report-puz-strip [data-report-puzzles="saved"] > span { flex: 1; }
+.report-puz-strip svg { width: 2em; height: 2em; padding: 0.45em; border-radius: 999px; background: hsl(var(--link) / 0.16); color: hsl(var(--link)); }
+.report-puz-strip [data-report-puzzles="saved"] a,
+.report-critical {
+  display: inline-flex; align-items: center; gap: 0.45em; min-height: 40px; padding: 0 14px; border-radius: 7.2px; white-space: nowrap;
+  font-weight: 500; text-decoration: none !important; color: hsl(var(--foreground));
+  background: hsl(var(--muted) / 0.5); border: 1px solid hsl(var(--link) / 0.6);
+}
+.report-critical { width: fit-content; max-width: 100%; white-space: normal; text-align: left; padding-top: 6px; padding-bottom: 6px; }
+.report-puz-strip [data-report-puzzles="saved"] a:hover, .report-critical:hover { background: hsl(var(--muted) / 0.8); }
+html[data-theme="light"] :is(.report-puz-strip [data-report-puzzles="saved"] a, .report-critical) {
+  background: hsl(var(--tonal)); color: hsl(var(--tonal-foreground)); font-weight: 700; border-color: transparent;
+}
+.report-summary { font-size: 0.95em; }
+.report-summary p { line-height: 1.45; }
+/* The moves table: the class in the middle, its counts on either side; the column names in the small caps. */
+.report-table { font-size: 1em; }
+.report-table thead th { font-size: 12px; letter-spacing: 0.12em; }
+.report-table td, .report-table th[scope="row"] { height: 2em; }
+/* More below: the fade from the card's own colour and a pill in the panels' style. */
+.report-more { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; border-radius: 0 0 16px 16px;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px;
+  background: linear-gradient(to bottom, hsl(var(--home-glass) / 0) 0%, hsl(var(--home-glass) / 0.94) 62%); }
+html[data-theme="light"] .report-more { background: linear-gradient(to bottom, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.94) 62%); }
+.report-more button { display: inline-flex; gap: 8px; align-items: center; font-size: 0.86em; font-weight: 500; color: hsl(var(--foreground));
+  background: hsl(var(--home-glass)); border: 1px solid hsl(var(--link) / 0.6); border-radius: 999px; padding: 7px 16px;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.8); }
+.report-more button svg { color: hsl(var(--link)); }
+html[data-theme="light"] .report-more button { background: hsl(var(--tonal)); color: hsl(var(--tonal-foreground)); font-weight: 700; border-color: transparent; }
+/* THE GAME REVIEW BOARD (#761 D, owner 2026-12-08): /game-review/game's one column. The report's parts in the
+   column, not a dialog: the column is the card, so the report draws no card of its own. The report scrolls inside
+   its WorkspaceList; the moves fold under it and, open, take the lower part of the column. */
+.review-panel { gap: calc(var(--card-air, 0.3em) * 2.4) !important; }
+.review-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.6em; }
+.review-head .card-label { white-space: nowrap; }
+.review-another {
+  display: inline-flex; align-items: center; gap: 0.35em; flex: none; padding: 0.3em 0.75em; border-radius: 999px;
+  font-size: 0.82em; font-weight: 600; color: hsl(var(--link)); border: 1px solid hsl(var(--link) / 0.55);
+  background: transparent; transition: background-color 0.15s;
+}
+.review-another:hover { background: hsl(var(--link) / 0.1); }
+.review-panel > [data-workspace-list] { flex: 1 1 0%; min-height: 0; }
+.review-panel .report-v2 {
+  font-size: 1em; background: none; border-radius: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-theme="light"] .review-panel .report-v2 { background: none; box-shadow: none; }
+.review-panel .report-acc { font-size: 1.9em; }
+/* The card sizes every mark to its type (the skeleton rule above); the rating ring and the graph are drawings, at
+   their own size. The graph shrunk to the type (14px) still painted whole (overflow visible) but took clicks only in
+   that square, so a click on it went nowhere (owner, 2026-12-08). */
+.review-panel [data-report-rating] svg,
+.review-panel svg[data-report-graph] { width: 100% !important; height: 100% !important; }
+.review-panel .report-rule { margin: 10px 0; }
+.review-status { display: flex; flex-direction: column; gap: 0.6em; padding: 0.2em 0 0.8em; color: hsl(var(--muted-foreground)); }
+.review-progress { height: 4px; border-radius: 999px; background: hsl(var(--foreground) / 0.1); overflow: hidden; }
+.review-progress > span { display: block; height: 100%; background: hsl(var(--link)); transition: width 0.25s; }
+/* The moves table takes the column's width (the dialog narrows it to 74%). */
+.review-panel .report-table { width: 100%; }
+.review-panel [data-summary-text][data-clamped] {
+  max-height: 6.9em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.review-panel .report-summary { font-size: 0.95em; }
+.review-moves-head { flex: none; display: flex; align-items: center; justify-content: space-between; font-size: 0.86em; color: hsl(var(--muted-foreground)); }
+.review-moves { display: flex; flex-direction: column; flex: 0.8 1 0%; min-height: 0; }
+.review-moves > [data-workspace-list] { flex: 1 1 0%; min-height: 0; }
+.review-import { display: flex; flex-direction: column; gap: 10px; }
+.review-import .game-review-actions .home-btn { font-size: 15px; }

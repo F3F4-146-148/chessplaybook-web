@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, CalendarDays, Crown, FileText, History, Lightbulb, Library, Newspaper, Puzzle, Radio, Trophy, Users } from 'lucide-react';
+import { BarChart3, BookOpen, BookMarked, CalendarDays, Crown, FileSearch, FileText, History, Lightbulb, Library, Newspaper, Puzzle, Radio, Trophy, Users } from 'lucide-react';
 import { newsArticles } from '@/config/newsArticles';
 import { NavMenu, NavMenuGroup, type NavMenuItem, type NavMenuSurface } from '@/components/nav/NavMenu';
 import { logGA4Event } from '@/services/analytics';
@@ -14,7 +14,7 @@ import { logGA4Event } from '@/services/analytics';
   Each item carries one line saying what it is, shown in the desktop list only.
 */
 
-export type TrainItemId = 'openings' | 'puzzles' | 'my_games' | 'plan' | 'rankings';
+export type TrainItemId = 'openings' | 'puzzles' | 'my_games' | 'plan' | 'rankings' | 'courses';
 export type ChampionsItemId = 'champions' | 'games' | 'challenge';
 export type AnalysisItemId = 'board' | 'explain';
 export type SiteMenuId = 'train' | 'champions' | 'analysis';
@@ -23,6 +23,9 @@ export function trainItems(iconClass: string): NavMenuItem[] {
   return [
     { id: 'puzzles', to: '/puzzles', label: 'Puzzles', description: "Today's position, runs, your record", icon: <Puzzle className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
     { id: 'openings', to: '/openings', label: 'Openings', description: 'Learn a repertoire move by move', icon: <BookOpen className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
+    /* #721 step one (owner, 2026-12-07): third, after Openings, no tag in the menu; the page it opens says
+       "Coming soon". Its clicks are `nav_menu_clicked` {menu: train, item: courses}; GA4 needs `item` registered. */
+    { id: 'courses', to: '/courses-and-books', label: 'Courses & Books', description: 'The books and courses we recommend', icon: <BookMarked className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
     { id: 'my_games', to: '/puzzles/from-games', label: 'From My Games', description: 'Puzzles made from your own games', icon: <History className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
     /* Out of the /puzzles panel (owner, 2026-12-03): it holds only this puzzle and this session. Here guests reach it too. */
     { id: 'plan', to: '/puzzles/plan', label: 'Training plan', description: 'A plan with a session each day', icon: <CalendarDays className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
@@ -40,6 +43,8 @@ export function championsItems(iconClass: string): NavMenuItem[] {
 
 export function analysisItems(iconClass: string): NavMenuItem[] {
   return [
+    /* #761 (owner, 2026-12-08): first, the reason most people come to analyse a game. */
+    { id: 'review', to: '/game-review', label: 'Game review', description: 'See the mistakes in your game', icon: <FileSearch className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
     { id: 'board', to: '/analysis', label: 'Analysis board', description: 'Any position, with the engine', icon: <BarChart3 className={`${iconClass} text-feature-play`} aria-hidden="true" /> },
     { id: 'explain', to: '/explain', label: 'Explain a position', description: 'Why it works, in plain English', icon: <Lightbulb className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
   ];

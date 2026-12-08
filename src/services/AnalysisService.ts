@@ -1597,6 +1597,8 @@ export class AnalysisService {
   async analyzeFullGameClientSide(
     moves: string[],
     onProgress?: (progress: { current: number; total: number; latestEval: number }) => void,
+    /** Stops the pass between positions (#761: a new game, or the page left). It rejects with an AbortError. */
+    signal?: AbortSignal,
   ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[] }> {
     // Ensure the worker is spun up. Initialize (not setEnabled) — we
     // don't want to flip the user-visible panel toggle from here.
@@ -1610,7 +1612,7 @@ export class AnalysisService {
     // arrive AFTER batchSearchMode is set and be read as our first result.
     const release = await this.acquireEngine();
     try {
-      return await this.runFullGameSearches(moves, onProgress);
+      return await this.runFullGameSearches(moves, onProgress, signal);
     } finally {
       release();
     }
@@ -1619,6 +1621,7 @@ export class AnalysisService {
   private async runFullGameSearches(
     moves: string[],
     onProgress?: (progress: { current: number; total: number; latestEval: number }) => void,
+    signal?: AbortSignal,
   ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[] }> {
     // Force MultiPV 1 for batch (fastest, cleanest output).
     this.sendCommand('setoption name MultiPV value 1');
@@ -1643,6 +1646,11 @@ export class AnalysisService {
     const mateInArr: (number | null)[] = [];
 
     for (let i = 0; i < fens.length; i++) {
+      /* Between positions, never mid-search: the engine finishes its `go` and is handed back clean. */
+      if (signal?.aborted) {
+        this.sendCommand(`setoption name MultiPV value ${this.multiPvCount}`);
+        throw new DOMException('The game report was stopped.', 'AbortError');
+      }
       const fen = fens[i];
       // The position as the game's moves from the start (#379): the engine then knows the game's history
       // (repetitions), as in the measurement the brilliant-move rule was set on. The FEN gives the side to move.

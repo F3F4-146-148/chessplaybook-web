@@ -16,6 +16,8 @@ import {
   WorldChampionship2026Recap,
   // Phase F: the homepage, Premium and Explain.
   Home, Premium, Explain,
+  // #761: the free game review landing page.
+  GameReview,
 } from "@/app/prerenderRoutes";
 
 // Critical pages: eagerly loaded (above-the-fold, high traffic)
@@ -33,6 +35,7 @@ const LiveEventsHub = lazy(() => lazyRetry(() => import("@/pages/LiveEventsHub")
 const WorldCup2025GameDay = lazy(() => lazyRetry(() => import("@/pages/WorldCup2025GameDay")));
 const LiveGameViewer = lazy(() => lazyRetry(() => import("@/pages/live-game/LiveGameViewer")));
 const Reminders = lazy(() => lazyRetry(() => import("@/pages/Reminders")));
+const CoursesAndBooks = lazy(() => lazyRetry(() => import("@/pages/CoursesAndBooks")));
 const SetPassword = lazy(() => lazyRetry(() => import("@/pages/SetPassword")));
 /* #467: the account's Premium, managed, and the plans for a free account. Personal: noindex, not built. */
 const Membership = lazy(() => lazyRetry(() => import("@/pages/Membership")));
@@ -41,6 +44,7 @@ const PuzzleProgress = lazy(() => lazyRetry(() => import("@/features/puzzles/pag
 const PuzzlePlan = lazy(() => lazyRetry(() => import("@/features/puzzles/pages/PuzzlePlan")));
 const PuzzlesFromGames = lazy(() => lazyRetry(() => import("@/features/game-puzzles/pages/PuzzlesFromGames")));
 const Analysis = lazy(() => lazyRetry(() => import("@/pages/Analysis")));
+const GameReviewBoard = lazy(() => lazyRetry(() => import("@/features/game-review/GameReviewBoard")));
 const ChampionChallenge = lazy(() => lazyRetry(() => import("@/features/champion-challenge/pages/ChampionChallenge")));
 const ChallengeSessionPage = lazy(() => lazyRetry(() => import("@/features/champion-challenge/pages/ChallengeSessionPage")));
 
@@ -215,6 +219,8 @@ export function AppRoutes() {
         {/* D3b: `/analysis`, the fourth; its review mode since E6, on the shared
             game viewer page. */}
         <Route path="/analysis" element={<Analysis />} />
+        {/* #761 D: the game review board, the landing `/game-review`'s own Workspace (owner, 2026-12-08). */}
+        <Route path="/game-review/game" element={<GameReviewBoard />} />
         {/* D4b: Champion Challenge's session, the fifth. Its own route since #68,
             so the picker at `/champion-challenge` can be a Document. */}
         <Route path="/champion-challenge/:champion" element={<ChallengeSessionPage />} />
@@ -339,6 +345,8 @@ export function AppRoutes() {
         <Route path="/premium" element={<Premium />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/reminders" element={<Reminders />} />
+        {/* #721 step one: the Train menu's "Coming soon" item lands here (noindex). */}
+        <Route path="/courses-and-books" element={<CoursesAndBooks />} />
         <Route path="/set-password" element={<SetPassword />} />
         <Route path="/membership" element={<Membership />} />
         <Route path="/credits" element={<Credits />} />
@@ -349,6 +357,7 @@ export function AppRoutes() {
         <Route path="/player/:username" element={<PlayerProfile />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/explain" element={<Explain />} />
+        <Route path="/game-review" element={<GameReview />} />
         {/* The Champion Challenge picker: a Document since #68 (owner). It has no
             board; its sessions are `/champion-challenge/:champion`, Workspaces. */}
         <Route path="/champion-challenge" element={<ChampionChallenge />} />

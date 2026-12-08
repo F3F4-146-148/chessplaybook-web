@@ -378,7 +378,7 @@ type GA4Event =
   // anything either. Worth knowing which themes are actually chosen before any
   // more are drawn, and whether the default is ever changed at all.
   | { name: 'site_theme_changed'; params: { theme: 'light' | 'dark'; surface: 'nav' | 'menu' } }
-  | { name: 'board_theme_changed'; params: { theme_id: string; surface: 'puzzles' | 'play_online' | 'play_computer' | 'analysis' | 'champion_challenge' | 'champion_game' | 'live_game' | 'opening_trainer' | 'shared_game' } }
+  | { name: 'board_theme_changed'; params: { theme_id: string; surface: 'puzzles' | 'play_online' | 'play_computer' | 'analysis' | 'champion_challenge' | 'champion_game' | 'live_game' | 'opening_trainer' | 'shared_game' | 'game_review' } }
   | { name: 'online_full_analysis_opened'; params: { source: 'compact' } }
   | { name: 'computer_full_analysis_opened'; params: { source: 'compact' } }
   | { name: 'champion_full_analysis_opened'; params: { source: 'compact' } }
@@ -492,6 +492,11 @@ type GA4Event =
   /* The World Championship match in a visitor's calendar: one game to Google, or every game as .ics. */
   | { name: 'match_calendar_added'; params: { method: 'google' | 'ics'; game: number | 'all'; surface: 'hub' | 'game' | 'article' } }
   | { name: 'match_video_played'; params: { surface: 'hub' | 'game' | 'recap'; video: 'trailer' | 'upcoming' | 'live' | 'replay' | 'short'; game: number } }
+  /* /game-review (#761): a game sent on to its report, and how it came in. */
+  | { name: 'game_review_submitted'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' } }
+  /* /game-review/game (#761 D): the report shown on the review board, with how the game came in; and Review another game opened. */
+  | { name: 'game_review_report_shown'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' } }
+  | { name: 'game_review_another'; params: { step: 'opened' } }
   /* A free-plan daily limit met (#46 funnel stage 7; FUNNEL_EVENT_CONTRACT names it `limit_reached`). */
   | { name: 'limit_reached'; params: { feature: 'game_report' | 'explain_position' | 'challenge_session' | 'opening_session' | 'opening_variation' | 'game_puzzles' | 'puzzle_explanation' | 'puzzle' | 'guided_game' } }
   /* The way to Premium from the daily-limit dialog, and which feature ran out. */

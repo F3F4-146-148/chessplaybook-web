@@ -1,0 +1,417 @@
+{
+  "pipelineVersion": "4.9.6",
+  "notes": [
+    {
+      "ply": 45,
+      "san": "Reg1",
+      "fen": "1k1qr1r1/1ppb1p2/p2p1bp1/7p/2PB2PP/1P1B1P2/P1P2Q2/1K4RR b - - 4 23",
+      "action": "Play Bc6.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "opening": "Hedgehog pawn structure",
+          "phase": "middlegame"
+        },
+        "action": "Play Bc6.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "The bishop on d4 aims at Black's king.",
+            "items": [
+              {
+                "text": "The bishop on d4 aims at Black's king.",
+                "side": "black",
+                "priority": 78
+              },
+              {
+                "text": "White's king has reached safety, castled queenside.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "The pawns in front of White's king are intact.",
+                "side": "white",
+                "priority": 45
+              }
+            ]
+          },
+          "material": {
+            "summary": "The material count is even, so the game will be decided positionally.",
+            "items": [
+              {
+                "text": "The material count is even, so the game will be decided positionally.",
+                "side": "neutral",
+                "priority": 25
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's rook on e8 stakes a claim on the open e-file.",
+            "items": [
+              {
+                "text": "Black's rook on e8 stakes a claim on the open e-file.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "Black's bishop is posted on the a1-h8 at f6.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "White enjoys a bit more central space.",
+                "side": "white",
+                "priority": 60
+              },
+              {
+                "text": "White's rook on h1 doesn't need to move: the h-pawn pushed to h4 is doing the work for it.",
+                "side": "white",
+                "priority": 55
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "The balance holds, but the position is far from dull: both sides have concrete plans to pursue.",
+            "items": [
+              {
+                "text": "The balance holds, but the position is far from dull: both sides have concrete plans to pursue.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "The d-file is half-open for White, whose rooks can press against Black's central pawn on it.",
+                "side": "both",
+                "priority": 50
+              },
+              {
+                "text": "Black has built the pawn chain f7-g6-h5, defining the character of the position.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 49,
+      "san": "Kc1",
+      "fen": "1k2r1r1/1pp1qp2/p1bp1bp1/7p/2PB2PP/1P1B1P1R/P1P2Q2/2K3R1 b - - 8 25",
+      "action": "Black is maneuvering to strengthen the advantage. Be5: Black's bishop centralizes on e5.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a clear advantage",
+          "opening": "Hedgehog pawn structure",
+          "phase": "middlegame"
+        },
+        "action": "Black is maneuvering to strengthen the advantage. Be5: Black's bishop centralizes on e5.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "White has castled queenside, tucking the king into safety.",
+            "items": [
+              {
+                "text": "White has castled queenside, tucking the king into safety.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          },
+          "material": {
+            "summary": "The material is even.",
+            "items": [
+              {
+                "text": "The material is even.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's rook on e8 controls the open e-file, a clear lane toward the back rank.",
+            "items": [
+              {
+                "text": "Black's rook on e8 controls the open e-file, a clear lane toward the back rank.",
+                "side": "black",
+                "priority": 60
+              },
+              {
+                "text": "From f6, Black's bishop bears down the a1-h8.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Black's bishop on c6 works along the a8-h1 toward the centre.",
+                "side": "black",
+                "priority": 55
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "Black can press here without risk. White is the one who has to hold.",
+            "items": [
+              {
+                "text": "Black can press here without risk. White is the one who has to hold.",
+                "side": "black",
+                "priority": 86
+              },
+              {
+                "text": "Black has built the pawn chain f7-g6-h5, defining the character of the position.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "The d-file is half-open for White, whose rooks can press against Black's central pawn on it.",
+                "side": "both",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 62,
+      "san": "Bd7",
+      "fen": "1k2r3/1ppbrpR1/p2pq3/7p/2PB1b1P/1PPB1P2/P1K2Q2/7R w - - 2 32",
+      "action": "White is in a lost position, and the moves left are about prolonging resistance. White's best try is c5.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a decisive advantage",
+          "phase": "middlegame"
+        },
+        "action": "White is in a lost position, and the moves left are about prolonging resistance. White's best try is c5.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White must deal with Black's threat of c5.",
+            "items": [
+              {
+                "text": "White must deal with Black's threat of c5.",
+                "side": "black",
+                "priority": 86,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "King safety is not a concern; play turns on structure and pieces.",
+            "items": [
+              {
+                "text": "King safety is not a concern; play turns on structure and pieces.",
+                "side": "both",
+                "priority": 35
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is level.",
+            "items": [
+              {
+                "text": "Material is level.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's rook on e8 sits on the open e-file, giving Black potential pressure along this line.",
+            "items": [
+              {
+                "text": "Black's rook on e8 sits on the open e-file, giving Black potential pressure along this line.",
+                "side": "black",
+                "priority": 60
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "White suffers from doubled pawns on the c-file, limiting pawn coordination and creating a static weakness.",
+            "items": [
+              {
+                "text": "White suffers from doubled pawns on the c-file, limiting pawn coordination and creating a static weakness.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "White's isolated f-pawn on f3 is a long-term target. No friendly pawn can ever come to its defense.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "Black has the central d-pawn while White has none on that file. The half-open d-file shapes the central play.",
+                "side": "both",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 63,
+      "san": "Qg2",
+      "fen": "1k2r3/1ppbrpR1/p2pq3/7p/2PB1b1P/1PPB1P2/P1K3Q1/7R b - - 3 32",
+      "action": "Play c5.",
+      "structured": {
+        "verdict": {
+          "eval": "Black is winning",
+          "phase": "middlegame"
+        },
+        "action": "Play c5.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "After c5, Black wins material with interest.",
+            "items": [
+              {
+                "text": "After c5, Black wins material with interest.",
+                "side": "black",
+                "priority": 87,
+                "tag": "asset"
+              },
+              {
+                "text": "Black has a tactical sequence available that yields a winning advantage.",
+                "side": "black",
+                "priority": 86,
+                "tag": "asset"
+              },
+              {
+                "text": "The combination runs c5 Bxc5 dxc5 Be4 Ka7, and Black ends up a piece and clearly better.",
+                "side": "black",
+                "priority": 85.5,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "White's king faces pressure from the bishop on f4.",
+            "items": [
+              {
+                "text": "White's king faces pressure from the bishop on f4.",
+                "side": "white",
+                "priority": 78
+              },
+              {
+                "text": "Black's king sits behind an intact pawn shelter.",
+                "side": "black",
+                "priority": 45
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is level.",
+            "items": [
+              {
+                "text": "Material is level.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's rook on e8 controls the open e-file, a clear lane toward the back rank.",
+            "items": [
+              {
+                "text": "Black's rook on e8 controls the open e-file, a clear lane toward the back rank.",
+                "side": "black",
+                "priority": 60
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "With doubled pawns on the c-file, White has a lasting structural blemish that the opponent can target.",
+            "items": [
+              {
+                "text": "With doubled pawns on the c-file, White has a lasting structural blemish that the opponent can target.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "White's isolated f-pawn on f3 is a long-term target. No friendly pawn can ever come to its defense.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "Black has the central d-pawn while White has none on that file. The half-open d-file shapes the central play.",
+                "side": "both",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 66,
+      "san": "Qe2+",
+      "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/1PPB1P2/P1K1qBQ1/7R w - - 2 34",
+      "action": "White is in check, and that comes first. White's best try is Bxe2.",
+      "structured": {
+        "verdict": {
+          "eval": "Black is winning",
+          "opening": "Hedgehog pawn structure",
+          "phase": "middlegame"
+        },
+        "action": "White is in check, and that comes first. White's best try is Bxe2.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White has a threat to answer first.",
+            "items": [
+              {
+                "text": "White has a threat to answer first.",
+                "side": "white",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Black has castled queenside, tucking the king into safety.",
+            "items": [
+              {
+                "text": "Black has castled queenside, tucking the king into safety.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's rook on g7, bishop on f2, and queen on g2 concentrate on the kingside, outnumbering the opponent there.",
+            "items": [
+              {
+                "text": "White's rook on g7, bishop on f2, and queen on g2 concentrate on the kingside, outnumbering the opponent there.",
+                "side": "white",
+                "priority": 62
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "Black keeps a central pawn on the d-file and White has none there, a classic asymmetric centre.",
+            "items": [
+              {
+                "text": "Black keeps a central pawn on the d-file and White has none there, a classic asymmetric centre.",
+                "side": "both",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

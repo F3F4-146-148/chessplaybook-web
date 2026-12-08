@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { Chess } from 'chessops/chess';
 import { parseSan } from 'chessops/san';
 import { makeFen } from 'chessops/fen';
-import { generatePuzzles, isBulletTimeControl, cpToWin, phaseOf, gameHash } from './generatePuzzles';
+import { V7_THRESHOLDS, generatePuzzles, isBulletTimeControl, cpToWin, phaseOf, gameHash } from './generatePuzzles';
 import type { EngineLine, PositionEval, PuzzleEngine } from './types';
 
 const SANS = ['e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'Nf6', 'Qxf7#'];
@@ -25,6 +25,11 @@ function fensBefore(sans: string[]): string[] {
   return out;
 }
 const FENS = fensBefore(SANS);
+
+/* The tests below that script material and save lines pin V7's numbers: under V8's lower candidate threshold
+   (150 cp) the scripted evaluations make White's 3.Qh5 a blunder of its own, so the puzzle changes kind before the
+   rule a test is about runs. The line rules they test are the same in V8. */
+const V7 = { thresholds: V7_THRESHOLDS };
 
 const pgn = (moves: string, tags: Record<string, string> = {}) => {
   const all = { Event: 'Test', White: 'Alice', Black: 'Bob', Result: '1-0', TimeControl: '600+0', ...tags };
@@ -163,7 +168,7 @@ test('a material blunder in a decided position is a candidate, and a material pu
     [FENS[5]]: [line('g7g6', -800), line('d8e7', -820), line('d8f6', -850), line('g8h6', -870), line('a7a6', -900)],
     [FENS[6]]: [line('h5f7', 1700), line('c4f7', 1300), line('h5e5', 1200), line('d2d3', 1100), line('g1f3', 1000)],
   };
-  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine(decided));
+  const r = await generatePuzzles([{ pgn: GAME }], V7, scriptedEngine(decided));
   const punish = r.puzzles.find((p) => p.kind === 'punish');
   assert.ok(punish, 'material punish puzzle');
   assert.equal(punish.goal, 'material');
@@ -173,7 +178,7 @@ test('a material blunder in a decided position is a candidate, and a material pu
   assert.equal(r.puzzles.filter((p) => p.kind === 'missed').length, 0);
   assert.equal(r.report[0].dropped['too-many-answers'], 1);
 
-  const off = await generatePuzzles([{ pgn: GAME }], { thresholds: { candidateCpLoss: 0 } }, scriptedEngine(decided));
+  const off = await generatePuzzles([{ pgn: GAME }], { thresholds: { ...V7_THRESHOLDS, candidateCpLoss: 0 } }, scriptedEngine(decided));
   assert.equal(off.puzzles.length, 0, 'win% alone does not see it');
   assert.equal(off.report[0].candidates, 0);
 });
@@ -183,7 +188,7 @@ test('a material puzzle needs the next move to cost a clear amount', async () =>
     [FENS[5]]: [line('g7g6', -800), line('d8e7', -820), line('d8f6', -850), line('g8h6', -870), line('a7a6', -900)],
     [FENS[6]]: [line('h5f7', 1700), line('c4f7', 1550), line('h5e5', 1200), line('d2d3', 1100), line('g1f3', 1000)],
   };
-  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine(close));
+  const r = await generatePuzzles([{ pgn: GAME }], V7, scriptedEngine(close));
   assert.equal(r.puzzles.length, 0);
   assert.equal(r.report[0].dropped['no-change'], 1);
 });
@@ -192,13 +197,13 @@ test('unclear is judged against the best move too', async () => {
   // Black to save: g6 keeps 68%, the next move 42%. 42 is within minGap of the save
   // threshold (45), but 26 points under the best: a clear answer.
   const save = { [FENS[5]]: [line('g7g6', 200), line('d8e7', -90), line('d8f6', -300), line('g8h6', -350), line('a7a6', -400)] };
-  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine(save));
+  const r = await generatePuzzles([{ pgn: GAME }], V7, scriptedEngine(save));
   const missed = r.puzzles.find((p) => p.kind === 'missed');
   assert.ok(missed, 'save puzzle kept');
   assert.equal(missed.goal, 'save');
   assert.deepEqual(missed.acceptedMoves, [['g7g6']]);
 
-  const old = await generatePuzzles([{ pgn: GAME }], { thresholds: { clearGapFromBest: 100 } }, scriptedEngine(save));
+  const old = await generatePuzzles([{ pgn: GAME }], { thresholds: { ...V7_THRESHOLDS, clearGapFromBest: 100 } }, scriptedEngine(save));
   assert.equal(old.puzzles.filter((p) => p.kind === 'missed').length, 0);
   assert.equal(old.report[0].dropped['unclear-best'], 1);
 });
@@ -276,7 +281,7 @@ test('a material line goes on while the next move is again the one clear answer 
     [f[8]]: [line('g1f3', 1700, null, ['a6a5']), line('a2a3', 1300), line('b1c3', 1200), line('h2h3', 1100), line('c1d2', 1000)],
     [f[10]]: [line('a2a3', 1700), line('b1c3', 1690), line('h2h3', 1680), line('c1d2', 1670), line('e1g1', 1660)],
   };
-  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine(decided));
+  const r = await generatePuzzles([{ pgn: GAME }], V7, scriptedEngine(decided));
   const punish = r.puzzles.find((p) => p.kind === 'punish')!;
   assert.equal(punish.goal, 'material');
   assert.deepEqual(punish.moves, ['g8f6', 'd2d3', 'a7a6', 'g1f3']);
@@ -294,7 +299,7 @@ test('a material line is cut back to its last solver move that is not behind (#5
     [f[8]]: [line('h5e5', 1700, null, ['c6e5']), line('a2a3', 1300), line('b1c3', 1200), line('h2h3', 1100), line('c1d2', 1000)],
     [f[10]]: [line('d2d3', 1700), line('a2a3', 1300), line('b1c3', 1200), line('h2h3', 1100), line('c1d2', 1000)],
   };
-  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine(decided));
+  const r = await generatePuzzles([{ pgn: GAME }], V7, scriptedEngine(decided));
   const punish = r.puzzles.find((p) => p.kind === 'punish')!;
   assert.equal(punish.goal, 'material');
   assert.deepEqual(punish.moves, ['g8f6', 'c4f7', 'e8e7', 'h5e5']);
@@ -311,7 +316,7 @@ test('a line ends when a position comes back (#510)', async () => {
     [f[8]]: [line('g4h5', 1700, null, ['g8f6']), line('a2a3', 1300), line('b1c3', 1200), line('h2h3', 1100), line('c1d2', 1000)],
   };
   shuffle[f[10]] = shuffle[FENS[6]]; // the same position again, only the move counters differ
-  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine(shuffle));
+  const r = await generatePuzzles([{ pgn: GAME }], V7, scriptedEngine(shuffle));
   const punish = r.puzzles.find((p) => p.kind === 'punish')!;
   assert.deepEqual(punish.moves, ['g8f6', 'h5g4', 'f6g8', 'g4h5']);
 });

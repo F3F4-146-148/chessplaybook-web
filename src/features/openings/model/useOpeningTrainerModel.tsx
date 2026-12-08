@@ -18,7 +18,7 @@ import { OPENINGS_VOICE_KEY, useMasterVoice } from '@/features/master/useMasterV
 import { MASTER_LIVE } from '@/design/designFlags';
 import { useReasonVoice } from '../reasonVoice';
 import { boardMarks, NO_MARKS, reasonBrushes } from '../reasonBoardMarks';
-import { applyMove, positionFromFen } from '@/components/chess/chessLogic';
+import { applyMove, positionFromFen, uciToSan } from '@/components/chess/chessLogic';
 import { fetchRepertoires, type RepertoireListing, type TrainingScope } from '../services/openingsApi';
 import { WELCOME_GOALS, readLastRepertoire, welcomeTexts, writeLastRepertoire } from '../welcome';
 import { goalExampleMs } from '../welcomeExamples';
@@ -340,6 +340,20 @@ export function useOpeningTrainerModel({ goalsOnWelcome = true, browseTrainingLi
 
 
   const rootPlies = rep?.rootLine.length ?? 0;
+  /** The moves that reach the repertoire's first position (the Najdorf's 1.e4 c5 ... 5...a6), in SAN: "This line" shows
+      them before anything is played (owner, 2026-12-08: the label stood over an empty box). */
+  const rootLineKey = rep?.rootLine.join(' ') ?? '';
+  const rootSans = useMemo(() => {
+    const out: string[] = [];
+    let p = positionFromFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    for (const u of rootLineKey ? rootLineKey.split(' ') : []) {
+      const san = p ? uciToSan(p, u) : null;
+      if (!p || !san) return [];
+      out.push(san);
+      p = applyMove(p, u);
+    }
+    return out;
+  }, [rootLineKey]);
   const last = walk.lastMove;
   const lastUci = walk.viewPly > 0 ? walk.line[walk.viewPly - 1] : null;
   const ours = view?.position.toMove === 'ours';
@@ -813,6 +827,7 @@ export function useOpeningTrainerModel({ goalsOnWelcome = true, browseTrainingLi
     canFocus,
     setChromeHidden,
     rootPlies,
+    rootSans,
     last,
     lastUci,
     ours,

@@ -95,7 +95,11 @@ export interface GameViewerWorkspaceProps {
   /** Where the board opens: the starting position or the latest move. */
   initialPly: 'start' | 'latest';
   /** Game report and Explain position, for a finished game (the champion viewers). */
-  review?: { metadata: ChessGame; gameResult: 'white' | 'black' | 'draw' };
+  review?: {
+    metadata: ChessGame; gameResult: 'white' | 'black' | 'draw';
+    /** Start the Game report once, without a press (a game sent from /game-review, #761). */
+    autoReport?: boolean; onAutoReportStarted?: () => void;
+  };
   analyticsSurface: 'champion_game' | 'live_game' | 'analysis' | 'shared_game';
   boardLabel: string;
   /** The position on the board, for the page's engagement event. */
@@ -267,6 +271,7 @@ export function GameViewerWorkspace({
                   </div>
                   {review && model && (
                     <GameReviewActions fen={fen} startFen={model.startFen} plies={plies} ply={ply} onGoTo={stepTo} metadata={review.metadata} gameResult={review.gameResult}
+                      autoReport={review.autoReport} onAutoReportStarted={review.onAutoReportStarted}
                       /* #510: puzzles from a game brought to /analysis or shared; never a champion's (R2). Side unknown: both colours. */
                       puzzles={analyticsSurface === 'analysis' || analyticsSurface === 'shared_game' ? { perspective: null } : undefined} />
                   )}
@@ -300,8 +305,10 @@ export function GameViewerWorkspace({
                 </div>
               </>
             ), 2),
-            slot('viewer-white', playerType, playerCard('white')),
-            slot('viewer-black', playerType, playerCard('black')),
+            /* #538 (owner): each player's card sits on their side of the board, as on /play: the side at the top of
+               the board first. Flip swaps them. */
+            ...(orientation === 'white' ? (['black', 'white'] as const) : (['white', 'black'] as const))
+              .map(side => slot(`viewer-${side}`, playerType, playerCard(side))),
             slot('viewer-go-to', 'viewerGoTo', (
               <>
                 <span className="card-label inline-flex items-center gap-[0.35em]">

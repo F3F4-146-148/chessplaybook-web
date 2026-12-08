@@ -15,9 +15,9 @@ function inRouter(ui: React.ReactElement, path = '/') {
 beforeEach(() => logGA4Event.mockClear());
 
 describe('the five-menu header: the lists (#662 A1)', () => {
-  it('Train holds puzzles first (owner, 2026-12-02), the openings trainer, puzzles from your games, the training plan, the rankings', () => {
+  it('Train holds puzzles first (owner, 2026-12-02), the openings trainer, Courses & Books third (#721, owner), puzzles from your games, the training plan, the rankings', () => {
     expect(trainItems('x').map((i) => [i.id, i.to])).toEqual([
-      ['puzzles', '/puzzles'], ['openings', '/openings'], ['my_games', '/puzzles/from-games'], ['plan', '/puzzles/plan'], ['rankings', '/leaderboard?tc=puzzle'],
+      ['puzzles', '/puzzles'], ['openings', '/openings'], ['courses', '/courses-and-books'], ['my_games', '/puzzles/from-games'], ['plan', '/puzzles/plan'], ['rankings', '/leaderboard?tc=puzzle'],
     ]);
   });
 
@@ -27,8 +27,8 @@ describe('the five-menu header: the lists (#662 A1)', () => {
     ]);
   });
 
-  it('Analysis holds the board and Explain a position', () => {
-    expect(analysisItems('x').map((i) => [i.id, i.to])).toEqual([['board', '/analysis'], ['explain', '/explain']]);
+  it('Analysis holds Game review first, then the board and Explain a position (#761)', () => {
+    expect(analysisItems('x').map((i) => [i.id, i.to])).toEqual([['review', '/game-review'], ['board', '/analysis'], ['explain', '/explain']]);
   });
 
   it('every item says what it is, in one line', () => {

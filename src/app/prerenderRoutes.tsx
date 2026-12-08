@@ -79,6 +79,8 @@ export const Credits = prerenderable(() => lazyRetry(() => import('@/pages/Credi
 export const Home = prerenderable(() => HomeSections.preload().then(() => ({ default: IndexPage })));
 export const Premium = prerenderable(() => lazyRetry(() => import('@/pages/Premium')));
 export const Explain = prerenderable(() => lazyRetry(() => import('@/pages/Explain')));
+/* #761: the free game review landing page; its text is what the search is for, so it is in the HTML. */
+export const GameReview = prerenderable(() => lazyRetry(() => import('@/pages/GameReview')));
 
 /** Every route that may be built at deploy time. The build's allowlist (scripts/prerender-allowlist.json) picks among them. */
 export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
@@ -117,6 +119,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/', Component: Home, source: 'src/pages/Index.tsx' },
   { path: '/premium', Component: Premium, source: 'src/pages/Premium.tsx' },
   { path: '/explain', Component: Explain, source: 'src/pages/Explain.tsx' },
+  { path: '/game-review', Component: GameReview, source: 'src/pages/GameReview.tsx' },
 ];
 
 /** The registry entry for a pathname, if any. */

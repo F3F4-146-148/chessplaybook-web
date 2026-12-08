@@ -18,12 +18,11 @@ export const perDay = (n: number) => `${n} a day`;
 /** The list for a given state of the guided-games switch: a pure function, so a test needs no module mocking. */
 export function limitedList(guidedLive: boolean): ReadonlyArray<readonly [feature: string, free: string]> {
   return [
-  ['Puzzles', perDay(A.puzzle)],
-  /* Second, after puzzles (owner, 2026-11-27): after puzzles, games against the Master are what people use most. */
+  /* #766, #767 (owner, 2026-12-08): puzzles and game reports left this list, free and unlimited (PremiumPage's
+     ALWAYS_FREE). Guided games first: after puzzles, games against the Master are what people use most. */
   ...(guidedLive ? [['Guided games with the Master', perDay(A.guided_game)] as const] : []),
   ['Opening variations to learn', perDay(A.opening_variation)],
   ['Opening training sessions', perDay(A.opening_session)],
-  ['Game reports and their puzzles', perDay(A.game_report)],
   ['Position explanations', perDay(A.explain_position)],
   ['Puzzle explanations', perDay(A.puzzle_explanation)],
   ['Puzzles from your games', `${A.game_puzzles} games a day`],

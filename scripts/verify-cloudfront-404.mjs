@@ -137,6 +137,7 @@ function expectedUri(url, routePath) {
   if (prerendered.has(url)) return url;
   // #416: a shared game is served its own shell (its preview text and noindex), not index.html.
   if (routePath === '/game/:id') return '/game-shell.html';
+  if (routePath === '/player/:username') return '/player-shell.html';
   return hasPrerenderedPage(routePath) ? url : '/index.html';
 }
 
@@ -194,12 +195,19 @@ for (const asset of ASSETS) {
   check('a shared game is served its own shell', shared.request?.uri === '/game-shell.html', `got ${shared.kind} ${shared.request?.uri}`);
   check('/game-shell.html asked for directly is a 404', call('/game-shell.html').kind === '404');
   check('/game with no id is a 404', call('/game').kind === '404');
+  // 2026-12-08: a player's profile is served player-shell.html (noindex in the served HTML), its name as it arrives.
+  const player = call('/player/Rishabh%20Pandey');
+  check('a player profile is served its own shell', player.request?.uri === '/player-shell.html', `got ${player.kind} ${player.request?.uri}`);
+  check('/player-shell.html asked for directly is a 404', call('/player-shell.html').kind === '404');
+  check('/player with no name is a 404', call('/player').kind === '404');
   const qs = call('/player/someplayer', { querystring: { tab: { value: 'games' } } });
   check(
     'a shell page keeps its query string',
-    qs.request?.uri === '/index.html' && qs.request.querystring.tab?.value === 'games',
+    qs.request?.uri === '/player-shell.html' && qs.request.querystring.tab?.value === 'games',
     JSON.stringify(qs.request),
   );
+  const plain = call('/profile', { querystring: { tab: { value: 'games' } } });
+  check('any other shell page is still served index.html', plain.request?.uri === '/index.html', `got ${plain.kind} ${plain.request?.uri}`);
 }
 
 /* ------------------------------------------ sitemap, an independent oracle */

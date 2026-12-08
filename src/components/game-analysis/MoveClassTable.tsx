@@ -1,6 +1,6 @@
 /**
- * The moves table (#374, plan B3): one row per move class, White's count and bar on
- * the left, Black's on the right, the bars growing out from the class column.
+ * The moves table (#374, plan B3): one row per move class, White's count on the left,
+ * Black's on the right (no bars since #761: the owner's mock, 2026-12-08).
  *
  * THE CLASS COLUMN IS ALIGNED (owner, on the mockup): the class cell holds a block of
  * fixed width, left-aligned in a centred cell, so every icon starts at the same x,
@@ -17,41 +17,18 @@ import { ChevronDown } from 'lucide-react';
 import { MoveClassIcon } from './MoveClassIcon';
 import type { ReportClass, ClassKey } from './reportView';
 
-const BAR: Record<ClassKey, string> = {
-  brilliant: 'bg-move-brilliant/85',
-  best: 'bg-move-best/85',
-  excellent: 'bg-move-excellent/85',
-  good: 'bg-move-good/85',
-  inaccuracy: 'bg-move-inaccuracy/85',
-  mistake: 'bg-move-mistake/85',
-  blunder: 'bg-move-blunder/85',
-  severe_blunder: 'bg-move-severe-blunder/85',
-};
-/* The bar's track: 64px where there is room, down to 24px on the narrowest phones
-   (at 360px wide a fixed 64px made the table 30px wider than the dialog; the guard
-   found it). A bar is a share of its track. */
-const TRACK = 'clamp(24px, 10vw, 64px)';
 
-function Count({ value, max, keyName, side }: { value: number; max: number; keyName: ClassKey; side: 'white' | 'black' }) {
-  const bar = (
-    <span className="flex shrink-0" style={{ width: TRACK, justifyContent: side === 'white' ? 'flex-end' : 'flex-start' }} aria-hidden>
-      <span className={`h-2 rounded-sm ${BAR[keyName]}`} style={{ width: value ? `max(3px, ${(value / Math.max(1, max)) * 100}%)` : 0 }} />
-    </span>
-  );
-  const n = (
-    <span className={`w-6 text-center tabular-nums ${value ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{value}</span>
-  );
+/* #761 (the owner's mock, 2026-12-08): the counts on either side of the class, centred under their column's name, no
+   bars; a count of 0 in the muted text. */
+function Count({ value }: { value: number }) {
   return (
-    <div className={`flex items-center gap-1.5 ${side === 'white' ? 'justify-end' : 'justify-start'}`}>
-      {side === 'white' ? <>{bar}{n}</> : <>{n}{bar}</>}
-    </div>
+    <div className={`text-center tabular-nums ${value ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{value}</div>
   );
 }
 
 export function MoveClassTable({ classes, onMoveClick }: { classes: ReportClass[]; onMoveClick: (position: number) => void }) {
   const [open, setOpen] = useState<Set<ClassKey>>(new Set());
   const base = useId();
-  const max = Math.max(1, ...classes.flatMap(c => [c.white, c.black]));
   const toggle = (k: ClassKey) => setOpen(prev => {
     const next = new Set(prev);
     if (next.has(k)) next.delete(k); else next.add(k);
@@ -59,13 +36,13 @@ export function MoveClassTable({ classes, onMoveClick }: { classes: ReportClass[
   });
 
   return (
-    <table className="w-full border-collapse text-[13px]" data-report-table>
+    <table className="report-table mx-auto w-full border-collapse sm:w-[74%]" data-report-table>
       <caption className="sr-only">Moves by quality, White and Black</caption>
       <thead>
         <tr className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
-          <th scope="col" className="w-[36%] pb-1.5 text-right font-medium">White</th>
-          <th scope="col" className="w-[28%] pb-1.5 font-medium">Moves</th>
-          <th scope="col" className="w-[36%] pb-1.5 text-left font-medium">Black</th>
+          <th scope="col" className="w-[30%] pb-1.5 text-center font-medium">White</th>
+          <th scope="col" className="pb-1.5 font-medium"><span className="sr-only">Moves</span></th>
+          <th scope="col" className="w-[30%] pb-1.5 text-center font-medium">Black</th>
         </tr>
       </thead>
       <tbody>
@@ -89,7 +66,7 @@ export function MoveClassTable({ classes, onMoveClick }: { classes: ReportClass[
                 onClick={c.openable ? () => toggle(c.key) : undefined}
                 data-class-row={c.key}
               >
-                <td className="h-7"><Count value={c.white} max={max} keyName={c.key} side="white" /></td>
+                <td className="h-7"><Count value={c.white} /></td>
                 <th scope="row" className="h-7 font-normal">
                   {c.openable ? (
                     <button
@@ -106,7 +83,7 @@ export function MoveClassTable({ classes, onMoveClick }: { classes: ReportClass[
                     <div className="mx-auto flex w-[150px] items-center gap-2" data-class-block>{label}</div>
                   )}
                 </th>
-                <td className="h-7"><Count value={c.black} max={max} keyName={c.key} side="black" /></td>
+                <td className="h-7"><Count value={c.black} /></td>
               </tr>
               {c.openable && (
                 <tr id={movesId} hidden={!isOpen} data-class-moves={c.key}>
