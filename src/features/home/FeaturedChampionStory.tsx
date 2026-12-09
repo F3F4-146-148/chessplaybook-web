@@ -24,7 +24,7 @@ export function FeaturedChampionStory() {
       </picture>
       <div className="home-story-body">
         <span className="home-story-eyebrow">Featured champion story</span>
-        <h3 className="home-story-title">{STORY.name}</h3>
+        <h2 className="home-story-title">{STORY.name}</h2>
         <p className="home-story-line">{STORY.line}</p>
         <span className="home-story-cta">Read his story <ArrowRight className="w-4 h-4" aria-hidden /></span>
       </div>

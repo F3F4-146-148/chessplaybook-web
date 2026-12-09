@@ -64,9 +64,9 @@ const LASTMOD = {
   /*
     Core pages: bump when the content of a page still sharing this key changes.
 
-    What is left on `core` after 2026-08-20: /explain, /champions,
-    /champions/list, /live-events, /champion-challenge and
-    /world-championship-cycle. Everything that moved on its own cadence has been
+    What is left on `core` after 2026-08-20: /explain, /live-events,
+    /champion-challenge and /world-championship-cycle (/champions redirects and
+    /champions/list has its own key since 2026-12-09). Everything that moved on its own cadence has been
     split out below, because a shared key can only ever be right for one of its
     members.
 
@@ -149,6 +149,8 @@ const LASTMOD = {
   // 2026-11-11: each list page got its own sourced content, facts and questions, ~650 other players'
   // games left the lists and every date was repaired (CHAMPION_PAGES_CONTENT_ANALYSIS).
   champions: '2026-11-11',
+  // /champions/list since the merge (#805, 9 Dec): the table, the 18 gallery cards from /champions and six questions.
+  championsList: '2026-12-09',
   // Bobby Fischer's page (#654): its own date, so a change to it says nothing about the 36 list pages.
   championFischer: '2026-12-09',
   // Event hubs: the events are over; these are archival end dates.
@@ -237,7 +239,7 @@ function generateSitemap() {
   // Champions list page (reference list with all champions)
   urls.push(createUrlEntry(
     DOMAIN + '/champions/list',
-    currentDate,
+    LASTMOD.championsList,
     CHANGEFREQ.champions,
     PRIORITIES.champions
   ));
