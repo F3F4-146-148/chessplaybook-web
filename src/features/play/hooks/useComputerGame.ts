@@ -73,6 +73,23 @@ export interface ComputerGameActions {
   timeout: (loser: Color) => void;
   reset: () => void;
   flipBoard: () => void;
+  /** A finished game put back as it ended, when the player comes back to /play (owner, 2026-12-09). Nothing is saved again. */
+  restoreEnded: (game: EndedGame) => void;
+}
+
+/** A finished game, as kept in the tab when the player leaves /play (owner, 2026-12-09: "keep all open"). */
+export interface EndedGame {
+  playerColor: Color;
+  orientation: Color;
+  level: PlayLevel;
+  startFen?: string;
+  clock: GameClock;
+  /** Every move in UCI. */
+  moves: string[];
+  result: string;
+  winner: 'white' | 'black' | 'draw';
+  savedGame: ComputerGameState['savedGame'];
+  masterLine: MasterLine | null;
 }
 
 /**
@@ -579,7 +596,44 @@ export function useComputerGame(options: { guideRef?: { current: Guide | null } 
     savedGame,
   };
 
+  const restoreEnded = useCallback((g: EndedGame) => {
+    gameIdRef.current++;
+    revisionRef.current++;
+    clockRef.current = g.clock;
+    playerColorRef.current = g.playerColor;
+    levelRef.current = g.level;
+    setLevel(g.level);
+    let pos = (g.startFen ? positionFromFen(g.startFen) : null) ?? initialPosition();
+    startFenRef.current = g.startFen && positionFromFen(g.startFen) ? g.startFen : undefined;
+    movesRef.current = [];
+    keysRef.current = [repetitionKey(pos.chess)];
+    const sans: string[] = [];
+    for (const m of g.moves) {
+      const next = applyMove(pos, m);
+      if (!next) return; // a stale or edited copy: leave the page as it is
+      sans.push(uciToSan(pos, m) ?? m);
+      movesRef.current = [...movesRef.current, m];
+      keysRef.current = [...keysRef.current, repetitionKey(next.chess)];
+      pos = next;
+    }
+    positionRef.current = pos;
+    setPosition(pos);
+    const lastUci = movesRef.current[movesRef.current.length - 1];
+    setLastMove(lastUci ? [lastUci.substring(0, 2) as Key, lastUci.substring(2, 4) as Key] : undefined);
+    setSanMoves(sans);
+    setGameResult(g.result);
+    setIsThinking(false);
+    setOrientation(g.orientation);
+    setSavedGame(g.savedGame);
+    setMasterLine(g.masterLine);
+    store.startGame(g.playerColor);
+    for (const m of movesRef.current) store.makeMove(m, '');
+    store.takeBack(0, pos.fen);
+    store.endGame(g.winner);
+  }, [store]);
+
   const actions: ComputerGameActions = {
+    restoreEnded,
     startGame,
     onMove,
     resign,

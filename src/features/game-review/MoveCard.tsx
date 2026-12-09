@@ -15,7 +15,6 @@ export const CARD_TEXT = {
   error: 'The explanation could not be loaded.',
   waiting: 'Each move is explained once the report is ready.',
   start: 'Step through the game to see why each move was played.',
-  noReasonEndgame: 'Endgame moves are not explained yet.',
   noReason: 'No reasons to show for this move.',
 } as const;
 
@@ -98,7 +97,8 @@ export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelec
   reportReady: boolean;
 }) {
   if (!label) return <p className="move-card-note" data-move-card="start">{CARD_TEXT.start}</p>;
-  const empty = state.status === 'ready' && state.card.stage === 'endgame' ? CARD_TEXT.noReasonEndgame : CARD_TEXT.noReason;
+  /* An endgame move has no reasons yet (#545): its section is left out, never a line saying so (owner, 2026-12-09). */
+  const endgame = state.status === 'ready' && state.card.stage === 'endgame';
   return (
     <div className="move-card" data-move-card={state.status}>
       <div className="move-card-head">
@@ -112,15 +112,21 @@ export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelec
       </div>
       {classKey && <p className="move-card-comment" data-move-card-comment>{classLine(classKey, ply)}</p>}
       {!reportReady && <p className="move-card-note">{CARD_TEXT.waiting}</p>}
-      {reportReady && state.status === 'loading' && <p className="move-card-note" role="status">{CARD_TEXT.loading}</p>}
+      {/* The label holds its place while the move is explained, so it does not jump as each move loads (owner). */}
+      {reportReady && state.status === 'loading' && (
+        <section aria-label={CARD_TEXT.why}>
+          <span className="move-card-label">{CARD_TEXT.why}</span>
+          <p className="move-card-note" role="status">{CARD_TEXT.loading}</p>
+        </section>
+      )}
       {reportReady && state.status === 'error' && <p className="move-card-note" role="alert">{CARD_TEXT.error}</p>}
       {reportReady && state.status === 'ready' && (
         <>
           {state.card.allowed && <p className="move-card-allowed" data-move-card-allowed>{state.card.allowed.text}</p>}
-          {state.card.played && (
+          {state.card.played && !(endgame && state.card.played.length === 0) && (
             <section aria-label={CARD_TEXT.why}>
               <span className="move-card-label">{CARD_TEXT.why}</span>
-              <ReasonList reasons={state.card.played} empty={empty}
+              <ReasonList reasons={state.card.played} empty={CARD_TEXT.noReason}
                 active={active?.list === 'played' ? active.index : null}
                 onSelect={(i) => onSelect(active?.list === 'played' && active.index === i ? null : { list: 'played', index: i })} />
             </section>
@@ -128,9 +134,9 @@ export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelec
           {state.card.better && bestSan && (
             <section aria-label={CARD_TEXT.better(bestSan)}>
               <span className="move-card-label">{CARD_TEXT.better(bestSan)}</span>
-              <ReasonList reasons={state.card.better.reasons} empty={empty}
+              {!(endgame && state.card.better.reasons.length === 0) && <ReasonList reasons={state.card.better.reasons} empty={CARD_TEXT.noReason}
                 active={active?.list === 'better' ? active.index : null}
-                onSelect={(i) => onSelect(active?.list === 'better' && active.index === i ? null : { list: 'better', index: i })} />
+                onSelect={(i) => onSelect(active?.list === 'better' && active.index === i ? null : { list: 'better', index: i })} />}
             </section>
           )}
         </>

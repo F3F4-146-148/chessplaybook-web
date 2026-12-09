@@ -71,6 +71,10 @@ export interface GameReviewPanelOptions {
   onReportShown?: () => void;
   /** Start the report by itself (default true). */
   autoStart?: boolean;
+  /** Show the whole report where the review opens, until the move shown changes (/play opens on the last move). */
+  reportFirst?: boolean;
+  /** The player's side for the report's puzzles (a game played here); null makes both sides' puzzles. */
+  puzzlesPerspective?: 'white' | 'black' | null;
 }
 
 export interface GameReviewBoardView {
@@ -118,7 +122,7 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
     sans,
     metadata,
     gameResult,
-    perspective: null,
+    perspective: o.puzzlesPerspective ?? null,
   });
 
   const analysis = review.gameAnalysis;
@@ -151,7 +155,11 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
   const moveLabel = (p: number) => `${Math.floor((firstPly + p) / 2) + 1}${(firstPly + p) % 2 === 0 ? '.' : '...'} ${plies[p]?.san ?? ''}`;
   const classified = useMemo(() => analysis?.classifiedMoves.find(m => m.moveIndex === ply), [analysis, ply]);
   const reportReady = review.reportButtonState === 'ready' && !!analysis;
-  const browsing = ply >= 0 && !movesOpen;
+  /* Opened on a move (/play: the last one), the whole report first; the move card from the first step (owner, 2026-12-09). */
+  const [openedAt] = useState(ply);
+  const [stepped, setStepped] = useState(false);
+  useEffect(() => { if (ply !== openedAt) setStepped(true); }, [ply, openedAt]);
+  const browsing = ply >= 0 && !movesOpen && !(o.reportFirst && !stepped);
   const card = useMoveCard({ ply, moves: uci, classified, fenAfter: current?.fen ?? '', enabled: reportReady && canReport });
   const [activeReason, setActiveReason] = useState<ActiveReason>(null);
   useEffect(() => { setActiveReason(null); }, [ply]);
@@ -167,10 +175,6 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
   /* A reason of the better move is shown on the position BEFORE the move, with the better move as an arrow in the
      trainer's move colour; its marks belong to that position. */
   const showingBetter = activeReason?.list === 'better' && card.status === 'ready' && !!card.card.better;
-  const betterShape: BoardMarks['shapes'] = showingBetter && card.status === 'ready' && card.card.better
-    ? [{ orig: card.card.better.move.slice(0, 2) as Key, dest: card.card.better.move.slice(2, 4) as Key, brush: 'move' }]
-    : [];
-
   const progress = review.reportProgress;
   const status = !canReport
     ? (o.readable ? 'This game starts from a set-up position, so it has no report. You can step through its moves.' : 'This game could not be read.')
@@ -259,14 +263,15 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
     </div>
   );
 
-  return {
-    panel,
-    board: {
-      fen: showingBetter ? fenBeforeMove : fen,
-      showingMove: !showingBetter,
-      shapes: [...betterShape, ...reasonMarksOnBoard.shapes],
-      brushes,
-      squareClasses: reasonMarksOnBoard.squares,
-    },
-  };
+  /* One object per change of what the board draws, so a page can lift it into its own state without a loop. */
+  const betterMove = showingBetter && card.status === 'ready' ? card.card.better?.move ?? null : null;
+  const board = useMemo<GameReviewBoardView>(() => ({
+    fen: showingBetter ? fenBeforeMove : fen,
+    showingMove: !showingBetter,
+    shapes: [...(betterMove ? [{ orig: betterMove.slice(0, 2) as Key, dest: betterMove.slice(2, 4) as Key, brush: 'move' }] : []), ...reasonMarksOnBoard.shapes],
+    brushes,
+    squareClasses: reasonMarksOnBoard.squares,
+  }), [showingBetter, fenBeforeMove, fen, betterMove, reasonMarksOnBoard, brushes]);
+
+  return { panel, board };
 }

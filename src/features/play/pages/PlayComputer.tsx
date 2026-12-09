@@ -4,7 +4,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { Color, Key } from '@lichess-org/chessground/types';
 import { parseSan } from 'chessops/san';
 import { makeUci } from 'chessops/util';
-import { ChevronDown, ChevronRight, ChevronUp, Minimize2, Radio, Swords, Trophy, CircleUserRound, Volume2 } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronRight, ChevronUp, Minimize2, Radio, Swords, Trophy, CircleUserRound, Volume2 } from 'lucide-react';
+import { PlayGameReview } from '../components/PlayGameReview';
+import type { GameReviewBoardView } from '@/features/game-review/useGameReviewPanel';
 
 import { ChessBoard } from '@/components/chess/ChessBoard';
 import { BoardControls } from '@/components/chess/BoardControls';
@@ -42,6 +44,7 @@ import { boardMarks, NO_MARKS, reasonBrushes } from '@/features/openings/reasonB
 import { useGuidedHelp } from '../guided/useGuidedHelp';
 import { usePlayGameStore } from '../stores/gameStore';
 import type { Guide } from '../hooks/useComputerGame';
+import { keepEndedGame, readKeptEndedGame, type KeptEndedGame } from '../lib/endedGameKeep';
 import { logGA4Event } from '@/services/analytics';
 import { GamePgnActions } from '@/features/games/GamePgnActions';
 import { buildGamePgn, gamePgnFileName } from '@/features/games/gamePgn';
@@ -376,6 +379,17 @@ export function PlayComputer() {
     const ply = moveIndex + 1;
     setViewPly(ply >= latestPly ? null : ply);
   };
+  /* #761 E2e (owner, 2026-12-09): after a game, "Review this game" turns the one panel into the game review (the
+     report, then the move card); on press, so a player who wants another game is not kept waiting. A game from a
+     set-up position has no report and keeps the old row. */
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewBoard, setReviewBoard] = useState<GameReviewBoardView | null>(null);
+  /* The review put back on a move the player had stepped to opens on that move's card, not the report first. */
+  const [reviewOnMove, setReviewOnMove] = useState(false);
+  useEffect(() => { if (!isEnded) setReviewing(false); }, [isEnded]);
+  const canReviewHere = oneLane && !!finishedGame && gameStartFen === STARTING_FEN;
+  const showReview = reviewing && canReviewHere;
+  const reviewDraws = showReview && reviewBoard && !reviewPosition ? reviewBoard : null;
   const displayColor = gameState.gameStatus === 'idle' ? selectedColor : activeColor;
   const playerClockMs = displayColor === 'white' ? whiteMs : blackMs;
   const opponentColor: Color = displayColor === 'white' ? 'black' : 'white';
@@ -517,6 +531,63 @@ export function PlayComputer() {
   const inOpening = useOpeningStage({ enabled: guidedUi, gameId: guided.gameId, moves: uciMoves, newGame: gameState.gameStatus });
   /* D4: his summary when the game ends. */
   const summary = useGuidedSummary({ ended: guidedUi && gameState.gameStatus === 'ended', gameId: guided.gameId, grades: guided.grades, moves: uciMoves });
+
+  /*
+    A FINISHED GAME COMES BACK (owner, 2026-12-09): leaving /play after a game (Solve them in the review, a nav link)
+    and coming back puts the game, his summary, the review and the move shown back as they were. Checked once when the
+    page opens, before anything is kept, so the empty page of the first render never clears the kept game.
+  */
+  const [keptSummary, setKeptSummary] = useState<KeptEndedGame['guided']>(null);
+  const [keepChecked, setKeepChecked] = useState(false);
+  const keptJson = useRef<string | null>(null);
+  /* A game put back has had his end line already: he does not say it, or his last move, again. Declared before the
+     restore, so the restore's `true` wins in the commit where the page opens. */
+  const [quietEnd, setQuietEnd] = useState(false);
+  useEffect(() => { if (gameState.gameStatus !== 'ended') setQuietEnd(false); }, [gameState.gameStatus]);
+  useEffect(() => {
+    const kept = fromPosition ? null : readKeptEndedGame();
+    if (kept && usePlayGameStore.getState().status === 'idle') {
+      setLinePick(kept.linePick);
+      setHeSpoke(true);
+      setSelectedColor(kept.activeColor);
+      setActiveColor(kept.activeColor);
+      setSelectedLevelId(kept.game.level.id);
+      setActiveTimeControl(TIME_CONTROLS[kept.timeControl] ?? TIME_CONTROLS[0]);
+      setWhiteMs(kept.whiteMs);
+      setBlackMs(kept.blackMs);
+      setGameStartFen(kept.startFen);
+      setUnguidedGame(kept.unguided);
+      setKeptSummary(kept.guided);
+      previousPlyRef.current = kept.game.moves.length;
+      actions.restoreEnded(kept.game);
+      setQuietEnd(true);
+      setViewPly(kept.viewPly);
+      setReviewing(kept.reviewing);
+      setReviewOnMove(kept.reviewing && kept.viewPly !== null);
+    }
+    setKeepChecked(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, []);
+  const shownSummary = keptSummary ?? { mistakes: summary.mistakes, workOn: summary.workOn, hints: help.hintsUsed, takebacks: guided.takebacksUsed, warnings: guided.warningsGiven };
+  useEffect(() => {
+    if (!keepChecked) return;
+    if (gameState.gameStatus !== 'ended' || !gameState.level || !gameState.gameResult) { if (keptJson.current !== '') { keptJson.current = ''; keepEndedGame(null); } setKeptSummary(null); return; }
+    const winner = usePlayGameStore.getState().result;
+    if (!winner) return;
+    const kept: KeptEndedGame = {
+      game: {
+        playerColor: activeColor, orientation: gameState.playerColor, level: gameState.level,
+        startFen: gameStartFen === STARTING_FEN ? undefined : gameStartFen,
+        clock: activeTimeControl.initial === null ? { initial: 0, increment: 0 } : { initial: activeTimeControl.initial, increment: activeTimeControl.increment },
+        moves: uciMoves, result: gameState.gameResult, winner, savedGame: gameState.savedGame, masterLine: gameState.masterLine,
+      },
+      activeColor, linePick, timeControl: Math.max(0, TIME_CONTROLS.indexOf(activeTimeControl)), whiteMs, blackMs,
+      startFen: gameStartFen, unguided: unguidedGame, guided: guidedUi ? shownSummary : null, reviewing, viewPly,
+    };
+    /* Written only when it changes: the review renders often while its report is computed. */
+    const json = JSON.stringify(kept);
+    if (json !== keptJson.current) { keptJson.current = json; keepEndedGame(kept); }
+  });
   /*
     E3 (owner, 2026-11-27, on staging: "part of the reasons appear for some other moves"): Hint, Why? and the warning
     are about the CURRENT position. While the board shows an earlier move (the history buttons, the wheel, the move
@@ -604,9 +675,10 @@ export function PlayComputer() {
     setEndPaused(false);
     setEndReady(false);
     if (!endEvent) return;
+    if (quietEnd) { setEndPaused(true); setEndReady(true); return; }
     const t = setTimeout(() => setEndPaused(true), endEvent === 'win' ? 1500 : 1800);
     return () => clearTimeout(t);
-  }, [endEvent]);
+  }, [endEvent, quietEnd]);
   const warningVoice = useMemo(
     () => (guidedUi && guided.warning?.audioUrl ? { text: guided.warning.text, audioUrl: guided.warning.audioUrl, cuesUrl: guided.warning.cuesUrl } : null),
     [guidedUi, guided.warning],
@@ -646,7 +718,7 @@ export function PlayComputer() {
   const endWait = lastMoveLine && lastMoveLine !== heardLine && lastMoveLine !== overriddenBase ? lastMoveLine : null;
   const spokenLine = !masterHere || (oneLane && !faceShown) ? null
     : gameState.gameStatus === 'playing' ? guidedOverride ?? (baseLine && baseLine === overriddenBase ? null : baseLine)
-    : gameState.gameStatus === 'ended' ? (endReady ? endLine : endWait)
+    : gameState.gameStatus === 'ended' ? (quietEnd ? null : endReady ? endLine : endWait)
     : null;
   const voice = useMasterVoice(spokenLine, { onEnd: () => setHeardLine(spokenLine) });
   const whySpoken = whyLines !== null && spokenLine === whyLines;
@@ -782,60 +854,77 @@ export function PlayComputer() {
     </div>
   );
 
+  const movesRow = (
+    <span className="card-row justify-between text-[0.8em] uppercase tracking-wide">
+      {guidedUi ? (
+        <button type="button" onClick={toggleGuidedMoves} aria-expanded={guidedMovesOpen} aria-controls="guided-moves" className="inline-flex items-center gap-[0.3em] uppercase tracking-wide hover:text-foreground" data-guided="moves-toggle">
+          {/* Closed at the card's foot, the list opens upward (owner, 2026-12-04): up to open, down to fold it back. */}
+          {guidedMovesOpen ? <ChevronDown className="shrink-0" aria-hidden /> : <ChevronUp className="shrink-0" aria-hidden />}
+          Moves
+        </button>
+      ) : (
+        <span>Moves</span>
+      )}
+      {/* No position label (owner: "Latest position" removed 2026-10-08,
+          "Move N" removed 2026-10-10): the list marks the move shown. */}
+      {/* #416: Copy and Download, at any time against the computer, in the row's empty right side. */}
+      {gameState.sanMoves.length > 0 && (
+        <GamePgnActions
+          pgn={pgnNow}
+          fileName={gamePgnFileName(pgnWhite, pgnBlack, new Date())}
+          mode={gameMode}
+          surface="play_computer"
+          /* Share only once the game is stored: a link needs the server's id (owner: after the game ends). */
+          shareId={gameState.savedGame?.status === 'saved' ? gameState.savedGame.id : null}
+        />
+      )}
+    </span>
+  );
+
+  const movesList = (
+    <>
+    {/* #428: in a guided game the moves get a constant 2 of 5 shares of the free height, his speech area 3 (owner, 2026-11-26) */}
+    <div id="guided-moves" className={`${guidedUi && !guidedMovesOpen ? 'hidden' : 'flex'} min-h-0 flex-col ${guidedUi && !(isEnded && guidedMovesOpen) ? 'flex-[2_1_0%]' : 'flex-1'}`}>
+      <WorkspaceList label="Moves">
+        {/* The result below the last move, as on /play-online (owner, 2026-11-19): 1-0, 0-1 or 1/2-1/2. */}
+        <GameMoveList
+          moves={gameState.sanMoves}
+          startFen={gameStartFen === STARTING_FEN ? undefined : gameStartFen}
+          currentMoveIndex={currentPly - 1}
+          onMoveClick={jumpToMove}
+          scrolls={false}
+          className="text-[0.92em]"
+          result={resultScore ?? undefined}
+        />
+      </WorkspaceList>
+    </div>
+    </>
+  );
+
   /* A game under way or over: his summary or his guided block, the moves, and the actions. Both arrangements. */
   const gameBody = (
     <>
       {guidedUi && gameState.gameStatus === 'ended' && (
-        <GuidedSummary mistakes={summary.mistakes} hints={help.hintsUsed} takebacks={guided.takebacksUsed} warnings={guided.warningsGiven} workOn={summary.workOn} onGoTo={(ply) => jumpToMove(ply - 1)} />
+        <GuidedSummary mistakes={shownSummary.mistakes} hints={shownSummary.hints} takebacks={shownSummary.takebacks} warnings={shownSummary.warnings} workOn={shownSummary.workOn} onGoTo={(ply) => jumpToMove(ply - 1)} fit={guidedMovesOpen} />
       )}
       {guidedUi && gameState.gameStatus !== 'ended' && <GuidedPlayBlock warning={guided.warning} sampleWarning={guidedMock === 'warn' && !guided.warning} said={guided.said} answer={shownAnswer} busy={help.busy} moreHints={help.moreHints} onHint={() => { backToNow(); help.hint(); }} onShowMove={() => { backToNow(); help.showMove(); }} onWhy={() => { backToNow(); help.why(); }} onSelect={(i) => { setWhyPicked(whyKey); help.select(i); }} canAskWhy={heHasMoved && guided.gameId !== null} takebacksLeft={guided.takebacksLeft} onTakeBack={guided.takeBack} onPlayOn={guided.playOn} notice={guided.enginePaused ? ENGINE_BUSY_LINE : null} principles={inOpening && gameState.gameStatus === 'playing'} />}
-      <span className="card-row justify-between text-[0.8em] uppercase tracking-wide">
-        {guidedUi ? (
-          <button type="button" onClick={toggleGuidedMoves} aria-expanded={guidedMovesOpen} aria-controls="guided-moves" className="inline-flex items-center gap-[0.3em] uppercase tracking-wide hover:text-foreground" data-guided="moves-toggle">
-            {/* Closed at the card's foot, the list opens upward (owner, 2026-12-04): up to open, down to fold it back. */}
-            {guidedMovesOpen ? <ChevronDown className="shrink-0" aria-hidden /> : <ChevronUp className="shrink-0" aria-hidden />}
-            Moves
-          </button>
-        ) : (
-          <span>Moves</span>
-        )}
-        {/* No position label (owner: "Latest position" removed 2026-10-08,
-            "Move N" removed 2026-10-10): the list marks the move shown. */}
-        {/* #416: Copy and Download, at any time against the computer, in the row's empty right side. */}
-        {gameState.sanMoves.length > 0 && (
-          <GamePgnActions
-            pgn={pgnNow}
-            fileName={gamePgnFileName(pgnWhite, pgnBlack, new Date())}
-            mode={gameMode}
-            surface="play_computer"
-            /* Share only once the game is stored: a link needs the server's id (owner: after the game ends). */
-            shareId={gameState.savedGame?.status === 'saved' ? gameState.savedGame.id : null}
-          />
-        )}
-      </span>
-      {/* #428: in a guided game the moves get a constant 2 of 5 shares of the free height, his speech area 3 (owner, 2026-11-26) */}
-      <div id="guided-moves" className={`${guidedUi && !guidedMovesOpen ? 'hidden' : 'flex'} min-h-0 flex-col ${guidedUi ? 'flex-[2_1_0%]' : 'flex-1'}`}>
-        <WorkspaceList label="Moves">
-          {/* The result below the last move, as on /play-online (owner, 2026-11-19): 1-0, 0-1 or 1/2-1/2. */}
-          <GameMoveList
-            moves={gameState.sanMoves}
-            startFen={gameStartFen === STARTING_FEN ? undefined : gameStartFen}
-            currentMoveIndex={currentPly - 1}
-            onMoveClick={jumpToMove}
-            scrolls={false}
-            className="text-[0.92em]"
-            result={resultScore ?? undefined}
-          />
-        </WorkspaceList>
-      </div>
+      {!guidedUi && movesRow}
+      {!guidedUi && movesList}
       {gameState.gameStatus === 'playing' && (
         <button type="button" onClick={actions.resign} className="card-btn w-full border border-destructive/50 text-destructive" style={{ background: 'transparent' }}>
           Resign
         </button>
       )}
-      {isEnded && (
+      {/* Guided, Moves open after the game: the list takes the card's lower half and covers the actions (owner, 2026-12-09). */}
+      {isEnded && !(guidedUi && guidedMovesOpen) && (
         <>
-          {finishedGame && (
+          {canReviewHere && (
+            <button type="button" onClick={() => { setReviewOnMove(false); setReviewing(true); }} className="card-btn w-full inline-flex items-center justify-center gap-[0.4em]" data-play-review-open>
+              <BarChart3 className="h-[1em] w-[1em] text-link" aria-hidden />
+              Review this game
+            </button>
+          )}
+          {finishedGame && !canReviewHere && (
             <GameReviewActions
               fen={historyEntry?.fen ?? gameState.fen}
               startFen={finishedGame.startFen}
@@ -852,6 +941,9 @@ export function PlayComputer() {
           {oneLane ? <>{yourGameRow}{otherWaysRows}</> : otherWays}
         </>
       )}
+      {/* Guided: the Moves row at the card's foot, its list opening above it (owner, 2026-12-09). */}
+      {guidedUi && movesList}
+      {guidedUi && movesRow}
     </>
   );
 
@@ -1005,7 +1097,7 @@ export function PlayComputer() {
         boardLines={boardLines}
         board={
           <div data-skeleton-card="board" className="w-full" role="group" aria-label="Chess board, playing against the computer">
-            <ChessBoard fen={boardFen} orientation={boardOrientation} dests={canMove ? gameState.dests : reviewPosition?.position.dests} turnColor={boardTurn} movableColor={canMove ? gameState.movableColor : isEnded ? boardTurn : undefined} lastMove={boardLastMove} check={boardCheck ? boardTurn : undefined} onMove={canMove ? actions.onMove : reviewMove} themeId={currentTheme.id} dragDistance={7} autoDragDistance={false} shapes={guidedShapes} brushes={guidedBrushes} squareClasses={guidedSquares} />
+            <ChessBoard fen={reviewDraws ? reviewDraws.fen : boardFen} orientation={boardOrientation} dests={canMove ? gameState.dests : reviewDraws && !reviewDraws.showingMove ? undefined : reviewPosition?.position.dests} turnColor={reviewDraws ? (reviewDraws.fen.split(' ')[1] === 'b' ? 'black' : 'white') : boardTurn} movableColor={canMove ? gameState.movableColor : reviewDraws && !reviewDraws.showingMove ? undefined : isEnded ? boardTurn : undefined} lastMove={reviewDraws && !reviewDraws.showingMove ? undefined : boardLastMove} check={boardCheck && !(reviewDraws && !reviewDraws.showingMove) ? boardTurn : undefined} onMove={canMove ? actions.onMove : reviewMove} themeId={currentTheme.id} dragDistance={7} autoDragDistance={false} shapes={reviewDraws ? reviewDraws.shapes : guidedShapes} brushes={reviewDraws ? reviewDraws.brushes : guidedBrushes} squareClasses={reviewDraws ? reviewDraws.squareClasses : guidedSquares} />
           </div>
         }
         toolbar={
@@ -1030,7 +1122,15 @@ export function PlayComputer() {
         }
         activity={{
           title: 'Game',
-          cards: oneLane ? [slot('play-live', isEnded ? 'playLiveEnded' : askOpen === 'start' ? 'playLiveAsk' : 'playLive', panelCard, 1, true)] : [
+          cards: oneLane ? [slot('play-live', isEnded ? 'playLiveEnded' : askOpen === 'start' ? 'playLiveAsk' : 'playLive', showReview && finishedGame ? (
+            <PlayGameReview key={gameState.sanMoves.join(' ')} plies={finishedGame.plies} startFen={finishedGame.startFen}
+              ply={currentPly - 1} stepTo={jumpToMove} metadata={finishedGame.metadata} gameResult={finishedGame.winner}
+              playerColor={gameState.playerColor} onClose={() => setReviewing(false)} reportFirst={!reviewOnMove} onBoard={setReviewBoard}
+              footActions={(
+                <GamePgnActions pgn={pgnNow} fileName={gamePgnFileName(pgnWhite, pgnBlack, new Date())} mode={gameMode}
+                  surface="play_computer" shareId={gameState.savedGame?.status === 'saved' ? gameState.savedGame.id : null} />
+              )} />
+          ) : panelCard, 1, true)] : [
             /*
               THE GAME CARD, KEPT IN FOCUS MODE. Its phase changes what it holds
               (an invitation to start, the moves, the result) but never its size:

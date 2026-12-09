@@ -304,7 +304,7 @@ export function GuidedPlayBlock({ warning, sampleWarning, said = null, answer = 
  * list keeps its place: the two biggest mistakes among the moves that stand (a press shows the position after it),
  * the counts, one thing to work on, and, when moves were taken back, that they are not counted. Words to be approved.
  */
-export function GuidedSummary({ mistakes, hints, takebacks, warnings, workOn, onGoTo }: {
+export function GuidedSummary({ mistakes, hints, takebacks, warnings, workOn, onGoTo, fit = false }: {
   mistakes: SummaryMistake[];
   hints: number;
   takebacks: number;
@@ -312,9 +312,11 @@ export function GuidedSummary({ mistakes, hints, takebacks, warnings, workOn, on
   workOn: WorkOn | null;
   /** Show the position after the move at `ply` (1 = the first move). */
   onGoTo: (ply: number) => void;
+  /** As tall as what it says (at most half the card), so the open moves list takes the rest (owner, 2026-12-09). */
+  fit?: boolean;
 }) {
   return (
-    <div className="flex min-h-0 flex-[3_1_0%] flex-col" data-guided="summary">
+    <div className={`flex min-h-0 ${fit ? 'max-h-[50%] flex-none' : 'flex-[3_1_0%]'} flex-col`} data-guided="summary">
       <div className="min-h-0 flex-1 overflow-y-auto rounded-[0.6em] bg-muted px-[0.7em] py-[0.5em] text-[0.92em] leading-snug" tabIndex={0} aria-label="How the game went">
         <div className="flex flex-col" style={{ gap: '0.55em' }}>
           <span className="text-[0.8em] uppercase tracking-wide text-muted-foreground">{mistakes.length > 1 ? 'Your biggest mistakes' : 'Your biggest mistake'}</span>
