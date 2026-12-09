@@ -516,9 +516,9 @@ export default function TrainerLayoutSkeleton() {
     visitor's first plan for their country chosen (the country table, fetched only while the ask shows). There,
     "Sign in to buy" brings a guest back with the checkout opening by itself.
   */
-  const allowance = usePuzzleAllowance(record.stats.solved + record.stats.failed);
+  const allowance = usePuzzleAllowance(record.resultsStored);
   /* #418 v3 C1: today's rating line, re-read after each result like the allowance. */
-  const todayLine = usePuzzleToday(record.stats.solved + record.stats.failed);
+  const todayLine = usePuzzleToday(record.resultsStored);
   /*
     #418 v3 C2: A RELOAD AT THE LIMIT. The page's first draw (the daily puzzle) is served, not refused (the allowance is
     charged at the first move), so nothing refused would bring the ask. When the server has recorded today's summary,

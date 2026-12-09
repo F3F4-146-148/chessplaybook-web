@@ -248,6 +248,11 @@ export function usePuzzleRecord(
   const liveRef = useRef(options);
   liveRef.current = options;
 
+  /* #801: bumped once a result's post has been answered, so what is read from the server after a result (today's
+     line, the allowance) reads it with the result stored. Keyed on the local count, it went out before the post
+     and came back one result behind. */
+  const [resultsStored, setResultsStored] = useState(0);
+
   const report = useCallback(async (solved: boolean, revealed = false) => {
     const puzzle = puzzleState.puzzle;
     if (!puzzle) return;
@@ -348,8 +353,10 @@ export function usePuzzleRecord(
          log rather than anything this page increments. */
       liveRef.current.onResultRecorded?.();
       setPendingFor((p) => (p === puzzle.id ? null : p));
+      setResultsStored((n) => n + 1);
     } catch {
       setPendingFor((p) => (p === puzzle.id ? null : p));
+      setResultsStored((n) => n + 1);
       /* Offline keeps the local record; the attempt is lost rather than the
          page. Deliberately NO local rating estimate here: two writers for one
          number is what made the displayed rating disagree with the server's. */
@@ -457,5 +464,7 @@ export function usePuzzleRecord(
     momentPendingFor: pendingFor,
     /** #418 v3: the day's summary a result brought, or null. */
     daySummary,
+    /** #801: how many results' posts have been answered; the key for what is re-read after a result. */
+    resultsStored,
   };
 }
