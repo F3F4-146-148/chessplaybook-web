@@ -46,7 +46,7 @@ const MANIFEST = path.join(ROOT, 'dist/_routes/manifest.tsv');
 /*
  * WHAT IS PUBLISHED (2026-11-13). CloudFront counts comments toward the 10 KB limit, and the commented source had
  * reached 10,229 bytes, so one more route would not have fit. The source keeps its comments (they record why each
- * rule exists); the published copy is the same code with comments removed, as staging's has always been. The size
+ * rule exists); the published copy is the same code with comments removed. The size
  * limit, the 404 verifier and the deploy's live check all read the published copy, because that is what runs.
  */
 const PUBLISHED_FILE = path.join(ROOT, 'deploy/cloudfront-canonical-function.published.js');
@@ -279,10 +279,7 @@ async function main() {
   }
   const publishedStale = !fs.existsSync(PUBLISHED_FILE) || fs.readFileSync(PUBLISHED_FILE, 'utf-8') !== published;
 
-  const staging = stagingFunctions(next);
-  const staleStaging = staging.filter((f) => !fs.existsSync(f.file) || fs.readFileSync(f.file, 'utf-8') !== f.text);
-
-  if (next === current && !publishedStale && staleStaging.length === 0) {
+  if (next === current && !publishedStale) {
     if (!check) console.log(`CloudFront route table already up to date (published copy ${size} bytes).`);
     return;
   }
@@ -296,9 +293,6 @@ async function main() {
       );
     }
     if (publishedStale) console.error(`${path.relative(ROOT, PUBLISHED_FILE)} is STALE — it no longer matches its source.`);
-    for (const f of staleStaging) {
-      console.error(`${path.relative(ROOT, f.file)} is STALE — it no longer matches production's function.`);
-    }
     console.error('Run: node scripts/generate-cloudfront-function.cjs');
     process.exit(1);
   }
@@ -314,80 +308,10 @@ async function main() {
     fs.writeFileSync(PUBLISHED_FILE, published);
     console.log(`${path.relative(ROOT, PUBLISHED_FILE)} regenerated: ${size} bytes (limit 10240).`);
   }
-  for (const f of staleStaging) {
-    fs.writeFileSync(f.file, f.text);
-    console.log(`${path.relative(ROOT, f.file)} regenerated (${Buffer.byteLength(f.text, 'utf-8')} bytes).`);
-  }
 }
 
-/*
- * STAGING'S TWO FUNCTIONS ARE DERIVED FROM PRODUCTION'S, never hand-copied
- * (staging plan C2). A hand copy is the two-sources-of-truth defect this file
- * exists to prevent: a route added to production's table and not to staging's
- * would hard-404 there, and a staging canonical function that still named
- * www.chessplaybook.com would 301 every staging page to production.
- *
- * Each substitution must happen at least once and no production host may
- * survive it, so a change to production's source that moves a host fails the
- * build here instead of shipping a staging function that points at production.
- * Block comments are stripped: production's copy is near the 10 KB limit and
- * the longer staging host would push it over.
- */
-const STAGING_DIR = path.join(ROOT, 'deploy/staging');
-const CSP_FILE = path.join(ROOT, 'deploy/cloudfront-csp-function.js');
-const STAGING_HEADER = '// GENERATED from production by scripts/generate-cloudfront-function.cjs. Do not edit.\n';
-
-function substitute(text, pairs, label) {
-  let out = text;
-  for (const [from, to] of pairs) {
-    if (!out.includes(from)) throw new Error(`${label}: production's source no longer contains "${from}".`);
-    out = out.split(from).join(to);
-  }
-  return out;
-}
-
-function stagingFunctions(canonical) {
-
-  const stagingCanonical = STAGING_HEADER + substitute(
-    stripComments(canonical),
-    [['www.chessplaybook.com', 'staging.chessplaybook.com']],
-    'staging canonical function',
-  );
-  const stagingCsp = STAGING_HEADER + substitute(
-    stripComments(fs.readFileSync(CSP_FILE, 'utf-8')),
-    [
-      ['https://api.chessplaybook.com', 'https://api.staging.chessplaybook.com'],
-      ['wss://api.chessplaybook.com', 'wss://api.staging.chessplaybook.com'],
-      ['https://chessplaybook-auth.auth.', 'https://chessplaybook-auth-staging.auth.'],
-      /*
-        PADDLE'S SANDBOX CHECKOUT on staging (2026-11-13). Measured, not taken from Paddle's docs
-        (their CSP page is missing): what OUR page loads when Paddle.js opens a sandbox checkout. Card
-        processing, Stripe and Google Pay load inside Paddle's own frame, under Paddle's policy.
-        Production's policy carries the LIVE hosts (2026-11-16, the same with "sandbox-" removed);
-        these map them back. Paddle.js itself is cdn.paddle.com in both, so script-src is unchanged.
-      */
-      ['https://cognito-idp.us-east-1.amazonaws.com https://api.paddle.com', 'https://cognito-idp.us-east-1.amazonaws.com https://sandbox-api.paddle.com'],
-      ["style-src 'self' 'unsafe-inline' https://cdn.paddle.com;", "style-src 'self' 'unsafe-inline' https://sandbox-cdn.paddle.com;"],
-      ['https://www.googletagmanager.com https://buy.paddle.com"', 'https://www.googletagmanager.com https://sandbox-buy.paddle.com"'],
-    ],
-    'staging CSP function',
-  );
-
-  /* Paddle's live API and checkout too: staging must only ever reach the sandbox. */
-  const PRODUCTION_HOSTS = ['www.chessplaybook.com', '//api.chessplaybook.com', 'chessplaybook-auth.auth.',
-    'https://api.paddle.com', 'https://buy.paddle.com'];
-  const files = [
-    { file: path.join(STAGING_DIR, 'cloudfront-canonical-function.js'), text: stagingCanonical },
-    { file: path.join(STAGING_DIR, 'cloudfront-csp-function.js'), text: stagingCsp },
-  ];
-  for (const f of files) {
-    const left = PRODUCTION_HOSTS.filter((h) => f.text.includes(h));
-    if (left.length) throw new Error(`${path.relative(ROOT, f.file)} still names production: ${left.join(', ')}`);
-    const bytes = Buffer.byteLength(f.text, 'utf-8');
-    if (bytes > 10240) throw new Error(`${path.relative(ROOT, f.file)} is ${bytes} bytes, over the 10240-byte limit.`);
-  }
-  return files;
-}
+/* Staging's two functions were generated here from production's until the staging stack was removed
+   (2026-12-09). */
 
 /*
  * `verify-cloudfront-404.mjs` imports the parser rather than keeping its own.

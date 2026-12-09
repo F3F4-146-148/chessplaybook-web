@@ -66,7 +66,7 @@ describe('HomeSections: every link is measured', () => {
 
   it('never downloads a hover-only colour portrait on a touch screen', () => {
     const { container } = renderSections();
-    const sources = [...container.querySelectorAll('picture source')];
+    const sources = [...container.querySelectorAll('.v2-portrait picture source')];
     expect(sources.length).toBeGreaterThan(0);
     for (const s of sources) {
       expect(s.getAttribute('media')).toBe('(hover: none)');

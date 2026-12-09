@@ -93,7 +93,7 @@ export interface GameViewerWorkspaceProps {
   /** Live: the side to move's clock runs, and new moves are followed (D31). */
   live?: boolean;
   /** Where the board opens: the starting position or the latest move. */
-  initialPly: 'start' | 'latest';
+  initialPly: 'start' | 'latest' | number;
   /** Game report and Explain position, for a finished game (the champion viewers). */
   review?: {
     metadata: ChessGame; gameResult: 'white' | 'black' | 'draw';
@@ -126,7 +126,11 @@ export function GameViewerWorkspace({
   const model = parsed.ok ? parsed.game : null;
   const plies = model?.plies ?? [];
   const last = plies.length - 1;
-  const [ply, setPly] = useState(() => (initialPly === 'latest' ? last : -1));
+  // A number is that many half-moves played (a link's `?ply=`, #654: a champion's famous game opens at its moment).
+  const [ply, setPly] = useState(() => (
+    initialPly === 'latest' ? last
+      : typeof initialPly === 'number' ? Math.min(Math.max(Math.floor(initialPly), 0), last + 1) - 1
+        : -1));
 
   /*
     A NEW MOVE MOVES THE BOARD ONLY IF THE READER WAS AT THE LATEST ONE (D31).

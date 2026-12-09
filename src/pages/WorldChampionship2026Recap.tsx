@@ -11,14 +11,11 @@
  * route-meta.json like every other article.
  */
 
-import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { reasonBrushes } from '@/features/openings/reasonBoardMarks';
 import { DraftRecapHead } from '@/features/world-championship/recaps/DraftRecapHead';
-import type { Key } from '@lichess-org/chessground/types';
 import SeoHead, { type RouteMetaKey } from '@/components/SeoHead';
 import { ArticleGameViewer } from '@/components/game-viewer/ArticleGameViewer';
-import { ChessBoard } from '@/components/chess/ChessBoard';
+import { MarkedBoard } from '@/components/chess/MarkedBoard';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { MatchVideo } from '@/features/world-championship/MatchVideo';
 import { RecapShort } from '@/features/world-championship/RecapShort';
@@ -26,7 +23,7 @@ import { MATCH_PATH, gamePath } from '@/features/world-championship/match';
 import { recapBySlug, recapOfGame, recapPath } from '@/features/world-championship/recaps/recaps';
 import { ChevronLeft, ChevronRight, LayoutList } from 'lucide-react';
 import type { BakedMoment, GameRecap, RecapDiagram, RecapMoment, RecapPhoto } from '@/features/world-championship/recaps/types';
-import { GIFT_BADGE_SVG, GIFT_SVG_INNER } from '@/features/world-championship/recaps/giftIcon';
+import { GIFT_SVG_INNER } from '@/features/world-championship/recaps/giftIcon';
 import { DRAGON_SVG_INNER, DRAGON_VIEWBOX } from '@/features/world-championship/recaps/dragonIcon';
 import NotFound from './NotFound';
 
@@ -79,33 +76,6 @@ function TitleWithIcon({ title, icon }: { title: string; icon?: GameRecap['title
   );
 }
 
-/* An arrow's colour is the side whose piece it moves: the piece on its start square (a move to come, 13...bxc4), else
-   the piece on its end square (the move just played, 31...Qd2, owner 2026-11-29), else the side to move. */
-function arrowSide(fen: string, from: string, to: string, fallback: 'white' | 'black'): 'white' | 'black' {
-  const rows = fen.split(' ')[0].split('/');
-  const pieceAt = (sq: string): string | undefined => {
-    let file = 0;
-    for (const c of rows[8 - Number(sq[1])]) {
-      if (/\d/.test(c)) file += Number(c);
-      else if (file++ === sq.charCodeAt(0) - 97) return c;
-    }
-    return undefined;
-  };
-  const p = pieceAt(from) ?? pieceAt(to);
-  return p ? (p === p.toUpperCase() ? 'white' : 'black') : fallback;
-}
-
-/* The badge in a square's corner, drawn by chessground in the square's own 0-100 box (the wrong-move cross's way). */
-function badgeSvg(text: string): string {
-  // a gift (game 5's queen trade): a white disc with a gold ring and the gift inside
-  if (text === 'gift') {
-    return GIFT_BADGE_SVG;
-  }
-  const safe = text.replace(/[^!?+=#]/g, '');
-  return '<circle class="recap-badge" cx="76" cy="24" r="27" stroke-width="5"/>'
-    + `<text class="recap-badge-text" x="76" y="35" text-anchor="middle" font-size="32" font-weight="800">${safe}</text>`;
-}
-
 /* The way to the other games, at the top and the foot (owner, 2026-12-02: readers did not see that the other games
    and recaps exist; the one link was a quiet box at the very end). Buttons, outlined in the primary colour so they read
    as buttons without competing with the page's gold actions. The neighbours appear only when their recap is out. */
@@ -150,34 +120,6 @@ function Diagram({ diagram }: { diagram: RecapDiagram }) {
       <MarkedBoard fen={diagram.fen} lastMove={diagram.lastMove} arrows={diagram.arrows} badge={diagram.badge} />
       <figcaption className="mt-2 text-center text-xs text-muted-foreground">{diagram.caption}</figcaption>
     </figure>
-  );
-}
-
-/* A recap's board with the marks of the Shorts (owner, 2026-11-29): the move that led here with its landing square
-   strong and its starting square soft, in the colour of the side that moved (White blue, Black red), arrows in the
-   colour of the piece they move (the opening trainer's marks, a knight's move drawn as an L), and a corner badge. */
-function MarkedBoard({ fen, lastMove, arrows, badge }: Pick<RecapDiagram, 'fen' | 'lastMove' | 'arrows' | 'badge'>) {
-  const brushes = useMemo(() => reasonBrushes(), []);
-  const mover = fen.split(' ')[1] === 'b' ? 'black' : 'white';
-  const shapes = [
-    ...(arrows ?? []).map(([from, to]) => ({ orig: from as Key, dest: to as Key, brush: `mark-${arrowSide(fen, from, to, mover)}` })),
-    ...(badge ? [{ orig: badge.square as Key, brush: '', customSvg: { html: badgeSvg(badge.text) } }] : []),
-  ];
-  const moved = mover === 'white' ? 'black' : 'white';
-  const squareClasses = useMemo(() => {
-    const m = new Map<Key, string>();
-    if (lastMove) {
-      m.set(lastMove[0] as Key, `reason-mark-soft-${moved}`);
-      m.set(lastMove[1] as Key, `reason-mark-${moved}`);
-    }
-    return m;
-  }, [lastMove, moved]);
-  /* Coordinates on (a reader could not tell the squares apart, 2026-12-02): `.recap-diagram` places them in the
-     squares' corners at any board size (chessboard.css). */
-  return (
-    <div className="recap-diagram">
-      <ChessBoard fen={fen} squareClasses={squareClasses} shapes={shapes} brushes={brushes} viewOnly coordinates className="w-full aspect-square" />
-    </div>
   );
 }
 

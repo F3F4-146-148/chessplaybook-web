@@ -13,6 +13,7 @@
     "title": "Free Chess Game Review, Unlimited | Chess Playbook",
     "description": "Review your chess games for free, as often as you like. Paste a game or a Chess.com or Lichess link to see every mistake, your accuracy and puzzles from it.",
     "ogTitle": "Free Chess Game Review",
+    "ogImage": "https://www.chessplaybook.com/assets/share/game-review.jpg",
     "ogDescription": "Review your chess games for free, as often as you like. Paste a game or a Chess.com or Lichess link to see every mistake, your accuracy and puzzles from it.",
     "keywords": "free chess game review, chess game review, chess review free, chess.com game review free",
     "heading": "Free Chess Game Review",
@@ -72,6 +73,16 @@
     "keywords": "world chess champions, chess champions list, Steinitz, Gukesh, chess history",
     "heading": "World Chess Champions",
     "body": "All 18 World Chess Champions from Wilhelm Steinitz (1886) to Gukesh (2024), with their games available to replay move by move."
+  },
+  "champions/fischer": {
+    "title": "Bobby Fischer: His Life, Games and Puzzles | Chess Playbook",
+    "description": "Bobby Fischer, the 11th World Chess Champion: his life from Brooklyn to Reykjavik 1972, his famous games told move by move, and puzzles from his wins.",
+    "ogTitle": "Bobby Fischer: His Life, Games and Puzzles",
+    "ogDescription": "The 11th World Chess Champion, from Brooklyn to Reykjavik 1972: his story, his famous games told move by move, and puzzles from his wins.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/champion-fischer.jpg",
+    "keywords": "Bobby Fischer, Fischer Spassky 1972, Bobby Fischer games, Bobby Fischer puzzles, world chess champion",
+    "heading": "Bobby Fischer",
+    "body": "Bobby Fischer, the 11th World Chess Champion. He taught himself, beat the Soviet school on his own and won the World Championship in Reykjavik in 1972. His life in episodes, his famous games told move by move, puzzles from games he won, his record and every tournament he played."
   },
   "champions/list": {
     "title": "World Chess Champions List | Complete History 1886-Present",
@@ -460,11 +471,11 @@
     "body": "Privacy Policy for Chess Playbook: how we collect and use data."
   },
   "puzzles": {
-    "title": "Chess Puzzle Trainer: Adaptive Tactics | Chess Playbook",
-    "description": "Train with chess puzzles matched to your level. Run focused sessions, follow a weekly plan, and track progress in tactics, middlegames and endgames.",
-    "ogTitle": "Chess Puzzle Trainer",
+    "title": "Free Chess Puzzles, Unlimited and Adaptive | Chess Playbook",
+    "description": "Solve free, unlimited chess puzzles that adapt to your level: each one you solve makes the next harder. Train tactics, middlegames and endgames.",
+    "ogTitle": "Free Chess Puzzles, Unlimited and Adaptive",
     "ogDescription": "Puzzles matched to your level, a plan built around the time you have, and a record of where you stand.",
-    "keywords": "chess puzzles, chess tactics training, chess training plan, chess improvement, daily chess puzzle",
+    "keywords": "free chess puzzles, unlimited chess puzzles, adaptive chess puzzles, chess puzzles, chess tactics trainer, daily chess puzzle",
     "heading": "Chess Puzzle Trainer",
     "body": "Solve puzzles matched to your level, run a bounded training session, or follow a plan built around the time you actually have, and track how you are doing in tactics, middlegames and endgames."
   },

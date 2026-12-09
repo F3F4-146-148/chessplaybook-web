@@ -13,10 +13,11 @@ import { backendAPIClient } from '@/services/BackendAPIClient';
 import type { BestGame } from '@/types/bestGames';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Trophy } from 'lucide-react';
+import { BookOpen, Trophy } from 'lucide-react';
 import { GamesTableHead, GamesTablePlaceholder } from '@/components/game-list';
 import { BestGamesIntro, BestGamesDetails, ChampionNotFound, ChampionPortrait, getChampionContent } from '@/components/champion/ChampionProfile';
 import { championRouteMeta } from '@/config/championRouteMeta';
+import { CHAMPION_PAGES } from '@/features/champions/championPages';
 
 const BestGames = () => {
   const { name } = useParams<{ name: string }>();
@@ -155,11 +156,20 @@ const BestGames = () => {
             <h1 className="text-4xl md:text-5xl font-bold text-link mb-2">
               {pageTitle}
             </h1>
-            {(championshipYears || championContent) && (
-              <div>
-                <span className="inline-block bg-primary/20 text-link px-4 py-1.5 rounded-full border border-primary/30 text-lg font-semibold">
-                  ♔ {championContent?.reign || championshipYears}
-                </span>
+            {(championshipYears || championContent || (name && CHAMPION_PAGES[name])) && (
+              <div className="flex flex-wrap items-center gap-3">
+                {(championshipYears || championContent) && (
+                  <span className="inline-block bg-primary/20 text-link px-4 py-1.5 rounded-full border border-primary/30 text-lg font-semibold">
+                    ♔ {championContent?.reign || championshipYears}
+                  </span>
+                )}
+                {/* His own page, where he has one (#654), as a gold button (owner, 2026-12-09: "very visible"). */}
+                {name && CHAMPION_PAGES[name] && (
+                  <Link to={CHAMPION_PAGES[name]} className="home-btn home-btn-gold" style={{ fontSize: 16 }}>
+                    <BookOpen className="h-5 w-5" aria-hidden="true" />
+                    His story, games and puzzles
+                  </Link>
+                )}
               </div>
             )}
             </div>

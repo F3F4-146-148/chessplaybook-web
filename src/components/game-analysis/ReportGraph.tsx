@@ -56,13 +56,15 @@ export function goToLabel(position: number): string {
 }
 
 export function ReportGraph({
-  evals, phases, dots, currentPosition, onMoveClick, height = 120, sans,
+  evals, phases, dots, currentPosition, onMoveClick, height = 120, sans, spot = false,
 }: {
   evals: number[];
   phases: ReportPhase[];
   dots: GraphDot[];
   /** The position the board is on. */
   currentPosition: number;
+  /** A spot on the line at the position shown, moving with it (the review board while stepping through the game). */
+  spot?: boolean;
   onMoveClick: (position: number) => void;
   height?: number;
   sans?: string[];
@@ -201,7 +203,11 @@ export function ReportGraph({
                 <circle key={`${d.position}-${d.key}`} data-graph-dot={d.key} cx={x(d.position)} cy={y(evals[d.position])} r={4}
                   fill={DOT_FILL[d.key]} stroke="hsl(var(--background))" strokeWidth={1.5} />
               ))}
-              {evals.length > 0 && (
+              {spot && evals[marker] !== undefined && (
+                <circle data-graph-spot cx={x(marker)} cy={y(evals[marker])} r={6} fill="hsl(var(--link))"
+                  stroke="hsl(var(--background))" strokeWidth={2} className="report-graph-line" aria-hidden />
+              )}
+              {!spot && evals.length > 0 && (
                 <circle cx={x(evals.length - 1)} cy={y(evals[evals.length - 1])} r={5} fill="hsl(var(--link))" className="report-graph-line" aria-hidden />
               )}
             </g>

@@ -4,6 +4,7 @@ import { portraitColorSrc, portraitSrc } from './homeAssets';
 import { logHomeSection } from './homeEvents';
 import { NO_IMAGE, usePauseHandlers, useTicker } from './homeMotion';
 import { SectionHeader } from './SectionHeader';
+import { FeaturedChampionStory } from './FeaturedChampionStory';
 import { useAfterHydration } from '@/hooks/useAfterHydration';
 
 // Phones show the first 3, tablets the first 4 (owner, 2026-12-06: Fischer, Kasparov, Carlsen on phones).
@@ -39,6 +40,7 @@ export function ChampionsStrip() {
 
   return (
     <section {...handlers}>
+      <FeaturedChampionStory />
       <SectionHeader title="Learn from the champions" sub="Replay the games of all 18 World Champions." link="/champions" linkLabel="All champions" section="strip" />
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2.5 md:gap-3">
         {slots.map((k, i) => {

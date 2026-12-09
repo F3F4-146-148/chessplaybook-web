@@ -48,11 +48,28 @@ function stableSnapshot(): Snapshot {
 const BUTTON = 'h-auto min-h-9 whitespace-normal leading-tight py-1.5 px-2';
 const HIDDEN: Snapshot = { show: false, fromSettings: false, measurement: false, advertising: false };
 
+/*
+  THE BANNER GOES IN THE TAP'S OWN FRAME; THE ANSWER IS APPLIED IN THE NEXT ONE (#762).
+  Measured on production, a Pixel 7 window with the CPU slowed 8x: Accept all took 232-376 ms to answer, over Google's
+  200 ms line, on every page. The handlers were most of it: Consent Mode's update inside gtag.js (~100 ms) and React
+  redrawing every part of the page that listens for consent (~100 ms), all before the browser could draw the closed
+  banner. Now the banner is hidden at once and the choice is saved, told to gtag and logged right after that frame.
+  The timeout is for a tab hidden straight after the tap, where animation frames stop.
+*/
+function afterNextPaint(fn: () => void): void {
+  let done = false;
+  const run = () => { if (!done) { done = true; fn(); } };
+  requestAnimationFrame(() => setTimeout(run, 0));
+  setTimeout(run, 300);
+}
+
 export function ConsentBanner() {
   const view = useSyncExternalStore(subscribeConsent, stableSnapshot, () => HIDDEN);
   const [choosing, setChoosing] = useState(false);
   const [measurement, setMeasurement] = useState(false);
   const [advertising, setAdvertising] = useState(false);
+  // Answered, the choice not yet applied (one frame, see afterNextPaint).
+  const [answered, setAnswered] = useState(false);
 
   useEffect(() => { void startConsent(); }, []);
 
@@ -77,14 +94,19 @@ export function ConsentBanner() {
     setChoosing(view.fromSettings);
   }, [view.show, view.fromSettings, view.measurement, view.advertising]);
 
-  if (!view.show) return null;
+  if (!view.show || answered) return null;
 
   const answer = (m: boolean, a: boolean, how: 'accept_all' | 'reject_all' | 'choose') => {
-    saveConsent(m, a);
-    // After the update, so an accept is counted normally and a refusal as Consent Mode's cookieless ping.
-    // Lazily: analytics.ts carries react-ga4, which the first load must not.
-    void import('@/services/analytics').then(({ logGA4Event }) =>
-      logGA4Event({ name: 'consent_choice', params: { choice: how, measurement: m, advertising: a } }));
+    setAnswered(true);
+    afterNextPaint(() => {
+      saveConsent(m, a);
+      // the banner is closed by the saved choice now, so it can show again from the cookie settings
+      setAnswered(false);
+      // After the update, so an accept is counted normally and a refusal as Consent Mode's cookieless ping.
+      // Lazily: analytics.ts carries react-ga4, which the first load must not.
+      void import('@/services/analytics').then(({ logGA4Event }) =>
+        logGA4Event({ name: 'consent_choice', params: { choice: how, measurement: m, advertising: a } }));
+    });
   };
 
   /*
@@ -101,14 +123,14 @@ export function ConsentBanner() {
       data-consent-banner
       className="fixed inset-x-0 bottom-0 z-[60] pointer-events-none"
     >
-      <div className="surface-card pointer-events-auto w-full rounded-none border-x-0 border-b-0 px-4 py-3 sm:px-6 text-foreground">
+      <div className="surface-card surface-banner pointer-events-auto w-full rounded-none border-x-0 border-b-0 px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 md:flex-row md:items-center md:gap-6">
           <div className="min-w-0 flex-1 text-[13px] leading-snug sm:text-sm">
             <p>
               <span className="font-semibold">Cookies on <span translate="no">Chess Playbook</span>.</span>{' '}
               We use some essential cookies to make this site work. We'd also like to use analytics and advertising
               cookies to understand how you use the site and to measure our ads.{' '}
-              <Link to="/privacy" className="text-link underline underline-offset-2">View cookies</Link>
+              <Link to="/privacy" className="font-semibold text-banner-foreground underline underline-offset-2">View cookies</Link>
             </p>
 
             {choosing && (

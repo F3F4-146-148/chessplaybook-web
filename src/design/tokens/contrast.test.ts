@@ -42,6 +42,9 @@ const TEXT_ROLES: ColorRole[] = [
   'move-inaccuracy', 'move-mistake', 'move-blunder', 'move-severe-blunder',
 ];
 for (const s of SURFACES) for (const x of TEXT_ROLES) add(`${x} text on ${s}`, role(x), role(s), TEXT);
+// The cookie banner (2026-12-08): its text, its link, its quieter lines, its focus ring and its buttons.
+for (const x of ['banner-foreground', 'muted-foreground'] as ColorRole[]) add(`${x} text on banner`, role(x), role('banner'), TEXT);
+add('focus ring on banner', role('ring'), role('banner'), NON_TEXT);
 
 // Hover fills keep their label readable.
 add('primary-foreground on primary/90 (hover)', role('primary-foreground'), alphaOver('primary', 0.9, 'background'), TEXT);

@@ -13,6 +13,10 @@
  *     choices are `SELECTION_LABEL` and `AREA_LABEL`; "Missed before" is served easiest first (#117);
  *   - a plan is `FREQUENCIES` sessions a week for `DURATIONS` weeks, 5 to 60 positions a session, and ends with a
  *     review of all three areas; it exports to a calendar (PlanCalendarExport).
+ *   - how the puzzles adapt (owner, 2026-12-08) is `adaptiveWindow` and `sessionWindow` in
+ *     backend/src/services/puzzles/puzzleSelection.ts and `firstPuzzle.ts`: the first puzzle 800-1000, +300 per solve
+ *     in the first five, then rating - 200 + 60 per solve in a row + a speed bonus, never below the puzzle just
+ *     solved; a run climbs 300 and a miss does not restart it; the rating is Glicko-2.
  * No hints: the owner removed them on 2026-08-12 (their content pointed at the wrong things).
  * #766 (owner, 2026-12-08): puzzles are free and unlimited, so the free plan's daily puzzles and its session cap
  * (#521) are no longer said here.
@@ -33,6 +37,18 @@ export const ABOUT_TRAINER: readonly AboutSection[] = [
       'The card tells you what to aim for, such as a mate, winning material or a defence to find.',
       'Your first wrong move counts against your rating, but you can keep trying until you find the answer.',
       'Show solution plays the answer and leaves your rating as it was.',
+    ],
+  },
+  {
+    heading: 'How the puzzles adapt to you',
+    lines: [
+      'When you have not picked a strength, each puzzle is chosen from your rating and your last few puzzles.',
+      'Your first puzzle is an easy one. For your first five, each puzzle you solve makes the next about 300 points harder, so a strong player reaches their level quickly.',
+      'After that, puzzles start a little below your rating and get harder with each puzzle you solve in a row.',
+      'A quick solve makes the next one a little harder too.',
+      'After a solve, the next puzzle is never easier than the one you just solved. After a miss, it gets easier again.',
+      'Your rating moves after every rated puzzle, and by less as it settles.',
+      'In a run, the puzzles get harder from the first to the last, and a miss does not send you back to the start.',
     ],
   },
   {

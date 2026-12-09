@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { History, List, Trophy } from 'lucide-react';
+import { ChevronRight, History, List, Trophy } from 'lucide-react';
+import { CHAMPION_PAGES } from '@/features/champions/championPages';
 import { Button } from '@/components/ui/button';
 import type { Champion } from '@/pages/Champions';
 
@@ -21,6 +22,8 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
   const [flagFailed, setFlagFailed] = useState(false);
   const slug = champion.name.toLowerCase();
   const gamesPath = `/champions/${slug}/games`;
+  // A champion with a page of their own (#654): the portrait and the name open it, and a line says what is there.
+  const pagePath = CHAMPION_PAGES[slug];
   const countryCode = countryCodes[slug] ?? 'un';
   const reign = champion.championshipYears.replace('World Champion ', '');
   const resolvedPortraitSrc = `/${champion.imagePath}`;
@@ -28,8 +31,8 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
   return (
     <article className="surface-card group grid h-full min-h-[13rem] grid-cols-[8rem_minmax(0,1fr)] overflow-hidden rounded-lg sm:flex sm:min-h-0 sm:flex-col">
       <Link
-        to={gamesPath}
-        aria-label={`View all games by ${champion.fullName}`}
+        to={pagePath ?? gamesPath}
+        aria-label={pagePath ? `${champion.fullName}: his story, games and puzzles` : `View all games by ${champion.fullName}`}
         className="relative min-h-full w-32 shrink-0 overflow-hidden bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:aspect-[4/3] sm:min-h-0 sm:w-full"
       >
         {portraitFailed ? (
@@ -55,7 +58,9 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
 
       <div className="flex min-w-0 flex-1 flex-col p-3">
         <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold leading-tight text-foreground sm:text-lg">
-          <span className="min-w-0">{champion.fullName}</span>
+          {pagePath
+            ? <Link to={pagePath} className="min-w-0 hover:text-link focus-visible:text-link">{champion.fullName}</Link>
+            : <span className="min-w-0">{champion.fullName}</span>}
           {!flagFailed && (
             <img
               src={`https://flagcdn.com/w40/${countryCode}.png`}
@@ -70,11 +75,18 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
           <History className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="font-medium leading-4">{reign}</span>
         </div>
+        {pagePath && (
+          <Link to={pagePath} className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-link hover:underline">
+            His story, games and puzzles <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        )}
         <p className="mt-2 line-clamp-3 min-h-[3.75rem] text-sm leading-5 text-muted-foreground">
           {champion.biography}
         </p>
         <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
-          <Button asChild size="sm" className="min-h-10 w-full">
+          {/* Best 100 is outlined like All Games on every card (owner, 2026-12-09): the gold one took the eye from
+              the link to a champion's own page. */}
+          <Button asChild variant="outline" size="sm" className="min-h-10 w-full border-border bg-transparent hover:bg-accent/40">
             <Link to={`/champions/${slug}/best-games`} aria-label={`View the Best 100 games by ${champion.fullName}`}>
               <Trophy className="h-4 w-4" aria-hidden="true" />
               Best 100

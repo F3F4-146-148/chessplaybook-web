@@ -1,0 +1,140 @@
+/**
+ * #761 E2: the card of the move on the board, in the review column where the folded moves leave room (owner D1,
+ * 2026-12-09). The opening trainer's look: the reasons with their kind markers, a press on one shows its marks on the
+ * board. A mistake leads with what it allowed and never lists its own reasons (D3). Wordings: drafts for the owner.
+ */
+import { ReasonList } from '@/features/openings/components/ReasonList';
+import { MoveClassIcon } from '@/components/game-analysis/MoveClassIcon';
+import type { ClassKey } from '@/components/game-analysis/reportView';
+import type { MoveCardState } from './useMoveCard';
+
+export const CARD_TEXT = {
+  why: 'Why this move',
+  better: (san: string) => `Better was ${san}`,
+  loading: 'Explaining the move...',
+  error: 'The explanation could not be loaded.',
+  waiting: 'Each move is explained once the report is ready.',
+  start: 'Step through the game to see why each move was played.',
+  noReasonEndgame: 'Endgame moves are not explained yet.',
+  noReason: 'No reasons to show for this move.',
+} as const;
+
+const CLASS_NAME: Record<ClassKey | 'book', string> = {
+  brilliant: 'Brilliant', best: 'Best', excellent: 'Excellent', good: 'Good', book: 'Book',
+  inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder', severe_blunder: 'Severe Blunder',
+};
+
+/* The comment from the move's class (owner, 2026-12-09: approved, with a few wordings each so it does not repeat).
+   Picked by the move's number, so a move always reads the same and two moves in a row read differently. */
+export const CLASS_LINES: Record<ClassKey | 'book', readonly string[]> = {
+  brilliant: [
+    'A brilliant move. It gives up material and is still the best move here.',
+    'A brilliant move. The material it gives up is well spent.',
+    'A brilliant move. It looks like it loses material, but it is the right move.',
+  ],
+  best: [
+    'The best move in this position.',
+    'This is the best move here.',
+    'The strongest move on the board.',
+    'Exactly right. No move is better here.',
+  ],
+  excellent: [
+    'An excellent move, nearly as strong as the best one.',
+    'An excellent move. Only the best move is a little stronger.',
+    'A very strong move, close to the best.',
+  ],
+  good: [
+    'A good move, though a stronger one was available.',
+    'A good move. There was a slightly better one.',
+    'A solid move, but not the strongest.',
+  ],
+  book: [
+    'A known opening move.',
+    'An opening move played many times before.',
+    'A standard move in this opening.',
+  ],
+  inaccuracy: [
+    'An inaccuracy. It gives away a little.',
+    'An inaccuracy. A better move was available.',
+    'Not the most precise move. It gives away a little.',
+  ],
+  mistake: [
+    'A mistake. It gives away a lot.',
+    'A mistake. The position gets much worse after it.',
+    'A mistake. It hands the opponent a real chance.',
+  ],
+  blunder: [
+    'A blunder. It can cost the game.',
+    'A blunder. It gives away far too much.',
+    'A serious error. It can decide the game.',
+  ],
+  severe_blunder: [
+    'A serious blunder. It turns the game around.',
+    'A very costly blunder. It changes the whole game.',
+    'A serious blunder. Everything changes after it.',
+  ],
+};
+
+/** The comment for a move: one of its class's wordings, chosen by the move's index in the game. */
+export function classLine(classKey: ClassKey | 'book', ply: number): string {
+  const lines = CLASS_LINES[classKey];
+  return lines[((ply % lines.length) + lines.length) % lines.length];
+}
+
+
+/** Which reason the board shows: the move's own, or the better move's. */
+export type ActiveReason = { list: 'played' | 'better'; index: number } | null;
+
+export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelect, reportReady }: {
+  /** "30. f4", or null at the start position. */
+  label: string | null;
+  /** The move's index in the game, which picks the comment's wording. */
+  ply: number;
+  classKey: ClassKey | 'book' | null;
+  state: MoveCardState;
+  bestSan: string | null;
+  active: ActiveReason;
+  onSelect: (a: ActiveReason) => void;
+  reportReady: boolean;
+}) {
+  if (!label) return <p className="move-card-note" data-move-card="start">{CARD_TEXT.start}</p>;
+  const empty = state.status === 'ready' && state.card.stage === 'endgame' ? CARD_TEXT.noReasonEndgame : CARD_TEXT.noReason;
+  return (
+    <div className="move-card" data-move-card={state.status}>
+      <div className="move-card-head">
+        <span className="move-card-move">{label}</span>
+        {classKey && (
+          <span className="move-card-class">
+            {classKey !== 'book' && <MoveClassIcon classKey={classKey} size={18} />}
+            {CLASS_NAME[classKey]}
+          </span>
+        )}
+      </div>
+      {classKey && <p className="move-card-comment" data-move-card-comment>{classLine(classKey, ply)}</p>}
+      {!reportReady && <p className="move-card-note">{CARD_TEXT.waiting}</p>}
+      {reportReady && state.status === 'loading' && <p className="move-card-note" role="status">{CARD_TEXT.loading}</p>}
+      {reportReady && state.status === 'error' && <p className="move-card-note" role="alert">{CARD_TEXT.error}</p>}
+      {reportReady && state.status === 'ready' && (
+        <>
+          {state.card.allowed && <p className="move-card-allowed" data-move-card-allowed>{state.card.allowed.text}</p>}
+          {state.card.played && (
+            <section aria-label={CARD_TEXT.why}>
+              <span className="move-card-label">{CARD_TEXT.why}</span>
+              <ReasonList reasons={state.card.played} empty={empty}
+                active={active?.list === 'played' ? active.index : null}
+                onSelect={(i) => onSelect(active?.list === 'played' && active.index === i ? null : { list: 'played', index: i })} />
+            </section>
+          )}
+          {state.card.better && bestSan && (
+            <section aria-label={CARD_TEXT.better(bestSan)}>
+              <span className="move-card-label">{CARD_TEXT.better(bestSan)}</span>
+              <ReasonList reasons={state.card.better.reasons} empty={empty}
+                active={active?.list === 'better' ? active.index : null}
+                onSelect={(i) => onSelect(active?.list === 'better' && active.index === i ? null : { list: 'better', index: i })} />
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

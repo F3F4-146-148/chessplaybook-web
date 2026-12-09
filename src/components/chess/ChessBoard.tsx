@@ -170,6 +170,23 @@ export function ChessBoard({
     if (!viewOnly && !bound) setBound(true);
   }, [viewOnly, bound]);
 
+  /*
+    TURNED ROUND WHILE VIEW-ONLY, THEN MADE MOVABLE IN A LATER RENDER (2026-12-08). Turning the board round rebuilds it
+    and binds its listeners only when it is movable at that moment; the 2026-12-01 fix (orientation last) covers a
+    board made movable in the SAME update. A page whose next position reaches the board one render before it becomes
+    movable (Fischer's puzzles: the next puzzle's side arrives while the solved one is still view-only) turned it round
+    view-only and then never again: the owner found the second puzzle took no moves. The board is created again
+    when it becomes movable after such a turn.
+  */
+  const turnedViewOnly = useRef(false);
+  const [rebuild, setRebuild] = useState(0);
+  useEffect(() => {
+    if (!viewOnly && turnedViewOnly.current) {
+      turnedViewOnly.current = false;
+      setRebuild((n) => n + 1);
+    }
+  }, [viewOnly]);
+
   // Initialize chessground
   useEffect(() => {
     if (!boardRef.current) return;
@@ -228,7 +245,7 @@ export function ChessBoard({
     // Once, and once more when a board created view-only first becomes movable (above). The update effect below
     // applies the current props either way.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bound]);
+  }, [bound, rebuild]);
 
   // Store latest onMove in a ref to avoid stale closures
   const onMoveRef = useRef(onMove);
@@ -270,7 +287,10 @@ export function ChessBoard({
       draggable: { enabled: !viewOnly },
       selectable: { enabled: !viewOnly },
     });
-    if (apiRef.current.state.orientation !== orientation) apiRef.current.set({ orientation });
+    if (apiRef.current.state.orientation !== orientation) {
+      if (viewOnly) turnedViewOnly.current = true;
+      apiRef.current.set({ orientation });
+    }
   }, [fen, orientation, turnColor, check, lastMove, dests, movableColor, viewOnly]);
 
   /*

@@ -1,0 +1,71 @@
+import type { Chapter } from '../../story/types';
+
+/*
+  Chapter 10, Reykjavik (#654, the gate of analysis v2 section 2). Every fact is in the fact log
+  (docs/Features Development/champion-facts/fischer-reykjavik.md) with its sources; facts with one source are
+  attributed by name in the text. Scores and moves are read from our own game records.
+*/
+export const REYKJAVIK: Chapter = {
+  slug: 'reykjavik-1972',
+  number: 10,
+  title: 'Reykjavik',
+  years: '1971-1972',
+  summary: 'Two games down, a game in a back room, and the day the title left the Soviet Union.',
+  art: '/assets/images/champions/fischer-v1/match-1600.webp',
+  reviewed: '8 December 2026',
+  blocks: [
+    { kind: 'h', text: 'The road to Iceland' },
+    { kind: 'p', text: 'In 1971 Bobby Fischer swept through the Candidates matches. In the first rounds, the knockout that decided who would challenge the world champion, he beat Mark Taimanov 6-0 and Bent Larsen 6-0. Grandmasters of that class draw a large share of their games against each other. Fischer won all twelve. In the final he met Tigran Petrosian, a former world champion famous for how rarely he lost, and won 6.5-2.5.' },
+    { kind: 'p', text: 'Waiting for him was Boris Spassky, the reigning champion and the latest in a line of Soviet players who had held the title without a break since 1948. On the July 1972 rating list Fischer stood at 2785 and Spassky at 2660, a gap of 125 points in the challenger\'s favour. Yet in our records of their earlier meetings Fischer had never beaten Spassky. Spassky had won three of their games and two had been drawn.' },
+    { kind: 'h', text: 'A match that nearly never began' },
+    { kind: 'photo', src: '/assets/images/champions/fischer-v1/photo-amsterdam-1972-1200.webp',
+      srcSet: '/assets/images/champions/fischer-v1/photo-amsterdam-1972-800.webp 800w, /assets/images/champions/fischer-v1/photo-amsterdam-1972-1200.webp 1200w',
+      width: 1200, height: 798, alt: 'Bobby Fischer seated between two men at a press table at the Amsterdam Hilton, 1972',
+      caption: 'Fischer (centre) and Max Euwe, the president of FIDE (right), at the Amsterdam Hilton on 31 January 1972, in talks about the match with Spassky.',
+      credit: 'Photo: Bert Verhoeff, Anefo. Nationaal Archief, public domain (CC0).' },
+
+    { kind: 'p', text: 'Iceland won the right to stage the match, and the Laugardalshöll sports hall in Reykjavik was made ready for it. The prize fund was $125,000. Fischer wanted better terms, including a share of the money from tickets and television. According to Peter Doggers\' history of those weeks for Chess.com, on 29 June he walked out of the terminal at New York\'s Kennedy airport with the press waiting and missed his flight. When the opening ceremony was held on 1 July, his seat in the front row was empty.' },
+    { kind: 'p', text: 'Two interventions are usually credited with getting him to Iceland. The British financier Jim Slater offered a further $125,000, doubling the fund to $250,000, and, as Doggers tells it, sent Fischer a message that ended "Now come out and play, chicken!" Henry Kissinger, then President Nixon\'s national security adviser, telephoned Fischer to urge him to play. Accounts of what Kissinger said differ, and how much the call mattered is still argued over. What is certain is that Fischer flew to Iceland in the first days of July, and that the first game was played on 11 July.' },
+    { kind: 'h', text: 'Two games down' },
+    { kind: 'board', marks: { fen: '5k2/pp4pp/4pp2/1P6/8/P2KP3/5PPb/2B5 w - - 0 30', lastMove: ['d6', 'h2'] }, caption: 'Game 1, after 29...Bxh2. After 30.g3 the bishop is shut in on h2.', game: { index: 52, ply: 58, label: 'Spassky - Fischer, game 1' } },
+    { kind: 'p', text: 'Fischer arrived for game 1 after the clocks had been started, and, in Frederic Friedel\'s account for ChessBase, left the board for about half an hour during play to protest against the cameras in the hall. The game reached a quiet ending that most masters would have agreed to draw. On his 29th move Fischer took a pawn on h2 with his bishop. White answered 30.g3, the bishop was shut in, and a few moves later Fischer had to give it up for two pawns. The game was adjourned and resumed the next day, and he resigned on move 56. He blamed the cameras.' },
+    { kind: 'p', text: 'The cameras stayed, and Fischer did not come to the hall for game 2. When his time ran out, the arbiter, Lothar Schmid, declared the game lost. Fischer needed 12.5 points to take the title, Spassky led 2-0, and it was hard to see how the challenger could come back.' },
+    { kind: 'h', text: 'The back room' },
+    { kind: 'p', text: 'What happened next says as much about Spassky as about Fischer. Fischer asked for game 3 to be played away from the audience and the cameras. Spassky was two points up and under no obligation to agree. He agreed. Christian Hesse, writing for ChessBase, records Schmid reminding him at the last moment, "Boris, you promised." TIME reported Spassky saying it would happen just this once, never again. The game was played in a small room behind the stage that was normally used for table tennis, and the Harvard Crimson reported that the 2,500 spectators left in the hall followed it in silence. According to the same report, the Soviet team called the room a "chess cupboard".' },
+    { kind: 'board', marks: { fen: 'r1bqr1k1/pp1n1pbp/3p2p1/2pP3n/4P3/2N5/PPQNBPPP/R1B2RK1 w - - 7 12', lastMove: ['f6', 'h5'], arrows: [['e2', 'h5']] }, caption: 'Game 3, after 11...Nh5. The knight offers itself, and after 12.Bxh5 gxh5 Black\'s pawns are doubled.', game: { index: 50, ply: 22, label: 'Spassky - Fischer, game 3' } },
+    { kind: 'p', text: 'Fischer had Black and chose the Benoni, and on his eleventh move he did something that looked careless. With 11...Nh5 he put his knight where Spassky could take it with the bishop and double Fischer\'s pawns on the h-file. Spassky took it. But the black pieces gathered quickly against the white king, the game was adjourned, and Spassky resigned the next day. It was the first time Fischer had ever beaten him.' },
+    { kind: 'h', text: 'Game 6' },
+    { kind: 'p', text: 'A draw in game 4 and a win in game 5 brought Fischer level at 2.5-2.5. Then came the most famous game of the match. Fischer, who had built his career on 1.e4, opened with 1.c4, and beat Spassky in a slow positional game of a kind he was not known for. Fischer took the lead, 3.5-2.5, for the first time.' },
+    { kind: 'h', text: 'The long middle' },
+    { kind: 'p', text: 'Fischer won games 8 and 10. In game 8, Friedel notes, Spassky spent 59 minutes on a single move, his eleventh. After ten games Fischer led 6.5-3.5, and in Moscow, according to the diary of Spassky\'s second Nikolai Krogius, the anxiety grew sharply. Spassky answered with a fine win in game 11, but Fischer took game 13, and Krogius records Spassky calling the night after it the hardest of the match. Fischer now led 8-5. The next seven games were all drawn.' },
+    { kind: 'p', text: 'Off the board the pressure grew. In August Efim Geller, the head of Spassky\'s team, issued a statement suggesting that electronic or chemical means might be affecting Spassky\'s play. The organisers had the stage examined and both players\' chairs X-rayed. Accounts of the result differ. The Icelandic investigators, as The New York Times reported at the time, found nothing in the chairs and two dead flies in the lights. Krogius wrote in his diary of a screwdriver that workmen had left in one chair. No device was ever shown to have played any part in the match.' },
+    { kind: 'h', text: 'A resignation by telephone' },
+    { kind: 'board', marks: { fen: '8/3B4/5p2/5P1p/P4k2/1P6/r4PK1/8 b - - 1 41', lastMove: ['e6', 'd7'] }, caption: 'Game 21, the sealed move 41.Bd7. Spassky resigned the next day without playing on.', game: { index: 32, ply: 81, label: 'Spassky - Fischer, game 21' } },
+    { kind: 'p', text: 'After game 20 Fischer led 11.5-8.5 and needed one more point. Game 21 began on 31 August and was adjourned after 40 moves, with Spassky sealing his 41st move, 41.Bd7. At 12:50 the next day Spassky telephoned Schmid and resigned. Fischer arrived at the hall for the resumption to find the chair opposite him empty. Schmid told the audience, "Ladies and gentlemen, Mr. Spassky has resigned by telephone at 12:50." In Friedel\'s telling, Fischer first heard the news from the Life photographer Harry Benson, whom Spassky had told on the telephone.' },
+    { kind: 'p', text: 'The final score was 12.5-8.5. Fischer won seven games, Spassky three (one of them the forfeit), and eleven were drawn. Spassky took the defeat calmly.' },
+    { kind: 'quote', text: 'I\'m not sad. It\'s a sporting event and I lost. Bobby\'s the new champion.', who: 'Boris Spassky', source: 'TIME, 11 September 1972' },
+    { kind: 'p', text: 'At the closing ceremony on 3 September, Max Euwe, the president of FIDE, crowned Fischer with a wreath of Icelandic birch. Before he shook Euwe\'s hand Fischer looked over his cheque, and at the ceremony he and Spassky sat down together to go through game 21. The winner\'s share of the fund was $156,250, and Spassky\'s $93,750. Fischer was the first American-born world champion, and the first player from outside the Soviet Union to hold the title since 1948.' },
+    { kind: 'h', text: 'Why it mattered' },
+    { kind: 'p', text: 'Reykjavik was followed far beyond the chess world, on television and in newspapers that rarely reported on chess at all. In the United States the membership of the national chess federation roughly doubled in the year after the match, according to figures shown by the World Chess Hall of Fame. A lone American had beaten the strongest chess school in the world in the middle of the Cold War, and in the United States a generation of new players took up the game.' },
+    { kind: 'p', text: 'It was also the peak. Fischer did not play another competitive game while he held the title. In 1975 he lost it without playing a game, and the next chapter tells how that happened.' },
+  ],
+  games: [
+    { index: 52, label: 'Spassky - Fischer, game 1' },
+    { index: 50, label: 'Spassky - Fischer, game 3' },
+    { index: 40, label: 'Spassky - Fischer, game 13' },
+    { index: 32, label: 'Spassky - Fischer, game 21' },
+  ],
+  famous: ['reykjavik-1972-game-6'],
+  sources: [
+    { label: 'Chess Playbook game collection: the 21 games of the match, Fischer\'s 1971 Candidates matches and his earlier games against Spassky (scores, results, ratings in the game records)' },
+    { label: 'TIME, "Sport: At Last, King Bobby", 11 September 1972', url: 'https://content.time.com/time/subscriber/article/0,33009,906350-1,00.html' },
+    { label: 'The Harvard Crimson, report on game 3, 18 July 1972', url: 'https://www.thecrimson.com/article/1972/7/18/fischer-wins-third-game-preyjavik-iceland-world/' },
+    { label: 'Peter Doggers, "Why The Match Of The Century Almost Didn\'t Happen", Chess.com, 2022', url: 'https://www.chess.com/article/view/match-of-the-century-almost-didnt-happen-fischer-spassky' },
+    { label: 'Christian Hesse, "A great moment in chess (Part 4)", ChessBase, 2008', url: 'https://en.chessbase.com/post/a-great-moment-in-che-part-4-' },
+    { label: 'Frederic Friedel, "Fischer vs Spassky - 50 years ago" and the series that follows it, ChessBase, 2022', url: 'https://en.chessbase.com/newsroom/post/fischer-vs-spassky-50-years-ago' },
+    { label: 'Frederic Friedel, "Secret weapons?", ChessBase, 2022 (on the chair investigation, citing Harold Schonberg in The New York Times, 24 August 1972)', url: 'https://en.chessbase.com/newsroom/post/50-years-ago-secret-weapons' },
+    { label: 'Nikolai Krogius, the match diary (Spassky\'s second), parts 5 and 6, in English translation', url: 'https://www.chess.com/blog/Spektrowski/spassky---fischer-the-match-diary-by-nikolai-krogius-part-5' },
+    { label: 'National Security Archive, "Unredacted", on the Kissinger telephone records, 2013', url: 'https://unredacted.com/2013/07/19/henry-kissinger-jokes-about-making-a-pawn-of-bobby-fischer/' },
+    { label: 'History.com, "Bobby Fischer becomes first American to win world chess championship"', url: 'https://www.history.com/this-day-in-history/september-1/bobby-fischer-first-american-winner-world-chess-championship' },
+  ],
+};

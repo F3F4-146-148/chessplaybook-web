@@ -1,0 +1,433 @@
+/* A CHAMPION'S PAGE (#654), in the board pages' look (owner, 2026-12-08): the home page's navy, glass, gold and the
+   Master's bubble (index.css: .home-glass, .home-eyebrow, .home-btn, .panel-master, .panel-bubble), painted scenes in
+   the castle's style. Dark first; light keeps the same structure on the page's own colours. */
+:root:has(.cz-page) body { background-color: hsl(var(--home-bg)); }
+:root:has(.cz-page) [data-shell] { background-color: transparent; }
+:root:has(.cz-page) nav { background-color: hsl(218 42% 9% / 0.6); }
+html[data-theme="light"]:has(.cz-page) nav { background-color: hsl(40 16% 93% / 0.85); }
+
+.cz-page { color: hsl(var(--foreground)); }
+.cz-page h1, .cz-page h2, .cz-page h3 { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
+
+/* FIRST SCREEN. Phone: the painting as a band behind the name, the panel under it with the board across the width.
+   Desktop (1024+): the painting fills the screen's right two thirds, the name and record on the left, the panel right. */
+.cz-hero { position: relative; overflow: hidden; isolation: isolate; }
+/* MORE BELOW (owner, 2026-12-08: "no indication that a lot more follows"): a gold cue at the first screen's foot. */
+.cz-more {
+  /* A real button, not a caption (owner, 2026-12-08: "you can easily miss it"): the gold outline, glass behind it. */
+  display: flex; width: max-content; margin: 8px auto 0; gap: 8px; font-size: 15px; font-weight: 700;
+  padding: 10px 18px; border-radius: 999px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.8), 0 0 18px hsl(var(--gold-top) / 0.25);
+}
+.cz-more svg { animation: cz-bob 1.8s ease-in-out infinite; }
+@keyframes cz-bob { 50% { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .cz-more svg { animation: none; } }
+.cz-hero-art {
+  position: absolute; left: 0; right: 0; top: 0; height: 340px; z-index: -2;
+  background-size: cover; background-position: 70% 30%; filter: saturate(1.05) contrast(1.05) brightness(0.9);
+}
+.cz-hero-shade {
+  position: absolute; left: 0; right: 0; top: 0; height: 340px; z-index: -1;
+  background: linear-gradient(180deg, hsl(var(--home-bg) / 0.15) 0, hsl(var(--home-bg) / 0.35) 45%, hsl(var(--home-bg)) 100%);
+}
+.cz-hero-inner { display: flex; flex-direction: column; gap: 18px; padding: 150px 14px 8px; max-width: 1360px; margin: 0 auto; }
+.cz-hero-id { display: flex; flex-direction: column; gap: 10px; }
+.cz-name { margin: 0; font-size: 40px; line-height: 1.02; color: hsl(var(--foreground)); text-shadow: 0 4px 30px rgb(0 0 0 / 0.6); }
+.cz-name span { display: block; color: hsl(var(--link)); }
+/* "Fischer" always on its own line (2026-12-09): the wrap followed the font's width, so the name went from two lines in
+   the fallback face to one when Playfair arrived, and the hero moved by 87px (CLS 0.056 with the stylesheet late). */
+.cz-lead { margin: 0; font-size: 16px; line-height: 1.5; color: hsl(var(--foreground) / 0.88); max-width: 34em; }
+.cz-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cz-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; text-align: center;
+  background: hsl(var(--home-glass) / 0.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm));
+}
+.cz-chip-value { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 20px; color: hsl(var(--link)); line-height: 1.1; font-variant-numeric: lining-nums; white-space: nowrap; }
+.cz-chip-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+.cz-rail { display: none; }
+.cz-panel { display: flex; flex-direction: column; }
+/* PHONE: the board on the first screen (the board pages' rule). The record chips move under the puzzle. */
+@media (max-width: 1023px) {
+  .cz-hero-id { display: contents; }
+  .cz-hero-id > * { order: 0; }
+  .cz-hero-inner .cz-panel { order: 1; }
+  .cz-hero-inner .cz-chips { order: 2; }
+  .cz-hero-inner { padding-top: 120px; gap: 12px; }
+}
+
+.cz-puzzle { display: flex; flex-direction: column; gap: 10px; }
+.cz-puzzle-head { display: flex; align-items: baseline; justify-content: space-between; }
+.cz-turn { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; line-height: 1.2; color: hsl(var(--foreground)); }
+.cz-turn-disc { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+.cz-turn[data-side="white"] .cz-turn-disc { background: #f4f1ea; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4); }
+.cz-turn[data-side="black"] .cz-turn-disc { background: #111; box-shadow: 0 0 0 1.5px hsl(var(--foreground) / 0.7); }
+.cz-puzzle .cz-band { margin: 0; min-height: 60px; font-size: 17px; } /* two lines on a phone, in every state */
+.cz-band-short { display: none; }
+.cz-puzzle-intro { margin: -4px 0 0; font-size: 14px; line-height: 1.4; text-wrap: balance; color: hsl(var(--foreground) / 0.82); }
+.cz-puzzle-count { font-size: 13px; color: hsl(var(--muted-foreground)); }
+.cz-puzzle .panel-master { font-size: 15px; }
+.cz-master-face { width: 4.2em; height: 4.2em; }
+/* One height in every state (the board never moves): two lines for the game's line, one row for the button. */
+.cz-puzzle-foot { display: flex; flex-direction: column; gap: 8px; }
+.cz-puzzle-line { margin: 0; font-size: 14px; line-height: 1.45; height: 2.9em; overflow: hidden; }
+.cz-puzzle-actions { display: flex; align-items: center; gap: 12px; height: 44px; }
+.cz-puzzle-from { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* The game's name has its own line under the buttons (2026-12-09: beside two buttons it was cut on phones). */
+.cz-puzzle-from { align-self: flex-end; margin-top: -2px; font-size: 12px; line-height: 18px; color: hsl(var(--muted-foreground)); text-align: right; max-width: 100%; }
+a.cz-puzzle-from-link { text-decoration: underline; text-decoration-color: hsl(var(--muted-foreground) / 0.5); text-underline-offset: 3px; }
+a.cz-puzzle-from-link:hover, a.cz-puzzle-from-link:focus-visible { color: hsl(var(--link)); text-decoration-color: currentColor; }
+
+@media (min-width: 1024px) {
+  .cz-hero { min-height: calc(100svh - var(--nav-block, 52px)); display: flex; flex-direction: column; justify-content: center; }
+  .cz-more { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; }
+  .cz-hero-art {
+    /* His figure sits at ~65% of the painting's width: the painting is drawn by its height so he stands between the
+       name and the panel at every desktop width; its right edge fades into the navy behind the panel. */
+    left: 0; right: 0; top: 0; bottom: 0; height: auto;
+    background-size: auto 118%; background-position: calc(50% - 22vw) 30%;
+    -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 67%); mask-image: linear-gradient(90deg, #000 50%, transparent 67%);
+  }
+  .cz-hero-shade {
+    height: auto; bottom: 0;
+    background:
+      linear-gradient(90deg, hsl(var(--home-bg)) 0, hsl(var(--home-bg) / 0.6) 28%, transparent 46%),
+      linear-gradient(0deg, hsl(var(--home-bg)) 0, transparent 22%);
+  }
+  .cz-hero-inner {
+    width: 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: 48px;
+    padding: 24px 40px;
+  }
+  .cz-hero-id { max-width: 560px; gap: 16px; }
+  .cz-name { font-size: clamp(56px, 6.2vw, 92px); }
+  .cz-lead { font-size: 19px; }
+  .cz-chips { gap: 12px; margin-top: 6px; }
+  .cz-chip { padding: 14px 10px; }
+  .cz-chip-value { font-size: 26px; }
+  .cz-rail {
+    display: flex; justify-content: space-between; list-style: none; margin: 22px 0 0; padding: 0; position: relative;
+    font-size: 13px; font-weight: 600; color: hsl(var(--muted-foreground)); font-variant-numeric: lining-nums;
+  }
+  .cz-rail::before { content: ''; position: absolute; left: 6px; right: 6px; top: 6px; height: 2px; background: hsl(var(--gold-top) / 0.45); }
+  .cz-rail li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cz-rail li span { width: 14px; height: 14px; border-radius: 50%; background: hsl(var(--home-bg)); box-shadow: inset 0 0 0 2px hsl(var(--gold-top)); }
+  .cz-rail li[data-current] { color: hsl(var(--link)); }
+  .cz-rail li[data-current] span { background: hsl(var(--gold-top)); box-shadow: 0 0 14px hsl(var(--gold-top) / 0.7); }
+  /* THE HERO IS ONE SCREEN, SO ITS PILL SHOWS (owner, 2026-12-09: "the indicator that there is things below fold is not
+     completely visible"): a panel taller than the window made the hero taller and pushed the pill down. Its width
+     follows the window's height at every desktop size; about 360px of the panel is not the board, plus the padding. */
+  .cz-panel { width: min(440px, 34vw, calc(100svh - var(--nav-block, 52px) - var(--cz-panel-rest, 400px))); flex: none; padding: 16px; }
+  .cz-puzzle .cz-band { min-height: 46px; font-size: 16px; }
+  .cz-band-long { display: none; }
+  .cz-band-short { display: inline; }
+}
+/* Narrow desktops: the centred pill would touch the panel's corner (10px at 1024x768), so it sits under the name. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cz-more { left: 40px; transform: none; }
+}
+/* Short desktop windows: the board must fit the first screen (the board pages' rule). */
+@media (min-width: 1024px) and (max-height: 820px) {
+  /* The panel's width follows the window's height so its last row, the button, stays on the first screen
+     (owner, 2026-12-08: "the try again button is below the fold"). About 310px of the panel is not the board. */
+  .cz-panel { --cz-panel-rest: 390px; width: min(400px, 32vw, calc(100svh - var(--nav-block, 52px) - var(--cz-panel-rest))); padding: 12px; }
+  .cz-puzzle { gap: 8px; }
+  .cz-puzzle .panel-master { font-size: 13px; }
+}
+
+/* BELOW THE FIRST SCREEN */
+.cz-body { display: flex; flex-direction: column; gap: 72px; padding: 32px 14px 72px; max-width: 1240px; margin: 0 auto; }
+.cz-section { display: flex; flex-direction: column; gap: 6px; scroll-margin-top: calc(var(--nav-block, 52px) + 16px); }
+.cz-h2 { margin: 0; font-size: 34px; line-height: 1.1; }
+.cz-head-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.cz-head-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.cz-note { margin: 0; color: hsl(var(--muted-foreground)); font-size: 14px; }
+
+/* THE BOARD PAGES' CARD (owner, 2026-12-08: the cards must look like /puzzles, /play and /openings): the glass, a
+   gold label row at the top inside the card, the content, a foot row under a hairline with a gold link on the right. */
+.cz-card {
+  position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px;
+  background: hsl(var(--home-glass) / 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), inset 0 1px 0 hsl(var(--foreground) / 0.06), 0 30px 80px -30px rgb(0 0 0 / 0.8);
+}
+.cz-card-label { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--link)); }
+.cz-card-rows { display: flex; flex-direction: column; gap: 2px; }
+.cz-card-strong { font-size: 15px; font-weight: 600; color: hsl(var(--foreground)); }
+.cz-card-muted { font-size: 13px; color: hsl(var(--muted-foreground)); font-weight: 400; }
+.cz-card-foot {
+  margin-top: auto; padding-top: 10px; border-top: 1px solid hsl(var(--foreground) / 0.08);
+  display: flex; align-items: center; justify-content: flex-end; gap: 2px; font-size: 14px; font-weight: 600; color: hsl(var(--link));
+}
+.cz-card-foot .cz-card-muted { margin-right: auto; }
+.cz-card-foot:hover { filter: brightness(1.15); }
+/* A section with its own painting behind its glass cards, as the board pages have the castle. */
+.cz-has-art { position: relative; isolation: isolate; }
+.cz-section-art {
+  position: absolute; z-index: -1; top: -60px; bottom: -60px; right: -40px; width: 70%; background-size: cover; background-position: center;
+  opacity: 0.55; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40%, #000 75%, transparent 100%), linear-gradient(0deg, transparent 0, #000 25%, #000 75%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 40%, #000 75%, transparent 100%), linear-gradient(0deg, transparent 0, #000 25%, #000 75%, transparent 100%); mask-composite: intersect;
+}
+.cz-year {
+  position: relative; align-self: flex-start; margin: -16px 0 0 14px; z-index: 1; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 14px;
+  background: linear-gradient(180deg, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--primary-foreground)); font-variant-numeric: lining-nums;
+}
+
+.cz-match {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 18px; min-height: 340px;
+  background-size: cover; background-position: center; display: grid; place-items: center; text-align: center;
+  box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), 0 30px 80px -30px rgb(0 0 0 / 0.8);
+}
+.cz-match-shade { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 55% 70% at 50% 50%, hsl(var(--home-bg) / 0.55), hsl(var(--home-bg) / 0.15) 70%), linear-gradient(0deg, hsl(var(--home-bg) / 0.7), transparent 40%); }
+/* The banner is a dark painting, so it keeps dark's colours in light too: light's shade, blue score and blue eyebrow
+   read as blue on grey over the picture (owner, 2026-12-08: "you can't read the upper text"). The values are dark's
+   v2 tokens (designV2.tokens.ts, darkV2 and darkV2Extras). */
+html[data-theme="light"] .cz-match {
+  --home-bg: 218 42% 9%; --home-glass: 218 40% 10%; 
+  --gold-top: 37 82% 70%; --gold-bottom: 33 74% 55%; --hairline-warm: 30 10% 42%;
+  color: hsl(var(--foreground));
+}
+.cz-match-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 16px; }
+.cz-score { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 64px; line-height: 1; color: hsl(var(--link)); text-shadow: 0 6px 40px rgb(0 0 0 / 0.7); font-variant-numeric: lining-nums; }
+.cz-match p { margin: 0; font-size: 16px; max-width: 30em; text-shadow: 0 2px 12px rgb(0 0 0 / 0.8); }
+
+.cz-games { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 18px; }
+.cz-game { padding: 12px; }
+/* The board beside the names, as the board pages put a row's facts beside its picture: six games stay compact. */
+.cz-game-row { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 12px; align-items: center; }
+
+.cz-versus { display: grid; gap: 12px; margin-top: 18px; }
+.cz-vs { gap: 14px; padding: 16px; }
+
+.cz-train {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 18px; padding: 28px 20px;
+  background-size: cover; background-position: 70% 50%; display: flex; flex-direction: column; gap: 18px;
+  box-shadow: inset 0 0 0 1px hsl(var(--gold-top) / 0.45), 0 30px 80px -30px rgb(0 0 0 / 0.8);
+}
+.cz-train-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, hsl(var(--home-bg) / 0.95) 0, hsl(var(--home-bg) / 0.75) 50%, hsl(var(--home-bg) / 0.2) 100%); }
+.cz-train-inner { display: flex; flex-direction: column; gap: 6px; }
+.cz-train p { margin: 0; color: hsl(var(--foreground) / 0.85); }
+.cz-train-btn { align-self: flex-start; font-size: 17px; font-weight: 700; padding: 12px 22px; }
+
+.cz-nextprev { display: grid; gap: 12px; }
+.cz-np { display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: hsl(var(--foreground)); transition: filter .15s; }
+.cz-np:hover { filter: brightness(1.12); }
+.cz-np img { width: 56px; height: 56px; border-radius: 50%; }
+.cz-np span { display: flex; flex-direction: column; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 20px; }
+.cz-np small { font-family: Inter, system-ui, sans-serif; font-weight: 400; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.cz-np-next { justify-content: flex-end; text-align: right; }
+
+@media (min-width: 768px) {
+  .cz-story { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
+  .cz-games { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .cz-versus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cz-nextprev { grid-template-columns: 1fr 1fr; }
+  .cz-train { flex-direction: row; align-items: center; justify-content: space-between; padding: 40px 44px; }
+  .cz-train-btn { align-self: auto; }
+}
+@media (min-width: 1024px) {
+  .cz-body { gap: 96px; padding: 40px 40px 96px; }
+  .cz-h2 { font-size: clamp(44px, 3.8vw, 56px); }
+  .cz-train .cz-h2 { font-size: clamp(32px, 2.8vw, 42px); }
+  .cz-section > .home-eyebrow { font-size: 13px; }
+  .cz-match { min-height: 440px; }
+  .cz-score { font-size: 112px; }
+  .cz-games { gap: 20px; }
+}
+
+/* THE RECORD AS A GOLD RING (owner's pick of four, 2026-12-08): his share of the points around the opponent. */
+.cz-vb { display: flex; align-items: center; gap: 16px; }
+.cz-vb-ring { position: relative; width: 96px; height: 96px; flex: none; }
+.cz-vb-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.cz-vb-track { fill: none; stroke: hsl(var(--gold-top) / 0.15); stroke-width: 5; }
+.cz-vb-arc { fill: none; stroke: hsl(var(--gold-top)); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 4px hsl(var(--gold-top) / 0.6)); }
+.cz-vb-ring img { position: absolute; left: 16px; top: 16px; width: 64px; height: 64px; border-radius: 50%; }
+.cz-vb-text { display: flex; flex-direction: column; gap: 2px; }
+.cz-vb-text b { font-family: 'Playfair Display', Georgia, serif; font-size: 36px; line-height: 1; color: hsl(var(--link)); font-variant-numeric: lining-nums; }
+.cz-vb-text span { font-size: 14px; }
+.cz-vb-text small { font-size: 12px; color: hsl(var(--muted-foreground)); }
+
+/* ===== A chapter of his life, and a famous game told (#654 analysis v2) ===== */
+.cz-chapter-meta { margin: 0; color: hsl(var(--muted-foreground)); font-size: 15px; }
+.cz-art-label { position: absolute; right: 14px; bottom: 10px; font-size: 11px; color: hsl(var(--muted-foreground)); opacity: 0.85; }
+.cz-chapter-body { max-width: 760px; margin: 0 auto; padding: 8px 20px 56px; display: flex; flex-direction: column; gap: 48px; }
+
+.cz-prose { font-size: 18px; line-height: 1.75; }
+.cz-prose::after { content: ''; display: block; clear: both; }
+.cz-prose p { margin: 0 0 1.1em; color: hsl(var(--foreground) / 0.92); }
+.cz-prose h2 { margin: 1.6em 0 0.6em; font-size: 28px; line-height: 1.15; clear: both; }
+.cz-figure { margin: 0.3em 0 1.2em; width: 100%; max-width: 340px; margin-inline: auto; }
+@media (min-width: 720px) { .cz-figure { float: right; width: 300px; margin: 0.3em 0 1em 28px; } }
+.cz-figure figcaption { margin-top: 8px; font-size: 13px; line-height: 1.45; color: hsl(var(--muted-foreground)); text-align: center; }
+.cz-figure-link { color: hsl(var(--link)); white-space: nowrap; }
+.cz-pull { margin: 1.4em 0; padding: 6px 0 6px 22px; border-left: 3px solid hsl(var(--gold-top)); clear: both; }
+.cz-pull blockquote { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 24px; line-height: 1.35; font-style: italic; }
+.cz-pull figcaption { margin-top: 8px; font-size: 14px; color: hsl(var(--foreground)); }
+.cz-pull figcaption span { color: hsl(var(--muted-foreground)); }
+
+.cz-chapter-games h4, .cz-sources h4, .cz-sources h5 { margin: 0 0 14px; font-size: 24px; }
+.cz-chapter-games ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cz-game-link { display: flex; flex-direction: row; text-align: left; align-items: center; gap: 12px; text-decoration: none; padding: 14px 16px; }
+.cz-game-link span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.cz-game-link small { color: hsl(var(--muted-foreground)); font-size: 13px; }
+.cz-game-link:hover b { color: hsl(var(--link)); }
+.cz-sources ol { margin: 0 0 12px; padding-left: 20px; font-size: 14px; line-height: 1.6; color: hsl(var(--muted-foreground)); }
+.cz-sources a { color: hsl(var(--link)); }
+.cz-sources p { margin: 0; font-size: 13px; color: hsl(var(--muted-foreground)); }
+
+.cz-told-board { max-width: 1120px; margin: 0 auto 48px; padding: 0 14px; }
+.cz-told-h { margin: 0 0 14px; font-size: 28px; text-align: center; }
+.cz-told-grid { display: grid; gap: 16px; }
+/* The board fits the window with its controls (the board pages' rule): its width is the window's height less the bar,
+   the controls and the margins. */
+@media (min-width: 900px) { .cz-told-grid { grid-template-columns: minmax(0, min(100% - 396px, 100svh - 170px)) 380px; justify-content: center; align-items: stretch; } }
+.cz-told-boardcard { padding: 12px; }
+.cz-told-side { padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cz-told-bubble { height: auto; min-height: 0; font-size: 15px; align-items: flex-start; }
+.cz-bubble-stack { display: grid; width: 100%; }
+.cz-bubble-stack > * { grid-area: 1 / 1; }
+.cz-bubble-sizer { visibility: hidden; }
+.cz-told-moments { display: flex; flex-wrap: wrap; gap: 8px; }
+.cz-moment { font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid hsl(var(--hairline-warm, var(--border))); background: transparent; color: hsl(var(--foreground)); cursor: pointer; }
+.cz-moment:hover { border-color: hsl(var(--gold-top)); }
+.cz-moment[aria-pressed='true'] { background: linear-gradient(180deg, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--home-bg)); border-color: transparent; }
+.cz-told-moves { height: 200px; overflow-y: auto; border-radius: 8px; border: 1px solid hsl(var(--border) / 0.6); padding: 4px; }
+@media (min-width: 900px) { .cz-told-side .cz-told-moves { flex: 1; height: auto; min-height: 160px; } }
+/* Beside the board the side panel is exactly as tall as the board's card: it takes no height of its own (size
+   containment), the row stretches it, and only the move list scrolls (the board pages' rule). */
+@media (min-width: 900px) { .cz-told-side { contain: size; } .cz-told-side .cz-told-moves { min-height: 0; } }
+/* On a phone the painting shows its left side, where Fischer sits (its middle is the dark hall). */
+.cz-match-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+/* A picture of the time inside a story (#654): full width of the text, its credit under it. */
+.cz-photo { margin: 0.4em 0 1.6em; clear: both; }
+.cz-photo img { display: block; width: 100%; height: auto; border-radius: 10px; filter: grayscale(0.1); }
+.cz-photo figcaption { margin-top: 8px; font-size: 14px; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.cz-photo-credit { display: block; font-size: 12px; opacity: 0.85; }
+
+/* HIS STORY ON HIS PAGE (#654): one row per episode; the row opens the episode in place. */
+.cz-episodes { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.cz-episode { padding: 0; gap: 0; overflow: hidden; scroll-margin-top: 72px; }
+.cz-episode-h { margin: 0; }
+.cz-episode-row { display: flex; align-items: center; gap: 16px; width: 100%; padding: 14px; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.cz-episode-row:hover .cz-episode-title { color: hsl(var(--link)); }
+.cz-episode-row:focus-visible { outline: 2px solid hsl(var(--link)); outline-offset: -2px; border-radius: 16px; }
+.cz-episode-thumb { flex: 0 0 auto; width: 132px; aspect-ratio: 3 / 2; border-radius: 10px; background-size: cover; background-position: center; }
+.cz-episode-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-family: Inter, system-ui, sans-serif; }
+.cz-episode .cz-year { margin: 0; }
+.cz-episode-title { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 26px; line-height: 1.15; }
+.cz-episode-sum { font-size: 15px; line-height: 1.45; color: hsl(var(--foreground) / 0.85); font-weight: 400; }
+.cz-episode-meta { font-size: 13px; color: hsl(var(--muted-foreground)); font-weight: 400; }
+.cz-episode-chev { flex: 0 0 auto; color: hsl(var(--link)); transition: transform .2s; }
+.cz-episode[data-open] .cz-episode-chev { transform: rotate(180deg); }
+@media (max-width: 600px) { .cz-episode-thumb { display: none; } .cz-episode-title { font-size: 21px; } .cz-episode-sum { font-size: 14px; } }
+.cz-episode-panel { border-top: 1px solid hsl(var(--foreground) / 0.08); }
+/* FOLDED FROM THE FIRST PAINT: the built page has no `hidden` until the page's code runs, so a folded episode's text is
+   skipped by CSS too (as hidden="until-found" does), and the page does not open every episode for a moment. */
+.cz-episode:not([data-open]) > .cz-episode-panel { content-visibility: hidden; }
+/* Paintings at two sizes (FischerChampionPage's art()). */
+.cz-art-sized { background-image: var(--cz-art-s); }
+@media (min-width: 1024px) { .cz-art-sized { background-image: var(--cz-art-l); } }
+.cz-episode-art { position: relative; aspect-ratio: 16 / 5; background-size: cover; background-position: center 30%; }
+@media (max-width: 600px) { .cz-episode-art { aspect-ratio: 16 / 9; background-position: 12% 30%; } }
+.cz-episode-body { max-width: 760px; margin: 0 auto; padding: 28px 20px 8px; display: flex; flex-direction: column; gap: 32px; }
+.cz-episode-body .cz-prose-h { margin: 1.6em 0 0.6em; font-size: 28px; line-height: 1.15; clear: both; }
+.cz-told { border-top: 1px solid hsl(var(--foreground) / 0.08); margin-top: 24px; scroll-margin-top: 72px; }
+.cz-told-title, .cz-episode-body .cz-prose-h, .cz-chapter-games h4, .cz-sources h4, .cz-sources h5 { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
+.cz-told-title { margin: 6px 0 4px; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+.cz-told .cz-episode-body { gap: 12px; }
+.cz-told .cz-told-board { margin: 20px auto 0; }
+.cz-episode-close { align-self: center; margin-bottom: 24px; }
+
+/* Train with him (#654): three cards, one row on desktop. */
+.cz-train { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 20px; }
+.cz-train .cz-card { display: flex; flex-direction: column; gap: 8px; }
+.cz-train .cz-card-foot { margin-top: auto; }
+/* The year line: each year is a link to its episode. */
+.cz-rail li a { display: flex; flex-direction: column; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.cz-rail li a:hover, .cz-rail li a:focus-visible { color: hsl(var(--link)); }
+/* Who he was: the essay, in the chapters' reading column. */
+.cz-byline { margin: 6px 0 0; font-size: 14px; color: hsl(var(--muted-foreground)); }
+.cz-essay { max-width: 720px; margin: 28px 0 0; }
+/* Folded: the opening paragraph and the start of the next, fading out (owner, 2026-12-09). */
+.cz-essay:not([data-open]) { max-height: 17em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+.cz-essay-toggle { align-self: flex-start; margin-top: 12px; }
+.cz-onpage { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cz-onpage-label { font-size: 13px; font-weight: 600; color: hsl(var(--muted-foreground)); }
+.cz-onpage ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.cz-onpage a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  color: hsl(var(--link)); border: 1px solid hsl(var(--link) / 0.45); text-decoration: none; }
+.cz-onpage a:hover, .cz-onpage a:focus-visible { background: hsl(var(--link) / 0.12); border-color: hsl(var(--link)); }
+.cz-onpage + .cz-essay { margin-top: 22px; }
+.cz-essay-toggle[aria-expanded="true"] .cz-episode-chev { transform: rotate(180deg); }
+.cz-essay .cz-prose h3 { margin: 1.6em 0 0.6em; font-size: 26px; line-height: 1.15; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
+.cz-essay .cz-prose > p:first-child { font-size: 20px; color: hsl(var(--foreground)); }
+/* Every tournament and match (#654). */
+.cz-events-wrap { margin-top: 20px; border: 1px solid hsl(var(--hairline-warm) / 0.5); border-radius: 14px; overflow: hidden; background: hsl(var(--home-glass) / 0.55); }
+.cz-events { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cz-events th { text-align: left; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: hsl(var(--link)); padding: 12px 14px; border-bottom: 1px solid hsl(var(--hairline-warm) / 0.5); }
+.cz-events td { padding: 10px 14px; border-bottom: 1px solid hsl(var(--hairline-warm) / 0.25); color: hsl(var(--foreground) / 0.92); vertical-align: top; }
+.cz-events tr:last-child td { border-bottom: 0; }
+.cz-events .cz-num { text-align: right; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.cz-events td:first-child, .cz-events th:first-child { text-align: left; }
+.cz-events-link { display: inline-flex; align-items: center; gap: 2px; color: hsl(var(--link)); font-weight: 600; white-space: nowrap; text-decoration: none; }
+.cz-events-link:hover { text-decoration: underline; }
+.cz-events-more { margin-top: 16px; }
+@media (max-width: 640px) {
+  .cz-events .cz-wdl { display: none; }
+  .cz-events th, .cz-events td { padding: 9px 8px; }
+  .cz-events { font-size: 14px; }
+}
+/* In numbers (#654). Won green, drawn yellow, lost red (owner, 9 Dec); validated with the dataviz checker against both
+   card surfaces. Dark has a colour-blind warning (yellow and green, 7.5), allowed with the gaps, legend, tooltip and table. */
+.cz-career { --cz-won: #3d9f68; --cz-drawn: #c2971c; --cz-lost: #e2566a; margin: 20px 0 0; padding: 16px 18px 12px; border: 1px solid hsl(var(--hairline-warm) / 0.5); border-radius: 14px; background: hsl(var(--home-glass) / 0.55); }
+html[data-theme="light"] .cz-career { --cz-won: #1e8a50; --cz-drawn: #b98f0b; --cz-lost: #bf2f45; }
+.cz-career-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.cz-career-title { font-weight: 600; color: hsl(var(--foreground)); }
+.cz-career-legend { display: flex; gap: 16px; font-size: 14px; color: hsl(var(--muted-foreground)); }
+.cz-career-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cz-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.cz-sw.cz-won, .cz-career path.cz-won, .cz-career rect.cz-won { background: var(--cz-won); fill: var(--cz-won); }
+.cz-sw.cz-drawn, .cz-career path.cz-drawn, .cz-career rect.cz-drawn { background: var(--cz-drawn); fill: var(--cz-drawn); }
+.cz-sw.cz-lost, .cz-career path.cz-lost, .cz-career rect.cz-lost { background: var(--cz-lost); fill: var(--cz-lost); }
+.cz-career-plot { position: relative; }
+.cz-career svg { display: block; width: 100%; height: auto; }
+.cz-career-grid { stroke: hsl(var(--hairline-warm) / 0.35); stroke-width: 1; }
+.cz-career-axis { fill: hsl(var(--muted-foreground)); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cz-career-hit { fill: transparent; cursor: pointer; }
+.cz-career-col[data-active] .cz-career-year { fill: hsl(var(--foreground)); font-weight: 600; }
+.cz-career-col:not([data-active]) path, .cz-career-col:not([data-active]) rect:not(.cz-career-hit) { transition: opacity 120ms; }
+.cz-career-plot:has([data-active]) .cz-career-col:not([data-active]) :is(path, rect:not(.cz-career-hit)) { opacity: 0.45; }
+.cz-career-tip { position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; font-size: 13px; white-space: nowrap; background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--hairline-warm) / 0.6); box-shadow: 0 6px 18px hsl(0 0% 0% / 0.35); }
+.cz-career-tip span { color: hsl(var(--muted-foreground)); }
+.cz-career-table { margin-top: 8px; font-size: 14px; color: hsl(var(--muted-foreground)); }
+.cz-career-table summary { cursor: pointer; color: hsl(var(--link)); font-weight: 600; }
+.cz-career-table table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cz-career-table th, .cz-career-table td { padding: 4px 14px 4px 0; text-align: right; }
+.cz-career-table th:first-child, .cz-career-table td:first-child { text-align: left; }
+.cz-h3 { margin: 32px 0 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 24px; color: hsl(var(--foreground)); }
+.cz-openings { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 16px; }
+.cz-openings-col ol { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.cz-openings-col li { padding: 10px 0; border-top: 1px solid hsl(var(--hairline-warm) / 0.25); }
+.cz-openings-col li:first-child { border-top: 0; }
+.cz-opening-row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.cz-opening-links { display: flex; gap: 16px; margin-top: 4px; font-size: 14px; }
+
+/* Questions (#654 B12): the essay's type, a question per block. */
+.cz-faq { display: grid; gap: 22px; max-width: 760px; margin-top: 18px; }
+.cz-faq-q { margin: 0 0 6px; font-size: 18px; font-weight: 600; color: hsl(var(--foreground)); }
+.cz-faq-a { margin: 0; font-size: 16px; line-height: 1.65; color: hsl(var(--muted-foreground)); }
+
+/* Light: the cards over a section's painting need a denser glass for their gold labels (contrast guard, 2026-12-09). */
+html[data-theme="light"] .cz-has-art .cz-card { background: hsl(var(--home-glass) / 0.93); }
+
+/* Light on a desktop: the painting fades out by 75% instead of dark's 67% (owner, 2026-12-09). Only the mask:
+   position and size are dark's. */
+@media (min-width: 1024px) {
+  html[data-theme="light"] .cz-hero-art { -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 75%); mask-image: linear-gradient(90deg, #000 50%, transparent 75%); }
+}
+
+/* The puzzle band's texts share one cell, so its height is the longest one's in every state (owner, 2026-12-09). */
+.cz-band-stack { display: grid; }
+.cz-band-stack > * { grid-area: 1 / 1; align-self: center; }
+.cz-band-stack > [data-hidden] { visibility: hidden; }
+.cz-puzzle-actions .home-btn:disabled { opacity: 0.5; cursor: default; filter: none; }

@@ -33,10 +33,11 @@ import type {
  * plays a forced mate of up to 5 moves to the mate, and any other line on while the solver's next
  * move is again the one clear answer, up to 5 solver moves (V6: mates of up to 2, other lines at
  * most 2 moves, a material puzzle 1); "V8" (#761 E1, owner 2026-12-08, after marking 33 puzzles from his own
- * games) adds `V8_THRESHOLDS` to V7's. Change it with any change to the rules
+ * games) adds `V8_THRESHOLDS` to V7's; "V9" (#761 E1b, the same day, after marking the 25 puzzles V8 keeps) adds
+ * `V9_THRESHOLDS`; "V10" (#761 E1c, 2026-12-09) adds `V10_THRESHOLDS`. Change it with any change to the rules
  * or DEFAULT_THRESHOLDS, so puzzles made by different rules can be told apart.
  */
-export const RULES_VERSION = 'V8';
+export const RULES_VERSION = 'V10';
 
 /** V7's thresholds, kept so the comparison script can still run them beside V8. */
 export const V7_THRESHOLDS: Thresholds = {
@@ -63,6 +64,8 @@ export const V7_THRESHOLDS: Thresholds = {
   sameIdeaPlies: 6,
   obviousShare: 0,
   materialMinGain: 0,
+  secondWinCp: 0,
+  savePuzzles: 1,
 };
 
 /**
@@ -86,8 +89,30 @@ export const V8_THRESHOLDS: Partial<Thresholds> = {
   materialMinGain: 150,
 };
 
-/** The rules in use: V7 with V8's changes (owner, 2026-12-08). */
-export const DEFAULT_THRESHOLDS: Thresholds = { ...V7_THRESHOLDS, ...V8_THRESHOLDS };
+/**
+ * V9 (#761 E1b, owner 2026-12-08). Of the 25 puzzles V8 kept from his 40 games he marked 7 bad; in 5 of them another
+ * first move also won (Bxa2 and Bf7+ +6, Bh4 and Be5 +5.5). Mate puzzles are left alone (owner: their lesson is the
+ * mate; keeping g3+ keeps Qxd6+, marked bad, too). On the 45 puzzles V8 makes from those games: 37 kept, 27 good and
+ * 9 bad (V8: 28 good, 14 bad); it costs Qxa1+ (Qxe3 also +9.5). His own reason
+ * for the other bad ones, "only a positional edge, no clear-cut result", did not separate good from bad on any measure
+ * tried (material at the line's end, or soon after it), so it is not a rule. PROVISIONAL, tuned on those 25.
+ */
+export const V9_THRESHOLDS: Partial<Thresholds> = {
+  secondWinCp: 500,
+};
+
+/**
+ * V10 (#761 E1c, owner 2026-12-09). No save puzzles (he marked 5 of 7 bad: "not winning, just saving the game").
+ * Tried and dropped the same day: the opponent replying as a club player (Maia 1500) instead of the engine; it
+ * fixed game 22 but ran lines on through club blunders (games 18, 24, 33). Owner: always the engine's best move.
+ * Also fixed (not a threshold): the run-on to the material could never take its first move (see `reached`).
+ */
+export const V10_THRESHOLDS: Partial<Thresholds> = {
+  savePuzzles: 0,
+};
+
+/** The rules in use: V7 with V8's, V9's and V10's changes (owner, 2026-12-08 and 09). */
+export const DEFAULT_THRESHOLDS: Thresholds = { ...V7_THRESHOLDS, ...V8_THRESHOLDS, ...V9_THRESHOLDS, ...V10_THRESHOLDS };
 
 /** Centipawns for the side to move, a mate as +-MATE_CP, others clamped to it. */
 const MATE_CP = 3000;
@@ -500,6 +525,8 @@ export async function generateForGame(
     } else if (wins[0] >= t.winningWin && before < t.winningWin) {
       goal = 'win'; threshold = t.winningWin;
     } else if (wins[0] >= t.savingWin && before <= t.lostWin) {
+      // V10 (owner, 2026-12-09: "I don't want save puzzles"): a move that only holds a lost game is no puzzle.
+      if (!t.savePuzzles) return 'save';
       goal = 'save'; threshold = t.savingWin;
     } else {
       // Material: no result changes, but one move keeps a clear material edge
@@ -521,6 +548,9 @@ export async function generateForGame(
         : lines.filter((_, k) => wins[k] >= threshold).map((l) => l.uci);
     if (accepted.length === lines.length && lines.length === t.confirmMultiPv) return 'too-many-answers';
     if (accepted.length > t.maxAccepted) return 'too-many-answers';
+    // V9: another first move that also wins this much makes two answers. Not in a mate puzzle: its lesson is the mate,
+    // and a move that only wins material is not its answer (owner, 2026-12-08: keep g3+, mate in 3, though g5 wins +12).
+    if (t.secondWinCp > 0 && goal !== 'mate' && cps.slice(1).some((cp) => cp >= t.secondWinCp)) return 'second-win';
     const firstRejected = lines.findIndex((l) => !accepted.includes(l.uci));
     const firstRejectedWin = firstRejected >= 0 ? wins[firstRejected] : null;
     if (goal === 'material') {
@@ -569,8 +599,11 @@ export async function generateForGame(
       if (goal === 'mate' && line.mate === 1) break;
       const reply = line.pv[1];
       if (!reply || !applyUci(co, walk, line.uci) || !applyUci(co, walk, reply) || walk.isEnd()) break;
-      if (seen.has(posKey())) break;
-      seen.add(posKey());
+      // Only positions on the kept line count as seen: one reached here and then not kept (the loop stops below)
+      // must stay open to the run-on step after the loop (V10: before it, that step could never take its first
+      // move, so the game-22 run-on never happened).
+      const reached = posKey();
+      if (seen.has(reached)) break;
       const next = await search(co.makeFen(walk.toSetup()), t.confirmMultiPv, t.confirmDepth);
       // A timed-out continuation is not used: the line stops at the last searched move.
       if (!next || !next.length) break;
@@ -597,6 +630,7 @@ export async function generateForGame(
       }
       moves.push(reply, next[0].uci);
       acceptedMoves.push(nextAccepted);
+      seen.add(reached);
       line = next[0];
       solverMoves++;
     }

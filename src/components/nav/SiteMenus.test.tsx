@@ -21,9 +21,9 @@ describe('the five-menu header: the lists (#662 A1)', () => {
     ]);
   });
 
-  it('Champions holds the champions, their games and the Challenge', () => {
+  it("Champions holds the champions, Fischer's page, their games and the Challenge", () => {
     expect(championsItems('x').map((i) => [i.id, i.to])).toEqual([
-      ['champions', '/champions'], ['games', '/champions/list'], ['challenge', '/champion-challenge'],
+      ['champions', '/champions'], ['fischer', '/champions/fischer'], ['games', '/champions/list'], ['challenge', '/champion-challenge'],
     ]);
   });
 

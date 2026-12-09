@@ -89,10 +89,12 @@ export class GameFilterService {
         }
       }
 
-      // Event type filter
+      // Event filter: whole names, case aside ("USA-ch" must not match "USA-chJ"); several names may be given
+      // separated by "|" (an Olympiad's preliminary and final stages are two events in the PGN).
       if (filters.eventType) {
         if (!game.event) return false;
-        if (!game.event.toLowerCase().includes(filters.eventType.toLowerCase())) {
+        const wanted = filters.eventType.toLowerCase().split('|').map((e) => e.trim()).filter(Boolean);
+        if (!wanted.includes(game.event.trim().toLowerCase())) {
           return false;
         }
       }

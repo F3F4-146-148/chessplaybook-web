@@ -3,6 +3,7 @@
  * Handles all communication with the Fastify backend API
  */
 
+import type { ChampionPuzzle } from '@/features/champions/zone/ChampionPuzzleBoard';
 import env from '@/config/env';
 import { portraitPath } from '@/config/championPortraits';
 import type { PlayersMap, PgnGame, ChessGame } from '../types/chess';
@@ -428,6 +429,14 @@ class BackendAPIClient {
   /**
    * Get single player by slug
    */
+  /** A champion's own puzzles for his page (#654 B5), oldest game first, each with its position and his game moves.
+      A list from a backend older than B5 has no positions: those are left out, so the page shows none rather than
+      a board that cannot be played. */
+  async getChampionPuzzles(slug: string): Promise<ChampionPuzzle[]> {
+    const list = await this.fetch<ChampionPuzzle[]>(`/api/players/${slug}/puzzles`, 8000);
+    return list.filter((p) => typeof p.fen === 'string' && Array.isArray(p.moves) && p.moves.length >= 2 && Array.isArray(p.accepted));
+  }
+
   async getPlayer(slug: string): Promise<any> {
     try {
       const player = await this.fetch<BackendPlayer>(`/api/players/${slug}`);

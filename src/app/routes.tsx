@@ -8,7 +8,7 @@ import { WorkspaceKindLayout } from "@/app/WorkspaceKindLayout";
 // loaders (prerender plan A5): see prerenderRoutes.tsx.
 import {
   lazyRetry, Terms, Privacy, RefundPolicy, OpeningTrainer, PuzzleTrainer, PlayComputer,
-  ChampionsGallery, ChampionsList, ChampionGames, ChampionBestGames,
+  ChampionsGallery, ChampionsList, ChampionGames, ChampionBestGames, FischerChampionPage,
   // Phase E: the articles, hubs and fixed-text pages.
   News, CandidatesArticle2026, CandidatesArticleWomen2026, CandidatesRound1Recap2026, CandidatesRound3Recap2026,
   CandidatesConclusion2026, SindarovGukeshHeadToHead, VaishaliJuWenjunTitleMatch, WorldChampionship2026Announced,
@@ -72,6 +72,7 @@ const ThemePreview = import.meta.env.DEV
 const GamePuzzlesBench = import.meta.env.DEV
   ? lazy(() => import("@/features/game-puzzles/dev/GamePuzzlesBench"))
   : null;
+// #654 analysis v2: a chapter of his life and a famous game told move by move, dev-only until the owner approves the gate.
 const HomeV2Preview = import.meta.env.DEV
   ? lazy(() => import("@/design/preview/v2/HomeV2Preview"))
   : null;
@@ -311,6 +312,8 @@ export function AppRoutes() {
 
         {/* Champions & Games */}
         <Route path="/champions" element={<ChampionsGallery />} />
+        {/* A literal route, not /champions/:name: the other 17 slugs and junk ones stay 404 (#654 B3). */}
+        <Route path="/champions/fischer" element={<FischerChampionPage />} />
         <Route path="/champions/list" element={<ChampionsList />} />
         <Route path="/champions/:name/games" element={<ChampionSlugGuard><ChampionGames /></ChampionSlugGuard>} />
         <Route path="/champions/:name/best-games" element={<ChampionSlugGuard><ChampionBestGames /></ChampionSlugGuard>} />

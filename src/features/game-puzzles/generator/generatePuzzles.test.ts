@@ -30,6 +30,8 @@ const FENS = fensBefore(SANS);
    (150 cp) the scripted evaluations make White's 3.Qh5 a blunder of its own, so the puzzle changes kind before the
    rule a test is about runs. The line rules they test are the same in V8. */
 const V7 = { thresholds: V7_THRESHOLDS };
+/* V10 makes no save puzzles; the tests that use this game's save (Black missing the defence) for other rules keep it. */
+const SAVE = { thresholds: { savePuzzles: 1 } };
 
 const pgn = (moves: string, tags: Record<string, string> = {}) => {
   const all = { Event: 'Test', White: 'Alice', Black: 'Bob', Result: '1-0', TimeControl: '600+0', ...tags };
@@ -65,7 +67,7 @@ function scriptedEngine(overrides: Record<string, EngineLine[]> = {}): PuzzleEng
 }
 
 test('finds the punish (mate in 1) and the missed defence', async () => {
-  const { puzzles, report } = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine());
+  const { puzzles, report } = await generatePuzzles([{ pgn: GAME }], SAVE, scriptedEngine());
   assert.equal(report[0].status, 'used');
   const punish = puzzles.find((p) => p.kind === 'punish')!;
   assert.ok(punish, 'punish puzzle');
@@ -100,7 +102,7 @@ function timingOut(fen: string, multiPv: number): PuzzleEngine {
 }
 
 test('a confirming search that times out drops that puzzle only (owner, PR #304)', async () => {
-  const r = await generatePuzzles([{ pgn: GAME }], {}, timingOut(FENS[6], 5));
+  const r = await generatePuzzles([{ pgn: GAME }], SAVE, timingOut(FENS[6], 5));
   assert.deepEqual(r.puzzles.map((p) => p.kind), ['missed']);
   assert.equal(r.report[0].dropped.timeout, 1);
 });
@@ -111,7 +113,7 @@ test('a first-pass search that times out: no candidate is read across that posit
   // like a nine-pawn blunder.
   const evals: Array<PositionEval | null> = Array.from({ length: SANS.length + 1 }, () => ({ cp: 900, mate: null }));
   evals[5] = null;
-  const r = await generatePuzzles([{ pgn: GAME, evals }], {}, timingOut(FENS[5], 1));
+  const r = await generatePuzzles([{ pgn: GAME, evals }], SAVE, timingOut(FENS[5], 1));
   assert.equal(r.report[0].positionsSearched, 1);
   assert.equal(r.report[0].candidates, 0);
   assert.equal(r.puzzles.length, 0);
@@ -119,11 +121,11 @@ test('a first-pass search that times out: no candidate is read across that posit
 });
 
 test('color and players filters keep only the solver asked for', async () => {
-  const white = await generatePuzzles([{ pgn: GAME }], { color: 'white' }, scriptedEngine());
+  const white = await generatePuzzles([{ pgn: GAME }], { ...SAVE, color: 'white' }, scriptedEngine());
   assert.deepEqual(white.puzzles.map((p) => p.solver), ['white']);
-  const bob = await generatePuzzles([{ pgn: GAME }], { players: ['bob'] }, scriptedEngine());
+  const bob = await generatePuzzles([{ pgn: GAME }], { ...SAVE, players: ['bob'] }, scriptedEngine());
   assert.deepEqual(bob.puzzles.map((p) => p.solver), ['black']);
-  const nobody = await generatePuzzles([{ pgn: GAME }], { players: ['carol'] }, scriptedEngine());
+  const nobody = await generatePuzzles([{ pgn: GAME }], { ...SAVE, players: ['carol'] }, scriptedEngine());
   assert.equal(nobody.puzzles.length, 0);
 });
 
@@ -134,29 +136,71 @@ test("perspective: the player's own blunder is never a puzzle for the opponent; 
   evals[6] = { cp: null, mate: 1 };
   evals[7] = { cp: null, mate: 0 };
   const kinds = (r: { puzzles: Array<{ kind: string; solver: string }> }) => r.puzzles.map((p) => `${p.kind}:${p.solver}`).sort();
-  const free = await generatePuzzles([{ pgn: GAME, evals }], {}, scriptedEngine());
+  const free = await generatePuzzles([{ pgn: GAME, evals }], SAVE, scriptedEngine());
   assert.ok(!kinds(free).includes('missed:black'), 'without it, the position after 3.Qh5 is the punish');
-  const asWhite = await generatePuzzles([{ pgn: GAME, evals }], { perspective: 'white' }, scriptedEngine());
+  const asWhite = await generatePuzzles([{ pgn: GAME, evals }], { ...SAVE, perspective: 'white' }, scriptedEngine());
   assert.deepEqual(kinds(asWhite), ['missed:black', 'punish:white']);
-  const asBlack = await generatePuzzles([{ pgn: GAME, evals }], { perspective: 'black' }, scriptedEngine());
+  const asBlack = await generatePuzzles([{ pgn: GAME, evals }], { ...SAVE, perspective: 'black' }, scriptedEngine());
   assert.ok(asBlack.puzzles.every((p) => !(p.kind === 'punish' && p.solver === 'white')), JSON.stringify(kinds(asBlack)));
 });
 
 test('piece filter', async () => {
-  const r = await generatePuzzles([{ pgn: GAME }], { piece: 'queen' }, scriptedEngine());
+  const r = await generatePuzzles([{ pgn: GAME }], { ...SAVE, piece: 'queen' }, scriptedEngine());
   assert.deepEqual(r.puzzles.map((p) => p.piece), ['queen']);
   assert.equal(r.report[0].dropped['piece-filter'], 1);
 });
 
 test('a position with too many good answers is not a puzzle', async () => {
   const many = [line('g7g6', 0), line('d8e7', -5), line('d8f6', -8), line('g8h6', -10), line('a7a6', -12)];
-  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine({ [FENS[5]]: many }));
+  const r = await generatePuzzles([{ pgn: GAME }], SAVE, scriptedEngine({ [FENS[5]]: many }));
   assert.equal(r.puzzles.filter((p) => p.kind === 'missed').length, 0);
   assert.equal(r.report[0].dropped['too-many-answers'], 1);
 });
 
+test('V9: another first move that also wins 5 points makes two answers, not a puzzle', async () => {
+  // A material puzzle: Qxf7 leaves White 17 points up, but Bxf7+ also 6.
+  const two = { [FENS[6]]: [line('h5f7', 1700), line('c4f7', 600), line('h5e5', 100), line('d2d3', 0), line('g1f3', 0)] };
+  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine(two));
+  assert.equal(r.puzzles.filter((p) => p.kind === 'punish').length, 0);
+  assert.equal(r.report[0].dropped['second-win'], 1);
+  // V8 (the rule off) keeps it.
+  const v8 = await generatePuzzles([{ pgn: GAME }], { thresholds: { secondWinCp: 0 } }, scriptedEngine(two));
+  assert.equal(v8.puzzles.filter((p) => p.kind === 'punish').length, 1);
+});
+
+test('V9: a mate puzzle is kept though another move also wins (its lesson is the mate)', async () => {
+  const mates = { [FENS[6]]: [line('h5f7', null, 1), line('c4f7', 1200), line('h5e5', 100), line('d2d3', 0), line('g1f3', 0)] };
+  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine(mates));
+  assert.deepEqual(r.puzzles.filter((p) => p.kind === 'punish').map((p) => p.goal), ['mate']);
+  assert.equal(r.report[0].dropped['second-win'] ?? 0, 0);
+});
+
+test('V10: a line runs on to the material from a position the main line reached and did not keep', async () => {
+  // Scripted: after 3...g6 the reply is 4.Qxe5+?, and 4...Nxe5 wins the queen. The main line stops after 4.Qxe5+
+  // (four answers to the check); the run-on step must still take that position (V9 had marked it seen).
+  const afterCheck = fensBefore(['e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'g6', 'Qxe5+', 'Nxe5'])[7];
+  const eng = scriptedEngine({
+    [FENS[5]]: [
+      line('g7g6', 0, null, ['h5e5']), line('d8e7', -10), line('d8f6', -300), line('g8h6', -350), line('a7a6', -400),
+    ],
+    [afterCheck]: [line('c6e5', 900), line('d8e7', 50), line('f8e7', 40), line('g8e7', 30)],
+  });
+  const r = await generatePuzzles([{ pgn: GAME }], SAVE, eng);
+  const save = r.puzzles.find((p) => p.kind === 'missed');
+  assert.equal(save?.goal, 'save');
+  assert.deepEqual(save?.moves, ['d1h5', 'g7g6', 'h5e5', 'c6e5']);
+});
+
+test("V10: no save puzzles (owner: a move that only holds a lost game is no puzzle)", async () => {
+  const r = await generatePuzzles([{ pgn: GAME }], {}, scriptedEngine());
+  assert.equal(r.puzzles.filter((p) => p.goal === 'save').length, 0);
+  assert.equal(r.report[0].dropped.save, 1);
+  const v9 = await generatePuzzles([{ pgn: GAME }], { thresholds: { savePuzzles: 1 } }, scriptedEngine());
+  assert.equal(v9.puzzles.filter((p) => p.goal === 'save').length, 1);
+});
+
 test('per-game cap keeps the best puzzle (the mate over the save)', async () => {
-  const r = await generatePuzzles([{ pgn: GAME }], { thresholds: { maxPuzzlesPerGame: 1 } }, scriptedEngine());
+  const r = await generatePuzzles([{ pgn: GAME }], { thresholds: { maxPuzzlesPerGame: 1, savePuzzles: 1 } }, scriptedEngine());
   assert.deepEqual(r.puzzles.map((p) => p.goal), ['mate']);
   assert.equal(r.report[0].dropped['per-game-cap'], 1);
 });

@@ -6,7 +6,7 @@
  * page (layout redesign E4b-1, 2026-10-10; it was the Lichess PGN viewer).
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ReportProblemLink from '@/components/support/ReportProblemLink';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -32,6 +32,8 @@ function eloOf(value: string | undefined): number | undefined {
 const GameViewer = () => {
   const { name, gameIndex } = useParams<{ name: string; gameIndex: string }>();
   const location = useLocation();
+  // `?ply=N` opens the board after N half-moves (a champion page's famous game, #654); read with each game's address.
+  const openAtPly = useMemo(() => { const n = Number(new URLSearchParams(location.search).get('ply')); return Number.isInteger(n) && n > 0 ? n : undefined; }, [location.search]);
   const [game, setGame] = useState<PgnGame | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -316,7 +318,7 @@ const GameViewer = () => {
           ...(total === undefined || index + 1 < total ? [{ label: 'Next game', to: `${listBase}/${index + 1}`, direction: 'forward' as const }] : []),
           { label: listSegment === 'best-games' ? 'All best games' : 'All games', to: listBase, direction: 'forward' as const },
         ]}
-        initialPly="start"
+        initialPly={openAtPly ?? 'start'}
         review={{
           gameResult: meta.result === '1-0' ? 'white' : meta.result === '0-1' ? 'black' : 'draw',
           metadata: {

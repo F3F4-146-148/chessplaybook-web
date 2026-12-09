@@ -1,0 +1,272 @@
+/**
+ * The game review as one piece (#761 E2, owner 2026-12-09: "this whole review should be encapsulated so we can reuse
+ * it in any game", to replace the Game report dialog on games played here and online).
+ *
+ * A page gives it the game (its plies and start position), the move on the board and a way to move it; it returns the
+ * review column (the report, the move card, the folding move list) and what the board must draw for it (a reason's
+ * marks, and the better move's position and arrow while one of its reasons is pressed). The page keeps the board, the
+ * toolbar, the players and the layout.
+ *
+ * At the start position the whole report shows; once the reader steps into the game, the graph alone with a spot on
+ * the move, and the move card under it (owner, 2026-12-09). The report starts by itself once (`autoStart`).
+ */
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Key } from '@lichess-org/chessground/types';
+import { ChevronDown, ChevronUp, ListOrdered } from 'lucide-react';
+import { GameMoveList } from '@/components/chess/GameMoveList';
+import { WorkspaceList } from '@/components/workspace/Workspace';
+import { pliesBefore } from '@/lib/game/moveSpeech';
+import type { GamePly } from '@/lib/game/gameModel';
+import { useGameReview } from '@/components/game-analysis/useGameReview';
+import { buildReportView, type ClassKey } from '@/components/game-analysis/reportView';
+import { ReportHeader } from '@/components/game-analysis/ReportHeader';
+import { ReportGraph } from '@/components/game-analysis/ReportGraph';
+import { ReportSummary } from '@/components/game-analysis/ReportSummary';
+import { MoveClassTable } from '@/components/game-analysis/MoveClassTable';
+import { useReportPuzzles } from '@/features/game-puzzles/report/useReportPuzzles';
+import { ReportPuzzlesLine } from '@/features/game-puzzles/report/ReportPuzzlesLine';
+import { boardMarks, NO_MARKS, reasonBrushes, type BoardMarks } from '@/features/openings/reasonBoardMarks';
+import type { ChessGame } from '@/types/chess';
+import { Chess } from 'chessops/chess';
+import { parseFen } from 'chessops/fen';
+import { makeSan } from 'chessops/san';
+import { parseUci } from 'chessops/util';
+import { MoveCard, type ActiveReason } from './MoveCard';
+import { useMoveCard } from './useMoveCard';
+
+const INITIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
+const isInitialPosition = (fen: string) => fen.trim().split(/\s+/).slice(0, 4).join(' ') === INITIAL;
+
+/** The SAN of a UCI move in a position, for "Better was ..."; the UCI itself if it cannot be read. */
+function sanOf(fen: string, uci: string): string {
+  try {
+    const pos = Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
+    const m = parseUci(uci);
+    return m ? makeSan(pos, m) : uci;
+  } catch { return uci; }
+}
+
+/** The classes the move list marks: the ones a player looks for. Best, excellent and good are most moves. */
+const MARKED: ClassKey[] = ['brilliant', 'inaccuracy', 'mistake', 'blunder', 'severe_blunder'];
+const GRAPH_DOTS: ClassKey[] = ['brilliant', 'inaccuracy', 'mistake', 'blunder', 'severe_blunder'];
+
+export interface GameReviewPanelOptions {
+  /** The game's plies; empty when it could not be read. */
+  plies: GamePly[];
+  startFen: string;
+  /** False when the game could not be read at all. */
+  readable: boolean;
+  /** The move on the board, -1 at the start position. */
+  ply: number;
+  stepTo: (ply: number) => void;
+  metadata: ChessGame;
+  gameResult: 'white' | 'black' | 'draw';
+  /** Where the report is kept in the tab's session storage (`useGameReview`). */
+  storage: string;
+  /** The column's top row (its title and the page's own button). */
+  head: ReactNode;
+  /** Beside the Moves fold at the foot (copy and download). */
+  footActions?: ReactNode;
+  /** Once, when a report is first shown (the page's analytics). */
+  onReportShown?: () => void;
+  /** Start the report by itself (default true). */
+  autoStart?: boolean;
+}
+
+export interface GameReviewBoardView {
+  /** The position the board shows: the move's, or the one before it while a better move's reason is pressed. */
+  fen: string;
+  /** False while the better move is shown: no last move, no check from the move played. */
+  showingMove: boolean;
+  shapes: BoardMarks['shapes'];
+  brushes: ReturnType<typeof reasonBrushes>;
+  squareClasses: BoardMarks['squares'];
+}
+
+export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNode; board: GameReviewBoardView } {
+  const { plies, startFen, ply, stepTo, metadata, gameResult } = o;
+  const current = ply >= 0 ? plies[ply] : null;
+  const fen = current?.fen ?? startFen;
+  const uci = useMemo(() => plies.map(p => p.uci), [plies]);
+  const sans = useMemo(() => plies.map(p => p.san), [plies]);
+  const canReport = o.readable && isInitialPosition(startFen) && plies.length > 0;
+
+  const review = useGameReview({ currentFen: fen, moves: uci, gameResult, metadata, moveIndex: ply + 1, storage: o.storage });
+
+  /* Once per game (the review is keyed by the game). A restored report is already ready, and one without its summary
+     runs again (b598f4bc). */
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !canReport || o.autoStart === false) return;
+    started.current = true;
+    if (review.reportButtonState === 'ready' && review.gameSummary) return;
+    void review.handleGameReport();
+  }, [canReport]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useRef(false);
+  const onReportShown = o.onReportShown;
+  useEffect(() => {
+    if (shown.current || !review.gameAnalysis) return;
+    shown.current = true;
+    onReportShown?.();
+  }, [review.gameAnalysis, onReportShown]);
+
+  const reportPuzzles = useReportPuzzles({
+    offered: canReport,
+    ready: review.reportButtonState === 'ready',
+    arrays: review.reportArrays,
+    moves: uci,
+    sans,
+    metadata,
+    gameResult,
+    perspective: null,
+  });
+
+  const analysis = review.gameAnalysis;
+  const view = useMemo(
+    () => (analysis ? buildReportView({ analysis, summary: review.gameSummary, metadata, sans, gameResult }) : null),
+    [analysis, review.gameSummary, metadata, sans, gameResult],
+  );
+  const dots = useMemo(
+    () => (analysis?.classifiedMoves ?? [])
+      .filter(m => (GRAPH_DOTS as string[]).includes(m.classification))
+      .map(m => ({ position: m.moveIndex + 1, key: m.classification as ClassKey })),
+    [analysis],
+  );
+  const marks = useMemo(() => {
+    if (!analysis) return undefined;
+    const out: Partial<Record<number, ClassKey>> = {};
+    for (const m of analysis.classifiedMoves) {
+      if ((MARKED as string[]).includes(m.classification)) out[m.moveIndex] = m.classification as ClassKey;
+    }
+    return out;
+  }, [analysis]);
+  /* The report's positions count plies played (0 = the start); the board's index counts from -1. */
+  const goPosition = (position: number) => stepTo(position - 1);
+
+  /* The moves fold, as on /play's guided game (owner, 2026-12-08), remembered in the browser; closed by default. */
+  const [movesOpen, setMovesOpen] = useState(() => { try { return localStorage.getItem('cp_review_moves_open') === '1'; } catch { return false; } });
+  const toggleMoves = () => setMovesOpen(v => { try { localStorage.setItem('cp_review_moves_open', v ? '0' : '1'); } catch { /* private window */ } return !v; });
+
+  const firstPly = pliesBefore(startFen);
+  const moveLabel = (p: number) => `${Math.floor((firstPly + p) / 2) + 1}${(firstPly + p) % 2 === 0 ? '.' : '...'} ${plies[p]?.san ?? ''}`;
+  const classified = useMemo(() => analysis?.classifiedMoves.find(m => m.moveIndex === ply), [analysis, ply]);
+  const reportReady = review.reportButtonState === 'ready' && !!analysis;
+  const browsing = ply >= 0 && !movesOpen;
+  const card = useMoveCard({ ply, moves: uci, classified, fenAfter: current?.fen ?? '', enabled: reportReady && canReport });
+  const [activeReason, setActiveReason] = useState<ActiveReason>(null);
+  useEffect(() => { setActiveReason(null); }, [ply]);
+  const fenBeforeMove = ply > 0 ? plies[ply - 1].fen : startFen;
+  const bestSan = card.status === 'ready' && card.card.better ? sanOf(fenBeforeMove, card.card.better.move) : null;
+  const brushes = useMemo(() => reasonBrushes(), []);
+  const reasonMarksOnBoard = useMemo(() => {
+    if (card.status !== 'ready' || !activeReason || !current) return NO_MARKS;
+    const list = activeReason.list === 'played' ? card.card.played : card.card.better?.reasons;
+    const r = list?.[activeReason.index];
+    return r ? boardMarks(r.marks.join(' '), current.color) : NO_MARKS;
+  }, [card, activeReason, current]);
+  /* A reason of the better move is shown on the position BEFORE the move, with the better move as an arrow in the
+     trainer's move colour; its marks belong to that position. */
+  const showingBetter = activeReason?.list === 'better' && card.status === 'ready' && !!card.card.better;
+  const betterShape: BoardMarks['shapes'] = showingBetter && card.status === 'ready' && card.card.better
+    ? [{ orig: card.card.better.move.slice(0, 2) as Key, dest: card.card.better.move.slice(2, 4) as Key, brush: 'move' }]
+    : [];
+
+  const progress = review.reportProgress;
+  const status = !canReport
+    ? (o.readable ? 'This game starts from a set-up position, so it has no report. You can step through its moves.' : 'This game could not be read.')
+    : review.reportButtonState === 'analyzing'
+      ? (review.reportStage === 'brilliant' ? 'Checking brilliant moves' : progress ? `Analysing move ${Math.max(1, progress.current - 1)} of ${progress.total - 1}` : 'Starting the engine')
+      : null;
+  const result = metadata.result === '1-0' || metadata.result === '0-1' || metadata.result === '1/2-1/2' ? metadata.result : undefined;
+
+  const panel = (
+    <div className="card-body review-panel" data-review-panel data-browsing={browsing || undefined}>
+      {o.head}
+
+      <WorkspaceList label="Game report">
+        <div className={`review-report ${movesOpen ? 'review-report-short' : ''}`}>
+          {status && (
+            <div className="review-status" role="status" data-review-status>
+              <p className="m-0">{status}</p>
+              {progress && review.reportButtonState === 'analyzing' && (
+                <div className="review-progress" aria-hidden><span style={{ width: `${Math.round((progress.current / progress.total) * 100)}%` }} /></div>
+              )}
+            </div>
+          )}
+          {review.reportError && canReport && review.reportButtonState !== 'analyzing' && (
+            <div className="review-status" role="alert">
+              <p className="m-0">The report could not be made.</p>
+              <button type="button" className="report-critical" onClick={() => void review.handleGameReport()}>Try again</button>
+            </div>
+          )}
+          {view && analysis && (
+            <div className="report-v2 flex min-w-0 flex-col" data-game-report>
+              {!browsing && <ReportHeader view={view} />}
+              <div className={browsing ? '' : 'mt-3'}>
+                <ReportGraph evals={analysis.evalGraph} phases={view.phases} dots={dots} currentPosition={ply + 1}
+                  onMoveClick={goPosition} sans={sans} height={88} spot={browsing} />
+              </div>
+              {!browsing && review.gameSummary && (
+                <>
+                  <div className="report-rule" aria-hidden />
+                  <ReportSummary summary={review.gameSummary} critical={view.critical} onMoveClick={goPosition} clamp />
+                </>
+              )}
+              {/* THE ESTABLISHED TABLE (owner, 2026-12-08): White's count, the kind of move, Black's count, as the report
+                  dialog and chess.com show it. A row with moves opens to them; each goes to its move. */}
+              {!browsing && (
+                <>
+                  <div className="report-rule" aria-hidden />
+                  <span className="report-label">Moves</span>
+                  <div className="mt-2"><MoveClassTable classes={view.classes} onMoveClick={goPosition} /></div>
+                </>
+              )}
+              {!browsing && canReport && (
+                <div className="report-puz-strip mt-3">
+                  <ReportPuzzlesLine state={reportPuzzles.state} wanted={reportPuzzles.wanted}
+                    onWanted={reportPuzzles.setWanted} onRetry={() => void reportPuzzles.retry()} />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </WorkspaceList>
+
+      {!movesOpen && (
+        <div className="review-moves" data-review-move-card>
+          <WorkspaceList label="Move">
+            <MoveCard label={ply >= 0 ? moveLabel(ply) : null} ply={ply}
+              classKey={classified ? (classified.classification as ClassKey | 'book') : null}
+              state={card} bestSan={bestSan} active={activeReason} onSelect={setActiveReason}
+              reportReady={reportReady || !canReport} />
+          </WorkspaceList>
+        </div>
+      )}
+      <div id="review-moves" className={movesOpen ? 'review-moves' : 'hidden'}>
+        <WorkspaceList label="Moves">
+          <GameMoveList moves={sans} startFen={startFen} currentMoveIndex={ply} onMoveClick={stepTo} scrolls={false}
+            result={result} marks={marks} className="text-[0.92em]" />
+        </WorkspaceList>
+      </div>
+      <div className="review-moves-head">
+        <button type="button" onClick={toggleMoves} aria-expanded={movesOpen} aria-controls="review-moves" className="inline-flex items-center gap-[0.3em] uppercase tracking-wide hover:text-foreground" data-review-moves-toggle>
+          <ListOrdered className="text-link" aria-hidden />
+          Moves
+          {movesOpen ? <ChevronDown className="shrink-0" aria-hidden /> : <ChevronUp className="shrink-0" aria-hidden />}
+        </button>
+        {o.footActions}
+      </div>
+    </div>
+  );
+
+  return {
+    panel,
+    board: {
+      fen: showingBetter ? fenBeforeMove : fen,
+      showingMove: !showingBetter,
+      shapes: [...betterShape, ...reasonMarksOnBoard.shapes],
+      brushes,
+      squareClasses: reasonMarksOnBoard.squares,
+    },
+  };
+}

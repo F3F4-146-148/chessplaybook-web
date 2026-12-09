@@ -19,6 +19,8 @@ import { Button } from '@/components/ui/button';
 import { CompactFilterControls, ActiveFiltersBar, GamePagination, GamesTableHead, GamesTablePlaceholder } from '@/components/game-list';
 import { ChampionIntro, ChampionDetails, ChampionNotFound, ChampionPortrait, getChampionContent } from '@/components/champion/ChampionProfile';
 import { championRouteMeta } from '@/config/championRouteMeta';
+import { CHAMPION_PAGES } from '@/features/champions/championPages';
+import { BookOpen } from 'lucide-react';
 
 const GameList = () => {
   const { name } = useParams<{ name: string }>();
@@ -39,6 +41,9 @@ const GameList = () => {
   const ecoTo = ecoRange.to;
   const ecoLabel = ecoRange.label;
   const ecoColor = ecoRange.color;
+  // `?classical=1`: classical games only (a champion page's record against another champion links here with the
+  // opponent, so the list shows exactly the games its figures count, #654).
+  const [classicalOnly] = useState(() => searchParams.get('classical') === '1');
   const championShort = name ? name.charAt(0).toUpperCase() + name.slice(1) : '';
   const colorWord = ecoColor === 'white' ? 'White' : ecoColor === 'black' ? 'Black' : null;
   const [games, setGames] = useState<GameMetadata[]>([]);
@@ -70,8 +75,8 @@ const GameList = () => {
   // Update URL when filters or sort change (replace history to avoid polluting back button)
   useEffect(() => {
     // replace: true to avoid adding history entries; the opening range stays in the address.
-    updateUrl(filters, sort, true, { ecoFrom, ecoTo, ecoLabel });
-  }, [filters, sort, updateUrl, ecoFrom, ecoTo, ecoLabel]);
+    updateUrl(filters, sort, true, { ecoFrom, ecoTo, ecoLabel, classical: classicalOnly ? '1' : null });
+  }, [filters, sort, updateUrl, ecoFrom, ecoTo, ecoLabel, classicalOnly]);
 
   useEffect(() => {
     if (name) {
@@ -116,7 +121,7 @@ const GameList = () => {
   // Pre-filter by ECO family range if provided via query params (?ecoFrom=E00&ecoTo=E09)
   // Also exclude non-classical games (blitz, rapid, bullet, etc.)
   const ecoFilteredGames = useMemo(() => {
-    if (!ecoFrom || !ecoTo) return games;
+    if ((!ecoFrom || !ecoTo) && !classicalOnly) return games;
     const NON_CLASSICAL = [
       'blitz', 'rapid', 'speed', 'bullet', 'arena', 'blindfold', 'armageddon',
       'simul', 'titled tue', 'titled tuesday', 'lichess', 'chess.com',
@@ -129,21 +134,24 @@ const GameList = () => {
       'world corporate', 'carlsen vienna', 'board simul',
       'clash of claims',
     ];
+    // #374: classical by the same classification as the champion counts; the event-name list is only the fallback
+    // for a game the classification does not know (it let "FIDE World Bl Team", blitz, through).
+    const classical = (g: GameMetadata) => {
+      if (g.classical === true) return true;
+      if (g.classical === false) return false;
+      const event = (g.event || '').toLowerCase();
+      return !NON_CLASSICAL.some(k => event.includes(k));
+    };
+    if (!ecoFrom || !ecoTo) return games.filter(classical);
     return games.filter(g => {
       if (!g.eco) return false;
       const eco = g.eco.toUpperCase();
       if (eco < ecoFrom.toUpperCase() || eco > ecoTo.toUpperCase()) return false;
       // #374: only the colour the link names, when it names one.
       if (ecoColor && g.championColor !== ecoColor) return false;
-      // #374: classical by the same classification as the champion counts; the event-name
-      // list is only the fallback for a game the classification does not know (it let
-      // "FIDE World Bl Team", blitz, through).
-      if (g.classical === true) return true;
-      if (g.classical === false) return false;
-      const event = (g.event || '').toLowerCase();
-      return !NON_CLASSICAL.some(k => event.includes(k));
+      return classical(g);
     });
-  }, [games, ecoFrom, ecoTo, ecoColor]);
+  }, [games, ecoFrom, ecoTo, ecoColor, classicalOnly]);
 
   // Apply filters and sorting with memoization
   const filteredAndSortedGames = useMemo(() => {
@@ -275,11 +283,20 @@ const GameList = () => {
             <h1 className="text-4xl md:text-5xl font-bold text-link mb-2">
               {pageTitle}
             </h1>
-            {(championshipYears || championContent) && (
-              <div>
-                <span className="inline-block bg-primary/20 text-link px-4 py-1.5 rounded-full border border-primary/30 text-lg font-semibold">
-                  ♔ {championContent?.reign || championshipYears}
-                </span>
+            {(championshipYears || championContent || (name && CHAMPION_PAGES[name])) && (
+              <div className="flex flex-wrap items-center gap-3">
+                {(championshipYears || championContent) && (
+                  <span className="inline-block bg-primary/20 text-link px-4 py-1.5 rounded-full border border-primary/30 text-lg font-semibold">
+                    ♔ {championContent?.reign || championshipYears}
+                  </span>
+                )}
+                {/* His own page, where he has one (#654), as the same gold button as on best-games (owner, 2026-12-09). */}
+                {name && CHAMPION_PAGES[name] && (
+                  <Link to={CHAMPION_PAGES[name]} className="home-btn home-btn-gold" style={{ fontSize: 16 }}>
+                    <BookOpen className="h-5 w-5" aria-hidden="true" />
+                    His story, games and puzzles
+                  </Link>
+                )}
               </div>
             )}
             </div>
@@ -300,6 +317,16 @@ const GameList = () => {
         {/* Games Table */}
         <Card className="bg-card border-border">
           <CardHeader className="space-y-4">
+            {classicalOnly && !ecoLabel && (
+              <div className="flex items-center justify-between">
+                <div className="text-sm text-muted-foreground">Classical games only</div>
+                <Link to={`/champions/${name}/games`}>
+                  <Button variant="outline" size="sm">
+                    All Games
+                  </Button>
+                </Link>
+              </div>
+            )}
             {ecoLabel && (
               <div className="flex items-center justify-between">
                 <div className="text-sm text-muted-foreground">

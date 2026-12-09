@@ -35,6 +35,7 @@ export const COLOR_ROLES = [
   'surface-elevated', 'surface-elevated-foreground',
   'card', 'card-foreground',
   'popover', 'popover-foreground',
+  'banner', 'banner-foreground',
   'overlay',
   'input',
   'muted', 'muted-foreground',
@@ -123,6 +124,9 @@ export const darkTheme: ColorTheme = {
 
     popover: '218 35% 15%',
     'popover-foreground': '42 78% 95%',
+    // the cookie banner: a shade lighter than the cards, so it is seen over them (owner, 2026-12-08)
+    banner: '218 34% 26%',
+    'banner-foreground': '42 78% 95%',
 
     /* NEW IN B1. The dialog scrim; shadcn's dialogs draw `bg-black/80` today. */
     overlay: '0 0% 0%',
@@ -434,6 +438,9 @@ export const lightTheme: ColorTheme = {
 
     popover: '0 0% 100%',
     'popover-foreground': '218 40% 12%',
+    // the cookie banner: a cool tint between the page and the white cards (owner, 2026-12-08)
+    banner: '218 40% 85%',
+    'banner-foreground': '218 40% 12%',
 
     /* The scrim is navy, not black: black over a warm page reads as dirt. */
     overlay: '218 40% 12%',
@@ -663,6 +670,7 @@ export function tailwindColors() {
     },
     card: { DEFAULT: ref('card'), foreground: ref('card-foreground') },
     popover: { DEFAULT: ref('popover'), foreground: ref('popover-foreground') },
+    banner: { DEFAULT: ref('banner'), foreground: ref('banner-foreground') },
     /* The alpha is the theme's, so the class is `bg-overlay` with no modifier. */
     overlay: 'hsl(var(--overlay) / var(--overlay-alpha))',
     input: ref('input'),

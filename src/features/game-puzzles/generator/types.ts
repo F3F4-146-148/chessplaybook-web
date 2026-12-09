@@ -110,6 +110,17 @@ export interface Thresholds {
    * until it gets there, within `maxSolverMoves`. 0: V7, keeping the material was enough.
    */
   materialMinGain: number;
+  /**
+   * V9 (#761 E1b, owner 2026-12-08, after marking the 25 puzzles V8 keeps from his games): a puzzle where ANOTHER
+   * first move also leaves the solver this many centipawns up has two answers, so it is no puzzle (Bxa2 and Bf7+ both
+   * win, Bh4 and Be5 both win). Mate puzzles are exempt: their lesson is the mate. 0: off.
+   */
+  secondWinCp: number;
+  /**
+   * 1: a move that saves a lost game is a puzzle ("save"). V10 (owner, 2026-12-09, after marking 7 of them, 5 bad:
+   * "not winning, just saving the game"): 0, the position is skipped as `save`.
+   */
+  savePuzzles: number;
 }
 
 export interface GeneratorSettings {

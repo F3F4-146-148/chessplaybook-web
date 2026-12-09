@@ -149,6 +149,8 @@ const LASTMOD = {
   // 2026-11-11: each list page got its own sourced content, facts and questions, ~650 other players'
   // games left the lists and every date was repaired (CHAMPION_PAGES_CONTENT_ANALYSIS).
   champions: '2026-11-11',
+  // Bobby Fischer's page (#654): its own date, so a change to it says nothing about the 36 list pages.
+  championFischer: '2026-12-09',
   // Event hubs: the events are over; these are archival end dates.
   worldCup2025: '2025-11-27',
   candidates2026: '2026-04-16',
@@ -244,6 +246,14 @@ function generateSitemap() {
   urls.push(createUrlEntry(
     DOMAIN + '/champions/list',
     currentDate,
+    CHANGEFREQ.champions,
+    PRIORITIES.champions
+  ));
+
+  // Bobby Fischer's page (#654), the first champion page: his story, famous games, puzzles and numbers.
+  urls.push(createUrlEntry(
+    DOMAIN + '/champions/fischer',
+    LASTMOD.championFischer,
     CHANGEFREQ.champions,
     PRIORITIES.champions
   ));

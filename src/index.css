@@ -218,6 +218,13 @@
     border-color: hsl(var(--primary));
   }
 
+  /* The cookie banner sits over the page and its cards, so it takes a shade of its own (owner, 2026-12-08: in the
+     cards' colour it was nearly invisible). Additive, like the promoted card: the edge and the sheen stay. */
+  .surface-card.surface-banner {
+    background-color: hsl(var(--banner));
+    color: hsl(var(--banner-foreground));
+  }
+
   .training-area-tactics {
     border-color: hsl(var(--training-tactics-border));
     background-color: hsl(var(--training-tactics));
@@ -2688,6 +2695,41 @@ html[data-theme="light"] .home-bubble { background: hsl(42 78% 95%); color: hsl(
   .home-band-shot { max-height: 300px; }
 }
 
+/* THE FEATURED CHAMPION STORY (owner, 2026-12-09): the first thing in "Learn from the champions", a card to the
+   champion's own page. Phones: the picture, then the words on the card. From 768px the words sit on the picture's
+   empty dark left side, so they keep light ink in both themes (the picture is the same in both). */
+.home-story { position: relative; display: block; overflow: hidden; border-radius: 14px; margin-bottom: 28px;
+  background: hsl(var(--home-ink)); box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)); }
+.home-story-pic { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 72% 30%; }
+.home-story-body { position: relative; padding: 16px 18px 18px; }
+.home-story-eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--link)); }
+.home-story-title { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 26px; line-height: 1.1; margin-top: 6px; }
+.home-story-line { font-size: 15px; margin-top: 8px; color: hsl(var(--muted-foreground)); }
+.home-story-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 15px;
+  background: linear-gradient(180deg, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--primary-foreground)); }
+.home-story:hover .home-story-cta { filter: brightness(1.08); }
+.home-story::before { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)); }
+.home-story:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+@media (min-width: 768px) {
+  .home-story { min-height: 300px; margin-bottom: 36px; background: hsl(var(--card)); }
+  .home-story-pic { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-position: right 30%; }
+  .home-story::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, hsl(var(--card) / 0.94) 0%, hsl(var(--card) / 0.74) 38%, hsl(var(--card) / 0) 62%); }
+  .home-story-body { z-index: 1; max-width: 46%; padding: 40px 44px; }
+  .home-story-eyebrow { color: rgb(232 186 96); }
+  .home-story-title { font-size: 40px; color: rgb(246 240 228); }
+  .home-story-line { font-size: 16.5px; color: rgb(222 214 200); }
+  /* Light (owner, 2026-12-09): no daylight painting exists, so the same picture fades into the light card on the
+     left, as the Fischer page's hero does, and the words take the page's ink. */
+  html[data-theme="light"] .home-story { background: hsl(var(--card)); }
+  html[data-theme="light"] .home-story::after { display: none; }
+  html[data-theme="light"] .home-story-pic { -webkit-mask-image: linear-gradient(90deg, transparent 32%, #000 64%); mask-image: linear-gradient(90deg, transparent 32%, #000 64%); }
+  html[data-theme="light"] .home-story-eyebrow { color: hsl(var(--link)); }
+  html[data-theme="light"] .home-story-title { color: hsl(var(--foreground)); }
+  html[data-theme="light"] .home-story-line { color: hsl(var(--muted-foreground)); }
+}
+
 /* THE BOARD PAGES' BACKDROP (owner's mocks, 2026-12-03/04: as close to them as possible). The home page's picture in a
    band at the top of the window under a see-through bar, fading into the home page's navy; "Morning" in light.
    `BoardBackdrop.tsx`. Behind everything (z-index -1): nothing between it and the page's background makes a layer. */
@@ -3130,5 +3172,23 @@ html[data-theme="light"] .review-panel .report-v2 { background: none; box-shadow
 .review-moves-head { flex: none; display: flex; align-items: center; justify-content: space-between; font-size: 0.86em; color: hsl(var(--muted-foreground)); }
 .review-moves { display: flex; flex-direction: column; flex: 0.8 1 0%; min-height: 0; }
 .review-moves > [data-workspace-list] { flex: 1 1 0%; min-height: 0; }
+/* #761 E2: the move card is as tall as what it shows, at the foot above Moves, at most half the column (then it
+   scrolls); the report fills the rest (owner, 2026-12-09: the report must stay visible). */
+.review-moves[data-review-move-card] { flex: 0 1 auto; max-height: 50%; }
+.review-moves[data-review-move-card] > [data-workspace-list] { flex: 0 1 auto; }
+/* While stepping through the game the report is the graph alone, and the move card takes the rest of the column. */
+.review-panel[data-browsing] > [data-workspace-list] { flex: none; }
+.review-panel[data-browsing] .review-moves[data-review-move-card] { flex: 1 1 0%; max-height: none; }
+.review-panel[data-browsing] .review-moves[data-review-move-card] > [data-workspace-list] { flex: 1 1 0%; }
+/* #761 E2: the card of the move on the board, in the moves' place while they are folded (owner, 2026-12-09). */
+.move-card { display: flex; flex-direction: column; gap: 0.5em; }
+.move-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; }
+.move-card-move { font-weight: 600; color: hsl(var(--foreground)); }
+.move-card-comment { margin: 0 0 0.5em; color: hsl(var(--foreground)); }
+.move-card-class { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.9em; color: hsl(var(--muted-foreground)); }
+/* Not in capitals: the label carries a move in SAN ("Better was Ra1", never "RA1"). */
+.move-card-label { display: block; font-size: 0.86em; font-weight: 600; color: hsl(var(--muted-foreground)); margin-top: 0.3em; }
+.move-card-allowed { margin: 0; font-weight: 600; color: hsl(var(--foreground)); }
+.move-card-note { margin: 0; color: hsl(var(--muted-foreground)); }
 .review-import { display: flex; flex-direction: column; gap: 10px; }
 .review-import .game-review-actions .home-btn { font-size: 15px; }

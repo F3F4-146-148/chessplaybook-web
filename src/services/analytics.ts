@@ -137,7 +137,14 @@ type GA4Event =
   // measured). A separate event, so `home_choice_click` keeps measuring exactly the six cards and its series
   // stays comparable; `section` is a GA4 custom dimension (registered 2026-11-13). `position` is the link's
   // 0-based index within its section, or -1 for the section's "see all" link.
-  | { name: 'home_section_click'; params: { section: 'journey' | 'featured' | 'strip' | 'news' | 'live' | 'daily'; to: string; position: number } }
+  | { name: 'home_section_click'; params: { section: 'journey' | 'featured' | 'strip' | 'news' | 'live' | 'daily' | 'champion_story'; to: string; position: number } }
+  /* #654: a champion's page (Fischer's first). `champion` is the slug. `section_reached` once per section per visit;
+     `door_clicked` a link off the page, `to` its path with a game number written :id and the query left out (the
+     bot card counts here, to /play, until the bot exists); the puzzle strip's moves and solves. */
+  | { name: 'champion_section_reached'; params: { champion: string; section: string } }
+  | { name: 'champion_door_clicked'; params: { champion: string; to: string } }
+  | { name: 'champion_puzzle_move'; params: { champion: string; result: 'right' | 'wrong' } }
+  | { name: 'champion_puzzle_solved'; params: { champion: string } }
   /* #662: the home page's daily position (free, not counted). */
   | { name: 'home_daily'; params: { action: 'miss' | 'shown' | 'solved'; misses: number } }
   /* #662 Phase D: "Your day" for a returning visitor. `shown` once per visit (the denominator): `kind` free or member,
