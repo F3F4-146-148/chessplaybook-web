@@ -54,7 +54,11 @@ const Index = () => {
           "@context": "https://schema.org",
           "@type": "Organization",
           "name": "Chess Playbook",
-          "url": "https://www.chessplaybook.com",
+          // The site name Google shows above our results (2026-12-09): the WebSite block in
+          // index.html carries the same name and alternates, and the url is the homepage exactly.
+          "alternateName": ["ChessPlaybook", "chessplaybook.com"],
+          "url": "https://www.chessplaybook.com/",
+          "logo": "https://www.chessplaybook.com/chess-queen-icon.png",
           "description": routeMeta[""].description,
           // our accounts elsewhere, so search engines tie them to the site (2026-11-25)
           "sameAs": [YOUTUBE_CHANNEL_URL]
