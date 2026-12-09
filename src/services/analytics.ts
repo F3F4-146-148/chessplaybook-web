@@ -503,7 +503,7 @@ type GA4Event =
   | { name: 'game_review_submitted'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' } }
   /* /game-review/game (#761 D): the report shown on the review board, with how the game came in; and Review another game opened. */
   /* `play_computer`: the review of a game just played on /play (#761 E2e). */
-  | { name: 'game_review_report_shown'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'play_computer' } }
+  | { name: 'game_review_report_shown'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'play_computer' | 'champion_game' | 'live_game' | 'analysis' | 'shared_game' } }
   | { name: 'game_review_another'; params: { step: 'opened' } }
   /* A free-plan daily limit met (#46 funnel stage 7; FUNNEL_EVENT_CONTRACT names it `limit_reached`). */
   | { name: 'limit_reached'; params: { feature: 'game_report' | 'explain_position' | 'challenge_session' | 'opening_session' | 'opening_variation' | 'game_puzzles' | 'puzzle_explanation' | 'puzzle' | 'guided_game' } }

@@ -33,7 +33,7 @@ import type { ChessGame } from '@/types/chess';
  * position alone and stays, taking the whole row.
  */
 export function GameReviewActions({
-  fen, startFen, plies, ply, onGoTo, metadata, gameResult, puzzles, explain = true, autoReport = false, onAutoReportStarted,
+  fen, startFen, plies, ply, onGoTo, metadata, gameResult, puzzles, explain = true, report = true, autoReport = false, onAutoReportStarted,
 }: {
   /** Start the report once, as if pressed (a game sent from /game-review, #761: "Paste a game and the review starts"). */
   autoReport?: boolean;
@@ -41,6 +41,8 @@ export function GameReviewActions({
   onAutoReportStarted?: () => void;
   /** Offer Explain position. /play leaves it out after a game (owner, 2026-12-04). */
   explain?: boolean;
+  /** Offer the Game report. False where the game review takes its place (#761 E2f): Explain position alone. */
+  report?: boolean;
   /**
    * #510: offer puzzles from this game (a game played here, or one brought to /analysis; never a
    * champion's or a broadcast game, R2). `perspective` is the player's side when the page knows
@@ -83,7 +85,7 @@ export function GameReviewActions({
     setReportWanted(true);
     void review.handleGameReport();
   };
-  const canReport = isInitialPosition(startFen);
+  const canReport = report && isInitialPosition(startFen);
   /* Once per mount, and the page clears its request, so going back to the board and returning does not run it again. */
   const autoStarted = useRef(false);
   useEffect(() => {

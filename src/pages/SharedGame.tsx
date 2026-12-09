@@ -131,6 +131,8 @@ export default function SharedGame() {
           { label: 'Play online', to: '/play-online', direction: 'forward' },
         ]}
         initialPly="start"
+        /* The result under the last move; it also gives the game its review (#761 E2f). */
+        result={game.result}
         analyticsSurface="shared_game"
         boardLabel={`Chess board, ${game.white.username} against ${game.black.username}, finished`}
         pgnExport={{

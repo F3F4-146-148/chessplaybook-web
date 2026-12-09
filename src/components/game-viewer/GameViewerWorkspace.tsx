@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Key } from '@lichess-org/chessground/types';
-import { ChevronLeft, ChevronRight, Circle, ListOrdered, Minimize2, Trophy, List, Radio, User } from 'lucide-react';
+import { BarChart3, ChevronLeft, ChevronRight, Circle, ListOrdered, Minimize2, Trophy, List, Radio, User } from 'lucide-react';
 import { ChessBoard } from '@/components/chess/ChessBoard';
 import { BoardControls } from '@/components/chess/BoardControls';
 import { GameMoveList } from '@/components/chess/GameMoveList';
@@ -17,6 +17,8 @@ import { ChessClock } from '@/features/online/components/ChessClock';
 import { parseGame, viewerClocks } from '@/lib/game/gameModel';
 import type { ChessGame } from '@/types/chess';
 import { GameReviewActions } from './GameReviewActions';
+import { ViewerGameReview } from './ViewerGameReview';
+import type { GameReviewBoardView } from '@/features/game-review/useGameReviewPanel';
 import { GamePicker, type GamePickerConfig } from './GamePicker';
 import { GamePgnActions } from '@/features/games/GamePgnActions';
 import type { PgnExportMode, PgnExportSurface } from '@/services/analytics';
@@ -76,6 +78,12 @@ export function sideResult(side: 'white' | 'black', result: string | undefined):
  * so when the PGN had more. Null when nothing was dropped, which is always the case
  * for champion and live games.
  */
+const INITIAL_BOARD = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
+/** The board as every game starts, whatever the move counters say. */
+function isStartPosition(fen: string): boolean {
+  return fen.trim().split(/\s+/).slice(0, 4).join(' ') === INITIAL_BOARD;
+}
+
 export function droppedNote(dropped: { variations: boolean; comments: boolean; nags: boolean }): string | null {
   const notes = dropped.comments || dropped.nags;
   if (dropped.variations && notes) return 'Side lines and comments not shown';
@@ -177,6 +185,33 @@ export function GameViewerWorkspace({
   }, [focusMode]);
   const { currentTheme, changeTheme } = useBoardTheme();
 
+  /*
+    #761 E2f: THE GAME REVIEW IN THE MOVES CARD, in place of the Game report dialog (owner, 2026-12-09). A page's own
+    review details, else a finished game's from its PGN (a broadcast game, a shared game). Not from a set-up position
+    (the report replays from the start, D36). A game sent with `autoReport` opens on its review.
+  */
+  const reviewInfo = useMemo(() => {
+    if (review) return { metadata: review.metadata, gameResult: review.gameResult };
+    if (live || !model || !result) return null;
+    const h = model.headers;
+    return {
+      metadata: { playerName: '', white: h.white, black: h.black, result, event: h.event ?? '', site: '', date: h.date ?? '', eco: h.eco, opening: h.opening } as ChessGame,
+      gameResult: (result === '1-0' ? 'white' : result === '0-1' ? 'black' : 'draw') as 'white' | 'black' | 'draw',
+    };
+  }, [review, live, model, result]);
+  const canReview = !!reviewInfo && !!model && plies.length > 0 && isStartPosition(model.startFen);
+  const [reviewing, setReviewing] = useState(() => !!review?.autoReport);
+  const autoStartedRef = useRef(false);
+  useEffect(() => {
+    if (!review?.autoReport || autoStartedRef.current) return;
+    autoStartedRef.current = true;
+    setReviewing(true);
+    review.onAutoReportStarted?.();
+  }, [review?.autoReport]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [reviewBoard, setReviewBoard] = useState<GameReviewBoardView | null>(null);
+  const showReview = reviewing && canReview && !!model && !!reviewInfo;
+  const reviewDraws = showReview && reviewBoard ? reviewBoard : null;
+
   /* The clocks at the viewed move (E3): still when stepping back, running live. */
   const clocks = model ? viewerClocks(model, ply, { live }) : {};
 
@@ -230,12 +265,15 @@ export function GameViewerWorkspace({
         board={
           <div ref={attachWheel} data-skeleton-card="board" className="w-full" role="group" aria-label={boardLabel}>
             <ChessBoard
-              fen={fen}
+              fen={reviewDraws?.fen ?? fen}
               orientation={orientation}
-              lastMove={current ? (current.lastMove as Key[]) : undefined}
-              check={current?.check ? (current.color === 'white' ? 'black' : 'white') : undefined}
-              turnColor={fen.split(' ')[1] === 'b' ? 'black' : 'white'}
+              lastMove={current && (!reviewDraws || reviewDraws.showingMove) ? (current.lastMove as Key[]) : undefined}
+              check={current?.check && (!reviewDraws || reviewDraws.showingMove) ? (current.color === 'white' ? 'black' : 'white') : undefined}
+              turnColor={(reviewDraws?.fen ?? fen).split(' ')[1] === 'b' ? 'black' : 'white'}
               themeId={currentTheme.id}
+              shapes={reviewDraws?.shapes}
+              brushes={reviewDraws?.brushes}
+              squareClasses={reviewDraws?.squareClasses}
             />
           </div>
         }
@@ -252,7 +290,13 @@ export function GameViewerWorkspace({
         activity={{
           title: 'Moves',
           cards: [
-            slot('viewer-moves', 'viewerMoves', (
+            slot('viewer-moves', 'viewerMoves', showReview && model && reviewInfo ? (
+              <ViewerGameReview plies={plies} startFen={model.startFen} ply={ply} stepTo={stepTo}
+                metadata={reviewInfo.metadata} gameResult={reviewInfo.gameResult} source={analyticsSurface}
+                puzzles={analyticsSurface === 'analysis' || analyticsSurface === 'shared_game'}
+                onClose={() => setReviewing(false)} onBoard={setReviewBoard}
+                footActions={pgnExport ? <GamePgnActions pgn={() => pgn} fileName={pgnExport.fileName} mode={pgnExport.mode} surface={pgnExport.surface} shareId={pgnExport.shareId} /> : undefined} />
+            ) : (
               <>
                 <span className="card-label inline-flex items-center gap-[0.35em]">
                   <ListOrdered className="text-link" />
@@ -273,11 +317,19 @@ export function GameViewerWorkspace({
                       <GameMoveList moves={plies.map(p => p.san)} startFen={model?.startFen} currentMoveIndex={ply} onMoveClick={stepTo} scrolls={false} result={result} className="text-[0.92em]" />
                     </WorkspaceList>
                   </div>
-                  {review && model && (
-                    <GameReviewActions fen={fen} startFen={model.startFen} plies={plies} ply={ply} onGoTo={stepTo} metadata={review.metadata} gameResult={review.gameResult}
-                      autoReport={review.autoReport} onAutoReportStarted={review.onAutoReportStarted}
-                      /* #510: puzzles from a game brought to /analysis or shared; never a champion's (R2). Side unknown: both colours. */
-                      puzzles={analyticsSurface === 'analysis' || analyticsSurface === 'shared_game' ? { perspective: null } : undefined} />
+                  {(reviewInfo || review) && model && (
+                    /* #761 E2f: Review this game opens the review in this card; Explain position stays where the page had it. */
+                    <div className="grid" style={{ gap: 'calc(var(--card-air) * 2)', gridTemplateColumns: canReview && review ? '1fr 1fr' : '1fr' }}>
+                      {canReview && (
+                        <button type="button" onClick={() => setReviewing(true)} className="card-btn w-full justify-center gap-[0.35em]" data-viewer-review-open>
+                          <BarChart3 className="shrink-0 text-link" aria-hidden />
+                          <span className="truncate">Review this game</span>
+                        </button>
+                      )}
+                      {review && (
+                        <GameReviewActions fen={fen} startFen={model.startFen} plies={plies} ply={ply} onGoTo={stepTo} metadata={review.metadata} gameResult={review.gameResult} report={false} />
+                      )}
+                    </div>
                   )}
                 </div>
               </>

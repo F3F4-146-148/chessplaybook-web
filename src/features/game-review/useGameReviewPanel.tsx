@@ -75,6 +75,8 @@ export interface GameReviewPanelOptions {
   reportFirst?: boolean;
   /** The player's side for the report's puzzles (a game played here); null makes both sides' puzzles. */
   puzzlesPerspective?: 'white' | 'black' | null;
+  /** Offer puzzles from the game (default true); never a champion's or a broadcast game (#510 R2). */
+  puzzles?: boolean;
 }
 
 export interface GameReviewBoardView {
@@ -115,7 +117,7 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
   }, [review.gameAnalysis, onReportShown]);
 
   const reportPuzzles = useReportPuzzles({
-    offered: canReport,
+    offered: canReport && o.puzzles !== false,
     ready: review.reportButtonState === 'ready',
     arrays: review.reportArrays,
     moves: uci,
@@ -225,7 +227,7 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
                   <div className="mt-2"><MoveClassTable classes={view.classes} onMoveClick={goPosition} /></div>
                 </>
               )}
-              {!browsing && canReport && (
+              {!browsing && canReport && o.puzzles !== false && (
                 <div className="report-puz-strip mt-3">
                   <ReportPuzzlesLine state={reportPuzzles.state} wanted={reportPuzzles.wanted}
                     onWanted={reportPuzzles.setWanted} onRetry={() => void reportPuzzles.retry()} />
