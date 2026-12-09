@@ -8,7 +8,7 @@ import { WorkspaceKindLayout } from "@/app/WorkspaceKindLayout";
 // loaders (prerender plan A5): see prerenderRoutes.tsx.
 import {
   lazyRetry, Terms, Privacy, RefundPolicy, OpeningTrainer, PuzzleTrainer, PlayComputer,
-  ChampionsGallery, ChampionsList, ChampionGames, ChampionBestGames, FischerChampionPage,
+  ChampionsList, ChampionGames, ChampionBestGames, FischerChampionPage,
   // Phase E: the articles, hubs and fixed-text pages.
   News, CandidatesArticle2026, CandidatesArticleWomen2026, CandidatesRound1Recap2026, CandidatesRound3Recap2026,
   CandidatesConclusion2026, SindarovGukeshHeadToHead, VaishaliJuWenjunTitleMatch, WorldChampionship2026Announced,
@@ -133,6 +133,16 @@ function LazyFallback() {
       <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
     </div>
   );
+}
+
+/**
+ * ONE PAGE FOR THE CHAMPIONS (2026-12-09): /champions (the old gallery) is part of /champions/list now. The CDN
+ * answers 301 for a request; this covers a link followed inside the app. Query kept, `replace` so the old address is
+ * not left in the back history.
+ */
+function ChampionsListRedirect() {
+  const location = useLocation();
+  return <Navigate to={`/champions/list${location.search}${location.hash}`} replace />;
 }
 
 /**
@@ -311,7 +321,8 @@ export function AppRoutes() {
         <Route path="/" element={<Home />} />
 
         {/* Champions & Games */}
-        <Route path="/champions" element={<ChampionsGallery />} />
+        {/* One page for the champions since 2026-12-09: the old gallery address goes to the list (the CDN answers 301). */}
+        <Route path="/champions" element={<ChampionsListRedirect />} />
         {/* A literal route, not /champions/:name: the other 17 slugs and junk ones stay 404 (#654 B3). */}
         <Route path="/champions/fischer" element={<FischerChampionPage />} />
         <Route path="/champions/list" element={<ChampionsList />} />

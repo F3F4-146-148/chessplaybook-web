@@ -21,9 +21,9 @@ describe('the five-menu header: the lists (#662 A1)', () => {
     ]);
   });
 
-  it("Champions holds the champions, Fischer's page, their games and the Challenge", () => {
+  it("Champions holds the champions, Fischer's page and the Challenge", () => {
     expect(championsItems('x').map((i) => [i.id, i.to])).toEqual([
-      ['champions', '/champions'], ['fischer', '/champions/fischer'], ['games', '/champions/list'], ['challenge', '/champion-challenge'],
+      ['champions', '/champions/list'], ['fischer', '/champions/fischer'], ['challenge', '/champion-challenge'],
     ]);
   });
 
@@ -38,7 +38,7 @@ describe('the five-menu header: the lists (#662 A1)', () => {
   });
 
   it.each([
-    ['train', '/puzzles'], ['champions', '/champions'], ['analysis', '/analysis'],
+    ['train', '/puzzles'], ['champions', '/champions/list'], ['analysis', '/analysis'],
   ] as const)('%s: the word goes to %s, with no icon in the row, and its links stay in the page while closed', (menu, to) => {
     const { container } = inRouter(<SiteMenu menu={menu} isActive={false} />);
     const trigger = container.querySelector('.nav-play > a') as HTMLAnchorElement;

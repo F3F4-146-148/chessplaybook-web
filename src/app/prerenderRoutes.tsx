@@ -51,7 +51,6 @@ export const PlayComputer = prerenderable(() => lazyRetry(() => import('@/featur
 export const PuzzleTrainer = prerenderable(() => lazyRetry(() => import('@/features/puzzles/components/TrainerLayoutSkeleton')));
 // Phase D, the champion pages (2026-11-19): their written content, and the roster bundled. The games come from the API
 // after load, into a table-sized frame; a query string (?eco=, filters) is built from scratch by the head check.
-export const ChampionsGallery = prerenderable(() => lazyRetry(() => import('@/pages/Champions')));
 export const ChampionsList = prerenderable(() => lazyRetry(() => import('@/pages/ChampionsList')));
 export const ChampionGames = prerenderable(() => lazyRetry(() => import('@/pages/GameList')));
 export const FischerChampionPage = prerenderable(() => lazyRetry(() => import('@/features/champions/zone/FischerChampionPage')));
@@ -97,7 +96,6 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
     preloadImages: [{ href: '/assets/master-v4/master-presenting-half-600.webp', media: '(min-width: 760px) and (min-height: 460px) and (min-aspect-ratio: 1/1)' }],
   },
   { path: '/puzzles', Component: PuzzleTrainer, source: 'src/features/puzzles/components/TrainerLayoutSkeleton.tsx' },
-  { path: '/champions', Component: ChampionsGallery, source: 'src/pages/Champions.tsx' },
   { path: '/champions/list', Component: ChampionsList, source: 'src/pages/ChampionsList.tsx' },
   {
     path: '/champions/fischer', Component: FischerChampionPage, source: 'src/features/champions/zone/FischerChampionPage.tsx',

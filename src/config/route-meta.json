@@ -65,15 +65,6 @@
     "heading": "Champion Challenge",
     "body": "Play real positions from World Champion games. Choose your move, then see what the champion played and why."
   },
-  "champions": {
-    "title": "World Chess Champions - All 18 Champions | Chess Playbook",
-    "description": "Explore all 18 World Chess Champions from Steinitz (1886) to Gukesh (2024). Study their greatest games and strategies.",
-    "ogTitle": "World Chess Champions - All 18 Champions",
-    "ogDescription": "Explore all 18 World Chess Champions from Steinitz (1886) to Gukesh (2024).",
-    "keywords": "world chess champions, chess champions list, Steinitz, Gukesh, chess history",
-    "heading": "World Chess Champions",
-    "body": "All 18 World Chess Champions from Wilhelm Steinitz (1886) to Gukesh (2024), with their games available to replay move by move."
-  },
   "champions/fischer": {
     "title": "Bobby Fischer: His Life, Games and Puzzles | Chess Playbook",
     "description": "Bobby Fischer, the 11th World Chess Champion: his life from Brooklyn to Reykjavik 1972, his famous games told move by move, and puzzles from his wins.",
@@ -85,10 +76,10 @@
     "body": "Bobby Fischer, the 11th World Chess Champion. He taught himself, beat the Soviet school on his own and won the World Championship in Reykjavik in 1972. His life in episodes, his famous games told move by move, puzzles from games he won, his record and every tournament he played."
   },
   "champions/list": {
-    "title": "World Chess Champions List | Complete History 1886-Present",
-    "description": "Complete list of all World Chess Champions from Wilhelm Steinitz (1886) to Gukesh (2024), with reign years in chronological order.",
-    "ogTitle": "World Chess Champions List | Complete History 1886-Present",
-    "ogDescription": "Complete chronological list of all World Chess Champions with reign years.",
+    "title": "World Chess Champions: Complete List by Year, 1886 to Today",
+    "description": "Every World Chess Champion from Wilhelm Steinitz in 1886 to Gukesh Dommaraju, with reign years, photos, short biographies and each champion's games.",
+    "ogTitle": "World Chess Champions: Complete List by Year, 1886 to Today",
+    "ogDescription": "Every World Chess Champion from Wilhelm Steinitz in 1886 to Gukesh Dommaraju, with reign years, photos, short biographies and each champion's games.",
     "keywords": "chess champions list, world chess champion history, chess champions chronology",
     "heading": "World Chess Champions List",
     "body": "Complete chronological list of World Chess Champions from Wilhelm Steinitz (1886) to Gukesh (2024)."

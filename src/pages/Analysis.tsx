@@ -606,7 +606,7 @@ function ImportCard({
           </>
         )}
 
-        <button type="button" onClick={() => navigate('/champions')} className="card-btn w-full text-[0.92em]">
+        <button type="button" onClick={() => navigate('/champions/list')} className="card-btn w-full text-[0.92em]">
           <Crown aria-hidden />
           Champions Games
         </button>

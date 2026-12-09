@@ -62,7 +62,8 @@ describe('the registry', () => {
     expect(prerenderRouteFor('/refund-policy')?.path).toBe('/refund-policy');
     expect(prerenderRouteFor('/openings')?.path).toBe('/openings');
     expect(prerenderRouteFor('/puzzles')?.path).toBe('/puzzles');
-    expect(prerenderRouteFor('/champions')?.path).toBe('/champions');
+    // /champions redirects to /champions/list since the merge (2026-12-09): not a built page.
+    expect(prerenderRouteFor('/champions')).toBeUndefined();
     expect(prerenderRouteFor('/champions/list')?.path).toBe('/champions/list');
     expect(prerenderRouteFor('/champions/tal/games')?.path).toBe('/champions/:name/games');
     expect(prerenderRouteFor('/champions/tal/best-games')?.path).toBe('/champions/:name/best-games');

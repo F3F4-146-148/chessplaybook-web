@@ -154,7 +154,8 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
    * Anchored rather than `.includes('/champions')`, which would also match any
    * future route that merely contains the segment.
    */
-  const inChampionSubPage = /^\/champions\/.+/.test(location.pathname);
+  // `/champions/list` is the section's own page since the merge (2026-12-09): no back link there, and Live shows.
+  const inChampionSubPage = /^\/champions\/.+/.test(location.pathname) && location.pathname !== '/champions/list';
 
   return (
     <nav
@@ -260,7 +261,7 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
             */}
             {inChampionSubPage && (
               <Link
-                to="/champions"
+                to="/champions/list"
                 aria-label="Back to Champions"
                 className="flex items-center gap-2 text-sm shrink-0 whitespace-nowrap navrow:hidden p-1.5 -ml-1.5 text-muted-foreground hover:text-foreground transition-colors"
               >

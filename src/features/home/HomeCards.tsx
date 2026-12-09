@@ -18,7 +18,7 @@ const LINES: Record<string, { free: string; premium: string }> = {
   '/explain': { free: `Free: ${A.explain_position} positions a day`, premium: 'Any position, any time' },
   '/play': { free: `Free: ${A.guided_game} guided game a day`, premium: 'Every game guided' },
   '/champion-challenge': { free: `Free: ${A.challenge_session} session a day`, premium: 'All 18 champions, as often as you like' },
-  '/champions': { free: 'Free, always', premium: 'Free, always' },
+  '/champions/list': { free: 'Free, always', premium: 'Free, always' },
 };
 
 /*
@@ -31,11 +31,11 @@ const GUIDED: Partial<FeatureCard> = {
   description: 'Play a game against the Master. He tells you the reason for each of his moves, and hints at what to look for on yours.',
   href: '/play',
 };
-const ORDER = ['/openings', '/puzzles', '/explain', '/champion-challenge', '/play', '/champions'];
+const ORDER = ['/openings', '/puzzles', '/explain', '/champion-challenge', '/play', '/champions/list'];
 /* PHONES, ONE CARD PER ROW, IN THEIR OWN ORDER (owner, 2026-12-02): Guided Games, Puzzles, Opening Trainer, Champion
    Games, Champion Challenge, Explain a Position. Set by CSS `order` from --phone-order (index.css), so the built page
    is already in this order on a phone and nothing moves on load; desktop keeps ORDER. */
-const PHONE_ORDER = ['/play', '/puzzles', '/openings', '/champions', '/champion-challenge', '/explain'];
+const PHONE_ORDER = ['/play', '/puzzles', '/openings', '/champions/list', '/champion-challenge', '/explain'];
 const HOME_CARDS: FeatureCard[] = ORDER.map((href) => {
   if (href === '/play') return { ...featureCards.find((c) => c.href === '/play-online')!, ...GUIDED } as FeatureCard;
   return featureCards.find((c) => c.href === href)!;

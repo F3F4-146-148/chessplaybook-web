@@ -547,7 +547,7 @@ export default function TrainerLayoutSkeleton() {
     /* Owner, 2026-11-28: no "free today" (it read like "tomorrow" and promised a whole free day): the offer alone. */
     const [Icon, href, text] = to === 'guided_game' ? [Swords, '/play', 'Play a guided game with the Master'] as const
       : to === 'opening_session' ? [BookOpen, '/openings', 'Train an opening'] as const
-        : [Crown, '/champions', "Browse the champions' games"] as const;
+        : [Crown, '/champions/list', "Browse the champions' games"] as const;
     return (
       <span key={to} className="ask-offer flex items-start gap-[0.45em]">
         <Icon className="w-[1em] h-[1em] mt-[0.2em] shrink-0" aria-hidden />

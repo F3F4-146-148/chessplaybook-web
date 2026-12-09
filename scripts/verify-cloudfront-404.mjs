@@ -141,7 +141,11 @@ function expectedUri(url, routePath) {
   return hasPrerenderedPage(routePath) ? url : '/index.html';
 }
 
+/* A route kept only to redirect in the app: the function answers it with a 301 (checked below), so it never passes. */
+const REDIRECTED = new Set(['/champions']);
+
 for (const routePath of routePaths) {
+  if (REDIRECTED.has(routePath)) continue;
   const concrete = routePath.replace(/:[A-Za-z0-9_]+/g, (p) => SAMPLE[p] ?? 'sample');
   const { kind, request } = call(concrete);
   check(`route ${routePath} -> ${concrete}`, kind === 'pass', `got ${kind}, expected pass-through`);
@@ -273,6 +277,29 @@ for (const [from, to] of MIXED_CASE) {
       response.headers.location.value === `https://www.chessplaybook.com${to}`,
     `got ${response?.statusCode} ${response?.headers?.location?.value ?? ''}`,
   );
+}
+
+/*
+ * ONE PAGE FOR THE CHAMPIONS (2026-12-09): /champions, in any form, answers ONE 301 to /champions/list, the query kept.
+ * The list itself and the champion pages under /champions/ are not touched.
+ */
+for (const [from, opts] of [['/champions', {}], ['/champions/', {}], ['/Champions', {}], ['/champions/index.html', {}],
+  ['/champions', { querystring: { tab: { value: 'x' } } }]]) {
+  const { response } = call(from, opts);
+  const want = 'https://www.chessplaybook.com/champions/list' + (opts.querystring ? '?tab=x' : '');
+  check(`${from}${opts.querystring ? '?tab=x' : ''} -> 301 /champions/list`,
+    response?.statusCode === 301 && response.headers.location.value === want,
+    `got ${response?.statusCode} ${response?.headers?.location?.value ?? ''}`);
+}
+for (const keep of ['/champions/list', '/champions/fischer', '/champions/tal/games', '/champions/tal/best-games']) {
+  const { kind } = call(keep);
+  check(`${keep} is not redirected`, kind === 'pass', `got ${kind}`);
+}
+{
+  const { response } = call('/champions', { host: 'chessplaybook.com' });
+  check('apex /champions -> one 301 to www /champions/list',
+    response?.statusCode === 301 && response.headers.location.value === 'https://www.chessplaybook.com/champions/list',
+    `got ${response?.statusCode} ${response?.headers?.location?.value ?? ''}`);
 }
 
 /*

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, History, List, Trophy } from 'lucide-react';
 import { CHAMPION_PAGES } from '@/features/champions/championPages';
 import { Button } from '@/components/ui/button';
-import type { Champion } from '@/pages/Champions';
+import type { Champion } from '@/features/champions/championGallery';
 
 const countryCodes: Record<string, string> = {
   gukesh: 'in', ding: 'cn', carlsen: 'no', anand: 'in', kramnik: 'ru',
@@ -45,7 +45,7 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
           <span className="absolute inset-0 flex items-center justify-center">
             <img
               src={resolvedPortraitSrc}
-              alt=""
+              alt={champion.fullName}
               className="aspect-square h-[86%] max-w-[86%] rounded-full object-contain transition-transform duration-200 motion-reduce:transition-none sm:group-hover:scale-[1.03]"
               width={512}
               height={512}
@@ -57,7 +57,8 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col p-3">
-        <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold leading-tight text-foreground sm:text-lg">
+        {/* <h3>: the cards sit under the page's "The champions" <h2> (the /champions/list merge, 2026-12-09). */}
+        <h3 className="flex min-w-0 items-center gap-2 text-base font-semibold leading-tight text-foreground sm:text-lg">
           {pagePath
             ? <Link to={pagePath} className="min-w-0 hover:text-link focus-visible:text-link">{champion.fullName}</Link>
             : <span className="min-w-0">{champion.fullName}</span>}
@@ -66,11 +67,14 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
               src={`https://flagcdn.com/w40/${countryCode}.png`}
               alt=""
               aria-hidden="true"
+              width={24}
+              height={16}
+              loading="lazy"
               className="h-4 w-6 shrink-0 rounded-sm border border-foreground/15 object-cover shadow-sm"
               onError={() => setFlagFailed(true)}
             />
           )}
-        </h2>
+        </h3>
         <div className="mt-1 flex items-start gap-1.5 text-xs text-link">
           <History className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="font-medium leading-4">{reign}</span>

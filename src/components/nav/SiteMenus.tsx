@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, BookMarked, CalendarDays, Crown, FileSearch, FileText, History, Lightbulb, Library, Newspaper, Puzzle, Radio, Trophy, Users } from 'lucide-react';
+import { BarChart3, BookOpen, BookMarked, CalendarDays, Crown, FileSearch, FileText, History, Lightbulb, Newspaper, Puzzle, Radio, Trophy, Users } from 'lucide-react';
 import { newsArticles } from '@/config/newsArticles';
 import { NavMenu, NavMenuGroup, type NavMenuItem, type NavMenuSurface } from '@/components/nav/NavMenu';
 import { logGA4Event } from '@/services/analytics';
@@ -35,11 +35,11 @@ export function trainItems(iconClass: string): NavMenuItem[] {
 
 export function championsItems(iconClass: string): NavMenuItem[] {
   return [
-    { id: 'champions', to: '/champions', label: 'World Champions', description: 'All 18, from Steinitz to Gukesh', icon: <Users className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+    // One page for the champions since the merge (2026-12-09): the list, with the gallery and the questions.
+    { id: 'champions', to: '/champions/list', label: 'World Champions', description: 'All 18, from Steinitz to Gukesh', icon: <Users className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
     // The first champion page (#654, owner 2026-12-09: "from the card but also in the menu"). When more champions
     // have pages, this item becomes "Champion pages".
     { id: 'fischer', to: '/champions/fischer', label: 'Bobby Fischer', description: 'His story, games and puzzles', icon: <BookOpen className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
-    { id: 'games', to: '/champions/list', label: 'Champion Games', description: 'Their games, move by move', icon: <Library className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
     { id: 'challenge', to: '/champion-challenge', label: 'Champion Challenge', description: "Play the champion's move", icon: <Crown className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
   ];
 }
@@ -115,7 +115,7 @@ function clicked(menu: SiteMenuId) {
 const MENUS = {
   /* Train goes to Puzzles, its first item (owner, 2026-12-02). */
   train: { to: '/puzzles', label: 'Train', group: 'Ways to train', items: trainItems, icon: Puzzle },
-  champions: { to: '/champions', label: 'Champions', group: 'The World Champions', items: championsItems, icon: Users },
+  champions: { to: '/champions/list', label: 'Champions', group: 'The World Champions', items: championsItems, icon: Users },
   analysis: { to: '/analysis', label: 'Analysis', group: 'Analysis tools', items: analysisItems, icon: BarChart3 },
 } as const;
 

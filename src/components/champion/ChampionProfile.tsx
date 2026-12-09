@@ -83,7 +83,7 @@ export function ChampionNotFound() {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-3 px-4 text-center">
         <h1 className="text-xl font-bold">Champion not found</h1>
         <p className="text-muted-foreground text-sm">There is no World Champion at this address.</p>
-        <Link to="/champions" className="text-link text-sm hover:underline">See all 18 champions</Link>
+        <Link to="/champions/list" className="text-link text-sm hover:underline">See all 18 champions</Link>
       </div>
     </>
   );

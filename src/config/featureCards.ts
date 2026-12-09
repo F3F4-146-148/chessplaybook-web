@@ -108,7 +108,7 @@ export const featureCards: FeatureCard[] = [
     shortTitle: 'Champions',
     description: 'Replay legendary games from Fischer, Kasparov, Carlsen and every other champion.',
     cta: 'Explore games',
-    href: '/champions',
+    href: '/champions/list',
     gradient: 'from-primary/20 to-primary/5',
     iconColor: 'text-link',
   },

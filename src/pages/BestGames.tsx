@@ -132,7 +132,7 @@ const BestGames = () => {
                 "@type": "ListItem",
                 "position": 2,
                 "name": "Champions",
-                "item": "https://www.chessplaybook.com/champions"
+                "item": "https://www.chessplaybook.com/champions/list"
               },
               {
                 "@type": "ListItem",

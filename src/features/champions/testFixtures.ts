@@ -1,5 +1,5 @@
 import type { Player, PlayersMap } from '@/types/chess';
-import type { Champion } from '@/pages/Champions';
+import type { Champion } from '@/features/champions/championGallery';
 
 export const championGalleryPlayersFixture: PlayersMap = {
   Gukesh: {

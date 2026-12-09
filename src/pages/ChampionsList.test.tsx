@@ -27,7 +27,8 @@ describe('ChampionsList visual, data and SEO contract', () => {
   it('renders the whole chronology on the first render, with no request for it', () => {
     renderPage();
     expect(screen.getByRole('table', { name: 'Complete chronology' })).toBeVisible();
-    expect(screen.getByText('18 champions')).toBeVisible();
+    // Twice since the merge (2026-12-09): the table's count and the gallery's.
+    expect(screen.getAllByText('18 champions')).toHaveLength(2);
     expect(screen.queryByText(/Loading/)).toBeNull();
     expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes('players_list'))).toBe(false);
   });
@@ -45,7 +46,7 @@ describe('ChampionsList visual, data and SEO contract', () => {
   it('keeps ItemList positions independent from historical champion numbers', () => {
     renderPage();
     const scripts = screen.getByTestId('seo-head').querySelectorAll('script');
-    expect(scripts).toHaveLength(2);
+    expect(scripts).toHaveLength(3); // breadcrumb, ItemList, FAQPage (2026-12-09)
     const itemList = JSON.parse(scripts[1].textContent ?? '{}');
     expect(itemList.numberOfItems).toBe(18);
     expect(itemList.itemListElement[0]).toMatchObject({ position: 1, item: { name: 'Gukesh Dommaraju' } });
@@ -63,17 +64,52 @@ describe('ChampionsList visual, data and SEO contract', () => {
     renderPage();
     const table = screen.getByRole('table', { name: 'Complete chronology' });
     expect(table.querySelectorAll('th[scope="col"]')).toHaveLength(5);
-    expect(screen.getByRole('link', { name: 'View Champions Gallery' })).toHaveClass('min-h-10');
+    expect(screen.getByRole('link', { name: 'See all 18 champions' })).toHaveAttribute('href', '#gallery');
+    expect(screen.getByRole('link', { name: 'See all 18 champions' })).toHaveClass('min-h-10');
     expect(screen.getByRole('link', { name: 'View games by Gukesh Dommaraju' })).toHaveClass('min-h-10');
   });
 
   it('hides only a failed flag and retains the row metadata', () => {
     const { container } = renderPage();
-    const flags = container.querySelectorAll<HTMLImageElement>('img[src*="flagcdn.com"]');
+    const table = container.querySelector('table')!;
+    const flags = table.querySelectorAll<HTMLImageElement>('img[src*="flagcdn.com"]');
     expect(flags).toHaveLength(18);
     fireEvent.error(flags[0]);
-    expect(container.querySelectorAll('img[src*="flagcdn.com"]')).toHaveLength(17);
-    expect(screen.getByText('Gukesh Dommaraju')).toBeVisible();
+    expect(table.querySelectorAll('img[src*="flagcdn.com"]')).toHaveLength(17);
+    expect(within(table as HTMLElement).getByText('Gukesh Dommaraju')).toBeVisible();
     expect(screen.getAllByText('India').length).toBeGreaterThan(0);
   });
+  it('holds the gallery (was /champions) under the table, its cards as h3, and no link to /champions', () => {
+    const { container } = renderPage();
+    const gallery = container.querySelector('section#gallery')!;
+    expect(within(gallery as HTMLElement).getByRole('heading', { level: 2, name: 'The champions' })).toBeVisible();
+    expect(within(gallery as HTMLElement).getAllByRole('heading', { level: 3 })).toHaveLength(18);
+    expect(within(gallery as HTMLElement).getByRole('img', { name: 'Bobby Fischer' })).toBeInTheDocument();
+    const table = container.querySelector('table')!;
+    expect(table.compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector('main a[href="/champions"]')).toBeNull();
+  });
+
+  it('points Fischer at his own page in the ItemList and has a two-level breadcrumb', () => {
+    renderPage();
+    const [breadcrumb, itemList] = [...screen.getByTestId('seo-head').querySelectorAll('script')].map((x) => JSON.parse(x.textContent ?? '{}'));
+    expect(breadcrumb.itemListElement).toHaveLength(2);
+    expect(breadcrumb.itemListElement[1]).toMatchObject({ name: 'World Chess Champions', item: 'https://www.chessplaybook.com/champions/list' });
+    const fischer = itemList.itemListElement.find((x: { item: { name: string } }) => x.item.name === 'Bobby Fischer');
+    expect(fischer.item.url).toBe('https://www.chessplaybook.com/champions/fischer');
+    const carlsen = itemList.itemListElement.find((x: { item: { name: string } }) => x.item.name === 'Magnus Carlsen');
+    expect(carlsen.item.url).toBe('https://www.chessplaybook.com/champions/carlsen/games');
+  });
+  it('answers the six questions on the page and in FAQPage data, from one list', () => {
+    renderPage();
+    const faq = JSON.parse(screen.getByTestId('seo-head').querySelectorAll('script')[2].textContent ?? '{}');
+    expect(faq['@type']).toBe('FAQPage');
+    expect(faq.mainEntity).toHaveLength(6);
+    for (const qa of faq.mainEntity) {
+      expect(screen.getByText(qa.name)).toBeVisible();
+      expect(screen.getByText(qa.acceptedAnswer.text)).toBeVisible();
+    }
+    expect(screen.queryByText(/Most title matches/)).toBeNull();
+  });
+
 });

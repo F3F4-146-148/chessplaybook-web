@@ -41,7 +41,7 @@ export function ChampionsStrip() {
   return (
     <section {...handlers}>
       <FeaturedChampionStory />
-      <SectionHeader title="Learn from the champions" sub="Replay the games of all 18 World Champions." link="/champions" linkLabel="All champions" section="strip" />
+      <SectionHeader title="Learn from the champions" sub="Replay the games of all 18 World Champions." link="/champions/list" linkLabel="All champions" section="strip" />
       <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2.5 md:gap-3">
         {slots.map((k, i) => {
           const to = `/champions/${k.toLowerCase()}/games`;

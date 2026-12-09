@@ -213,7 +213,7 @@ export default function FischerChampionPage() {
             '@type': 'BreadcrumbList',
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.chessplaybook.com/' },
-              { '@type': 'ListItem', position: 2, name: 'Champions', item: 'https://www.chessplaybook.com/champions' },
+              { '@type': 'ListItem', position: 2, name: 'Champions', item: 'https://www.chessplaybook.com/champions/list' },
               { '@type': 'ListItem', position: 3, name: 'Bobby Fischer', item: 'https://www.chessplaybook.com/champions/fischer' },
             ],
           })}

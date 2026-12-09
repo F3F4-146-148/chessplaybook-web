@@ -343,7 +343,7 @@ export default function LiveEventsHub() {
                     </Link>
                   </Button>
                   <Button variant="outline" className="gap-2 flex-1" asChild>
-                    <Link to="/champions">
+                    <Link to="/champions/list">
                       Explore 18 World Champions
                       <ChevronRight className="w-4 h-4" />
                     </Link>

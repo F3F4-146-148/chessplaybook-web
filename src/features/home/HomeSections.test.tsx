@@ -39,7 +39,7 @@ describe('HomeSections: every link is measured', () => {
     fireEvent.click(screen.getByRole('link', { name: /All champions/ }));
     expect(sectionEvents()).toEqual([
       { section: 'strip', to: '/champions/fischer/games', position: 0 },
-      { section: 'strip', to: '/champions', position: -1 },
+      { section: 'strip', to: '/champions/list', position: -1 },
     ]);
   });
 

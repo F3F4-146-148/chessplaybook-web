@@ -335,7 +335,7 @@ const WorldChampionshipCycle = () => {
                   </p>
                 </div>
 
-                <Link to="/champions">
+                <Link to="/champions/list">
                   <Button className="w-full sm:w-auto">
                     Explore All 18 World Champions
                     <ArrowRight className="w-4 h-4 ml-2" />

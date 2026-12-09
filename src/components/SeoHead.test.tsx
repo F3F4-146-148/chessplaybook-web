@@ -49,7 +49,7 @@ describe('SeoHead', () => {
   it('derives a self-referencing canonical from the route key', async () => {
     const head = await renderHead('champions/list');
     expect(head.link).toContain('https://www.chessplaybook.com/champions/list');
-    expect(head.title).toContain('1886-Present');
+    expect(head.title).toContain('Complete List by Year');
   });
 
   it('gives the homepage a trailing-slash canonical, not a bare domain', async () => {

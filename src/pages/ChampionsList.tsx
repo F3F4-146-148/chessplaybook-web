@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { History, ListOrdered, Trophy, UsersRound } from 'lucide-react';
+import { ChevronDown, HelpCircle, History, ListOrdered, UsersRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { WorkspaceCard } from '@/components/chess/WorkspaceCard';
 import SeoHead from '@/components/SeoHead';
@@ -8,7 +8,42 @@ import {
   ChampionChronologyRow,
   type ChampionListEntry,
 } from '@/features/champions/components/ChampionChronologyRow';
+import { ChampionGalleryCard } from '@/features/champions/components/ChampionGalleryCard';
 import { CHAMPIONS_LIST } from '@/features/champions/championsListData';
+import { CHAMPION_GALLERY, galleryGridClass } from '@/features/champions/championGallery';
+import { CHAMPION_PAGES } from '@/features/champions/championPages';
+
+/*
+  ONE PAGE FOR THE WORLD CHAMPIONS (2026-12-09, plan CHAMPIONS_PAGES_MERGE_IMPLEMENTATION_PLAN.md). /champions (the
+  gallery) and /champions/list (this table) answered the same searches; they are one page here: the table first (what
+  ranks on the "list of world chess champions" searches), then the gallery's 18 cards, then the records.
+*/
+
+const SITE = 'https://www.chessplaybook.com';
+
+/*
+  QUESTIONS (owner-approved, 2026-12-09), replacing the "Championship records" card. Every fact comes from
+  docs/Features Development/champion-content/research (gukesh.md, steinitz.md, lasker.md, carlsen.md). Answers 1, 3 and
+  5 change if the 2026 match gives a new champion. "Most title matches" is left out: the research does not answer it
+  cleanly (forfeits, tournaments, split titles).
+*/
+export const CHAMPIONS_FAQ: { q: string; a: string }[] = [
+  { q: 'How many World Chess Champions have there been?',
+    a: 'Eighteen, from Wilhelm Steinitz in 1886 to Gukesh Dommaraju in 2024. FIDE calls Gukesh the 18th in the line of champions.' },
+  { q: 'Who was the first World Chess Champion?',
+    a: 'Wilhelm Steinitz. He won the first official title match against Johannes Zukertort in 1886, 12.5 to 7.5, and held the title until 1894.' },
+  { q: 'Who is the current World Chess Champion?',
+    a: 'Gukesh Dommaraju of India. He won the title from Ding Liren in Singapore in December 2024, 7.5 to 6.5, and defends it against Javokhir Sindarov in Geneva in December 2026.' },
+  { q: 'Who held the title the longest?',
+    a: 'Emanuel Lasker, for 27 years, from 1894 to 1921. No other champion has come close.' },
+  { q: 'Who is the youngest World Chess Champion?',
+    a: 'Gukesh Dommaraju. He was 18 years and 195 days old when he won the title in 2024, the youngest undisputed champion ever.' },
+  { q: 'Who has the highest chess rating ever?',
+    a: 'Magnus Carlsen, with a classical rating of 2882 on the May 2014 list, the highest official FIDE rating ever.' },
+];
+
+/** A champion's own page where he has one (#654), else his games. */
+const championUrl = (name: string) => `${SITE}${CHAMPION_PAGES[name.toLowerCase()] ?? `/champions/${name.toLowerCase()}/games`}`;
 
 function ChampionsListSeo({ champions }: { champions: ChampionListEntry[] }) {
   const itemList = useMemo(() => ({
@@ -23,7 +58,7 @@ function ChampionsListSeo({ champions }: { champions: ChampionListEntry[] }) {
       item: {
         '@type': 'Person',
         name: champion.fullName,
-        url: `https://www.chessplaybook.com/champions/${champion.name.toLowerCase()}/games`,
+        url: championUrl(champion.name),
         jobTitle: 'World Chess Champion',
         description: champion.biography,
         nationality: champion.countryName,
@@ -38,15 +73,32 @@ function ChampionsListSeo({ champions }: { champions: ChampionListEntry[] }) {
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.chessplaybook.com/' },
-            { '@type': 'ListItem', position: 2, name: 'Champions', item: 'https://www.chessplaybook.com/champions' },
-            { '@type': 'ListItem', position: 3, name: 'Champions List', item: 'https://www.chessplaybook.com/champions/list' },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+            { '@type': 'ListItem', position: 2, name: 'World Chess Champions', item: `${SITE}/champions/list` },
           ],
         })}
       </script>
       <script type="application/ld+json">{JSON.stringify(itemList)}</script>
+      <script type="application/ld+json">
+        {JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: CHAMPIONS_FAQ.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+        })}
+      </script>
     </SeoHead>
   );
+}
+
+/** Five faces on the way down to the gallery, the ones visitors know best. */
+const PEEK = ['Carlsen', 'Kasparov', 'Fischer', 'Capablanca', 'Gukesh']
+  .map(name => CHAMPION_GALLERY.find(c => c.name === name))
+  .filter((c): c is (typeof CHAMPION_GALLERY)[number] => Boolean(c));
+
+/** Scroll in place: a hash change is a route change, and the site scrolls to the top on those. */
+function toGallery(e: MouseEvent<HTMLAnchorElement>) {
+  e.preventDefault();
+  document.getElementById('gallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 const ChampionsList = () => {
@@ -70,9 +122,30 @@ const ChampionsList = () => {
                     Follow the World Championship from Wilhelm Steinitz in 1886 to the present,
                     with every champion, reign and games collection in one reference.
                   </p>
-                  <Button asChild variant="ghost" size="sm" className="min-h-10 shrink-0 self-start text-muted-foreground sm:self-auto">
-                    <Link to="/champions"><UsersRound className="h-4 w-4" aria-hidden="true" />View Champions Gallery</Link>
-                  </Button>
+                  {/* The way down to the cards (owner, 2026-12-09): faces and a moving arrow, so the gallery under the
+                      table is not missed. The portraits are the gallery's own files, so they are cached for it. */}
+                  <a
+                    href="#gallery"
+                    onClick={toGallery}
+                    aria-label={`See all ${CHAMPION_GALLERY.length} champions`}
+                    className="group inline-flex min-h-10 shrink-0 items-center gap-3 self-start rounded-lg border border-link/40 px-3 py-1.5 text-sm font-semibold text-link transition-colors hover:border-link hover:bg-link/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:self-auto"
+                  >
+                    <span className="flex" aria-hidden="true">
+                      {PEEK.map((c, i) => (
+                        <img
+                          key={c.name}
+                          src={`/${c.imagePath}`}
+                          alt=""
+                          width={32}
+                          height={32}
+                          decoding="async"
+                          className={`h-8 w-8 rounded-full bg-well object-cover ring-2 ring-card ${i ? '-ml-2.5' : ''}`}
+                        />
+                      ))}
+                    </span>
+                    <span>See all {CHAMPION_GALLERY.length} champions</span>
+                    <ChevronDown className="h-4 w-4 animate-bounce motion-reduce:animate-none" aria-hidden="true" />
+                  </a>
                 </div>
               </WorkspaceCard>
 
@@ -97,20 +170,42 @@ const ChampionsList = () => {
                   <tbody>{champions.map((champion, index) => <ChampionChronologyRow key={champion.name} champion={champion} championNumber={champions.length - index} />)}</tbody>
                 </table>
               </div>
-
-              <WorkspaceCard title="Championship records" icon={<Trophy className="h-3.5 w-3.5 text-link" aria-hidden="true" />} className="mt-3">
-                <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
-                  <p><strong className="text-foreground">Longest reign:</strong> Emanuel Lasker, 27 years</p>
-                  <p><strong className="text-foreground">Youngest champion:</strong> Gukesh, age 18</p>
-                  <p><strong className="text-foreground">Most title matches:</strong> Karpov and Kasparov</p>
-                  <p><strong className="text-foreground">Highest peak rating:</strong> Magnus Carlsen, 2882</p>
-                </div>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  <Button asChild variant="outline" size="sm" className="min-h-10 border-border bg-transparent"><Link to="/world-championship-cycle">Learn About the Championship Cycle</Link></Button>
-                  <Button asChild variant="outline" size="sm" className="min-h-10 border-border bg-transparent"><Link to="/champions">Explore Champions’ Greatest Games</Link></Button>
-                </div>
-              </WorkspaceCard>
             </div>
+
+            {/* The gallery (was /champions): the same 18 cards, the bios and photos. */}
+            <section id="gallery" aria-labelledby="champions-gallery-heading" className="mt-6 scroll-mt-24">
+              <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
+                <h2 id="champions-gallery-heading" className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <UsersRound className="h-3.5 w-3.5" aria-hidden="true" />The champions
+                </h2>
+                <span className="text-xs text-muted-foreground">{CHAMPION_GALLERY.length} champions</span>
+              </div>
+              <div className={galleryGridClass}>
+                {CHAMPION_GALLERY.map(champion => <ChampionGalleryCard key={champion.name} champion={champion} />)}
+              </div>
+            </section>
+
+            {/* Questions (owner, 2026-12-09), at the gallery's width so its edges line up with the cards. */}
+            <section id="questions" aria-labelledby="champions-questions-heading" className="mt-6 scroll-mt-24">
+              <div className="mb-2 flex items-center gap-2 px-0.5">
+                <h2 id="champions-questions-heading" className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />Questions about the World Chess Champions
+                </h2>
+              </div>
+              <div className="surface-card rounded-lg p-4">
+                <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">
+                  {CHAMPIONS_FAQ.map(({ q, a }) => (
+                    <div key={q}>
+                      <dt className="font-semibold text-foreground">{q}</dt>
+                      <dd className="mt-1 text-sm leading-6 text-muted-foreground">{a}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-4">
+                  <Button asChild variant="outline" size="sm" className="min-h-10 border-border bg-transparent"><Link to="/world-championship-cycle">Learn About the Championship Cycle</Link></Button>
+                </div>
+              </div>
+            </section>
           </div>
         </main>
       </div>

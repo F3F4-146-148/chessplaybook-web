@@ -234,14 +234,6 @@ function generateSitemap() {
     PRIORITIES.explain
   ));
 
-  // Champions gallery page
-  urls.push(createUrlEntry(
-    DOMAIN + '/champions',
-    currentDate,
-    CHANGEFREQ.champions,
-    PRIORITIES.champions
-  ));
-
   // Champions list page (reference list with all champions)
   urls.push(createUrlEntry(
     DOMAIN + '/champions/list',
