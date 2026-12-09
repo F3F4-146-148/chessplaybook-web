@@ -303,7 +303,7 @@ function calculateVolatility(winPercents: number[]): number {
  * Uses: volatility-weighted mean + harmonic mean, sliding window volatility,
  * argument reversal for Black, initial window padding.
  */
-function computeBothAccuracies(evals: number[]): { white: number; black: number } {
+export function computeBothAccuracies(evals: number[]): { white: number; black: number } {
   if (evals.length < 2) return { white: 0, black: 0 };
 
   // Convert all evals to win percentages (from White's perspective)

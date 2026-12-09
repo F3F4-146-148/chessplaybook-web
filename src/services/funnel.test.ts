@@ -235,6 +235,8 @@ describe('recordPremiumSeen (the sales test, 2026-12-03)', () => {
   const ok = () => vi.fn(async () => new Response(null, { status: 204 }));
   const interact = () => { const t = fakeTarget(); onFirstInteraction(() => {}, t as unknown as Window); t.fire('pointerdown'); };
   const settle = () => new Promise((r) => setTimeout(r, 0));
+  // The first send loads its modules; under the whole suite's load that passed the 1 s default (2026-12-09).
+  const WAIT = { timeout: 5000 };
 
   it('waits for a real input, then sends the place once per page load', async () => {
     const fetchImpl = ok();
@@ -245,7 +247,7 @@ describe('recordPremiumSeen (the sales test, 2026-12-03)', () => {
     await settle();
     recordPremiumSeen('premium_page', { fetchImpl });
     recordPremiumSeen('puzzle_ask', { fetchImpl });
-    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2), WAIT);
     await settle();
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
@@ -257,11 +259,11 @@ describe('recordPremiumSeen (the sales test, 2026-12-03)', () => {
     interact();
     const failing = vi.fn(async () => new Response(null, { status: 503 }));
     recordPremiumSeen('limit_dialog', { fetchImpl: failing });
-    await vi.waitFor(() => expect(failing).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(failing).toHaveBeenCalledTimes(1), WAIT);
     await settle();
     const fetchImpl = ok();
     recordPremiumSeen('limit_dialog', { fetchImpl });
-    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(1), WAIT);
     headers.value = {};
     const none = ok();
     recordPremiumSeen('membership', { fetchImpl: none });

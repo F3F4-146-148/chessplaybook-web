@@ -9,6 +9,7 @@ import {
   type ChampionListEntry,
 } from '@/features/champions/components/ChampionChronologyRow';
 import { ChampionGalleryCard } from '@/features/champions/components/ChampionGalleryCard';
+import { ChampionAccuracy } from '@/features/champions/components/ChampionAccuracy';
 import { CHAMPIONS_LIST } from '@/features/champions/championsListData';
 import { CHAMPION_GALLERY, galleryGridClass } from '@/features/champions/championGallery';
 import { CHAMPION_PAGES } from '@/features/champions/championPages';
@@ -164,6 +165,7 @@ const ChampionsList = () => {
                       <th scope="col" className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Champion</th>
                       <th scope="col" className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Country</th>
                       <th scope="col" className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Reign</th>
+                      <th scope="col" className="px-3 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Peak accuracy</th>
                       <th scope="col" className="w-36 px-3 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Games</th>
                     </tr>
                   </thead>
@@ -184,6 +186,9 @@ const ChampionsList = () => {
                 {CHAMPION_GALLERY.map(champion => <ChampionGalleryCard key={champion.name} champion={champion} />)}
               </div>
             </section>
+
+            {/* How accurately they played (#764): measured data writers can cite, at /champions/list#accuracy. */}
+            <ChampionAccuracy />
 
             {/* Questions (owner, 2026-12-09), at the gallery's width so its edges line up with the cards. */}
             <section id="questions" aria-labelledby="champions-questions-heading" className="mt-6 scroll-mt-24">

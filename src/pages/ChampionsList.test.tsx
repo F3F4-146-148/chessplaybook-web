@@ -63,7 +63,13 @@ describe('ChampionsList visual, data and SEO contract', () => {
   it('retains native labelled table semantics and minimum-size controls', () => {
     renderPage();
     const table = screen.getByRole('table', { name: 'Complete chronology' });
-    expect(table.querySelectorAll('th[scope="col"]')).toHaveLength(5);
+    expect(table.querySelectorAll('th[scope="col"]')).toHaveLength(6);
+    const peaks = screen.getAllByRole('link', { name: /^Accuracy at his peak: \d+\.\d\. See how it is measured$/ });
+    expect(peaks).toHaveLength(18);
+    for (const peak of peaks) {
+      expect(peak).toHaveAttribute('href', '#accuracy');
+      expect(peak).toHaveClass('min-h-6');
+    }
     expect(screen.getByRole('link', { name: 'See all 18 champions' })).toHaveAttribute('href', '#gallery');
     expect(screen.getByRole('link', { name: 'See all 18 champions' })).toHaveClass('min-h-10');
     expect(screen.getByRole('link', { name: 'View games by Gukesh Dommaraju' })).toHaveClass('min-h-10');
