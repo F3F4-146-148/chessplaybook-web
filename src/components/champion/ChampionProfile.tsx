@@ -219,7 +219,7 @@ function JumpLinks({ items, also }: { items: Jump[]; also?: { to: string; label:
 function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
     <Card id={id} className="bg-card border-border mt-6 scroll-mt-24">
-      <CardHeader><CardTitle className="text-link text-2xl font-normal">{title}</CardTitle></CardHeader>
+      <CardHeader><CardTitle as="h2" className="text-link text-2xl font-normal">{title}</CardTitle></CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
   );

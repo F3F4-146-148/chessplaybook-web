@@ -36,7 +36,7 @@ export function GameDayCard({ tournamentId, gameDay, status }: GameDayCardProps)
       <Card className="bg-card border-border hover:border-border-strong transition-colors h-full">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">
-            <CardTitle className="text-lg">{gameDay.displayName}</CardTitle>
+            <CardTitle as="h2" className="text-lg">{gameDay.displayName}</CardTitle>
             <Badge className={statusColors[status]}>
               {statusLabels[status]}
             </Badge>

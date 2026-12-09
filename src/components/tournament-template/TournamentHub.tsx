@@ -68,7 +68,7 @@ export function TournamentHub({ config }: TournamentHubProps) {
         {/* Tournament Information Card */}
         <Card className="bg-card border-border">
           <CardHeader>
-            <CardTitle>Tournament Information</CardTitle>
+            <CardTitle as="h2">Tournament Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex justify-between">

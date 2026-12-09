@@ -32,7 +32,7 @@ const WorldChampionshipCycle = () => {
             {/* Historical Background */}
             <Card className="mb-6 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle as="h2" className="flex items-center gap-2">
                   <Crown className="w-6 h-6 text-link" />
                   The World Chess Championship: A Legacy Since 1886
                 </CardTitle>
@@ -83,7 +83,7 @@ const WorldChampionshipCycle = () => {
             {/* Overview */}
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle as="h2" className="flex items-center gap-2">
                   <Target className="w-6 h-6 text-link" />
                   The Modern Path to Champion
                 </CardTitle>
@@ -110,7 +110,7 @@ const WorldChampionshipCycle = () => {
             {/* Stage 1: Qualifying Tournaments */}
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle as="h2" className="flex items-center gap-2">
                   <Users className="w-6 h-6 text-link" />
                   Stage 1: Qualifying Tournaments
                 </CardTitle>
@@ -210,7 +210,7 @@ const WorldChampionshipCycle = () => {
             {/* Stage 2: Candidates Tournament */}
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle as="h2" className="flex items-center gap-2">
                   <Target className="w-6 h-6 text-link" />
                   Stage 2: Candidates Tournament
                 </CardTitle>
@@ -291,7 +291,7 @@ const WorldChampionshipCycle = () => {
             {/* Stage 3: World Championship Match */}
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle as="h2" className="flex items-center gap-2">
                   <Crown className="w-6 h-6 text-link" />
                   Stage 3: World Championship Match
                 </CardTitle>
@@ -347,7 +347,7 @@ const WorldChampionshipCycle = () => {
             {/* Key Changes in Modern Cycle */}
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle>Recent Changes to the Cycle</CardTitle>
+                <CardTitle as="h2">Recent Changes to the Cycle</CardTitle>
                 <CardDescription>
                   2025-2026 cycle introduces important reforms
                 </CardDescription>
@@ -383,7 +383,7 @@ const WorldChampionshipCycle = () => {
             {/* Live Events */}
             <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
               <CardHeader>
-                <CardTitle>Follow the 2025-2026 Cycle Live</CardTitle>
+                <CardTitle as="h2">Follow the 2025-2026 Cycle Live</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-muted-foreground">

@@ -32,7 +32,7 @@ const Credits = () => {
               {/* Lichess */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                  <CardTitle as="h2" className="flex items-center gap-2">
                     <img
                       src="https://lichess.org/assets/logo/lichess-favicon-512.png"
                       alt="Lichess"
@@ -51,7 +51,7 @@ const Credits = () => {
                   </p>
 
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-sm">What we use from Lichess:</h4>
+                    <h3 className="font-semibold text-sm">What we use from Lichess:</h3>
                     <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                       <li>Our puzzles, from the Lichess puzzle database (public domain, CC0)</li>
                       <li>Chessground, the chessboard, and chessops, the chess rules (GPL-3.0)</li>
@@ -78,7 +78,7 @@ const Credits = () => {
                   site's code is published under the GPL too. */}
               <Card id="source">
                 <CardHeader>
-                  <CardTitle>This Website's Code</CardTitle>
+                  <CardTitle as="h2">This Website's Code</CardTitle>
                   <CardDescription>
                     Free Software Under the GPL
                   </CardDescription>
@@ -105,7 +105,7 @@ const Credits = () => {
               {/* FIDE */}
               <Card>
                 <CardHeader>
-                  <CardTitle>FIDE</CardTitle>
+                  <CardTitle as="h2">FIDE</CardTitle>
                   <CardDescription>
                     World Chess Federation
                   </CardDescription>
@@ -134,7 +134,7 @@ const Credits = () => {
               {/* Stockfish */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Stockfish</CardTitle>
+                  <CardTitle as="h2">Stockfish</CardTitle>
                   <CardDescription>
                     Open-Source Chess Engine
                   </CardDescription>
@@ -147,7 +147,7 @@ const Credits = () => {
                   </p>
 
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-sm">Analysis Features:</h4>
+                    <h3 className="font-semibold text-sm">Analysis Features:</h3>
                     <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                       <li>Real-time position evaluation</li>
                       <li>Multi-PV analysis (multiple best moves)</li>
@@ -188,7 +188,7 @@ const Credits = () => {
               {/* Leela Chess Zero */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Leela Chess Zero (Lc0)</CardTitle>
+                  <CardTitle as="h2">Leela Chess Zero (Lc0)</CardTitle>
                   <CardDescription>
                     Neural Network Chess Engine
                   </CardDescription>
@@ -202,7 +202,7 @@ const Credits = () => {
                   </p>
 
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-sm">What we use Lc0 for:</h4>
+                    <h3 className="font-semibold text-sm">What we use Lc0 for:</h3>
                     <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                       <li>Game quality analysis and scoring</li>
                       <li>Identifying the most brilliant games by World Champions</li>
@@ -228,7 +228,7 @@ const Credits = () => {
               {/* PGN Format */}
               <Card>
                 <CardHeader>
-                  <CardTitle>PGN Format</CardTitle>
+                  <CardTitle as="h2">PGN Format</CardTitle>
                   <CardDescription>
                     Portable Game Notation
                   </CardDescription>
@@ -257,7 +257,7 @@ const Credits = () => {
               {/* Historical Game Data */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Historical Game Data</CardTitle>
+                  <CardTitle as="h2">Historical Game Data</CardTitle>
                   <CardDescription>
                     World Chess Champions' Games
                   </CardDescription>
@@ -277,7 +277,7 @@ const Credits = () => {
                   </p>
 
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-sm">Featured Champions:</h4>
+                    <h3 className="font-semibold text-sm">Featured Champions:</h3>
                     <p className="text-sm text-muted-foreground">
                       18 World Chess Champions from Wilhelm Steinitz (1886) to Gukesh Dommaraju (2024)
                     </p>
@@ -289,7 +289,7 @@ const Credits = () => {
                   and the licence to be shown, and the changes to be stated. */}
               <Card id="portraits">
                 <CardHeader>
-                  <CardTitle>Player Portraits</CardTitle>
+                  <CardTitle as="h2">Player Portraits</CardTitle>
                   <CardDescription>
                     Photos from Wikimedia Commons
                   </CardDescription>
@@ -334,7 +334,7 @@ const Credits = () => {
               {/* Game 6's recap title (owner, 2026-11-30): OpenMoji's dragon, CC BY-SA 4.0, used unchanged. */}
               <Card id="icons">
                 <CardHeader>
-                  <CardTitle>Icons</CardTitle>
+                  <CardTitle as="h2">Icons</CardTitle>
                   <CardDescription>OpenMoji</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -352,7 +352,7 @@ const Credits = () => {
               {HOME_V2_LIVE && (
                 <Card id="homepage-image">
                   <CardHeader>
-                    <CardTitle>Homepage Image</CardTitle>
+                    <CardTitle as="h2">Homepage Image</CardTitle>
                     <CardDescription>Made for Chess Playbook</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -366,7 +366,7 @@ const Credits = () => {
               {/* Technology Stack */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Technology Stack</CardTitle>
+                  <CardTitle as="h2">Technology Stack</CardTitle>
                   <CardDescription>
                     Open-Source Technologies
                   </CardDescription>
@@ -378,7 +378,7 @@ const Credits = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
-                      <h4 className="font-semibold text-sm mb-2">Frontend</h4>
+                      <h3 className="font-semibold text-sm mb-2">Frontend</h3>
                       <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                         <li>React + TypeScript</li>
                         <li>Vite</li>
@@ -387,7 +387,7 @@ const Credits = () => {
                       </ul>
                     </div>
                     <div>
-                      <h4 className="font-semibold text-sm mb-2">Infrastructure</h4>
+                      <h3 className="font-semibold text-sm mb-2">Infrastructure</h3>
                       <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                         <li>AWS S3 + CloudFront</li>
                         <li>AWS SES (Email)</li>
@@ -401,7 +401,7 @@ const Credits = () => {
               {/* Thank You */}
               <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
                 <CardHeader>
-                  <CardTitle>Thank You</CardTitle>
+                  <CardTitle as="h2">Thank You</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground">

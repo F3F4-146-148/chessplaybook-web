@@ -191,7 +191,7 @@ const BestGames = () => {
         <Card className="bg-card border-border">
           <CardHeader className="space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-              <CardTitle className="text-link text-2xl font-normal flex items-center gap-2">
+              <CardTitle as="h2" className="text-link text-2xl font-normal flex items-center gap-2">
                 <Trophy className="w-5 h-5" />
                 {/* No count before the games have loaded: the built page (prerender plan D1) said "Best 0 Games". */}
                 {ecoFilter

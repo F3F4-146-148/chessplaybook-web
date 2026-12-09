@@ -342,7 +342,7 @@ const GameList = () => {
               </div>
             )}
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-              <CardTitle className="text-link text-2xl font-normal">
+              <CardTitle as="h2" className="text-link text-2xl font-normal">
                 {ecoLabel ? (colorWord ? `${championShort}'s games with ${colorWord}: ${ecoLabel}` : `${ecoLabel} Games`) : 'Games Collection'}
               </CardTitle>
               <CompactFilterControls

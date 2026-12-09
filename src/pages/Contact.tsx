@@ -40,7 +40,7 @@ const Contact = () => {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-foreground text-2xl">Send us a message</CardTitle>
+                  <CardTitle as="h2" className="text-foreground text-2xl">Send us a message</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <ContactForm />
@@ -59,7 +59,7 @@ const Contact = () => {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-foreground text-2xl">Who runs Chess Playbook</CardTitle>
+                  <CardTitle as="h2" className="text-foreground text-2xl">Who runs Chess Playbook</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1 text-muted-foreground">
                   <p className="text-foreground font-semibold">{COMPANY.legalName}</p>
@@ -73,11 +73,11 @@ const Contact = () => {
 
               <Card className="bg-background border-border">
                 <CardHeader>
-                  <CardTitle className="text-foreground text-2xl">Frequently Asked Questions</CardTitle>
+                  <CardTitle as="h2" className="text-foreground text-2xl">Frequently Asked Questions</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <h4 className="font-semibold text-foreground mb-2">Where does the game data come from?</h4>
+                    <h3 className="font-semibold text-foreground mb-2">Where does the game data come from?</h3>
                     <p className="text-muted-foreground">
                       All chess games are sourced from publicly available PGN (Portable Game Notation) files
                       containing historical games from World Chess Champions.
@@ -85,7 +85,7 @@ const Contact = () => {
                   </div>
 
                   <div>
-                    <h4 className="font-semibold text-foreground mb-2">Is Chess Playbook free to use?</h4>
+                    <h3 className="font-semibold text-foreground mb-2">Is Chess Playbook free to use?</h3>
                     <p className="text-muted-foreground">
                       Most of it is. Champion games, news, puzzles, game reports, play and the analysis board are
                       free. Guided games with the Master, opening training, explanations and Champion Challenge have
@@ -95,14 +95,14 @@ const Contact = () => {
                   </div>
 
                   <div>
-                    <h4 className="font-semibold text-foreground mb-2">Can I download the games?</h4>
+                    <h3 className="font-semibold text-foreground mb-2">Can I download the games?</h3>
                     <p className="text-muted-foreground">
                       Currently, games can be viewed online. We're considering adding download functionality in the future.
                     </p>
                   </div>
 
                   <div>
-                    <h4 className="font-semibold text-foreground mb-2">Will you add more champions or games?</h4>
+                    <h3 className="font-semibold text-foreground mb-2">Will you add more champions or games?</h3>
                     <p className="text-muted-foreground">
                       We regularly update our database with new games and may add more historical content over time.
                     </p>
