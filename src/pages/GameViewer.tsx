@@ -82,18 +82,23 @@ const GameViewer = () => {
       let gameData: PgnGame;
 
       if (fromBestGames) {
-        // Load from best games API
-        const response = await backendAPIClient.getPlayerBestGames(playerName, {
-          limit: 100,
-        });
-
-        if (index < 0 || index >= response.games.length) {
+        /*
+          THE ONE BEST GAME, WITH ITS MOVES. Since #335 (2026-11-23) the best-games list carries no PGN (it handed out
+          the whole collection), and this page still read the game from the list: every best game showed "No moves
+          yet" (found 2026-12-09). The single-game route has the PGN; a one-row list gives the count for Next game.
+        */
+        if (index < 0) {
           throw new Error('Game not found');
         }
-        setTotal(response.games.length);
-
-        // Convert BestGame to PgnGame format
-        const bestGame = response.games[index];
+        const [one, list] = await Promise.allSettled([
+          backendAPIClient.getBestGameByIndex(playerName, index),
+          backendAPIClient.getPlayerBestGames(playerName, { limit: 1 }),
+        ]);
+        // Past the last best game is "not found", as before; anything else that failed is a failed load.
+        if (list.status === 'fulfilled' && index >= list.value.total) throw new Error('Game not found');
+        if (one.status === 'rejected') throw one.reason;
+        const bestGame = one.value;
+        setTotal(list.status === 'fulfilled' ? list.value.total : undefined);
         gameData = {
           pgn: bestGame.pgn,
           metadata: {
