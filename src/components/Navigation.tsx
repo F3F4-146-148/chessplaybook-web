@@ -205,7 +205,7 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
             aria-label="Toggle menu"
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {mobileMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
           </button>
 
           {/* #662 A3, IN THE BAR (owner, 2026-12-04): during an event, a green Live beside the menu button. It was a line

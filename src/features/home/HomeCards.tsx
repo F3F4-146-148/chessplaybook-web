@@ -70,7 +70,7 @@ export function HomeCards({ className = '' }: { className?: string }) {
               aria-describedby={`${id}-desc`}
               className="home-card v2-card-glass group hover:-translate-y-0.5 active:translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Icon className="home-card-icon v2-gold-icon text-link" {...({ strokeWidth: 1.5 } as object)} />
+              <Icon className="home-card-icon v2-gold-icon text-link" aria-hidden="true" {...({ strokeWidth: 1.5 } as object)} />
               <h2 id={`${id}-title`} className="font-playfair font-semibold text-[20px] md:text-[21px] leading-tight">{f.title}</h2>
               <p id={`${id}-desc`} className="home-card-desc text-[13px] text-muted-foreground leading-snug">{f.description}</p>
               {lines && (
