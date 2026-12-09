@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Key } from '@lichess-org/chessground/types';
 import { Crown } from 'lucide-react';
@@ -307,7 +307,11 @@ export function useOpeningTrainerModel({ goalsOnWelcome = true, browseTrainingLi
   /** One-panel plan B1: choosing an opening, as today's Repertoire list does (it keeps the mode). */
   const chooseRepertoire = (id: string) => {
     logGA4Event({ name: 'opening_repertoire_chosen', params: { repertoire: id, from_welcome: welcome } });
-    setParams((prev) => { const n = new URLSearchParams(prev); n.set('repertoire', id); n.delete('from'); n.delete('welcome'); n.delete('guide'); return n; });
+    // A transition (#762, 2026-12-09): the opening's whole trainer renders in slices, so the tap's own frame paints at
+    // once. Rendered inside the tap it took 416 ms at 8x CPU on a phone, over the 200 ms Google counts as good.
+    startTransition(() => {
+      setParams((prev) => { const n = new URLSearchParams(prev); n.set('repertoire', id); n.delete('from'); n.delete('welcome'); n.delete('guide'); return n; });
+    });
   };
   const { currentTheme, changeTheme } = useBoardTheme();
   const view = walk.shown;

@@ -349,11 +349,15 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
 
         {/* Mobile menu */}
         {mobileMenuOpen && (
-          /* AT MOST THE SCREEN UNDER THE BAR, SCROLLING INSIDE (#467 A3). The nav is sticky, so a taller panel ran past
-             the screen's bottom with nothing to scroll: on a 360x640 phone the account menu's Sign out sat at y=1055. */
+          /* THE SCREEN UNDER THE BAR, SCROLLING INSIDE (#467 A3: on a 360x640 phone the account menu's Sign out sat at
+             y=1055 when the panel could run past the screen's bottom).
+             IT FLOATS OVER THE PAGE (#762, 2026-12-09): in the page's flow it made the sticky bar 693px tall, so the board
+             page under it was laid out again; opening the menu on /play took 304-320 ms at 8x CPU (layout 207 ms), floating
+             144-176 ms. It covers the screen in the page's colour, as the page used to look under it; `padding-inline:
+             inherit` keeps the bar's side insets. Anchored to the sticky <nav>: `100%` is its box inside the border, so +1px starts below the line. */
           <div
-            className="navrow:hidden py-4 border-t border-border/50 animate-fade-in overflow-y-auto overscroll-contain"
-            style={{ animationDuration: '0.2s', maxHeight: 'calc(100dvh - var(--nav-block, 3.5rem))' }}
+            className="navrow:hidden absolute left-0 right-0 bg-background py-4 animate-fade-in overflow-y-auto overscroll-contain"
+            style={{ animationDuration: '0.2s', top: 'calc(100% + 1px)', height: 'calc(100dvh - var(--nav-block, 3.5rem))', paddingInline: 'inherit' }}
           >
             <div className="flex flex-col gap-1">
               {(
