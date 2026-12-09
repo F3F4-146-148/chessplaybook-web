@@ -47,8 +47,8 @@ export function ChampionAccuracy() {
       </div>
       <div className="surface-card rounded-lg p-4">
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-          We checked every move of each champion&apos;s classical games at his peak, from two years before he won
-          the title to one year after, with the Leela Chess Zero engine. Accuracy is the 0 to 100 score our Game
+          We checked each champion&apos;s classical games in our collection from his peak, two years before he won
+          the title to one year after, move by move with the Leela Chess Zero engine. Accuracy is the 0 to 100 score our Game
           report gives a player in one game. Here it is averaged over those games, next to the same score for his
           opponents in them.
         </p>
@@ -88,8 +88,8 @@ export function ChampionAccuracy() {
             own opponents, not with a champion from another century.</li>
           <li>Difference is the champion&apos;s accuracy minus his opponents&apos; in the same games. Weaker opponents
             raise it, so a champion who often played club players or young rivals gains here.</li>
-          <li>Every classical game in the years counts, not only the best ones. The most accurate games are mostly
-            quiet draws, so keeping only the best would reward the most peaceful games.</li>
+          <li>We did not keep only his best games. The most accurate games are mostly quiet draws, so keeping only
+            the best would reward the most peaceful games.</li>
           <li>Where the three years held fewer than 60 games, we added a year on each side until they did.</li>
           <li>Simuls, blitz, rapid and online games are left out, and so are games shorter than ten moves each.</li>
         </ul>
