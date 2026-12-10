@@ -67,6 +67,7 @@ export function TournamentHub({ config }: TournamentHubProps) {
         </div>
 
         {/* Game Days Grid */}
+        <h2 className="text-xl font-semibold mb-3">The rounds</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           {gameDaysWithStatus.map(({ gameDay, status }) => {
             // Mark the next upcoming game as 'upcoming-next'

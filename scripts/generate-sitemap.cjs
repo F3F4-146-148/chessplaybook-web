@@ -148,15 +148,15 @@ const LASTMOD = {
   // Champion pages: bump when the game corpus or champion data changes.
   // 2026-11-11: each list page got its own sourced content, facts and questions, ~650 other players'
   // games left the lists and every date was repaired (CHAMPION_PAGES_CONTENT_ANALYSIS).
-  champions: '2026-11-11',
+  champions: '2026-12-10', // games links open over the list page (plan A), h1 says chess games (S4)
   // /champions/list since the merge (#805, 9 Dec): the table, the 18 gallery cards from /champions and six questions.
   championsList: '2026-12-09',
   // Bobby Fischer's page (#654): its own date, so a change to it says nothing about the 36 list pages.
   championFischer: '2026-12-09',
   // Event hubs: the events are over; these are archival end dates.
-  worldCup2025: '2025-11-27',
-  candidates2026: '2026-04-16',
-  worldChampionship2026: '2026-11-20',
+  worldCup2025: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
+  candidates2026: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
+  worldChampionship2026: '2026-12-10', // games open over the hub (plan B)
   // Articles: publish dates.
   news: '2026-11-11', // the hub lists the Geneva schedule article (articleWch2026Geneva)
   articleCandidatesPreview: '2026-03-27',

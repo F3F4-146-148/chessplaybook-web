@@ -115,9 +115,11 @@ export const Footer = () => {
           {/* Link columns */}
           {footerSections.map((section) => (
             <div key={section.title}>
-              {/* h2, not h4 (2026-12-08): the page's sections are h2, so an h4 skipped a level for screen readers. */}
-              <h2 className="font-semibold text-foreground text-sm mb-4">{section.title}</h2>
-              <ul className="space-y-0.5 sm:space-y-1">
+              {/* Not a heading (2026-12-10, SEO analysis S3): "Play", "Learn" on every page tell search engines
+                  nothing about the page and outnumbered its real section headings. The list keeps its name for
+                  screen readers through aria-labelledby. */}
+              <p id={`footer-${section.title.toLowerCase()}`} className="font-semibold text-foreground text-sm mb-4">{section.title}</p>
+              <ul aria-labelledby={`footer-${section.title.toLowerCase()}`} className="space-y-0.5 sm:space-y-1">
                 {section.links.map((link) => (
                   <li key={link.label}>
                     <Link

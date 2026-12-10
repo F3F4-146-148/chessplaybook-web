@@ -16,7 +16,7 @@ CardHeader.displayName = "CardHeader";
 
 /* `as` sets the heading level (default h3). A card that opens a page section under the h1 passes "h2", so the page's
    headings never skip a level (SEO audit 2026-12-09: 45 pages went h1 to h3). */
-type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' | 'h4' };
+type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' | 'h4' | 'p' };
 const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
   ({ className, as: Tag = 'h3', ...props }, ref) => (
     <Tag ref={ref} className={cn("text-2xl font-semibold leading-none tracking-tight", className)} {...props} />

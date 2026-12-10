@@ -284,8 +284,10 @@ const GameList = () => {
             <div className="flex items-center gap-4 sm:gap-6 mb-3">
             {championContent && <ChampionPortrait slug={name} name={pageTitle} />}
             <div className="min-w-0">
+            {/* "chess games" in the h1 (SEO analysis S4, 2026-12-10): the name alone matched his own page's h1, and
+                Google moved the name search there; this page answers the games searches. */}
             <h1 className="text-4xl md:text-5xl font-bold text-link mb-2">
-              {pageTitle}
+              {pageTitle}'s chess games
             </h1>
             {(championshipYears || championContent || (name && CHAMPION_PAGES[name])) && (
               <div className="flex flex-wrap items-center gap-3">

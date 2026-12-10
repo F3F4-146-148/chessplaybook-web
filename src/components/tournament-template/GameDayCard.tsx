@@ -38,7 +38,8 @@ export function GameDayCard({ to, state, gameDay, status }: GameDayCardProps) {
       <Card className="bg-card border-border hover:border-border-strong transition-colors h-full">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">
-            <CardTitle as="h2" className="text-lg">{gameDay.displayName}</CardTitle>
+            {/* Not a heading: fourteen "Round N" h2s told search engines nothing (SEO analysis S3). The grid has one h2. */}
+            <CardTitle as="p" className="text-lg">{gameDay.displayName}</CardTitle>
             <Badge className={statusColors[status]}>
               {statusLabels[status]}
             </Badge>
