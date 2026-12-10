@@ -26,8 +26,9 @@
  *   - a path matching a route passes through, prerendered or not;
  *   - anything else gets a generated 404.
  *
- * AND A ROUTE WITH NO PRERENDERED FILE IS SERVED /index.html BY THIS FUNCTION
- * (2026-11-13), not by the error path. Through the 403 -> /index.html custom
+ * AND A ROUTE WITH NO PRERENDERED FILE IS SERVED ITS OWN APP SHELL BY THIS
+ * FUNCTION (2026-11-13; one file per route pattern since 2026-12-10, see
+ * shellFile below), not by the error path. Through the 403 -> /index.html custom
  * error response the page reached the browser with NO Content-Security-Policy:
  * CloudFront does not run the viewer-response function (ChessPlaybook-CSP) on
  * an error response, so /profile, /login, /signup, /player/:username and the
@@ -50,10 +51,22 @@ var SHELL = 'auth/callback candidates-2026/: champion-challenge/: champions forg
 var TWO_CARDS = 'AG AI AL AM AO AR AS AW AZ BA BB BD BF BI BJ BO BQ BR BS BT BV BW BZ CC CG CI CK CL CM CN CO CR CV CW CX DJ DM DO DZ EC EG EH ER ET FJ FK FM GA GD GE GH GM GN GQ GS GT GW GY HM HN ID IN IO IQ JM JO KE KG KH KI KM KN KZ LA LB LC LK LR LS MA MD ME MG MH MK MN MP MR MS MU MV MW MX MY MZ NA NC NE NF NG NP NR NU PA PE PF PG PH PK PN PS PW PY RS RW SB SC SH SL SN SR ST SV SX SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TZ UA UG UM UY UZ VC VG VN VU WF WS XK ZA ZM';
 // --- END GENERATED ROUTE TABLE ---
 
-/* #416: the shared game page (/game/<id>) is served its own shell, /game-shell.html, not /index.html. */
-var GAME_SHELL = ['game/:'];
-/* 2026-12-08: a player's profile (/player/<name>) is served /player-shell.html: `noindex` in the served HTML. */
-var PLAYER_SHELL = ['player/:'];
+/*
+ * EVERY APP PAGE HAS A FILE OF ITS OWN (2026-12-10). A route with no
+ * prerendered page is served /shell-<pattern>.html, written by
+ * generate-route-html.cjs (shellFileName, the same naming): its own title,
+ * noindex, no canonical, no WebSite block. Before, all of them were served
+ * /index.html, the homepage's head, and reached crawlers as copies of the
+ * homepage. The build fails if a SHELL pattern has no file.
+ */
+function shellFile(uri) {
+  for (var i = 0; i < SHELL.length; i++) {
+    if (matchTable([SHELL[i]], uri) !== null) {
+      return '/shell-' + SHELL[i].split('/').join('-').replace(/:/g, 'x') + '.html';
+    }
+  }
+  return null;
+}
 
 /*
  * Inlined because a viewer-request function can only GENERATE a response, not
@@ -235,14 +248,13 @@ function handler(event) {
   if (canonicalUri === '/champions') canonicalUri = '/champions/list';
 
   if (host === 'www.chessplaybook.com' && canonicalUri === uri) {
-    // A page with no file of its own: the SPA shell, fetched as a 200 so the
-    // CSP function runs (see the header). A redirect is judged first.
-    if (uri !== '/' && !looksLikeFile(uri) && matchTable(SHELL, uri) !== null) {
-      // #416: a shared game has a shell of its own (its preview text and noindex, generate-route-html.cjs).
-      request.uri = matchTable(GAME_SHELL, uri) !== null ? '/game-shell.html'
-        : matchTable(PLAYER_SHELL, uri) !== null ? '/player-shell.html' : '/index.html';
+    // A page with no prerendered file: its own app shell, fetched as a 200 so
+    // the CSP function runs (see the header). A redirect is judged first.
+    if (uri !== '/' && !looksLikeFile(uri)) {
+      var appShell = shellFile(uri);
+      if (appShell !== null) request.uri = appShell;
     }
-    // The homepage has its own prerendered object (P2): index.html stays the plain shell for the routes above.
+    // The homepage has its own prerendered object (P2).
     if (uri === '/') request.uri = '/home.html';
     // /premium is built twice, for the room its plan cards take before the prices load (SEO audit, 2026-12-01): a
     // country shown two cards gets premium-2cards.html, so nothing moves when they arrive. The same page otherwise

@@ -179,6 +179,29 @@ function collectRoutePaths() {
 
 let patternCount = 0;
 let shellCount = 0;
+let shellPatterns = [];
+
+/*
+ * NO FALLBACK (2026-12-10). Every SHELL pattern is served dist/shell-<pattern>.html (generate-route-html.cjs
+ * APP_SHELLS); index.html is served to no address. A pattern with no file would be a 403 from S3, now a 404: a
+ * working page gone. A file with no pattern is a page nothing serves. Either fails the build.
+ * '/champions' is a SHELL pattern only because no file matches it: the function answers it with a 301 first.
+ */
+const REDIRECTED = new Set(['champions']);
+function shellFileName(pattern) {
+  return 'shell-' + pattern.split('/').join('-').replace(/:/g, 'x') + '.html';
+}
+function checkAppShells() {
+  const dist = path.join(ROOT, 'dist');
+  const wanted = shellPatterns.filter((p) => !REDIRECTED.has(p)).map(shellFileName);
+  const missing = wanted.filter((f) => !fs.existsSync(path.join(dist, f)));
+  const extra = fs.readdirSync(dist).filter((f) => /^shell-.*\.html$/.test(f) && !wanted.includes(f));
+  if (missing.length || extra.length) {
+    if (missing.length) console.error(`App shells MISSING (a route with no file is a 404): ${missing.join(', ')}. Add it to APP_SHELLS in scripts/generate-route-html.cjs.`);
+    if (extra.length) console.error(`App shells with no route: ${extra.join(', ')}. Remove them from APP_SHELLS.`);
+    process.exit(1);
+  }
+}
 
 /** The function's own segment matching: ':' matches any non-empty segment, literals compare lowercased. */
 function patternMatches(pattern, routePath) {
@@ -235,6 +258,7 @@ function buildTable(routePaths, prerendered, twoCards) {
   // A pattern no prerendered file matches: the function serves it /index.html as a 200, so the CSP is added.
   const shell = unique.filter((pattern) => !prerendered.some((p) => patternMatches(pattern, p)));
   shellCount = shell.length;
+  shellPatterns = shell;
   return (
     `${BEGIN}\nvar ROUTES = '${unique.join(' ')}'.split(' ');\n` +
     `var SHELL = '${shell.join(' ')}'.split(' ');\n` +
@@ -245,6 +269,7 @@ function buildTable(routePaths, prerendered, twoCards) {
 async function main() {
   const check = process.argv.includes('--check');
   const table = buildTable(collectRoutePaths(), prerenderedPaths(), await twoCardCountries());
+  checkAppShells();
   const current = fs.readFileSync(FUNCTION_FILE, 'utf-8');
 
   const beginAt = current.indexOf(BEGIN);

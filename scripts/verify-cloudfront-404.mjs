@@ -104,8 +104,10 @@ const SAMPLE = {
 /*
  * WHICH URI REACHES S3 (2026-11-13). A page with a prerendered file must keep
  * its URI, or it loses its own title, description and canonical to the
- * homepage's. A page with none must be rewritten to /index.html: through the
- * 403 error path it shipped with no CSP. The expectation comes from the
+ * homepage's. A page with none must be rewritten to its own app shell,
+ * /shell-<pattern>.html (2026-12-10; before, /index.html, the homepage's head):
+ * through the 403 error path it shipped with no CSP, and no route may be served
+ * index.html at all. The expectation comes from the
  * MANIFEST, not from the function's SHELL list, so a wrong list fails here.
  */
 const manifestKeys = fs.existsSync(MANIFEST)
@@ -135,10 +137,12 @@ function expectedUri(url, routePath) {
   // The homepage is served from its own prerendered object (P2, generate-route-html.cjs), not index.html.
   if (url === '/') return '/home.html';
   if (prerendered.has(url)) return url;
-  // #416: a shared game is served its own shell (its preview text and noindex), not index.html.
-  if (routePath === '/game/:id') return '/game-shell.html';
-  if (routePath === '/player/:username') return '/player-shell.html';
-  return hasPrerenderedPage(routePath) ? url : '/index.html';
+  return hasPrerenderedPage(routePath) ? url : appShellOf(routePath);
+}
+
+/* 2026-12-10: every route with no prerendered page has its own file (generate-route-html.cjs APP_SHELLS). */
+function appShellOf(routePath) {
+  return '/shell-' + patternOf(routePath).join('-').replace(/:/g, 'x') + '.html';
 }
 
 /* A route kept only to redirect in the app: the function answers it with a 301 (checked below), so it never passes. */
@@ -152,6 +156,11 @@ for (const routePath of routePaths) {
   if (kind === 'pass' && manifestKeys) {
     const want = expectedUri(concrete, routePath);
     check(`route ${concrete} reaches S3 as ${want}`, request.uri === want, `got ${request.uri}`);
+    // No fallback (2026-12-10): no route is served index.html, and the app shell it is served exists.
+    check(`route ${concrete} is not served index.html`, request.uri !== '/index.html', `got ${request.uri}`);
+    if (want.startsWith('/shell-')) {
+      check(`app shell ${want} is built`, fs.existsSync(path.join(ROOT, 'dist', want)), 'missing from dist');
+    }
   }
 }
 
@@ -194,24 +203,26 @@ for (const asset of ASSETS) {
   check('root is served from its prerendered object', root.request?.uri === '/home.html', `got ${root.request?.uri}`);
   const homeFile = call('/home.html');
   check('/home.html asked for directly is a 404, not a duplicate homepage', homeFile.kind === '404', `got ${homeFile.kind}`);
-  // #416: a shared game is served game-shell.html; the shell asked for directly is a 404, and /game alone is no page.
+  // #416: a shared game is served its own shell; the shell asked for directly is a 404, and /game alone is no page.
   const shared = call('/game/4c394303-d5b2-4b21-8e64-7091651f0f9c');
-  check('a shared game is served its own shell', shared.request?.uri === '/game-shell.html', `got ${shared.kind} ${shared.request?.uri}`);
-  check('/game-shell.html asked for directly is a 404', call('/game-shell.html').kind === '404');
+  check('a shared game is served its own shell', shared.request?.uri === '/shell-game-x.html', `got ${shared.kind} ${shared.request?.uri}`);
+  check('/shell-game-x.html asked for directly is a 404', call('/shell-game-x.html').kind === '404');
   check('/game with no id is a 404', call('/game').kind === '404');
   // 2026-12-08: a player's profile is served player-shell.html (noindex in the served HTML), its name as it arrives.
   const player = call('/player/Rishabh%20Pandey');
-  check('a player profile is served its own shell', player.request?.uri === '/player-shell.html', `got ${player.kind} ${player.request?.uri}`);
-  check('/player-shell.html asked for directly is a 404', call('/player-shell.html').kind === '404');
+  check('a player profile is served its own shell', player.request?.uri === '/shell-player-x.html', `got ${player.kind} ${player.request?.uri}`);
+  check('/shell-player-x.html asked for directly is a 404', call('/shell-player-x.html').kind === '404');
   check('/player with no name is a 404', call('/player').kind === '404');
   const qs = call('/player/someplayer', { querystring: { tab: { value: 'games' } } });
   check(
     'a shell page keeps its query string',
-    qs.request?.uri === '/player-shell.html' && qs.request.querystring.tab?.value === 'games',
+    qs.request?.uri === '/shell-player-x.html' && qs.request.querystring.tab?.value === 'games',
     JSON.stringify(qs.request),
   );
   const plain = call('/profile', { querystring: { tab: { value: 'games' } } });
-  check('any other shell page is still served index.html', plain.request?.uri === '/index.html', `got ${plain.kind} ${plain.request?.uri}`);
+  check('an account page is served its own shell', plain.request?.uri === '/shell-profile.html', `got ${plain.kind} ${plain.request?.uri}`);
+  const challenge = call('/champion-challenge/fischer');
+  check('a Challenge session is served its own shell', challenge.request?.uri === '/shell-champion-challenge-x.html', `got ${challenge.kind} ${challenge.request?.uri}`);
 }
 
 /* ------------------------------------------ sitemap, an independent oracle */

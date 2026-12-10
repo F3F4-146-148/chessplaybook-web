@@ -477,10 +477,23 @@ const DELIBERATELY_UNSITEMAPPED = new Map([
       }
     }
   }
-  const builtIndex = path.join(ROOT, 'dist/index.html');
-  if (fs.existsSync(builtIndex) && !WEBSITE_SCHEMA.test(fs.readFileSync(builtIndex, 'utf-8'))) {
+  // '/' is served from dist/home.html (P2, 2026-11-14). Every route with no prerendered page is served its own app
+  // shell, dist/shell-*.html (2026-12-10); dist/index.html is served to no address. None of them is the homepage, so
+  // none may carry its WebSite block, and each must say noindex in the HTML it is served with.
+  const builtHome = path.join(ROOT, 'dist/home.html');
+  const distDir = path.join(ROOT, 'dist');
+  const shellFiles = fs.existsSync(distDir)
+    ? ['index.html', ...fs.readdirSync(distDir).filter((f) => /^shell-.*\.html$/.test(f))]
+    : [];
+  for (const f of shellFiles) {
+    const html = fs.readFileSync(path.join(distDir, f), 'utf-8');
+    if (WEBSITE_SCHEMA.test(html)) errors.push(`dist/${f} carries the WebSite JSON-LD: the address served it would claim to be the homepage.`);
+    if (!/<meta\b[^>]*name=["']robots["'][^>]*noindex/i.test(html)) errors.push(`dist/${f} has no noindex in its served HTML.`);
+    if (/rel=["']canonical["']/i.test(html)) errors.push(`dist/${f} declares a canonical: an app shell names no URL.`);
+  }
+  if (fs.existsSync(builtHome) && !WEBSITE_SCHEMA.test(fs.readFileSync(builtHome, 'utf-8'))) {
     errors.push(
-      'dist/index.html has no WebSite JSON-LD. Google supports it for the site ' +
+      'dist/home.html (the homepage) has no WebSite JSON-LD. Google supports it for the site ' +
         'name shown above search results, and its own guideline is that the ' +
         'markup must be on the home page — so the homepage is the one page that ' +
         'has to carry it. (The sitelinks SearchAction that used to sit in this ' +

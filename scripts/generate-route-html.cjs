@@ -204,17 +204,41 @@ function stripWebsiteJsonLd(html, routeKey) {
  * the original bug, pointing the other way.
  */
 // `reminders` (2026-11-12): one person's email setting, reached from their own emails.
-/** #416: the shared game page's shell (/game/<id>): the preview every shared link shows (owner, 2026-11-25). */
-const GAME_SHELL = {
-  title: 'A game played on Chess Playbook',
-  description: 'Replay it move by move, copy or download the PGN.',
+/*
+  EVERY APP PAGE IS SERVED A FILE OF ITS OWN (2026-12-10, SEO slip analysis F1/S2; owner: "fix the issues properly").
+  An address with no prerendered page used to be served index.html, the homepage's head: its title, its WebSite
+  block, no robots tag. Each such address reached a crawler as a copy of the homepage until JavaScript said `noindex`
+  ("Duplicate without user-selected canonical", 1,606 "Excluded by 'noindex' tag"). Now every route pattern with no
+  prerendered page has its own file, dist/shell-<pattern>.html: its own title and description, no canonical, no
+  WebSite block, `noindex` in the served HTML. They are app pages (sign-in, account, play sessions, game pages), never
+  for search. The CloudFront function serves the file named after the matched pattern, and generate-cloudfront-
+  function.cjs fails the build when a pattern has no file. index.html is served to no address.
+  Keys are the function's encoding of a route ('champion-challenge/:'); shellFileName() is the function's naming.
+*/
+const APP_SHELLS = {
+  // #416: a game played on the site, opened from a shared link: the preview every shared link shows (owner, 2026-11-25).
+  'game/:': { title: 'A game played on Chess Playbook', description: 'Replay it move by move, copy or download the PGN.' },
+  // 2026-12-08: a player's public profile names a real person, so it is never in search, and its preview names no one.
+  'player/:': { title: 'A player on Chess Playbook', description: 'Ratings and recent games of a Chess Playbook player.' },
+  'login': { title: 'Sign In - Chess Playbook', description: 'Sign in to your Chess Playbook account.' },
+  'signup': { title: 'Create Account - Chess Playbook', description: 'Create a free Chess Playbook account.' },
+  'forgot-password': { title: 'Forgot Password - Chess Playbook', description: 'Reset the password of your Chess Playbook account.' },
+  'reset-password': { title: 'Reset Password - Chess Playbook', description: 'Choose a new password for your Chess Playbook account.' },
+  'verify-email': { title: 'Verify Email - Chess Playbook', description: 'Confirm the email address of your Chess Playbook account.' },
+  'auth/callback': { title: 'Signing In - Chess Playbook', description: 'Finishing your sign-in to Chess Playbook.' },
+  'profile': { title: 'My Profile - Chess Playbook', description: 'Your Chess Playbook account.' },
+  'game-history': { title: 'Game History - Chess Playbook', description: 'The games you played on Chess Playbook.' },
+  'champion-challenge/:': { title: 'Champion Challenge - Chess Playbook', description: 'Find the World Champion\'s move, one position at a time.' },
+  'world-championship-2026/:': { title: 'World Championship 2026 Game - Chess Playbook', description: 'A game of the 2026 World Chess Championship, move by move.' },
+  'candidates-2026/:': { title: 'FIDE Candidates 2026 - Chess Playbook', description: 'A round of the 2026 FIDE Candidates Tournament, game by game.' },
+  'world-cup-2025/:': { title: 'FIDE World Cup 2025 - Chess Playbook', description: 'A round of the 2025 FIDE World Cup, game by game.' },
+  'live-game/:/:': { title: 'Live Chess Game - Chess Playbook', description: 'A live tournament game, move by move.' },
 };
 
-/** 2026-12-08: a player's public profile (/player/<name>): one person's page, never in search, served this shell. */
-const PLAYER_SHELL = {
-  title: 'A player on Chess Playbook',
-  description: 'Ratings and recent games of a Chess Playbook player.',
-};
+/** The served file for a route pattern. MUST match shellFile() in deploy/cloudfront-canonical-function.js. */
+function shellFileName(pattern) {
+  return 'shell-' + pattern.split('/').join('-').replace(/:/g, 'x') + '.html';
+}
 
 // `set-password` (2026-11-27, #521 Phase F): one person's link from the email after a purchase without an account.
 // `courses-and-books` (2026-12-07, #721): a "Coming soon" page; nothing to search for until the section opens.
@@ -660,44 +684,43 @@ async function generate() {
     if (/rel=["']canonical["']|property=["']og:url["']/i.test(shell)) {
       throw new Error('generate-route-html: the shell still carries a canonical or og:url');
     }
-    fs.writeFileSync(INDEX_PATH, shell, 'utf-8');
-    console.log('  Homepage meta applied to dist/index.html (shell: no canonical, no og:url)');
+    /*
+      index.html IS NOBODY'S PAGE (2026-12-10). No address is served it: every route has a prerendered page or an
+      app shell below, an unknown address is a 404 from the function, and a missing file a 404 from the distribution
+      (404.html below). It stays the build's template and Vite's entry, so it is written neutral all the same.
+    */
+    const neutral = (html, routeKey, meta) => {
+      let out = stripWebsiteJsonLd(html, routeKey);
+      out = setTitle(out, meta.title);
+      out = setMeta(out, 'name', 'description', meta.description);
+      out = setMeta(out, 'property', 'og:title', meta.title);
+      out = setMeta(out, 'property', 'og:description', meta.description);
+      out = setMeta(out, 'name', 'twitter:title', meta.title);
+      out = setMeta(out, 'name', 'twitter:description', meta.description);
+      return setRobotsNoindex(out);
+    };
+    fs.writeFileSync(INDEX_PATH, neutral(shell, 'shell', { title: 'Chess Playbook', description: 'Chess Playbook: play, solve and understand chess.' }), 'utf-8');
+    console.log('  dist/index.html written neutral (served to no address: no canonical, no WebSite block, noindex)');
+
+    for (const [pattern, meta] of Object.entries(APP_SHELLS)) {
+      fs.writeFileSync(path.join(DIST_DIR, shellFileName(pattern)), neutral(shell, pattern, meta), 'utf-8');
+    }
+    console.log(`  App shells written: ${Object.keys(APP_SHELLS).length} files (dist/shell-*.html, own title, noindex)`);
 
     /*
-      #416 (owner, 2026-11-25): A SHARED GAME (/game/<id>) HAS A SHELL OF ITS OWN. Its id is unknown at build time,
-      so it cannot have a prerendered file; through index.html a shared link's preview would read the homepage's text
-      and carry no robots tag. The CloudFront function serves /game/<id> from /game-shell.html instead: one preview
-      text for every game (the owner chose it over a per-game preview, which needs a request-time origin), and
-      `noindex` in the served HTML (a personal page; the 2026-07-28 rule: a robots tag must be in what is served).
+      THE 404 PAGE FOR A MISSING FILE (2026-12-10). The distribution answered a missing object (S3 says 403 or 404)
+      with index.html at status 200, a soft 404 at every file address. It now answers /404.html at status 404. The
+      markup is the function's own NOT_FOUND_HTML, read from its source, so the two 404s cannot drift apart.
     */
-    let gameShell = stripWebsiteJsonLd(shell, 'game/:id');
-    gameShell = setTitle(gameShell, GAME_SHELL.title);
-    gameShell = setMeta(gameShell, 'name', 'description', GAME_SHELL.description);
-    gameShell = setMeta(gameShell, 'property', 'og:title', GAME_SHELL.title);
-    gameShell = setMeta(gameShell, 'property', 'og:description', GAME_SHELL.description);
-    gameShell = setMeta(gameShell, 'name', 'twitter:title', GAME_SHELL.title);
-    gameShell = setMeta(gameShell, 'name', 'twitter:description', GAME_SHELL.description);
-    gameShell = setRobotsNoindex(gameShell);
-    fs.writeFileSync(path.join(DIST_DIR, 'game-shell.html'), gameShell, 'utf-8');
-    console.log('  Shared game shell written to dist/game-shell.html (noindex, one preview for every game)');
-
-    /*
-      A PLAYER'S PROFILE (/player/<name>) HAS A SHELL OF ITS OWN (2026-12-08). Its page names a real person, so it
-      must never be in search. The page has said `noindex` since 2026-11-15, but only once React ran: through
-      index.html the served HTML carried no robots tag, and Search Console still showed two players' pages in
-      results on 17 Nov, 22 Nov and 2 Dec. The CloudFront function serves /player/<name> from /player-shell.html,
-      with `noindex` in what is served (the 2026-07-28 rule), and a preview that names no one.
-    */
-    let playerShell = stripWebsiteJsonLd(shell, 'player/:username');
-    playerShell = setTitle(playerShell, PLAYER_SHELL.title);
-    playerShell = setMeta(playerShell, 'name', 'description', PLAYER_SHELL.description);
-    playerShell = setMeta(playerShell, 'property', 'og:title', PLAYER_SHELL.title);
-    playerShell = setMeta(playerShell, 'property', 'og:description', PLAYER_SHELL.description);
-    playerShell = setMeta(playerShell, 'name', 'twitter:title', PLAYER_SHELL.title);
-    playerShell = setMeta(playerShell, 'name', 'twitter:description', PLAYER_SHELL.description);
-    playerShell = setRobotsNoindex(playerShell);
-    fs.writeFileSync(path.join(DIST_DIR, 'player-shell.html'), playerShell, 'utf-8');
-    console.log('  Player profile shell written to dist/player-shell.html (noindex)');
+    const fnSource = fs.readFileSync(path.join(__dirname, '..', 'deploy', 'cloudfront-canonical-function.js'), 'utf-8');
+    const notFoundExpr = (fnSource.match(/var NOT_FOUND_HTML =([\s\S]*?);\r?\n/) || [])[1];
+    if (!notFoundExpr) throw new Error('generate-route-html: NOT_FOUND_HTML not found in the CloudFront function');
+    const notFoundHtml = new Function(`return (${notFoundExpr});`)();
+    if (!/<title>Page not found/.test(notFoundHtml) || !/noindex/.test(notFoundHtml)) {
+      throw new Error('generate-route-html: NOT_FOUND_HTML does not look like the 404 page');
+    }
+    fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf-8');
+    console.log('  dist/404.html written (the function\'s 404 page, for missing files)');
 
     // P2 (2026-11-14): the homepage's own prerendered object, with the noscript <h1> and text every other route
     // has. It cannot go into index.html, which is also the shell for every route without its own file (game,

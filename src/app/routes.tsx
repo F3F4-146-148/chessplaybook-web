@@ -240,7 +240,7 @@ export function AppRoutes() {
         <Route path="/live-game/:roundId/:gameId" element={<LiveGameViewer />} />
         {/* The 2026 World Championship match: one game, the live board (2026-11-11). */}
         <Route path="/world-championship-2026/:slug" element={<WorldChampionship2026Game />} />
-        {/* #416: a game played on the site, opened from a shared link (noindex, its own shell, game-shell.html). */}
+        {/* #416: a game played on the site, opened from a shared link (noindex, its own app shell, shell-game-x.html). */}
         <Route path="/game/:id" element={<SharedGame />} />
         {/*
           `/dev/puzzles-layout` moves WITH `/puzzles`, as it always said it would:
