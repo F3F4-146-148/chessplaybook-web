@@ -42,6 +42,7 @@ const KIND: Record<GameMode, string> = {
   online: 'Online game',
   master: 'A game against the Master',
   stockfish: 'A game against Stockfish',
+  champion: 'A game against a champion bot',
 };
 
 function clockLabel(tc: { initial: number; increment: number }): string {

@@ -433,7 +433,7 @@ export function BestGamesDetails({ slug }: { slug?: string }) {
             {b.top.map(g => (
               <tr key={g.rank} className="border-b border-border/50">
                 <td className={cell}>{g.rank}</td>
-                <td className={cell}><Link to={`/champions/${slug}/best-games/${g.index}`} className="text-link hover:underline">{gameLabel(g)}</Link></td>
+                <td className={cell}><Link to={`/champions/${slug}/best-games?game=${g.rank}`} className="text-link hover:underline">{gameLabel(g)}</Link></td>
                 <td className={cell}>{g.resultForPlayer === 'win' ? 'Won' : g.resultForPlayer === 'loss' ? 'Lost' : 'Drawn'}</td>
                 <td className={cell}>{g.playerAccuracy === null ? '—' : `${g.playerAccuracy}%`}</td>
                 <td className={cell}>{g.qualityScore}</td>
@@ -473,7 +473,7 @@ export function BestGamesDetails({ slug }: { slug?: string }) {
             <div>
               <h3 className="text-lg font-semibold text-foreground mb-1">{`Which of ${name}'s games ranks highest?`}</h3>
               <p className="text-muted-foreground">
-                <Link to={`/champions/${slug}/best-games/${best.index}`} className="text-link hover:underline">{gameLabel(best)}</Link>
+                <Link to={`/champions/${slug}/best-games?game=${best.rank}`} className="text-link hover:underline">{gameLabel(best)}</Link>
                 {`, which he ${best.resultForPlayer === 'win' ? 'won' : best.resultForPlayer === 'loss' ? 'lost' : 'drew'}, with a quality score of ${best.qualityScore}. He played it with ${best.playerAccuracy}% accuracy.`}
               </p>
             </div>

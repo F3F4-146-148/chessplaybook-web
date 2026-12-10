@@ -31,7 +31,7 @@ export const LAST_YEARS: Chapter = {
     { kind: 'p', text: "He died in Reykjavik on 17 January 2008, of kidney failure, at the age of 64. Four days later he was buried in a small ceremony at the church of Laugardaelir, near Selfoss. Kasparov paid tribute to him as a chess player while regretting the statements of his later years." },
   ],
   games: [
-    { index: 0, label: 'Spassky - Fischer, Belgrade 1992, game 30, his last game' },
+    { id: 25794, label: 'Spassky - Fischer, Belgrade 1992, game 30, his last game' },
   ],
   sources: [
     { label: 'Fact log: docs/Features Development/champion-facts/fischer-1992-2008.md (every fact, its sources and what is left out)' },

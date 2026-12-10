@@ -13,6 +13,8 @@ import RouteHeading from '@/components/RouteHeading';
 import { useBoardStepInput } from '@/components/chess/useBoardStepInput';
 import { GameMoveList } from '@/components/chess/GameMoveList';
 import { GameReviewActions } from '@/components/game-viewer/GameReviewActions';
+import { PlayGameReview } from '@/features/play/components/PlayGameReview';
+import type { GameReviewBoardView } from '@/features/game-review/useGameReviewPanel';
 import { parseGame } from '@/lib/game/gameModel';
 import type { ChessGame } from '@/types/chess';
 import { GuestBadge } from '@/components/GuestBadge';
@@ -27,7 +29,7 @@ import type { GameEndPayload } from '../protocol';
 import { getAuthHeader } from '@/features/auth/utils/getAuthToken';
 import {
   X, ChevronRight, ChevronDown, Link2, Copy, Check, Minimize2,
-  CircleUserRound, Radio, Swords, Trophy, Wifi, WifiOff,
+  CircleUserRound, Radio, Swords, Trophy, Wifi, WifiOff, BarChart3,
 } from 'lucide-react';
 import { useBoardTheme } from '@/hooks/useBoardTheme';
 import { parseSan } from 'chessops/san';
@@ -322,6 +324,10 @@ export function PlayOnline() {
   const [boardFlipped, setBoardFlipped] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(soundService.enabled);
   const [resultDismissed, setResultDismissed] = useState(false);
+  /* #761: after a game, Review this game turns the moves card into the game review (as /play and the game viewers);
+     Close goes back. What the review draws (a reason's marks, the better move's position) is lifted to the board. */
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewBoard, setReviewBoard] = useState<GameReviewBoardView | null>(null);
   const resultDismissTimerRef = useRef<ReturnType<typeof setTimeout>>();
   /*
     THE WORKSPACE SIZES EVERYTHING (layout redesign D2a), as on /puzzles and
@@ -716,7 +722,11 @@ export function PlayOnline() {
     if (!next) return;
     setReviewPosition({ position: next, lastMove: [orig, dest] });
   }, [isGameOver, reviewPosition, reviewBasePosition]);
-  const boardOnMove = isGameOver
+  // A new game (or the lobby) closes the review.
+  useEffect(() => { if (!isGameOver) setReviewing(false); }, [isGameOver]);
+  const showReview = reviewing && isGameOver && !!finishedGame && !!jumpToMove;
+  const reviewDraws = showReview && reviewBoard ? reviewBoard : null;
+  const boardOnMove = reviewDraws ? undefined : isGameOver
     ? handleReviewMove
     : (isInGame && !histEntry ? actions.onMove : undefined);
 
@@ -855,13 +865,16 @@ export function PlayOnline() {
           /* The wheel step-through listens on the board. */
           <div ref={attachWheel} data-skeleton-card="board" className="relative w-full" role="group" aria-label="Online chess board">
             <ChessBoard
-              fen={boardFen}
+              fen={reviewDraws?.fen ?? boardFen}
               orientation={boardOrientation}
-              dests={boardDests}
-              turnColor={boardTurnColor}
-              movableColor={boardMovableColor}
-              lastMove={boardLastMove}
-              check={boardCheck}
+              dests={reviewDraws ? undefined : boardDests}
+              turnColor={reviewDraws ? ((reviewDraws.fen ?? boardFen).split(' ')[1] === 'b' ? 'black' : 'white') : boardTurnColor}
+              movableColor={reviewDraws ? undefined : boardMovableColor}
+              lastMove={!reviewDraws || reviewDraws.showingMove ? boardLastMove : undefined}
+              check={!reviewDraws || reviewDraws.showingMove ? boardCheck : undefined}
+              shapes={reviewDraws?.shapes}
+              brushes={reviewDraws?.brushes}
+              squareClasses={reviewDraws?.squareClasses}
               onMove={boardOnMove}
               themeId={currentTheme.id}
               dragDistance={7}
@@ -905,7 +918,11 @@ export function PlayOnline() {
               D2a moves this card as it is; whether each phase's content fits the
               smallest card is measured in D2b.
             */
-            slot('online-live', 'onlineLive', (
+            slot('online-live', 'onlineLive', showReview && finishedGame && jumpToMove ? (
+              <PlayGameReview key={sanMoves.join(' ')} plies={finishedGame.plies} startFen={finishedGame.startFen}
+                ply={currentPly - 1} stepTo={(p) => jumpToMove(p)} metadata={finishedGame.metadata} gameResult={finishedGame.winner}
+                playerColor={playerColor} onClose={() => setReviewing(false)} onBoard={setReviewBoard} source="play_online" />
+            ) : (
               <div className="card-body" aria-label="Online game workspace">
                 <span className="card-row">
                   {isInGame ? <Radio className="shrink-0 text-link" aria-hidden /> : <Swords className="shrink-0 text-link" aria-hidden />}
@@ -1108,6 +1125,11 @@ export function PlayOnline() {
                 {phase === 'ended' && (
                   <div className="flex flex-col" style={{ gap: 'calc(var(--card-air) * 2)' }}>
                     {finishedGame && jumpToMove && (
+                      <div className="grid grid-cols-2" style={{ gap: 'calc(var(--card-air) * 2)' }}>
+                      <button type="button" onClick={() => setReviewing(true)} className="card-btn w-full justify-center gap-[0.35em]" data-online-review-open>
+                        <BarChart3 className="shrink-0 text-link" aria-hidden />
+                        <span className="truncate">Review this game</span>
+                      </button>
                       <GameReviewActions
                         fen={reviewBaseFen}
                         startFen={finishedGame.startFen}
@@ -1116,8 +1138,9 @@ export function PlayOnline() {
                         onGoTo={jumpToMove}
                         metadata={finishedGame.metadata}
                         gameResult={finishedGame.winner}
-                        puzzles={{ perspective: playerColor }}
+                        report={false}
                       />
+                      </div>
                     )}
                     <button type="button" onClick={handleNewGame} className="card-btn card-btn-primary w-full">New game</button>
                     {otherWays(handlePostGameChallenge)}

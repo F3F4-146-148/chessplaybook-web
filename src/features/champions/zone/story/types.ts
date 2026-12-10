@@ -7,7 +7,8 @@ import type { BoardMarks } from '@/components/chess/MarkedBoard';
 
 /** A game in the champion's list (/api/players/:slug/games), opened in the viewer after `ply` half-moves. */
 export interface GameRef {
-  index: number;
+  /** The game's id: it opens over his games list, /champions/:slug/games?game=<id> (2026-12-10). */
+  id: number;
   ply?: number;
   /** "Fischer - Spassky, Reykjavik 1972, game 6". */
   label: string;

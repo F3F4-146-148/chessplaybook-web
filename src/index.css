@@ -2996,6 +2996,10 @@ html[data-theme="light"]:has(.board-backdrop) :is(.workspace-card, .workspace-fo
 @container (max-width: 440px) { [data-skeleton-card] .panel-face .master-face { width: 3.4em; } }
 /* /PLAY IN THE ONE PANEL (board pages plan C, the owner's mock frames 7-7f, 2026-12-04). The players as one line each,
    above and below the board, on the page's glass (`boardLines`); the clock at the line's end, the side to move lit. */
+/* #654 follow-up (owner, 2026-12-10): the game's button in the bar under the board on a phone, with its word. */
+.workspace-toolbar .board-controls:has(.play-bar-action) .board-controls__fbt:not(.play-bar-action) { flex: 1 1 0; }
+.workspace-toolbar .board-controls__fbt.play-bar-action { flex: 2.6 1 0; gap: 0.3em; font-size: 0.85rem; font-weight: 600; white-space: nowrap; align-items: center; justify-content: center; line-height: 1; }
+.board-controls__fbt.play-bar-action[data-play-bar="resign"] { color: hsl(var(--destructive)); }
 .play-line { display: flex; align-items: center; gap: 0.6em; inline-size: 100%; block-size: 100%; padding-inline: 0.6em; white-space: nowrap; }
 .play-line-mark { flex: none; display: grid; place-items: center; inline-size: 1.6em; block-size: 1.6em; border-radius: 0.35em; font-size: 0.85em; font-weight: 600; background: hsl(var(--foreground) / 0.12); color: hsl(var(--foreground)); }
 /* A long name (Google sign-ins carry real names) shortens with an ellipsis; the detail gives way first; the clock never does. */

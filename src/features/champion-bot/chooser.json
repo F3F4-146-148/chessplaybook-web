@@ -1,0 +1,46 @@
+{
+ "features": [
+  "f_loss",
+  "f_sqrtloss",
+  "eng_rank",
+  "maia1900_logp",
+  "f_maiarank"
+ ],
+ "weights": [
+  -0.5407652854919434,
+  -1.3163729906082153,
+  -0.4566839039325714,
+  1.1763972043991089,
+  -0.11061754077672958
+ ],
+ "mean": [
+  1.2342334985733032,
+  0.8754050731658936,
+  5.429323673248291,
+  -4.880657196044922,
+  8.643811225891113
+ ],
+ "scale": [
+  1.7841846942901611,
+  0.6840328574180603,
+  3.4585437774658203,
+  2.7047932147979736,
+  6.534337043762207
+ ],
+ "feature_definitions": {
+  "f_loss": "engine loss against the best of the 12 candidates, in pawns (cp/100, capped at 10)",
+  "f_sqrtloss": "square root of f_loss",
+  "eng_rank": "candidate's rank in the engine's MultiPV list, 0 = best",
+  "maia1900_logp": "natural log of Maia-1 1900's probability for the move (from all legal moves), floored at 1e-6",
+  "f_maiarank": "rank of the move by Maia-1 1900's probability, 0 = most likely, capped at 20"
+ },
+ "candidates": "site's Stockfish 18 lite-single, 1 thread, 16 MB hash, fresh hash, 300k nodes, MultiPV 12",
+ "score": "softmax over the candidates of sum(weights * (x - mean) / scale)",
+ "trained_on": {
+  "fischer": 16648,
+  "carlsen": 53283,
+  "spassky": 42497,
+  "petrosian": 40174,
+  "tal": 51552
+ }
+}

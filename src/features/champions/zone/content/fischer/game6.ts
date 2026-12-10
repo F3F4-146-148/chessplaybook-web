@@ -14,7 +14,7 @@ export const GAME_6: ToldGame = {
   result: '1-0',
   orientation: 'white',
   chapter: 'reykjavik-1972',
-  game: { index: 47, label: 'Fischer - Spassky, Reykjavik 1972, game 6' },
+  game: { id: 25746, label: 'Fischer - Spassky, Reykjavik 1972, game 6' },
   reviewed: '8 December 2026',
   pgn: `[Event "World Championship"]
 [Site "Reykjavik"]

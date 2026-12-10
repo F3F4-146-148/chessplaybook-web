@@ -39,11 +39,11 @@ export const NEVER_DEFENDED: Chapter = {
     { kind: 'p', text: "On 15 December 1992 a federal grand jury in Washington indicted him on one count of breaking the sanctions, and a warrant for his arrest followed. He was in Belgrade by then, where officials said he was unlikely to be arrested. He stayed abroad, and he never played another competitive game." },
   ],
   games: [
-    { index: 30, label: 'Fischer - Greenblatt program, 1977' },
-    { index: 29, label: 'Fischer - Spassky, Sveti Stefan 1992, game 1' },
-    { index: 26, label: 'Spassky - Fischer, 1992, game 4, his first loss of the match' },
-    { index: 19, label: 'Fischer - Spassky, 1992, game 11' },
-    { index: 0, label: 'Spassky - Fischer, Belgrade 1992, game 30, the last game' },
+    { id: 25764, label: 'Fischer - Greenblatt program, 1977' },
+    { id: 25765, label: 'Fischer - Spassky, Sveti Stefan 1992, game 1' },
+    { id: 25768, label: 'Spassky - Fischer, 1992, game 4, his first loss of the match' },
+    { id: 25775, label: 'Fischer - Spassky, 1992, game 11' },
+    { id: 25794, label: 'Spassky - Fischer, Belgrade 1992, game 30, the last game' },
   ],
   famous: ['fischer-spassky-1992'],
   sources: [

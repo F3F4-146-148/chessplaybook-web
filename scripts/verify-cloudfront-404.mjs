@@ -325,6 +325,10 @@ const UNKNOWN = [
   '/foo/bar',
   '/champions/gukesh/nope',
   '/champions/gukesh/games/12/extra',
+  // One page per collection (2026-12-10): a game opens over its list at
+  // ?game=, so the old one-address-per-game routes are gone and answer 404.
+  '/champions/fischer/games/5',
+  '/champions/carlsen/best-games/7',
   '/news/no-such-article',
   '/puzzles/nope',
   '/wp-admin',

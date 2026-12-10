@@ -27,8 +27,8 @@ export interface ChampionPuzzle {
   side: 'white' | 'black';
   moveNumber: number;
   game: { white: string; black: string; year: number | null; event: string | null };
-  /** Its place in the champion's games list, which is its viewer's address (/champions/:slug/games/:index). */
-  gameIndex?: number;
+  /** The game's id: it opens over the champion's games list, /champions/:slug/games?game=<id> (2026-12-10). */
+  gameId?: number;
 }
 
 type Phase = 'playing' | 'solved' | 'shown';
@@ -234,9 +234,9 @@ export function ChampionPuzzleBoard({ puzzles, champion, slug, intro }: { puzzle
           )}
         </div>
         {/* The game it came from, opened at this moment (#654: every part of the page leads somewhere). */}
-        {puzzle.gameIndex !== undefined ? (
+        {puzzle.gameId !== undefined ? (
           <Link className="cz-puzzle-from cz-puzzle-from-link" title={puzzle.game.event ?? undefined}
-            to={`/champions/${slug}/games/${puzzle.gameIndex}?ply=${pliesTo(puzzle.fen)}`}>{caption(puzzle.game)}</Link>
+            to={`/champions/${slug}/games?game=${puzzle.gameId}&ply=${pliesTo(puzzle.fen)}`}>{caption(puzzle.game)}</Link>
         ) : (
           <span className="cz-puzzle-from" title={puzzle.game.event ?? undefined}>{caption(puzzle.game)}</span>
         )}

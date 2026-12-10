@@ -12,6 +12,7 @@ import { ChevronLeft, ChevronRight, Download, Filter } from 'lucide-react';
 import { GamePgnActions } from '@/features/games/GamePgnActions';
 import { gamePgnFileName, type GameMode } from '@/features/games/gamePgn';
 import { fetchStoredGamePgn } from '@/features/games/storedGame';
+import { CHAMPION_BOT_LIVE } from '@/design/designFlags';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -277,6 +278,7 @@ export default function GameHistory() {
                       <option value="online">People online</option>
                       <option value="master">The Master</option>
                       <option value="stockfish">Stockfish</option>
+                      {CHAMPION_BOT_LIVE && <option value="champion">Champion bots</option>}
                     </select>
                   </div>
                   <div className="space-y-1">

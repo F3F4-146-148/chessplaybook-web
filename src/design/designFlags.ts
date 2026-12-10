@@ -60,6 +60,8 @@ const BUILD_ENV = (import.meta as { env?: { DEV?: boolean; VITE_PROGRESS_MOMENT_
 /* #428: see GUIDED_RELEASED above. */
 export const GUIDED_LIVE: boolean = GUIDED_RELEASED || BUILD_ENV?.VITE_GUIDED_LIVE === 'on';
 export const PROGRESS_MOMENT_LIVE: boolean = BUILD_ENV?.DEV === true || BUILD_ENV?.VITE_PROGRESS_MOMENT_LIVE === 'on';
+/* #654 plan D4: the champion bots on /play (Fischer, Carlsen). Released 2026-12-10 after the owner played them; false hides them again. */
+export const CHAMPION_BOT_LIVE: boolean = true;
 
 /**
  * THE NEW /PUZZLES ARRANGEMENT (#521, plan B2), for the whole traffic when on (owner, 2026-11-26: no half-and-half

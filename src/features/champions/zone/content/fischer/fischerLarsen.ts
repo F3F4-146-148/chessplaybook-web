@@ -16,7 +16,7 @@ export const FISCHER_LARSEN: ToldGame = {
   result: '1-0',
   orientation: 'white',
   chapter: 'grandmaster-1957-1958',
-  game: { index: 685, label: 'Fischer - Larsen, Portorož 1958' },
+  game: { id: 25107, label: 'Fischer - Larsen, Portorož 1958' },
   reviewed: '8 December 2026',
   pgn: `[Event "Portoroz Interzonal"]
 [Site "Portoroz"]

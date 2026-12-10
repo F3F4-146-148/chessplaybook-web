@@ -5,7 +5,7 @@ import { gameCardLines, surname, type PuzzleGameSource } from './gamePuzzleSourc
 const FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 4';
 const game = {
   white: 'Kasparov, Garry', black: 'Karpov, Anatoly', year: 1990, event: 'World Championship',
-  champion: { slug: 'kasparov', name: 'Garry Kasparov', index: 12 },
+  champion: { slug: 'kasparov', name: 'Garry Kasparov', index: 12, gameId: 4471 },
 };
 const source = (over: Partial<PuzzleGameSource> = {}): PuzzleGameSource => ({
   kind: 'missed', playedMove: 'f3d1', foundInGame: null, moveNumber: 5, gameId: 11, game, ...over,
@@ -17,8 +17,13 @@ describe('the game line on a puzzle made from a game (#245 B4)', () => {
     expect(gameCardLines(puzzle(source()))).toEqual({
       game: 'Kasparov vs Karpov, World Championship 1990',
       played: 'In the game Kasparov played 5.Qd1.',
-      href: '/champions/kasparov/games/12',
+      href: '/champions/kasparov/games?game=4471',
     });
+  });
+
+  it('links nothing when the API sends no game id (an API deployed before it)', () => {
+    const old = { ...game, champion: { slug: 'kasparov', name: 'Garry Kasparov', index: 12 } };
+    expect(gameCardLines(puzzle(source({ game: old })))?.href).toBeNull();
   });
 
   it('says when the move was found in the game', () => {

@@ -4,6 +4,7 @@ import { StockfishOpponent } from '../services/StockfishOpponent';
 import { stockfishFallback, type PlayLevel } from '../services/playLevels';
 import { drawByRule, repetitionKey, type DrawRule } from '../services/drawRules';
 import { MaiaOpponent } from '@/features/master/maia/MaiaOpponent';
+import { ChampionOpponent } from '@/features/champion-bot/ChampionOpponent';
 import type { MaiaEvaluation } from '@/features/master/maia/maiaEngine';
 import { MAIA_LIVE } from '@/design/designFlags';
 import { fetchNarration, type MasterLine } from '@/features/master/narrationApi';
@@ -137,6 +138,8 @@ export function useComputerGame(options: { guideRef?: { current: Guide | null } 
   const stockfishRef = useRef<StockfishOpponent | null>(null);
   const stockfishReadyRef = useRef<Promise<void> | null>(null);
   const maiaRef = useRef<MaiaOpponent | null>(null);
+  /* #654: a champion's bot (its own engine and Maia-1900), made when a champion level is played */
+  const championRef = useRef<ChampionOpponent | null>(null);
   const positionRef = useRef<ChessPosition | null>(null);
   const startFenRef = useRef<string | undefined>(undefined);
   const movesRef = useRef<string[]>([]);
@@ -193,6 +196,8 @@ export function useComputerGame(options: { guideRef?: { current: Guide | null } 
       stockfishReadyRef.current = null;
       maiaRef.current?.dispose();
       maiaRef.current = null;
+      championRef.current?.dispose();
+      championRef.current = null;
       /*
         THE GAME STORE OUTLIVES THE PAGE, the board and its moves do not (owner, 2026-12-04): leaving /play
         through the nav and coming back found the store still "playing" over a new board, so there was only
@@ -285,6 +290,23 @@ export function useComputerGame(options: { guideRef?: { current: Guide | null } 
   /** The opponent's move for the current position: the Master through Maia, or Stockfish. */
   const opponentMove = useCallback(async (pos: ChessPosition): Promise<{ uci: string; evaluation: MaiaEvaluation | null }> => {
     const lvl = levelRef.current!;
+    if (lvl.kind === 'champion' && !fellBackRef.current) {
+      try {
+        if (championRef.current?.champion !== lvl.champion) {
+          championRef.current?.dispose();
+          championRef.current = new ChampionOpponent(lvl.champion);
+        }
+        const started = Date.now();
+        const move = await championRef.current.getMove(pos.fen, { start: startFenRef.current ?? 'startpos', moves: movesRef.current });
+        // A book move is instant: he takes a moment, as the Master does, so it does not land in the same frame.
+        const wait = 700 + Math.random() * 900 - (Date.now() - started);
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+        return { uci: move.uci, evaluation: null };
+      } catch (err) {
+        console.error('Champion bot failed, falling back to Stockfish:', err);
+        fellBackRef.current = true;
+      }
+    }
     if (lvl.kind === 'master' && !fellBackRef.current) {
       try {
         maiaRef.current ??= new MaiaOpponent(lvl.maia);
@@ -479,6 +501,12 @@ export function useComputerGame(options: { guideRef?: { current: Guide | null } 
       maiaRef.current ??= new MaiaOpponent(lvl.maia);
       maiaRef.current.setRating(lvl.maia);
       maiaRef.current.ready().catch(() => { /* engineMove falls back */ });
+    } else if (lvl.kind === 'champion') {
+      if (championRef.current?.champion !== lvl.champion) {
+        championRef.current?.dispose();
+        championRef.current = new ChampionOpponent(lvl.champion);
+      }
+      championRef.current.ready().catch(() => { /* engineMove falls back */ });
     } else {
       stockfish();
     }

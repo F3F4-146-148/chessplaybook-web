@@ -15,7 +15,7 @@ export const GAME_OF_THE_CENTURY: ToldGame = {
   result: '0-1',
   orientation: 'black',
   chapter: 'brooklyn-1943-1956',
-  game: { index: 806, label: 'Byrne - Fischer, New York 1956' },
+  game: { id: 24986, label: 'Byrne - Fischer, New York 1956' },
   reviewed: '8 December 2026',
   pgn: `[Event "New York Rosenwald"]
 [Site "New York"]

@@ -18,6 +18,7 @@ import { GamesTableHead, GamesTablePlaceholder } from '@/components/game-list';
 import { BestGamesIntro, BestGamesDetails, ChampionNotFound, ChampionPortrait, getChampionContent } from '@/components/champion/ChampionProfile';
 import { championRouteMeta } from '@/config/championRouteMeta';
 import { CHAMPION_PAGES } from '@/features/champions/championPages';
+import { useChampionGameLayer } from '@/features/champions/games/useChampionGameLayer';
 
 const BestGames = () => {
   const { name } = useParams<{ name: string }>();
@@ -84,6 +85,10 @@ const BestGames = () => {
 
   // A champion with written content renders at once; only the table waits for the games.
   const championContent = getChampionContent(name);
+  // One page per games collection (2026-12-10): `?game=<rank>` opens the best game over this list.
+  const rankKeys = useMemo(() => games.map((g) => g.rank), [games]);
+  const { openGame, layer } = useChampionGameLayer({ slug: name, list: 'best-games', keys: rankKeys });
+
   if (!championContent) return <ChampionNotFound />;
 
   // A failed load is said in the games table only (GamesLoadError): the written content and the head stay.
@@ -287,24 +292,28 @@ const BestGames = () => {
                       >
                         <td className="py-2 px-1 sm:py-3 sm:px-3 text-muted-foreground text-xs sm:text-base group-hover:shadow-[inset_2px_0_0_0_hsl(var(--primary)_/_0.7),inset_0_2px_0_0_hsl(var(--primary)_/_0.7),inset_0_-2px_0_0_hsl(var(--primary)_/_0.7)] group-hover:rounded-l-lg transition-all">{startIndex + displayIndex + 1}</td>
                         <td className="py-2 px-1 sm:py-3 sm:px-3 text-xs sm:text-base group-hover:shadow-[inset_0_2px_0_0_hsl(var(--primary)_/_0.7),inset_0_-2px_0_0_hsl(var(--primary)_/_0.7)] transition-all">
-                          <Link
-                            to={`/champions/${name}/best-games/${originalIndex}`}
-                            className="text-foreground hover:text-link transition-colors block truncate"
+                          <button
+                            type="button"
+                            onClick={() => openGame(game.rank)}
+                            aria-label={`Open ${formatName(game.whitePlayer)} vs ${formatName(game.blackPlayer)}, best game ${game.rank}`}
+                            className="text-foreground hover:text-link transition-colors block w-full truncate text-left"
                             title={formatName(game.whitePlayer)}
                           >
                             <span className="sm:hidden">{abbreviateName(game.whitePlayer)}</span>
                             <span className="hidden sm:inline">{formatName(game.whitePlayer)}</span>
-                          </Link>
+                          </button>
                         </td>
                         <td className="py-2 px-1 sm:py-3 sm:px-3 text-xs sm:text-base group-hover:shadow-[inset_0_2px_0_0_hsl(var(--primary)_/_0.7),inset_0_-2px_0_0_hsl(var(--primary)_/_0.7)] transition-all">
-                          <Link
-                            to={`/champions/${name}/best-games/${originalIndex}`}
-                            className="text-foreground hover:text-link transition-colors block truncate"
+                          <button
+                            type="button"
+                            onClick={() => openGame(game.rank)}
+                            aria-label={`Open ${formatName(game.whitePlayer)} vs ${formatName(game.blackPlayer)}, best game ${game.rank}`}
+                            className="text-foreground hover:text-link transition-colors block w-full truncate text-left"
                             title={formatName(game.blackPlayer)}
                           >
                             <span className="sm:hidden">{abbreviateName(game.blackPlayer)}</span>
                             <span className="hidden sm:inline">{formatName(game.blackPlayer)}</span>
-                          </Link>
+                          </button>
                         </td>
                         <td className="py-2 px-1 sm:py-3 sm:px-3 text-xs sm:text-base group-hover:shadow-[inset_0_2px_0_0_hsl(var(--primary)_/_0.7),inset_0_-2px_0_0_hsl(var(--primary)_/_0.7)] transition-all">
                           <span
@@ -360,6 +369,7 @@ const BestGames = () => {
         </div>
       </div>
       </div>
+      {layer}
     </>
   );
 };

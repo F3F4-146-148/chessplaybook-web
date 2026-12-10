@@ -5,7 +5,7 @@ import type { GameRef, Source, StoryBlock } from './types';
 
 /* The parts a chapter and a told game share: the text with its boards, the sources, a link into the viewer. */
 
-export const gameHref = (slug: string, g: GameRef) => `/champions/${slug}/games/${g.index}${g.ply ? `?ply=${g.ply}` : ''}`;
+export const gameHref = (slug: string, g: GameRef) => `/champions/${slug}/games?game=${g.id}${g.ply ? `&ply=${g.ply}` : ''}`;
 
 export function readingMinutes(blocks: StoryBlock[]): number {
   const words = blocks.reduce((n, b) => n + (b.kind === 'p' || b.kind === 'quote' ? b.text.split(/\s+/).length : 0), 0);

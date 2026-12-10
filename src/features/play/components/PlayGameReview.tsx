@@ -1,5 +1,5 @@
 /**
- * #761 E2e: the review of a game just played on /play, in the one panel (owner, 2026-12-09: "replace the game report
+ * #761 E2e: the review of a game just played on /play (and on /play-online, in its moves card), in the one panel (owner, 2026-12-09: "replace the game report
  * we have now for the user played games"). Shown when the player presses "Review this game" after the game; Close in its
  * top row goes back to the panel after the game (owner, 2026-12-09). Mounted per game (the page keys it by the moves), so a new game never sees the old one's state.
  *
@@ -13,9 +13,7 @@ import type { ChessGame } from '@/types/chess';
 import { logGA4Event } from '@/services/analytics';
 import { useGameReviewPanel, type GameReviewBoardView } from '@/features/game-review/useGameReviewPanel';
 
-const onReportShown = () => logGA4Event({ name: 'game_review_report_shown', params: { source: 'play_computer' } });
-
-export function PlayGameReview({ plies, startFen, ply, stepTo, metadata, gameResult, playerColor, onClose, reportFirst = true, footActions, onBoard }: {
+export function PlayGameReview({ plies, startFen, ply, stepTo, metadata, gameResult, playerColor, onClose, reportFirst = true, footActions, onBoard, source = 'play_computer' }: {
   plies: GamePly[];
   startFen: string;
   /** The move on the board, -1 at the start position. */
@@ -31,10 +29,13 @@ export function PlayGameReview({ plies, startFen, ply, stepTo, metadata, gameRes
   footActions?: React.ReactNode;
   /** What the board draws for the review; null when this review leaves. */
   onBoard: (view: GameReviewBoardView | null) => void;
+  /** The page, for GA4 (`game_review_report_shown`): /play or /play-online. */
+  source?: 'play_computer' | 'play_online';
 }) {
   const { panel, board } = useGameReviewPanel({
     plies, startFen, readable: true, ply, stepTo, metadata, gameResult,
-    storage: 'play_review', reportFirst, puzzlesPerspective: playerColor, onReportShown, footActions,
+    storage: 'play_review', reportFirst, puzzlesPerspective: playerColor, footActions,
+    onReportShown: () => logGA4Event({ name: 'game_review_report_shown', params: { source } }),
     head: (
       <div className="review-head">
         <span className="card-label inline-flex items-center gap-[0.35em]"><BarChart3 className="text-link" aria-hidden />Game review</span>

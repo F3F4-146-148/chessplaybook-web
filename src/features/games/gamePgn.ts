@@ -5,7 +5,7 @@
  * (`backend/src/services/PgnService.ts`) beside this one on the same games and requires the same text.
  */
 
-export type GameMode = 'online' | 'master' | 'stockfish';
+export type GameMode = 'online' | 'master' | 'stockfish' | 'champion';
 
 export interface GamePgnParams {
   /** `rating` null: no Elo tag for that player (#440). */
@@ -29,6 +29,7 @@ const EVENT: Record<GameMode, string> = {
   online: 'Chess Playbook Online',
   master: 'Chess Playbook vs the Master',
   stockfish: 'Chess Playbook vs Stockfish',
+  champion: 'Chess Playbook vs a champion bot',
 };
 
 /** #428 D5: a guided game's Event (backend PgnService GUIDED_EVENT). */

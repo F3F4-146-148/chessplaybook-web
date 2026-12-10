@@ -36,12 +36,12 @@ export const TWENTY: Chapter = {
     { kind: 'p', text: "Since the tournament at Curaçao, Fischer had accused the Soviet players of keeping the title among themselves. Now only one of them was left, the world champion, Boris Spassky." },
   ],
   games: [
-    { index: 188, label: 'Fischer - Petrosian, Belgrade 1970, game 1' },
-    { index: 137, label: 'Fischer - Larsen, Palma Interzonal 1970, his only loss there' },
-    { index: 127, label: 'Fischer - Taimanov, Palma Interzonal 1970' },
-    { index: 55, label: 'Fischer - Taimanov, Vancouver 1971, game 4' },
-    { index: 78, label: 'Fischer - Larsen, Denver 1971, game 1' },
-    { index: 82, label: 'Petrosian - Fischer, Buenos Aires 1971, game 6' },
+    { id: 25605, label: 'Fischer - Petrosian, Belgrade 1970, game 1' },
+    { id: 25656, label: 'Fischer - Larsen, Palma Interzonal 1970, his only loss there' },
+    { id: 25666, label: 'Fischer - Taimanov, Palma Interzonal 1970' },
+    { id: 25738, label: 'Fischer - Taimanov, Vancouver 1971, game 4' },
+    { id: 25715, label: 'Fischer - Larsen, Denver 1971, game 1' },
+    { id: 25711, label: 'Petrosian - Fischer, Buenos Aires 1971, game 6' },
   ],
   famous: ['fischer-petrosian-1971'],
   sources: [

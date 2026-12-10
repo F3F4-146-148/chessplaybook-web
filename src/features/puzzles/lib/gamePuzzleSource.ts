@@ -13,7 +13,8 @@ export interface PuzzleSourceGame {
   black: string;
   year: number | null;
   event: string | null;
-  champion: { slug: string; name: string; index: number } | null;
+  /** `gameId` opens the game over the champion's list (2026-12-10); absent from an API deployed before it. */
+  champion: { slug: string; name: string; index: number; gameId?: number } | null;
 }
 
 /** `source` on a puzzle made from a game. */
@@ -80,7 +81,7 @@ export function gameCardLines(puzzle: {
     if (san) played = `In the game ${solver} played ${source.moveNumber}${solverIsWhite ? '.' : '...'}${san}.`;
   }
 
-  const href = g.champion ? `/champions/${g.champion.slug}/games/${g.champion.index}` : null;
+  const href = g.champion?.gameId !== undefined ? `/champions/${g.champion.slug}/games?game=${g.champion.gameId}` : null;
   return { game, played, href };
 }
 

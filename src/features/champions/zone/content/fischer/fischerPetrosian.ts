@@ -17,7 +17,7 @@ export const FISCHER_PETROSIAN: ToldGame = {
   result: '1-0',
   orientation: 'white',
   chapter: 'twenty-1968-1971',
-  game: { index: 81, label: 'Fischer - Petrosian, Buenos Aires 1971, game 7' },
+  game: { id: 25712, label: 'Fischer - Petrosian, Buenos Aires 1971, game 7' },
   reviewed: '8 December 2026',
   pgn: `[Event "Candidates final"]
 [Site "Buenos Aires"]

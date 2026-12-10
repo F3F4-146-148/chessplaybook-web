@@ -35,12 +35,12 @@ describe('/play levels', () => {
     expect(defaultLevelId(false)).toBe('sf-4');
   });
 
-  it('with MAIA_LIVE on: Stockfish 800 and 1000, the Master 1100-1900, Expert 2000, Grandmaster', () => {
+  it('with MAIA_LIVE on: Stockfish levels 1 and 2, the Master 1100-1900, Expert, Grandmaster (measured ratings)', () => {
     const on = playLevels(true);
     expect(on.map((l) => `${l.name} ${l.approxRating}`)).toEqual([
-      'Beginner 800', 'Casual 1000',
+      'Beginner 1200', 'Casual 1350',
       ...[1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900].map((r) => `The Master ${r}`),
-      'Expert 2000', 'Grandmaster 2500',
+      'Expert 3020', 'Grandmaster 3530',
     ]);
     // "Expert" appears once only: today's 1800 "Expert" is not in this list
     expect(on.filter((l) => l.name === 'Expert')).toHaveLength(1);
@@ -48,8 +48,9 @@ describe('/play levels', () => {
   });
 
   it('falls back to the Stockfish level nearest in rating when Maia cannot load', () => {
-    expect(stockfishFallback(1400).name).toBe('Intermediate');
-    expect(stockfishFallback(1100).approxRating).toBe(1000);
-    expect(stockfishFallback(1900).approxRating).toBe(1800);
+    // the measured ratings (2026-12-10): the Master's 1400 falls back to Level 2 (~1350), not Level 4 (~2100)
+    expect(stockfishFallback(1400).name).toBe('Casual');
+    expect(stockfishFallback(1100).approxRating).toBe(1200);
+    expect(stockfishFallback(1900).approxRating).toBe(1700);
   });
 });

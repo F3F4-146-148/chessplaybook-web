@@ -60,6 +60,12 @@ export function useFilterUrlState() {
     // Values the page holds outside the filters (GameList's opening range from the game report's
     // link), kept so a reload or a copied address keeps them (#374).
     for (const [key, value] of Object.entries(keep)) if (value) params.set(key, value);
+    // State that is not a filter survives a filter change: the open game (`?game=`, one page per games collection,
+    // 2026-12-10), its move (`ply`) and the visit's tracking tags. Read from the address now, not a stale closure.
+    const current = new URLSearchParams(window.location.search);
+    for (const [key, value] of current) {
+      if (key === 'game' || key === 'ply' || key.startsWith('utm_') || key === 'gclid') params.set(key, value);
+    }
 
     // Only add non-default values to keep URL clean
     if (filters.searchText) {

@@ -9,24 +9,35 @@
  */
 import { DIFFICULTY_LEVELS, type StockfishLevel } from './StockfishOpponent';
 import { MAIA_RATINGS, type MaiaRating } from '@/features/master/maia/maiaEngine';
+import type { ChampionSlug } from '@/features/champion-bot/ChampionOpponent';
 
 export type PlayLevel =
   | { id: string; kind: 'stockfish'; name: string; approxRating: number; stockfish: StockfishLevel }
-  | { id: string; kind: 'master'; name: string; approxRating: number; maia: MaiaRating };
+  | { id: string; kind: 'master'; name: string; approxRating: number; maia: MaiaRating }
+  /* #654: a champion's bot. approxRating is never shown (not measured yet); it picks the Stockfish fallback. */
+  | { id: string; kind: 'champion'; name: string; approxRating: number; champion: ChampionSlug };
 
 const stockfish = (level: number, name?: string): PlayLevel => {
   const sf = DIFFICULTY_LEVELS.find((l) => l.level === level)!;
   return { id: `sf-${level}`, kind: 'stockfish', name: name ?? sf.name, approxRating: sf.approxRating, stockfish: sf };
 };
 
-export function playLevels(maiaLive: boolean): PlayLevel[] {
-  if (!maiaLive) return DIFFICULTY_LEVELS.map((l) => stockfish(l.level));
+/** #654: the champion bots, after the computer's levels (CHAMPION_BOT_LIVE, dev only until the owner plays them). */
+const CHAMPION_LEVELS: PlayLevel[] = [
+  { id: 'champion-fischer', kind: 'champion', name: 'Bobby Fischer', approxRating: 2500, champion: 'fischer' },
+  { id: 'champion-carlsen', kind: 'champion', name: 'Magnus Carlsen', approxRating: 2500, champion: 'carlsen' },
+];
+
+export function playLevels(maiaLive: boolean, championLive = false): PlayLevel[] {
+  const champions = championLive ? CHAMPION_LEVELS : [];
+  if (!maiaLive) return [...DIFFICULTY_LEVELS.map((l) => stockfish(l.level)), ...champions];
   return [
     stockfish(1),
     stockfish(2),
     ...MAIA_RATINGS.map((r): PlayLevel => ({ id: `master-${r}`, kind: 'master', name: 'The Master', approxRating: r, maia: r })),
     stockfish(7, 'Expert'),
     stockfish(8),
+    ...champions,
   ];
 }
 

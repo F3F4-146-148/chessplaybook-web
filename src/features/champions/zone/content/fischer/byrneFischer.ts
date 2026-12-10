@@ -16,7 +16,7 @@ export const BYRNE_FISCHER: ToldGame = {
   result: '0-1',
   orientation: 'black',
   chapter: 'away-1963-1967',
-  game: { index: 398, label: 'R. Byrne - Fischer, New York 1963' },
+  game: { id: 25395, label: 'R. Byrne - Fischer, New York 1963' },
   reviewed: '8 December 2026',
   pgn: `[Event "USA-ch"]
 [Site "New York"]

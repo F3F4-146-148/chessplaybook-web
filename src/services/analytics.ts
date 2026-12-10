@@ -180,7 +180,7 @@ type GA4Event =
   // The escape hatch actually being used — how many paid visitors would
   // otherwise have left with nothing.
   | { name: 'online_seek_fallback_taken'; params: { time_control: string; from_phase: string } }
-  | { name: 'champion_game_opened'; params: { champion: string; game_index: number; from_best_games: boolean } }
+  | { name: 'champion_game_opened'; params: { champion: string; game_index: number; from_best_games: boolean; game_id?: number } }
   | { name: 'move_played_5plus'; params: { champion: string; game_index: number } }
   | { name: 'champion_challenge_started'; params: { champion: string; challenge_id?: string } }
   // Joined to `champion_challenge_started` on challenge_id — the Champion
@@ -373,8 +373,9 @@ type GA4Event =
   // change, when the slider is let go. `volume` 0-100.
   | { name: 'master_voice_volume_set'; params: { volume: number; surface?: 'touch_popup' } }
   // /play games, every level (#186 D10): none existed, so the Master could not be compared with Stockfish.
-  | { name: 'computer_game_started'; params: { opponent: 'stockfish' | 'master'; level: number; color: 'white' | 'black'; from_position: boolean } }
-  | { name: 'computer_game_finished'; params: { opponent: 'stockfish' | 'master'; level: number; result: 'win' | 'loss' | 'draw'; moves: number; master_fell_back: boolean } }
+  | { name: 'computer_game_first_move_start'; params: { level: number } }
+  | { name: 'computer_game_started'; params: { opponent: 'stockfish' | 'master' | 'champion'; level: number; color: 'white' | 'black'; from_position: boolean } }
+  | { name: 'computer_game_finished'; params: { opponent: 'stockfish' | 'master' | 'champion'; level: number; result: 'win' | 'loss' | 'draw'; moves: number; master_fell_back: boolean } }
   // #416: a game's PGN copied or downloaded, by who it was against and where (register both parameters in GA4).
   | { name: 'game_pgn_copied'; params: { mode: PgnExportMode; surface: PgnExportSurface } }
   | { name: 'game_pgn_downloaded'; params: { mode: PgnExportMode; surface: PgnExportSurface } }
@@ -503,7 +504,7 @@ type GA4Event =
   | { name: 'game_review_submitted'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' } }
   /* /game-review/game (#761 D): the report shown on the review board, with how the game came in; and Review another game opened. */
   /* `play_computer`: the review of a game just played on /play (#761 E2e). */
-  | { name: 'game_review_report_shown'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'play_computer' | 'champion_game' | 'live_game' | 'analysis' | 'shared_game' } }
+  | { name: 'game_review_report_shown'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'play_computer' | 'play_online' | 'champion_game' | 'live_game' | 'analysis' | 'shared_game' } }
   | { name: 'game_review_another'; params: { step: 'opened' } }
   /* A free-plan daily limit met (#46 funnel stage 7; FUNNEL_EVENT_CONTRACT names it `limit_reached`). */
   | { name: 'limit_reached'; params: { feature: 'game_report' | 'explain_position' | 'challenge_session' | 'opening_session' | 'opening_variation' | 'game_puzzles' | 'puzzle_explanation' | 'puzzle' | 'guided_game' } }

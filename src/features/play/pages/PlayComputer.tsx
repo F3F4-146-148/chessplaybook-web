@@ -4,7 +4,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { Color, Key } from '@lichess-org/chessground/types';
 import { parseSan } from 'chessops/san';
 import { makeUci } from 'chessops/util';
-import { BarChart3, ChevronDown, ChevronRight, ChevronUp, Minimize2, Radio, Swords, Trophy, CircleUserRound, Volume2 } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronRight, ChevronUp, Flag, Minimize2, Play, Radio, Swords, Trophy, CircleUserRound, Volume2 } from 'lucide-react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PlayGameReview } from '../components/PlayGameReview';
 import type { GameReviewBoardView } from '@/features/game-review/useGameReviewPanel';
 
@@ -31,7 +32,7 @@ import { soundService } from '@/services/SoundService';
 import { useComputerGame } from '../hooks/useComputerGame';
 import { readPositionDeepLink } from '@/lib/positionDeepLink';
 import { defaultLevelId, findLevel, nearestMasterLevel, playLevels, type PlayLevel } from '../services/playLevels';
-import { GUIDED_LIVE, MAIA_LIVE, MASTER_LIVE } from '@/design/designFlags';
+import { CHAMPION_BOT_LIVE, GUIDED_LIVE, MAIA_LIVE, MASTER_LIVE } from '@/design/designFlags';
 import { MasterStrip } from '../components/MasterStrip';
 import { GUIDED_INVITATION, GuidedLimitLine, GuidedPlayBlock, GuidedSummary, GuidedSwitchRow, readGuidedMock } from '../components/GuidedMock';
 import { useGuidedLimit } from '../guided/useGuidedLimit';
@@ -79,17 +80,22 @@ interface HistoryEntry {
 }
 
 /** The levels of this build (MASTER_CHARACTER_IMPLEMENTATION_PLAN D3): today's eight while MAIA_LIVE is off. */
-const LEVELS = playLevels(MAIA_LIVE);
+const LEVELS = playLevels(MAIA_LIVE, CHAMPION_BOT_LIVE);
 
 /** "Level 4 · Intermediate" as today; "The Master · 1400" for his levels. */
 function levelLabel(level: PlayLevel): string {
+  if (level.kind === 'champion') return level.name;
   return level.kind === 'master' ? `The Master · ${level.approxRating}` : `Level ${level.stockfish.level} · ${level.name}`;
 }
 
 /** The short form on the game card: "Level 4" as today, "The Master 1400" for his. */
 function levelShort(level: PlayLevel): string {
+  if (level.kind === 'champion') return level.name;
   return level.kind === 'master' ? `The Master ${level.approxRating}` : `Level ${level.stockfish.level}`;
 }
+
+/** #654: a champion bot's line (owner-approved wording, 2026-12-10). Too long for the bar above the board on a phone. */
+const CHAMPION_LINE = 'Plays his own openings, then at world-champion strength.';
 
 function EngineLevelPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const { open, setOpen, triggerRef, panelRef: menuRef, style: position, room } = useAnchoredPopover({ matchWidth: true });
@@ -112,10 +118,18 @@ function EngineLevelPicker({ value, onChange }: { value: string; onChange: (id: 
               {level.kind === 'stockfish' && LEVELS[i - 1]?.kind === 'master' && (
                 <div role="presentation" className="px-3 pb-1 pt-2 text-[0.7rem] uppercase tracking-wide text-muted-foreground">The computer</div>
               )}
+              {level.kind === 'champion' && LEVELS[i - 1]?.kind !== 'champion' && (
+                <div role="presentation" className="px-3 pb-1 pt-2 text-[0.7rem] uppercase tracking-wide text-muted-foreground">World champions</div>
+              )}
               <button type="button" role="option" aria-selected={level.id === value} onClick={() => { onChange(level.id); setOpen(false); }} className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm hover:bg-accent/60 ${level.id === value ? 'bg-primary/10 text-link' : ''}`}>
-                <span className="font-medium">{levelLabel(level)}</span>
+                {level.kind === 'champion' ? (
+                  <span className="flex flex-col">
+                    <span className="font-medium">{levelLabel(level)}</span>
+                    <span className="text-xs text-muted-foreground">{CHAMPION_LINE}</span>
+                  </span>
+                ) : <span className="font-medium">{levelLabel(level)}</span>}
                 {/* his rows already name the rating ("The Master · 1400") */}
-                {level.kind === 'stockfish' && <span className="ml-3 text-xs text-muted-foreground">~{level.approxRating}</span>}
+                {level.kind === 'stockfish' && <span className="ml-3 text-xs text-muted-foreground">{level.stockfish.ratingText}</span>}
               </button>
             </div>
           ))}
@@ -197,7 +211,13 @@ export function PlayComputer() {
   const [selectedColor, setSelectedColor] = useState<Color>(fromPosition?.orientation ?? 'white');
   useEffect(() => { if (fromPosition) setSelectedColor(fromPosition.orientation); }, [fromPosition]);
   const [activeColor, setActiveColor] = useState<Color>('white');
-  const [selectedLevelId, setSelectedLevelId] = useState(() => defaultLevelId(MAIA_LIVE));
+  /* An opponent chosen in the address (`?level=champion-fischer`, from a champion's page); only an id /play offers. */
+  const linkedLevelId = useMemo(() => {
+    const id = new URLSearchParams(location.search).get('level');
+    return id && LEVELS.some((l) => l.id === id) ? id : null;
+  }, [location.search]);
+  const [selectedLevelId, setSelectedLevelId] = useState(() => linkedLevelId ?? defaultLevelId(MAIA_LIVE));
+  useEffect(() => { if (linkedLevelId) setSelectedLevelId(linkedLevelId); }, [linkedLevelId]);
   const [selectedTimeControl, setSelectedTimeControl] = useState<(typeof TIME_CONTROLS)[number]>(TIME_CONTROLS[0]);
   const [activeTimeControl, setActiveTimeControl] = useState<(typeof TIME_CONTROLS)[number]>(TIME_CONTROLS[0]);
   const [whiteMs, setWhiteMs] = useState<number | null>(null);
@@ -319,7 +339,7 @@ export function PlayComputer() {
     setReviewPosition(null);
     setGameStartFen(startFen);
     const chosen = findLevel(LEVELS, levelId);
-    logGA4Event({ name: 'computer_game_started', params: { opponent: chosen.kind === 'master' ? 'master' : 'stockfish', level: chosen.approxRating, color, from_position: Boolean(fromPosition) } });
+    logGA4Event({ name: 'computer_game_started', params: { opponent: chosen.kind === 'stockfish' ? 'stockfish' : chosen.kind, level: chosen.approxRating, color, from_position: Boolean(fromPosition) } });
     // #416: the clock is stored with the finished game (no clock: 0 and 0).
     const clock = selectedTimeControl.initial === null ? { initial: 0, increment: 0 } : { initial: selectedTimeControl.initial, increment: selectedTimeControl.increment };
     actions.startGame(color, chosen, fromPosition ? startFen : undefined, clock);
@@ -362,7 +382,7 @@ export function PlayComputer() {
     const parsed = parseGame(fenTags + gameState.sanMoves.join(' '));
     if (!parsed.ok || parsed.game.plies.length !== gameState.sanMoves.length) return null;
     const winner: 'white' | 'black' | 'draw' = resultScore === '1-0' ? 'white' : resultScore === '0-1' ? 'black' : 'draw';
-    const engine = levelInPlay.kind === 'master' ? 'The Master' : `Stockfish Level ${levelInPlay.stockfish.level}`;
+    const engine = levelInPlay.kind === 'champion' ? `${levelInPlay.name} (bot)` : levelInPlay.kind === 'master' ? 'The Master' : `Stockfish Level ${levelInPlay.stockfish.level}`;
     const metadata: ChessGame = {
       playerName: '',
       white: gameState.playerColor === 'white' ? 'Player' : engine,
@@ -403,11 +423,13 @@ export function PlayComputer() {
     together); once the game is stored, the server's PGN, which has the player's public name.
   */
   const { user } = useAuth();
-  const botName = levelInPlay.kind === 'master' ? `Chess Playbook Master (${levelInPlay.approxRating})` : `Stockfish level ${levelInPlay.stockfish.level}`;
+  const botName = levelInPlay.kind === 'champion' ? `${levelInPlay.name} bot` : levelInPlay.kind === 'master' ? `Chess Playbook Master (${levelInPlay.approxRating})` : `Stockfish level ${levelInPlay.stockfish.level}`;
+  // #654: a champion bot's strength is not measured yet, so its PGN carries no rating
+  const botRating = levelInPlay.kind === 'champion' ? null : levelInPlay.approxRating;
   const personName = user?.username || 'Player';
   const pgnWhite = gameState.playerColor === 'white' ? personName : botName;
   const pgnBlack = gameState.playerColor === 'white' ? botName : personName;
-  const gameMode = levelInPlay.kind === 'master' ? 'master' as const : 'stockfish' as const;
+  const gameMode = levelInPlay.kind;
   const pgnNow = async (): Promise<string> => {
     const saved = gameState.savedGame;
     if (saved?.status === 'saved' && saved.id) {
@@ -415,8 +437,8 @@ export function PlayComputer() {
     }
     const clock = activeTimeControl.initial === null ? { initial: 0, increment: 0 } : activeTimeControl;
     return buildGamePgn({
-      white: { username: pgnWhite, rating: gameState.playerColor === 'white' ? null : levelInPlay.approxRating },
-      black: { username: pgnBlack, rating: gameState.playerColor === 'white' ? levelInPlay.approxRating : null },
+      white: { username: pgnWhite, rating: gameState.playerColor === 'white' ? null : botRating },
+      black: { username: pgnBlack, rating: gameState.playerColor === 'white' ? botRating : null },
       result: resultScore ?? '*',
       endReason: /on time/.test(gameState.gameResult ?? '') ? 'timeout' : '',
       sanMoves: gameState.sanMoves,
@@ -512,6 +534,36 @@ export function PlayComputer() {
     startGame();
   };
   const playUnguided = () => { setAskOpen(null); setUnguidedGame(true); startGame(); };
+  /*
+    A FIRST MOVE STARTS THE GAME (owner, 2026-12-10: on a phone New game is below the screen, and a piece tapped at
+    his invitation did nothing). Before a game, when the side you play moves first, the waiting position takes moves:
+    the first one presses New game with the settings shown, then is played once the game has started. Not while the
+    guided ask is open or would open instead (New game then starts nothing, and the move is dropped).
+  */
+  const idleStart = useMemo(() => (gameState.gameStatus === 'idle' ? positionFromFen(startFen) : null), [gameState.gameStatus, startFen]);
+  const canStartByMove = !!idleStart && idleStart.turnColor === selectedColor && gameState.isEngineReady && askOpen === null && !(nextIsGuided && guidedLimit) && viewPly === null;
+  const firstMoveRef = useRef<{ orig: Key; dest: Key } | null>(null);
+  const startByMove = (orig: Key, dest: Key) => {
+    firstMoveRef.current = { orig, dest };
+    logGA4Event({ name: 'computer_game_first_move_start', params: { level: findLevel(LEVELS, selectedLevelId).approxRating } });
+    pressNewGame();
+  };
+  useEffect(() => {
+    const first = firstMoveRef.current;
+    if (!first || gameState.gameStatus !== 'playing') return;
+    firstMoveRef.current = null;
+    if (gameState.sanMoves.length === 0 && gameState.turnColor === gameState.playerColor) actions.onMove(first.orig, first.dest);
+  }, [gameState.gameStatus, gameState.sanMoves.length, gameState.turnColor, gameState.playerColor, actions]);
+  /*
+    RESIGN ASKS FIRST, and offers the next game (owner, 2026-12-10: a player who feels lost wants to resign and start
+    again). From the panel and from the bar under the board.
+  */
+  const [resignAsk, setResignAsk] = useState(false);
+  const resignNow = (again: boolean) => {
+    setResignAsk(false);
+    actions.resign();
+    if (again) pressNewGame();
+  };
   const startAsk = <GuidedAsk moment="start" focusOnShow onPlayUnguided={playUnguided} />;
   /* D2: a warning shows the reply he threatens as an arrow in his colour (owner, 2026-11-26), as the trainer marks. */
   const himColor: Color = gameState.playerColor === 'white' ? 'black' : 'white';
@@ -545,7 +597,7 @@ export function PlayComputer() {
   const [quietEnd, setQuietEnd] = useState(false);
   useEffect(() => { if (gameState.gameStatus !== 'ended') setQuietEnd(false); }, [gameState.gameStatus]);
   useEffect(() => {
-    const kept = fromPosition ? null : readKeptEndedGame();
+    const kept = fromPosition || linkedLevelId ? null : readKeptEndedGame();
     if (kept && usePlayGameStore.getState().status === 'idle') {
       setLinePick(kept.linePick);
       setHeSpoke(true);
@@ -616,7 +668,7 @@ export function PlayComputer() {
     const text = gameState.gameResult ?? '';
     const result = text.startsWith('Draw') ? 'draw' : text.startsWith(activeColor === 'white' ? 'White' : 'Black') ? 'win' : 'loss';
     logGA4Event({ name: 'computer_game_finished', params: {
-      opponent: gameState.level.kind === 'master' ? 'master' : 'stockfish',
+      opponent: gameState.level.kind === 'stockfish' ? 'stockfish' : gameState.level.kind,
       level: gameState.level.approxRating,
       result,
       moves: gameState.sanMoves.length,
@@ -911,7 +963,7 @@ export function PlayComputer() {
       {!guidedUi && movesRow}
       {!guidedUi && movesList}
       {gameState.gameStatus === 'playing' && (
-        <button type="button" onClick={actions.resign} className="card-btn w-full border border-destructive/50 text-destructive" style={{ background: 'transparent' }}>
+        <button type="button" onClick={() => setResignAsk(true)} className="card-btn w-full border border-destructive/50 text-destructive" style={{ background: 'transparent' }}>
           Resign
         </button>
       )}
@@ -998,10 +1050,13 @@ export function PlayComputer() {
       )}
     </div>
   );
-  const opponentName = levelInPlay.kind === 'master' ? 'The Master' : 'Stockfish';
-  const opponentDetail = levelInPlay.kind === 'master'
+  const opponentName = levelInPlay.kind === 'champion' ? levelInPlay.name : levelInPlay.kind === 'master' ? 'The Master' : 'Stockfish';
+  // a champion's bar holds his name alone: his line is in the level list (it cut the name on a phone)
+  const opponentDetail = levelInPlay.kind === 'champion'
+    ? ''
+    : levelInPlay.kind === 'master'
     ? `${levelInPlay.approxRating}${guidedUi && gameState.gameStatus === 'playing' ? ' · guiding you' : ''}`
-    : `Level ${levelInPlay.stockfish.level} · ${levelInPlay.name} · ${levelInPlay.approxRating}`;
+    : `Level ${levelInPlay.stockfish.level} · ${levelInPlay.name} · ${levelInPlay.stockfish.ratingText}`;
   const boardLines = oneLane ? {
     above: (
       <PlayerLine
@@ -1072,6 +1127,19 @@ export function PlayComputer() {
           nothing may sit above the board (PRD 5.2). */}
       <SeoHead routeKey="play" />
       <div className="sr-only"><RouteHeading routeKey="play" /></div>
+      <AlertDialog open={resignAsk && gameState.gameStatus === 'playing'} onOpenChange={setResignAsk}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Resign this game?</AlertDialogTitle>
+            <AlertDialogDescription>It counts as a loss.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep playing</AlertDialogCancel>
+            <AlertDialogAction onClick={() => resignNow(false)} data-play-resign="only">Resign</AlertDialogAction>
+            <AlertDialogAction onClick={() => resignNow(true)} data-play-resign="again">Resign and play again</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* The mocks' look (owner, 2026-12-04): the home page's picture behind the page, as /puzzles. */}
       {oneLane && <BoardBackdrop quiet={focusMode} />}
@@ -1097,7 +1165,7 @@ export function PlayComputer() {
         boardLines={boardLines}
         board={
           <div data-skeleton-card="board" className="w-full" role="group" aria-label="Chess board, playing against the computer">
-            <ChessBoard fen={reviewDraws ? reviewDraws.fen : boardFen} orientation={boardOrientation} dests={canMove ? gameState.dests : reviewDraws && !reviewDraws.showingMove ? undefined : reviewPosition?.position.dests} turnColor={reviewDraws ? (reviewDraws.fen.split(' ')[1] === 'b' ? 'black' : 'white') : boardTurn} movableColor={canMove ? gameState.movableColor : reviewDraws && !reviewDraws.showingMove ? undefined : isEnded ? boardTurn : undefined} lastMove={reviewDraws && !reviewDraws.showingMove ? undefined : boardLastMove} check={boardCheck && !(reviewDraws && !reviewDraws.showingMove) ? boardTurn : undefined} onMove={canMove ? actions.onMove : reviewMove} themeId={currentTheme.id} dragDistance={7} autoDragDistance={false} shapes={reviewDraws ? reviewDraws.shapes : guidedShapes} brushes={reviewDraws ? reviewDraws.brushes : guidedBrushes} squareClasses={reviewDraws ? reviewDraws.squareClasses : guidedSquares} />
+            <ChessBoard fen={reviewDraws ? reviewDraws.fen : boardFen} orientation={boardOrientation} dests={canMove ? gameState.dests : canStartByMove ? idleStart!.dests : reviewDraws && !reviewDraws.showingMove ? undefined : reviewPosition?.position.dests} turnColor={reviewDraws ? (reviewDraws.fen.split(' ')[1] === 'b' ? 'black' : 'white') : canStartByMove ? idleStart!.turnColor : boardTurn} movableColor={canMove ? gameState.movableColor : canStartByMove ? selectedColor : reviewDraws && !reviewDraws.showingMove ? undefined : isEnded ? boardTurn : undefined} lastMove={reviewDraws && !reviewDraws.showingMove ? undefined : boardLastMove} check={boardCheck && !(reviewDraws && !reviewDraws.showingMove) ? boardTurn : undefined} onMove={canMove ? actions.onMove : canStartByMove ? startByMove : reviewMove} themeId={currentTheme.id} dragDistance={7} autoDragDistance={false} shapes={reviewDraws ? reviewDraws.shapes : guidedShapes} brushes={reviewDraws ? reviewDraws.brushes : guidedBrushes} squareClasses={reviewDraws ? reviewDraws.squareClasses : guidedSquares} />
           </div>
         }
         toolbar={
@@ -1109,6 +1177,17 @@ export function PlayComputer() {
             onFlip={actions.flipBoard}
             historyDisabled={history.length <= 1}
             extra={oneLane ? (
+              <>
+              {/* On a phone the panel's New game and Resign are below the screen (owner, 2026-12-10): the bar holds the game's button. */}
+              {stacked && (gameState.gameStatus === 'playing' ? (
+                <button type="button" onClick={() => setResignAsk(true)} className="board-controls__fbt play-bar-action" data-play-bar="resign" aria-label="Resign">
+                  <Flag className="w-5 h-5" aria-hidden /><span>Resign</span>
+                </button>
+              ) : (
+                <button type="button" onClick={pressNewGame} disabled={!gameState.isEngineReady || askOpen === 'start'} className="board-controls__fbt play-bar-action" data-play-bar="new" aria-label="New game">
+                  <Play className="w-5 h-5 fill-current" aria-hidden /><span>New game</span>
+                </button>
+              ))}
               <PanelBarButtons
                 onFocus={canFocus ? () => {
                   logGA4Event({ name: 'focus_mode_toggled', params: { enabled: !focusMode, surface: 'play_computer' } });
@@ -1117,6 +1196,7 @@ export function PlayComputer() {
                 focused={focusMode}
                 onSettings={() => { if (panelOpen === 'settings') setPanelOpen(null); else openPanel('settings'); }}
               />
+              </>
             ) : undefined}
           />
         }
@@ -1204,8 +1284,8 @@ export function PlayComputer() {
               <PlayerCard
                 icon={<CircleUserRound />}
                 label="Opponent"
-                name={levelInPlay.kind === 'master' ? 'The Master' : `Stockfish Level ${levelInPlay.stockfish.level}`}
-                detail={levelInPlay.kind === 'master' ? `Rating ~${levelInPlay.approxRating}` : `${levelInPlay.name} · Rating ~${levelInPlay.approxRating}`}
+                name={levelInPlay.kind === 'champion' ? levelInPlay.name : levelInPlay.kind === 'master' ? 'The Master' : `Stockfish Level ${levelInPlay.stockfish.level}`}
+                detail={levelInPlay.kind === 'champion' ? CHAMPION_LINE : levelInPlay.kind === 'master' ? `Rating ~${levelInPlay.approxRating}` : `${levelInPlay.name} · Rating ${levelInPlay.stockfish.ratingText}`}
                 status={gameState.isThinking ? 'Thinking…' : undefined}
                 clock={opponentClockMs === null ? undefined : <ChessClock timeMs={opponentClockMs} isActive={gameState.gameStatus === 'playing' && gameState.turnColor === opponentColor} isGameOver={gameState.gameStatus !== 'playing'} className={PLAYER_CLOCK_CLASS} />}
               />

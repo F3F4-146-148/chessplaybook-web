@@ -3,7 +3,7 @@
  * browser engine and saved, and summaries written in the server's own templates
  * (backend/src/services/v2/GameSummaryExpressions.ts).
  *
- * The game is Tal - Jimenez Morales, Sevilla 1992 (`/champions/tal/games/1`). Its
+ * The game is Tal - Jimenez Morales, Sevilla 1992 (the first of Tal's games). Its
  * analysis came from the body the page sends to `POST /api/game-summary` on the local
  * site: `evalGraph`, `bestMoves`, `mateIn`. With no LC0 policy it has no Brilliant
  * move, and it has inaccuracies on both sides, a mistake and a blunder (Black's), so

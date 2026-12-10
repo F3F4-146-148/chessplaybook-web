@@ -25,9 +25,6 @@ import {
 // The champion pages are built at deploy time since the prerender plan's Phase D: defined in prerenderRoutes.tsx.
 import NotFound from "@/pages/NotFound";
 
-// GameViewer lazy-loaded: it imports chess.js + AnalysisService (71KB vendor-chess chunk)
-// which are not needed on landing pages. Users only reach GameViewer after clicking a game.
-const GameViewer = lazy(() => lazyRetry(() => import("@/pages/GameViewer")));
 
 
 // Lazy-loaded pages (with automatic retry on chunk load failure)
@@ -237,8 +234,6 @@ export function AppRoutes() {
         <Route path="/champion-challenge/:champion" element={<ChallengeSessionPage />} />
         {/* E4b-1: the champion game viewers, the sixth and seventh: the board, the
             moves and the game on the Workspace instead of the Lichess viewer. */}
-        <Route path="/champions/:name/games/:gameIndex" element={<ChampionSlugGuard><GameViewer /></ChampionSlugGuard>} />
-        <Route path="/champions/:name/best-games/:gameIndex" element={<ChampionSlugGuard><GameViewer /></ChampionSlugGuard>} />
         {/* E5: the live game viewer, the eighth: the same board page as the champion
             viewers, with live clocks; it follows new moves only for a reader at the
             latest one (D31). It was a content page until now. */}

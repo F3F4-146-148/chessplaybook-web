@@ -8,6 +8,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useChampionGameLayer } from '@/features/champions/games/useChampionGameLayer';
 import { Helmet } from 'react-helmet-async';
 import { backendAPIClient } from '@/services/BackendAPIClient';
 import { GameFilterService, gameDateYear } from '@/services/GameFilterService';
@@ -210,6 +211,9 @@ const GameList = () => {
     setFilters(DEFAULT_FILTER_STATE);
     setSort(DEFAULT_SORT_STATE);
   };
+
+  // One page per games collection (2026-12-10): `?game=<id>` opens the game over this list.
+  const { openGame, layer } = useChampionGameLayer({ slug: name, list: 'games', keys: gameIds });
 
   // A champion with written content renders at once; only the table waits for the games.
   if (!championContent) return <ChampionNotFound />;
@@ -435,24 +439,28 @@ const GameList = () => {
                       >
                         <td className="py-2 px-1 sm:py-3 sm:px-3 text-muted-foreground text-xs sm:text-base group-hover:shadow-[inset_2px_0_0_0_hsl(var(--primary)_/_0.7),inset_0_2px_0_0_hsl(var(--primary)_/_0.7),inset_0_-2px_0_0_hsl(var(--primary)_/_0.7)] group-hover:rounded-l-lg transition-all">{startIndex + displayIndex + 1}</td>
                         <td className="py-2 px-1 sm:py-3 sm:px-3 text-xs sm:text-base group-hover:shadow-[inset_0_2px_0_0_hsl(var(--primary)_/_0.7),inset_0_-2px_0_0_hsl(var(--primary)_/_0.7)] transition-all">
-                          <Link
-                            to={`/champions/${name}/games/${originalIndex}`}
-                            className="text-foreground hover:text-link transition-colors block truncate"
+                          <button
+                            type="button"
+                            onClick={() => openGame(gameIds[originalIndex])}
+                            aria-label={`Open ${formatName(game.white)} vs ${formatName(game.black)}, ${year}`}
+                            className="text-foreground hover:text-link transition-colors block w-full truncate text-left"
                             title={formatName(game.white)}
                           >
                             <span className="sm:hidden">{abbreviateName(game.white)}</span>
                             <span className="hidden sm:inline">{formatName(game.white)}</span>
-                          </Link>
+                          </button>
                         </td>
                         <td className="py-2 px-1 sm:py-3 sm:px-3 text-xs sm:text-base group-hover:shadow-[inset_0_2px_0_0_hsl(var(--primary)_/_0.7),inset_0_-2px_0_0_hsl(var(--primary)_/_0.7)] transition-all">
-                          <Link
-                            to={`/champions/${name}/games/${originalIndex}`}
-                            className="text-foreground hover:text-link transition-colors block truncate"
+                          <button
+                            type="button"
+                            onClick={() => openGame(gameIds[originalIndex])}
+                            aria-label={`Open ${formatName(game.white)} vs ${formatName(game.black)}, ${year}`}
+                            className="text-foreground hover:text-link transition-colors block w-full truncate text-left"
                             title={formatName(game.black)}
                           >
                             <span className="sm:hidden">{abbreviateName(game.black)}</span>
                             <span className="hidden sm:inline">{formatName(game.black)}</span>
-                          </Link>
+                          </button>
                         </td>
                         <td className="py-2 px-1 sm:py-3 sm:px-3 text-xs sm:text-base group-hover:shadow-[inset_0_2px_0_0_hsl(var(--primary)_/_0.7),inset_0_-2px_0_0_hsl(var(--primary)_/_0.7)] transition-all">
                           <span
@@ -493,13 +501,13 @@ const GameList = () => {
         <ChampionDetails
           slug={name}
           gameHref={id => {
-            const index = gameIds.indexOf(id);
-            return index >= 0 ? `/champions/${name}/games/${index}` : null;
+            return gameIds.includes(id) ? `/champions/${name}/games?game=${id}` : null;
           }}
         />
         </div>
       </div>
       </div>
+      {layer}
     </>
   );
 };

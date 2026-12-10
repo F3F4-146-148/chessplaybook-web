@@ -16,7 +16,7 @@ export const FISCHER_TAL: ToldGame = {
   result: '1-0',
   orientation: 'white',
   chapter: 'candidates-1959-1962',
-  game: { index: 522, label: 'Fischer - Tal, Bled 1961' },
+  game: { id: 25270, label: 'Fischer - Tal, Bled 1961' },
   reviewed: '8 December 2026',
   pgn: `[Event "Bled"]
 [Site "Bled"]

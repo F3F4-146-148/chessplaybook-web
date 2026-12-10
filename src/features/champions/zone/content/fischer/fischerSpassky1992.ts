@@ -16,7 +16,7 @@ export const FISCHER_SPASSKY_1992: ToldGame = {
   result: '1-0',
   orientation: 'white',
   chapter: 'never-defended-1972-1992',
-  game: { index: 29, label: 'Fischer - Spassky, Sveti Stefan 1992, game 1' },
+  game: { id: 25765, label: 'Fischer - Spassky, Sveti Stefan 1992, game 1' },
   reviewed: '9 December 2026',
   pgn: `[Event "Fischer - Spassky match"]
 [Site "Sveti Stefan"]
