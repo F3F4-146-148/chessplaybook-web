@@ -104,6 +104,23 @@ const THRESHOLDS = {
 /** Escalation: if BOTH cp and win% exceed these, bump severity up */
 const ESCALATION = { cp: 150, winPct: 25 };
 
+/*
+  #815, THE OWNER'S RULE (2026-12-10), evaluations from the mover's side:
+  - DECIDED: 3 pawns or more for the same side before AND after the move. The game is won or lost either way, so
+    only the change in winning chances counts (-12 to -14 is no error; -3 to -6 an inaccuracy; +8 to +3 a mistake).
+  - BLUNDER: 2.5 pawns or more lost from a position that was not lost (above -1.5) to one that is no longer winning
+    (below +1.5): 0 to -2.5, +2 to -0.5, +3 to 0. A position thrown away, whatever the win% curve says.
+  - MATE: a move that lets the opponent force mate, when he could not before, is a blunder even in a lost position
+    (owner: avoiding mate keeps the game going, which is better than losing on the spot).
+  - Otherwise the dual thresholds above (+5 to +2.5 and -1.5 to -4 are mistakes).
+  Measured on 94,274 champion moves: blunders 5,495 to 983, mistakes 4,223 to 1,832; open positions as before
+  apart from the new blunder line. The critical-move rule reads the same classes (brilliantRule.ts).
+*/
+export const DECIDED_CP = 300;
+const THROWN = { cp: 250, notLostAbove: -150, notWinningBelow: 150 };
+/** A forced mate, as the report stores it (White's side, +-10000). */
+const MATE_CP = 10000;
+
 // ═══════════════════════════════════════════════════════════════════════════
 // Public API
 // ═══════════════════════════════════════════════════════════════════════════
@@ -217,7 +234,9 @@ function classifyAllMoves(
     const winAfter = isWhiteMove ? cpToWinPercent(evalAfter) : 100 - cpToWinPercent(evalAfter);
     const winPercentLoss = Math.max(0, winBefore - winAfter);
 
-    let classification = classifySingleMove(cpLoss, winPercentLoss, isBestMove);
+    let classification = classifyMove(
+      isWhiteMove ? evalBefore : -evalBefore, isWhiteMove ? evalAfter : -evalAfter, isBestMove,
+    );
 
     // Override with "best" if player played the engine's top move and it's classified as good/excellent
     if (isBestMove && (classification === 'good' || classification === 'excellent')) {
@@ -240,10 +259,32 @@ function classifyAllMoves(
   return classified;
 }
 
-function classifySingleMove(
-  cpLoss: number, winPctLoss: number, isBestMove: boolean,
-): MoveClassification {
+/**
+ * A move's class from the evaluation before and after it, both from the MOVER's side in centipawns (#815). The one
+ * rule for the Game report and the critical-move rule.
+ */
+export function classifyMove(before: number, after: number, isBestMove: boolean): MoveClassification {
   if (isBestMove) return 'best';
+  const cpLoss = Math.max(0, before - after);
+  const winPctLoss = Math.max(0, cpToWinPercent(before) - cpToWinPercent(after));
+  if (after <= -MATE_CP && before > -MATE_CP) {
+    const m = classifySingleMove(cpLoss, winPctLoss);
+    return m === 'severe_blunder' ? m : 'blunder';
+  }
+  const decided = (before >= DECIDED_CP && after >= DECIDED_CP) || (before <= -DECIDED_CP && after <= -DECIDED_CP);
+  if (decided) return classifySingleMove(0, winPctLoss);
+  const thrown = cpLoss >= THROWN.cp && before > THROWN.notLostAbove && after < THROWN.notWinningBelow;
+  const c = classifySingleMove(cpLoss, winPctLoss);
+  if (thrown && c !== 'severe_blunder') return 'blunder';
+  return c;
+}
+
+/** True for a mistake, a blunder or a severe blunder. */
+export function isErrorClass(c: MoveClassification): boolean {
+  return c === 'mistake' || c === 'blunder' || c === 'severe_blunder';
+}
+
+function classifySingleMove(cpLoss: number, winPctLoss: number): MoveClassification {
 
   // Check from worst to best
   if (cpLoss >= THRESHOLDS.blunder.cp || winPctLoss >= THRESHOLDS.blunder.winPct) {

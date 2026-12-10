@@ -9,7 +9,7 @@
  * Win percentages are always from the mover's side (0 to 100).
  */
 import { Chess, type Square } from 'chess.js';
-import { cpToWinPercent } from './GameAnalysisService';
+import { classifyMove, cpToWinPercent, isErrorClass } from './GameAnalysisService';
 
 /** The brilliant rule (analysis §6). */
 export const RULE = { minPly: 10, maxLoss: 3, minGive: 2, maiaP: 0.12, gap: 3, decisiveCp: 200, floor: 30 } as const;
@@ -218,6 +218,16 @@ export interface GameInput {
   classified: Array<{ cpLoss: number; winPercentLoss: number }>;
 }
 
+/**
+ * The opponent's move before `i` was a mistake or worse by the report's rule (#815: one rule; none in a decided
+ * position). Judged on the evaluations alone, not on the report's "best" label: the reference rule the owner's marks
+ * were measured on counted an engine-first move that still lost ground as the opponent's error.
+ */
+function prevWasError(g: GameInput, i: number): boolean {
+  const s = (i - 1) % 2 === 0 ? 1 : -1;
+  return isErrorClass(classifyMove(s * g.evals[i - 1], s * g.evals[i], false));
+}
+
 export interface Prepared {
   input: GameInput;
   facts: BoardFacts[];
@@ -303,7 +313,7 @@ export function conclude(
     const t = decide(f, {
       ...n,
       winPrevBefore: i > 0 ? winFor(i, g.evals[i - 1]) : null,
-      prevError: i > 0 && (g.classified[i - 1].cpLoss >= 150 || g.classified[i - 1].winPercentLoss >= 18),
+      prevError: i > 0 && prevWasError(g, i),
       maiaP: m,
       second: s,
     });

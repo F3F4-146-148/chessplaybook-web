@@ -66,7 +66,7 @@ export interface UseGameReviewOptions {
   rule changed has the old brilliant moves and button, so it is not restored; the report is run again (and is
   usually a server cache hit). Raise it with the server's SUMMARY_RULES_REVISION.
 */
-const REPORT_REVISION = 6;
+const REPORT_REVISION = 7;
 
 /** A short hash of every move (FNV-1a, 32 bits, twice with different seeds): two different games never share a key in practice. */
 function gameHash(moves: string[]): string {
