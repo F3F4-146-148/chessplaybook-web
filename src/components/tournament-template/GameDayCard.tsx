@@ -11,12 +11,14 @@ import { Calendar, Clock } from 'lucide-react';
 import type { GameDay, GameDayStatus } from '@/types/Tournament';
 
 interface GameDayCardProps {
-  tournamentId: string;
+  /** The round over its hub (`?round=<slug>`, plan B2, 2026-12-10), and the state that counts it as opened here. */
+  to: string;
+  state?: unknown;
   gameDay: GameDay;
   status: GameDayStatus;
 }
 
-export function GameDayCard({ tournamentId, gameDay, status }: GameDayCardProps) {
+export function GameDayCard({ to, state, gameDay, status }: GameDayCardProps) {
   const statusColors = {
     finished: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
     live: 'bg-live-fill text-live-fill-foreground hover:bg-live',
@@ -32,7 +34,7 @@ export function GameDayCard({ tournamentId, gameDay, status }: GameDayCardProps)
   };
 
   return (
-    <Link to={`/${tournamentId}/${gameDay.slug}`}>
+    <Link to={to} state={state}>
       <Card className="bg-card border-border hover:border-border-strong transition-colors h-full">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">

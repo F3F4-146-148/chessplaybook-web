@@ -1,0 +1,48 @@
+/**
+ * The panel a game or a round opens in, over its hub page (plans A3, B1): fixed under the nav, its own scroll, the
+ * page under it held still, focus moved into it, Escape closes it. One frame is open at a time (a hub shows the
+ * game, or else the round, never both), so Escape and the scroll lock need no stack.
+ */
+import { useEffect, useRef, type ReactNode } from 'react';
+
+export function GameLayerFrame({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey); };
+  }, [onClose]);
+
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      tabIndex={-1}
+      className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-background outline-none"
+      style={{ top: 'var(--nav-block)' }}
+    >
+      <h2 className="sr-only">{label}</h2>
+      {children}
+    </div>
+  );
+}
+
+/** The frame's loading and failed states, with a way back. */
+export function LayerStatus({ failed, failedText, backText, onBack }: { failed: boolean; failedText: string; backText: string; onBack: () => void }) {
+  return (
+    <div className="flex h-full items-center justify-center p-4 text-muted-foreground" role="status">
+      {failed ? (
+        <span>
+          {failedText}{' '}
+          <button type="button" className="text-link underline" onClick={onBack}>{backText}</button>
+        </span>
+      ) : 'Loading...'}
+    </div>
+  );
+}

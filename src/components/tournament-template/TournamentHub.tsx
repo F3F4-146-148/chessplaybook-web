@@ -12,12 +12,32 @@ import { GameDayCard } from './GameDayCard';
 import type { TournamentConfig } from '@/types/Tournament';
 import { computeGameDayStatus, getFormatDisplayName } from '@/types/Tournament';
 import { format } from 'date-fns';
+import { Suspense, lazy, useCallback } from 'react';
+import { useLayerAddress } from '@/features/game-layer/useLayerAddress';
+import { lazyRetry } from '@/app/prerenderable';
+import { parseTournamentGame, tournamentGameKey } from './tournamentLayerKeys';
+
+/* One page per collection (plan B2, 2026-12-10): a round opens over the hub at ?round=<slug>, and a game at
+   ?game=<round>.<game> (from a round, ?round=<slug>&game=..., so closing the game shows the round again). The
+   round's games, the board and the poll load when first opened; the hub, built into its HTML, carries none. */
+const TournamentRoundLayer = lazy(() => lazyRetry(() => import('./TournamentRoundLayer').then((m) => ({ default: m.TournamentRoundLayer }))));
+const TournamentGameLayer = lazy(() => lazyRetry(() => import('./TournamentGameLayer').then((m) => ({ default: m.TournamentGameLayer }))));
 
 interface TournamentHubProps {
   config: TournamentConfig;
 }
 
 export function TournamentHub({ config }: TournamentHubProps) {
+  const layer = useLayerAddress();
+  const { open, close, hrefWith } = layer;
+  const roundSlug = layer.params.get('round');
+  const round = roundSlug && config.gameDays.some((d) => d.slug === roundSlug) ? roundSlug : null;
+  const game = parseTournamentGame(layer.params.get('game'));
+  const openGame = useCallback((roundId: string, gameId: string) => open({ game: tournamentGameKey(roundId, gameId) }), [open]);
+  const closeRound = useCallback(() => close(['round']), [close]);
+  const closeGame = useCallback(() => close(['game']), [close]);
+  const gameHref = useCallback((roundId: string, gameId: string) => hrefWith({ game: tournamentGameKey(roundId, gameId) }), [hrefWith]);
+
   // Compute statuses for all game days
   const gameDaysWithStatus = config.gameDays.map(gameDay => ({
     gameDay,
@@ -57,7 +77,8 @@ export function TournamentHub({ config }: TournamentHubProps) {
             return (
               <GameDayCard
                 key={gameDay.slug}
-                tournamentId={config.id}
+                to={`/${config.id}?round=${gameDay.slug}`}
+                state={layer.openState}
                 gameDay={gameDay}
                 status={effectiveStatus}
               />
@@ -97,6 +118,13 @@ export function TournamentHub({ config }: TournamentHubProps) {
         </Card>
       </div>
 
+      <Suspense fallback={null}>
+        {game ? (
+          <TournamentGameLayer roundId={game.roundId} gameId={game.gameId} hrefFor={gameHref} linkState={layer.state} onClose={closeGame} />
+        ) : round ? (
+          <TournamentRoundLayer config={config} slug={round} onOpenGame={openGame} onClose={closeRound} />
+        ) : null}
+      </Suspense>
     </div>
   );
 }

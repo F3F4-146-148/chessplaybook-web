@@ -8,7 +8,8 @@ import {
   markGamesOver,
   formatPoints,
   gameNumberOf,
-  parseGameSlug,
+  gamePath,
+  parseGameParam,
   readBroadcastTags,
   roundIdFromGameUrl,
   scoreMatch,
@@ -94,12 +95,13 @@ describe('helpers', () => {
   });
 
   it('parses game slugs 1-14 only', () => {
-    expect(parseGameSlug('game-1')).toBe(1);
-    expect(parseGameSlug('game-14')).toBe(14);
-    expect(parseGameSlug('game-15')).toBeNull();
-    expect(parseGameSlug('game-0')).toBeNull();
-    expect(parseGameSlug('round-1')).toBeNull();
-    expect(parseGameSlug(undefined)).toBeNull();
+    expect(parseGameParam('1')).toBe(1);
+    expect(parseGameParam('14')).toBe(14);
+    expect(parseGameParam('15')).toBeNull();
+    expect(parseGameParam('0')).toBeNull();
+    expect(parseGameParam('game-1')).toBeNull();
+    expect(parseGameParam(null)).toBeNull();
+    expect(gamePath(12)).toBe('/world-championship-2026?game=12');
   });
 
   it('reads the game number however the Round tag is written', () => {

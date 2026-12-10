@@ -29,8 +29,6 @@ import NotFound from "@/pages/NotFound";
 
 // Lazy-loaded pages (with automatic retry on chunk load failure)
 const LiveEventsHub = lazy(() => lazyRetry(() => import("@/pages/LiveEventsHub")));
-const WorldCup2025GameDay = lazy(() => lazyRetry(() => import("@/pages/WorldCup2025GameDay")));
-const LiveGameViewer = lazy(() => lazyRetry(() => import("@/pages/live-game/LiveGameViewer")));
 const Reminders = lazy(() => lazyRetry(() => import("@/pages/Reminders")));
 const CoursesAndBooks = lazy(() => lazyRetry(() => import("@/pages/CoursesAndBooks")));
 const SetPassword = lazy(() => lazyRetry(() => import("@/pages/SetPassword")));
@@ -107,8 +105,6 @@ const VideoPage = import.meta.env.DEV
 const TrainerLayoutSkeleton = import.meta.env.DEV
   ? lazy(() => import("@/features/puzzles/components/TrainerLayoutSkeleton"))
   : null;
-const WorldChampionship2026Game = lazy(() => lazyRetry(() => import("@/pages/WorldChampionship2026Game")));
-const Candidates2026GameDay = lazy(() => lazyRetry(() => import("@/pages/Candidates2026GameDay")));
 const LoginPage = lazy(() => lazyRetry(() => import("@/features/auth/pages/LoginPage")));
 const SignupPage = lazy(() => lazyRetry(() => import("@/features/auth/pages/SignupPage")));
 const VerifyEmailPage = lazy(() => lazyRetry(() => import("@/features/auth/pages/VerifyEmailPage")));
@@ -234,12 +230,6 @@ export function AppRoutes() {
         <Route path="/champion-challenge/:champion" element={<ChallengeSessionPage />} />
         {/* E4b-1: the champion game viewers, the sixth and seventh: the board, the
             moves and the game on the Workspace instead of the Lichess viewer. */}
-        {/* E5: the live game viewer, the eighth: the same board page as the champion
-            viewers, with live clocks; it follows new moves only for a reader at the
-            latest one (D31). It was a content page until now. */}
-        <Route path="/live-game/:roundId/:gameId" element={<LiveGameViewer />} />
-        {/* The 2026 World Championship match: one game, the live board (2026-11-11). */}
-        <Route path="/world-championship-2026/:slug" element={<WorldChampionship2026Game />} />
         {/* #416: a game played on the site, opened from a shared link (noindex, its own app shell, shell-game-x.html). */}
         <Route path="/game/:id" element={<SharedGame />} />
         {/*
@@ -329,10 +319,10 @@ export function AppRoutes() {
             first link instead. */}
         <Route path="/live-events" element={<LiveEventsHub />} />
         <Route path="/world-cup-2025" element={<WorldCup2025Hub />} />
-        <Route path="/world-cup-2025/:slug" element={<WorldCup2025GameDay />} />
+        {/* One page per collection (plan B, 2026-12-10): a tournament's rounds and games open over its hub
+            (?game=, ?round=); /<hub>/<round or game> and /live-game/... are gone, so they answer 404. */}
         <Route path="/world-championship-2026" element={<WorldChampionship2026Hub />} />
         <Route path="/candidates-2026" element={<Candidates2026Hub />} />
-        <Route path="/candidates-2026/:slug" element={<Candidates2026GameDay />} />
 
         {/* News */}
         <Route path="/news" element={<News />} />

@@ -132,14 +132,15 @@ export const SCHEDULED_GAMES: ScheduledGame[] = MATCH_DAYS
 
 
 export function gamePath(game: number): string {
-  return `${MATCH_PATH}/game-${game}`;
+  // One page per collection (plan B1, 2026-12-10): a game opens over the hub; /world-championship-2026/game-N is a 404.
+  return `${MATCH_PATH}?game=${game}`;
 }
 
 /** "game-7" -> 7; anything else -> null. */
-export function parseGameSlug(slug: string | undefined): number | null {
-  const m = /^game-(\d{1,2})$/.exec(slug ?? '');
-  if (!m) return null;
-  const n = Number(m[1]);
+/** The hub's `?game=` value: a game of the match, else null (the hub then opens nothing). */
+export function parseGameParam(raw: string | null | undefined): number | null {
+  if (!raw || !/^\d{1,2}$/.test(raw)) return null;
+  const n = Number(raw);
   return n >= 1 && n <= CLASSICAL_GAMES ? n : null;
 }
 

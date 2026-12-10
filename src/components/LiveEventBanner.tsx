@@ -171,7 +171,7 @@ export const LiveEventBanner = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link to={eventStatus.isLive && eventStatus.liveGameDaySlug ? `/world-cup-2025/${eventStatus.liveGameDaySlug}` : '/world-cup-2025'}>
+          <Link to={eventStatus.isLive && eventStatus.liveGameDaySlug ? `/world-cup-2025?round=${eventStatus.liveGameDaySlug}` : '/world-cup-2025'}>
             <Button size="sm" className="bg-white text-amber-600 hover:bg-gray-100 text-sm">
               {eventStatus.isLive ? 'Watch Live' : 'View Event'}
               <ChevronRight className="w-4 h-4 ml-1" />

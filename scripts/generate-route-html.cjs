@@ -229,10 +229,6 @@ const APP_SHELLS = {
   'profile': { title: 'My Profile - Chess Playbook', description: 'Your Chess Playbook account.' },
   'game-history': { title: 'Game History - Chess Playbook', description: 'The games you played on Chess Playbook.' },
   'champion-challenge/:': { title: 'Champion Challenge - Chess Playbook', description: 'Find the World Champion\'s move, one position at a time.' },
-  'world-championship-2026/:': { title: 'World Championship 2026 Game - Chess Playbook', description: 'A game of the 2026 World Chess Championship, move by move.' },
-  'candidates-2026/:': { title: 'FIDE Candidates 2026 - Chess Playbook', description: 'A round of the 2026 FIDE Candidates Tournament, game by game.' },
-  'world-cup-2025/:': { title: 'FIDE World Cup 2025 - Chess Playbook', description: 'A round of the 2025 FIDE World Cup, game by game.' },
-  'live-game/:/:': { title: 'Live Chess Game - Chess Playbook', description: 'A live tournament game, move by move.' },
 };
 
 /** The served file for a route pattern. MUST match shellFile() in deploy/cloudfront-canonical-function.js. */
@@ -377,9 +373,22 @@ const SSR_ENTRY = path.join(__dirname, '../dist-ssr/entry-prerender.js');
  * blocking. Vite then finds the link already there and does not add it again.
  */
 const CLIENT_MANIFEST = path.join(__dirname, '../dist/.vite/manifest.json');
+/*
+ * A page's record in the manifest (2026-12-10). Normally keyed by its source file. When the page's chunk is also a
+ * shared chunk (the World Championship hub, whose lazily loaded game layer imports modules Rollup kept in the hub's
+ * chunk), Vite keys the record by the chunk instead ('_WorldChampionship2026Hub-<hash>.js'), with the page's name and
+ * isDynamicEntry. That record is used only when exactly one chunk matches; anything else is still an error.
+ */
+function manifestKeyFor(manifest, source) {
+  if (manifest[source]) return source;
+  const name = path.basename(source).replace(/\.[jt]sx?$/, '');
+  const hits = Object.keys(manifest).filter((k) => manifest[k].isDynamicEntry && !manifest[k].src && manifest[k].name === name);
+  if (hits.length === 1) return hits[0];
+  throw new Error(`prerender: ${source} is not in the client manifest (the registry's source is wrong)`);
+}
 function withPageStylesheets(html, source) {
   const manifest = JSON.parse(fs.readFileSync(CLIENT_MANIFEST, 'utf-8'));
-  if (!manifest[source]) throw new Error(`prerender: ${source} is not in the client manifest (the registry's source is wrong)`);
+  const entry = manifestKeyFor(manifest, source);
   const css = new Set();
   const seen = new Set();
   (function walk(key) {
@@ -387,7 +396,7 @@ function withPageStylesheets(html, source) {
     seen.add(key);
     for (const c of manifest[key].css || []) css.add(c);
     for (const i of manifest[key].imports || []) walk(i);
-  })(source);
+  })(entry);
   const links = [...css]
     .filter((c) => !html.includes(`href="/${c}"`))
     .map((c) => `<link rel="stylesheet" crossorigin href="/${c}">`);

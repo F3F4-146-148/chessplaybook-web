@@ -26,25 +26,35 @@ function detailOf(game: LiveGame): string {
   return game.moveCount > 0 ? 'Live' : '';
 }
 
+/**
+ * Where an option leads: a game opened over its tournament's hub (one page per collection, plan B2, 2026-12-10), so
+ * the address is replaced, never pushed, and `state` keeps how the layer was opened.
+ */
+export interface EventGameLink {
+  hrefFor: (roundId: string, gameId: string) => string;
+  state?: unknown;
+}
+
 /** The list's options, grouped by round in the tournament's order; a game whose round is unknown is left out. */
 export function eventGameOptions(
   games: LiveGame[],
   rounds: { id: string; name: string }[],
-  state?: unknown,
+  link: EventGameLink,
 ): GamePickerOption[] {
   return rounds.flatMap(round => games
     .filter(g => g.roundId === round.id)
     .map(g => ({
-      key: `${round.id}/${g.id}`,
+      key: `${round.id}/${g.lichessGameId ?? g.id}`,
       label: `${surname(g.white.name)} - ${surname(g.black.name)}`,
       detail: detailOf(g),
-      to: `/live-game/${round.id}/${g.id}`,
-      state,
+      to: link.hrefFor(round.id, g.lichessGameId ?? g.id),
+      state: link.state,
+      replace: true,
       group: round.name,
     })));
 }
 
-export function useEventGames(roundId: string | undefined, state?: unknown): GamePickerOption[] | null {
+export function useEventGames(roundId: string | undefined, link: EventGameLink): GamePickerOption[] | null {
   const [options, setOptions] = useState<GamePickerOption[] | null>(null);
 
   useEffect(() => {
@@ -57,7 +67,7 @@ export function useEventGames(roundId: string | undefined, state?: unknown): Gam
         const { tourId, rounds } = await lichessBroadcastService.fetchRoundTour(roundId);
         const games = lichessBroadcastService.parsePGNText(await lichessBroadcastService.fetchTournamentPGN(tourId));
         if (stopped) return;
-        const next = eventGameOptions(games, rounds, state);
+        const next = eventGameOptions(games, rounds, link);
         setOptions(next.length > 1 ? next : null);
         if (games.some(g => g.isOngoing && g.moveCount > 0)) timer = setTimeout(load, REFRESH_MS);
       } catch (err) {
@@ -70,7 +80,7 @@ export function useEventGames(roundId: string | undefined, state?: unknown): Gam
       stopped = true;
       if (timer) clearTimeout(timer);
     };
-    // `state` is the page's "Back" target, fixed for a round: not a reason to fetch again.
+    // `link` builds addresses on the same hub: not a reason to fetch again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roundId]);
 

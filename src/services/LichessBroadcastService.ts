@@ -167,6 +167,10 @@ export class LichessBroadcastService {
         leg, // Add leg information
         /* BroadcastURL ends in the round id; GameURL adds the game's after it. */
         roundId: broadcastUrl.split('/').filter(Boolean).pop() || (tags.GameURL || '').split('/').filter(Boolean).slice(-2, -1)[0] || undefined,
+        /* The game's own id (2026-12-10): a tournament hub opens a game at ?game=<round>.<this> (one page per collection). */
+        lichessGameId: /^[A-Za-z0-9]{8}$/.test((tags.GameURL || '').split('/').filter(Boolean).pop() || '')
+          ? (tags.GameURL || '').split('/').filter(Boolean).pop()
+          : undefined,
       };
 
       return game;

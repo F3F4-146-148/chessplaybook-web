@@ -16,6 +16,7 @@ import { backendAPIClient } from '@/services/BackendAPIClient';
 import { GameViewerWorkspace, sideResult, type ViewerGoTo } from '@/components/game-viewer/GameViewerWorkspace';
 import { logGA4Event } from '@/services/analytics';
 import { gamePgnFileName, pgnTagDate } from '@/features/games/gamePgn';
+import { GameLayerFrame } from '@/features/game-layer/GameLayerFrame';
 
 export type ChampionList = 'games' | 'best-games';
 
@@ -65,7 +66,6 @@ interface Props {
 export function ChampionGameLayer({ slug, list, gameKey, position, previousKey, nextKey, openAtPly, onSelect, onClose }: Props) {
   const [game, setGame] = useState<PgnGame | null>(null);
   const [failed, setFailed] = useState(false);
-  const layerRef = useRef<HTMLDivElement>(null);
   const visited = useRef<Set<string>>(new Set());
   const fired5plus = useRef(false);
 
@@ -91,16 +91,6 @@ export function ChampionGameLayer({ slug, list, gameKey, position, previousKey, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, list, gameKey]);
 
-  // The page under the layer does not scroll while it is open; Escape closes it; focus starts in it.
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    layerRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey); };
-  }, [onClose]);
-
   const onPositionChange = (fen: string) => {
     if (!fen || fired5plus.current) return;
     visited.current.add(fen);
@@ -119,16 +109,7 @@ export function ChampionGameLayer({ slug, list, gameKey, position, previousKey, 
   ];
 
   return (
-    <div
-      ref={layerRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
-      tabIndex={-1}
-      className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-background outline-none"
-      style={{ top: 'var(--nav-block)' }}
-    >
-      <h2 className="sr-only">{label}</h2>
+    <GameLayerFrame label={label} onClose={onClose}>
       {!game ? (
         <div className="flex h-full items-center justify-center text-muted-foreground" role="status">
           {failed ? (
@@ -169,6 +150,6 @@ export function ChampionGameLayer({ slug, list, gameKey, position, previousKey, 
           pgnExport={{ fileName: gamePgnFileName(meta!.white || 'white', meta!.black || 'black', pgnTagDate(game.pgn)), mode: 'champion', surface: 'champion_game' }}
         />
       )}
-    </div>
+    </GameLayerFrame>
   );
 }

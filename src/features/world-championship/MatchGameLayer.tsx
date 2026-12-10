@@ -1,5 +1,6 @@
 /**
- * One game of the 2026 World Championship match: /world-championship-2026/game-N.
+ * One game of the 2026 World Championship match, opened over the hub at /world-championship-2026?game=N (one page
+ * per collection, plan B1, 2026-12-10; it was its own page, /world-championship-2026/game-N, now a 404).
  *
  * A Workspace page, the same board page in every state (owner, 2026-11-11: "can't
  * we show the board yet?"). Before the game the board holds the starting position,
@@ -12,27 +13,22 @@
  * (`whiteIn`). Until one game's colours are known the cards say "Player", not a
  * guessed White and Black.
  *
- * `noindex, follow`, like every round page: it is a board with no text. The hub
- * is the page that is indexed.
+ * The hub is the page, and the one indexed: the layer has no head of its own. Previous, Next and the Game card's
+ * picker change the game in place (the address is replaced); "The match" closes the layer.
  */
 
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { Button } from '@/components/ui/button';
+import { GameLayerFrame } from '@/features/game-layer/GameLayerFrame';
 import { LiveRoundGame } from '@/components/live-broadcast/LiveRoundGame';
 import { CountryFlag } from '@/components/flags/CountryFlag';
 import { GameViewerWorkspace, type ViewerGoTo, type ViewerPlayer } from '@/components/game-viewer/GameViewerWorkspace';
 import {
   CLASSICAL_GAMES,
-  MATCH_PATH,
   PLAYERS,
   PLAYER_ORDER,
   SCHEDULED_GAMES,
   formatPoints,
-  gamePath,
   genevaTime,
-  parseGameSlug,
   whiteIn,
   type PlayerKey,
 } from '@/features/world-championship/match';
@@ -63,43 +59,28 @@ function cardPlayer(key: PlayerKey, label?: string): ViewerPlayer {
   return { name: p.shortName, title: 'GM', detail: p.role, portrait: p.portrait, flag: flagOf(key), label };
 }
 
-export default function WorldChampionship2026Game() {
-  const { slug } = useParams<{ slug: string }>();
-  const n = parseGameSlug(slug);
+export interface MatchGameLayerProps {
+  /** The game, 1 to CLASSICAL_GAMES (the hub opens the layer only for one of these). */
+  n: number;
+  /** Another game in place: the address is replaced. */
+  onSelect: (game: number) => void;
+  /** The address of another game, for the picker's links (replaced, never pushed). */
+  hrefFor: (game: number) => string;
+  /** Router state the picker's links carry, so closing still knows how the layer was opened. */
+  linkState: unknown;
+  onClose: () => void;
+}
+
+export function MatchGameLayer({ n, onSelect, hrefFor, linkState, onClose }: MatchGameLayerProps) {
   const broadcast = useMatchBroadcast();
   /* FIDE's trailer in the upper half of the Moves card (owner, 2026-11-20); Hide gives the moves the whole card.
      Kept here so it carries from the waiting view to the live one. */
   const [videoShown, setVideoShown] = useState(true);
   /* This game's broadcast (live, then the replay) once FIDE has published it, else the trailer (owner, 2026-11-23). */
-  const video = (n ? gameVideo(n, broadcast.score?.games.get(n)?.result) : null) ?? TRAILER;
+  const video = gameVideo(n, broadcast.score?.games.get(n)?.result) ?? TRAILER;
   const movesMedia = videoShown
     ? { content: <MatchVideoInCard video={video} onHide={() => setVideoShown(false)} />, half: true }
     : { content: <ShowMatchVideo video={video} onShow={() => setVideoShown(true)} />, half: false };
-
-  const title = n
-    ? `Game ${n}: Gukesh vs Sindarov, World Championship 2026 | Chess Playbook`
-    : 'World Championship 2026 | Chess Playbook';
-  const head = (
-    <Helmet>
-      <title>{title}</title>
-      <meta name="description" content={n ? `Follow game ${n} of the 2026 World Championship match between Gukesh and Sindarov, move by move.` : 'The 2026 World Championship match between Gukesh and Sindarov.'} />
-      <meta name="robots" content="noindex, follow" />
-    </Helmet>
-  );
-
-  if (!n) {
-    return (
-      <>
-        {head}
-        <div className="flex h-full items-center justify-center p-4">
-          <div className="space-y-4 text-center">
-            <h1 className="text-xl text-foreground">There is no such game in the match.</h1>
-            <Button asChild variant="outline"><Link to={MATCH_PATH}>Back to the match</Link></Button>
-          </div>
-        </div>
-      </>
-    );
-  }
 
   const scheduled = SCHEDULED_GAMES[n - 1];
   const round = broadcast.rounds.get(n);
@@ -123,15 +104,15 @@ export default function WorldChampionship2026Game() {
         : scored?.result === 'white' || scored?.result === 'black' ? `${PLAYERS[scored[scored.result]].shortName} won`
         : scored?.result === 'playing' ? 'Live'
         : label;
-      return { key: String(g), label: `Game ${g}`, detail, to: gamePath(g) };
+      return { key: String(g), label: `Game ${g}`, detail, to: hrefFor(g), state: linkState, replace: true };
     }),
     onPick: () => logGA4Event({ name: 'viewer_game_picked', params: { surface: 'match_game' } }),
   };
 
   const goTo: ViewerGoTo[] = [
-    ...(n > 1 ? [{ label: `Game ${n - 1}`, to: gamePath(n - 1), direction: 'back' as const }] : []),
-    ...(n < CLASSICAL_GAMES ? [{ label: `Game ${n + 1}`, to: gamePath(n + 1), direction: 'forward' as const }] : []),
-    { label: 'The match', to: MATCH_PATH, direction: 'back' },
+    ...(n > 1 ? [{ label: `Game ${n - 1}`, onClick: () => onSelect(n - 1), direction: 'back' as const }] : []),
+    ...(n < CLASSICAL_GAMES ? [{ label: `Game ${n + 1}`, onClick: () => onSelect(n + 1), direction: 'forward' as const }] : []),
+    { label: 'The match', onClick: onClose, direction: 'back' },
   ];
 
   /* Before the game, the Go to card also offers the game for the visitor's calendar:
@@ -157,7 +138,6 @@ export default function WorldChampionship2026Game() {
   const pgn = `[Event "FIDE World Championship 2026"]\n[Round "${n}"]\n[White "${PLAYERS[w].name}"]\n[Black "${PLAYERS[b].name}"]\n[Result "*"]\n\n*`;
   const beforeGame = (
     <>
-      <h1 className="sr-only">{`Game ${n}: ${PLAYERS[w].name} vs ${PLAYERS[b].name}`}</h1>
       <GameViewerWorkspace
         key={`before-${n}-${w}-${white ? 'drawn' : 'open'}`}
         pgn={pgn}
@@ -182,11 +162,11 @@ export default function WorldChampionship2026Game() {
     </>
   );
 
-  if (!round || notNeeded) return <>{head}{beforeGame}</>;
+  const label = `Game ${n}: ${PLAYERS[w].name} vs ${PLAYERS[b].name}`;
+  if (!round || notNeeded) return <GameLayerFrame label={label} onClose={onClose}>{beforeGame}</GameLayerFrame>;
 
   return (
-    <>
-      {head}
+    <GameLayerFrame label={label} onClose={onClose}>
       <LiveRoundGame
         key={round.roundId}
         roundId={round.roundId}
@@ -198,7 +178,7 @@ export default function WorldChampionship2026Game() {
         loadingView={beforeGame}
         movesMedia={movesMedia}
         picker={() => picker}
-        back={{ label: 'Back to the match', to: MATCH_PATH }}
+        back={{ label: 'Back to the match', onClick: onClose }}
         player={(name) => {
           const key = playerByPgnName(name);
           return key ? { name: PLAYERS[key].shortName, portrait: PLAYERS[key].portrait, flag: flagOf(key) } : undefined;
@@ -208,6 +188,6 @@ export default function WorldChampionship2026Game() {
           lines: [scoreLine, [game.eco, game.opening !== 'Unknown Opening' ? game.opening : ''].filter((x) => x && x !== '?').join(' · ')],
         })}
       />
-    </>
+    </GameLayerFrame>
   );
 }

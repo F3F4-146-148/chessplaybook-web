@@ -29,8 +29,8 @@ export interface LiveRoundGameProps {
   goTo: ViewerGoTo[];
   /** Shown as given while the round has no game `pick` accepts (a page centres its own card). */
   waiting: ReactNode;
-  /** Where the error state's button leads. */
-  back: { label: string; to: string };
+  /** Where the error state's button leads: a route, or an action (a layer over its hub closes, 2026-12-10). */
+  back: { label: string; to?: string; onClick?: () => void };
   /** The game card's headline and lines; the event and opening by default. */
   info?: (game: LiveGame) => { headline: string; lines: string[] };
   /** Called with each fetch's game (the match page reads the result from it). */
@@ -130,9 +130,13 @@ export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defau
       <div className="flex h-full items-center justify-center">
         <div className="space-y-4 text-center">
           <div className="text-xl text-destructive">{error || 'Game not found'}</div>
-          <Button asChild variant="outline">
-            <Link to={back.to}>{back.label}</Link>
-          </Button>
+          {back.onClick ? (
+            <Button variant="outline" onClick={back.onClick}>{back.label}</Button>
+          ) : (
+            <Button asChild variant="outline">
+              <Link to={back.to ?? '/'}>{back.label}</Link>
+            </Button>
+          )}
           <div>
             <ReportProblemLink surface="load_error" />
           </div>

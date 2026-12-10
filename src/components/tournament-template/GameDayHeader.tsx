@@ -61,7 +61,7 @@ export function GameDayHeader({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           {/* Left: Round Name + Status */}
           <div className="flex items-center gap-3">
-            <h1 className="text-xl md:text-2xl font-bold">{gameDay.displayName}</h1>
+            <h2 className="text-xl md:text-2xl font-bold">{gameDay.displayName}</h2>
             <Badge className={`${statusColors[status]} flex-shrink-0`}>
               {statusLabels[status]}
             </Badge>

@@ -33,17 +33,20 @@ describe('the event games list (2026-12-02)', () => {
     expect(games.map(g => g.roundId)).toEqual(['xLgOJ6cb', 'L3j03TZq']);
   });
 
-  it('lists the games by round, in the tournament\'s order, each linking to its live game page', () => {
-    const options = eventGameOptions(games, [{ id: 'xLgOJ6cb', name: 'Game 1' }, { id: 'L3j03TZq', name: 'Game 2' }], { from: '/x' });
+  const link = { hrefFor: (r: string, g: string) => `/hub?game=${r}.${g}`, state: { opened: 1 } };
+
+  it('lists the games by round, in the tournament\'s order, each opening over the hub in place', () => {
+    const options = eventGameOptions(games, [{ id: 'xLgOJ6cb', name: 'Game 1' }, { id: 'L3j03TZq', name: 'Game 2' }], link);
     expect(options.map(o => [o.group, o.label, o.detail, o.to])).toEqual([
-      ['Game 1', 'Sindarov - Gukesh D', '½-½', `/live-game/xLgOJ6cb/${games[0].id}`],
-      ['Game 2', 'Gukesh D - Sindarov', 'Live', `/live-game/L3j03TZq/${games[1].id}`],
+      ['Game 1', 'Sindarov - Gukesh D', '½-½', '/hub?game=xLgOJ6cb.j7pdr7s2'],
+      ['Game 2', 'Gukesh D - Sindarov', 'Live', '/hub?game=L3j03TZq.abcd1234'],
     ]);
-    expect(options[0].state).toEqual({ from: '/x' });
+    expect(options[0].state).toEqual({ opened: 1 });
+    expect(options.every(o => o.replace)).toBe(true);
   });
 
   it('leaves out a game whose round the tournament does not list', () => {
-    expect(eventGameOptions(games, [{ id: 'xLgOJ6cb', name: 'Game 1' }])).toHaveLength(1);
+    expect(eventGameOptions(games, [{ id: 'xLgOJ6cb', name: 'Game 1' }], link)).toHaveLength(1);
   });
 });
 

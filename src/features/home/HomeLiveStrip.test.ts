@@ -4,13 +4,13 @@ import { stripState } from './HomeLiveStrip';
 describe('the homepage Live strip', () => {
   it('says the game is live while it is on, and links to the game', () => {
     const s = stripState(new Date('2026-11-29T15:30:00Z'));
-    expect(s).toMatchObject({ live: true, to: '/world-championship-2026/game-5', text: 'Game 5 is live now' });
+    expect(s).toMatchObject({ live: true, to: '/world-championship-2026?game=5', text: 'Game 5 is live now' });
   });
 
   it('gives the start time before the game, without saying it is live', () => {
     const s = stripState(new Date('2026-11-29T09:00:00Z'));
     expect(s?.live).toBe(false);
-    expect(s?.to).toBe('/world-championship-2026/game-5');
+    expect(s?.to).toBe('/world-championship-2026?game=5');
     expect(s?.text).toMatch(/^Game 5 today at /);
   });
 

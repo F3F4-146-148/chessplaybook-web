@@ -16,6 +16,7 @@ export interface LiveGame {
   updatedAt: Date;
   leg?: string;                  // "1", "2", or "TB" (extracted from broadcast URL)
   roundId?: string;              // The broadcast round's id, the BroadcastURL's last part (a tournament PGN mixes rounds)
+  lichessGameId?: string;        // Lichess's own id for the game, the GameURL's last part: the key in a hub's address
 }
 
 export interface PlayerInfo {

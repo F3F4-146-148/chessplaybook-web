@@ -340,6 +340,11 @@ const UNKNOWN = [
   // ?game=, so the old one-address-per-game routes are gone and answer 404.
   '/champions/fischer/games/5',
   '/champions/carlsen/best-games/7',
+  // Plan B (2026-12-10): a tournament's rounds and games open over its hub; their own addresses are gone.
+  '/world-championship-2026/game-12',
+  '/candidates-2026/round-1',
+  '/world-cup-2025/final',
+  '/live-game/abcd1234/efgh5678',
   '/news/no-such-article',
   '/puzzles/nope',
   '/wp-admin',

@@ -27,6 +27,8 @@ export interface GamePickerOption {
   to: string;
   /** Router state carried to the game's page (where its "Back" leads). */
   state?: unknown;
+  /** Replace the history entry: a game opened over its hub changes in place (one page per collection, 2026-12-10). */
+  replace?: boolean;
   /** A heading the option sits under (a round's name); consecutive options with one group share it. */
   group?: string;
 }
@@ -60,6 +62,7 @@ export function GamePicker({ headline, picker }: { headline: string; picker: Gam
                 <Link
                   to={option.to}
                   state={option.state}
+                  replace={option.replace}
                   aria-current={isCurrent ? 'page' : undefined}
                   onClick={() => { if (!isCurrent) picker.onPick?.(option); }}
                   className="flex w-full cursor-pointer items-center gap-2"

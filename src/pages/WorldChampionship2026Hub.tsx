@@ -12,7 +12,7 @@
  */
 
 import { Link, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { CalendarPlus, Newspaper, ChevronRight, Radio } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
 import { renderNow } from '@/app/buildClock';
@@ -30,6 +30,7 @@ import {
   formatPoints,
   gamePath,
   genevaTime,
+  parseGameParam,
   type PlayerKey,
   type ScoredGame,
   isFinished,
@@ -38,6 +39,13 @@ import {
 import { startOf, useMatchBroadcast } from '@/features/world-championship/useMatchBroadcast';
 import { MatchVideo, hubVideo } from '@/features/world-championship/MatchVideo';
 import { recapOfGame, recapPath } from '@/features/world-championship/recaps/recaps';
+import { useLayerAddress } from '@/features/game-layer/useLayerAddress';
+import { lazyRetry } from '@/app/prerenderable';
+
+/* One page per collection (plan B1, 2026-12-10): a game opens over this hub at ?game=N. The board, the broadcast
+   poll and the engine load when a game is first opened; the hub, built into its HTML and indexed, carries none. */
+const MatchGameLayer = lazy(() => lazyRetry(() =>
+  import('@/features/world-championship/MatchGameLayer').then((m) => ({ default: m.MatchGameLayer }))));
 
 const JSON_LD = {
   '@context': 'https://schema.org',
@@ -165,6 +173,13 @@ export default function WorldChampionship2026Hub() {
     status = 'The classical games are over.';
   }
 
+  const layer = useLayerAddress();
+  const openGame = parseGameParam(layer.params.get('game'));
+  const { select, hrefWith, close } = layer;
+  const selectGame = useCallback((g: number) => select({ game: String(g) }), [select]);
+  const hrefForGame = useCallback((g: number) => hrefWith({ game: String(g) }), [hrefWith]);
+  const closeGame = useCallback(() => close(['game']), [close]);
+
   return (
     <>
       <SeoHead routeKey="world-championship-2026">
@@ -228,6 +243,7 @@ export default function WorldChampionship2026Hub() {
               <div className="mt-4 flex justify-center">
                 <Link
                   to={gamePath(gameLink.game)}
+                  state={layer.openState}
                   className={`inline-flex items-center gap-2 rounded-md border px-5 py-2.5 font-semibold ${
                     gameLink.live
                       ? 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90'
@@ -270,6 +286,7 @@ export default function WorldChampionship2026Hub() {
                   <li key={d.date} className="flex items-center border-b border-border/60">
                     <Link
                       to={gamePath(n)}
+                      state={layer.openState}
                       className="flex flex-1 items-baseline justify-between gap-4 py-3 hover:text-foreground group"
                     >
                       <span className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
@@ -351,6 +368,11 @@ export default function WorldChampionship2026Hub() {
           </section>
         </div>
       </div>
+      {openGame !== null && (
+        <Suspense fallback={null}>
+          <MatchGameLayer n={openGame} onSelect={selectGame} hrefFor={hrefForGame} linkState={layer.state} onClose={closeGame} />
+        </Suspense>
+      )}
     </>
   );
 }

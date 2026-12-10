@@ -356,11 +356,6 @@ describe('the real route table', () => {
   const WORKSPACE_VIA: Record<string, string> = {
     'src/features/champion-challenge/pages/ChallengeSessionPage.tsx':
       'src/features/champion-challenge/components/ChallengeSession.tsx',
-    /* E4b-1, E5: the route pages load the game and own the SEO; the board page is one shared component. */
-    'src/pages/GameViewer.tsx': 'src/components/game-viewer/GameViewerWorkspace.tsx',
-    'src/pages/live-game/LiveGameViewer.tsx': 'src/components/game-viewer/GameViewerWorkspace.tsx',
-    /* 2026-11-11: both through LiveRoundGame, which renders the same shared component. */
-    'src/pages/WorldChampionship2026Game.tsx': 'src/components/game-viewer/GameViewerWorkspace.tsx',
     /* #416: a shared game loads the stored game and renders the same shared component. */
     'src/pages/SharedGame.tsx': 'src/components/game-viewer/GameViewerWorkspace.tsx',
     /* The opening trainer's one panel (one-panel plan A4): the page renders today's view or this one (`?layout=`). */

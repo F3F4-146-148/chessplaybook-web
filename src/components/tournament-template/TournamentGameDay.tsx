@@ -6,26 +6,27 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { GameDayHeader } from './GameDayHeader';
+import { gameKeyOf } from './tournamentLayerKeys';
 import { LiveGameCard } from '@/components/live-broadcast/LiveGameCard';
 import { ArrowLeft, Loader2, AlertCircle, ChevronLeft, ChevronRight, Tv, X, Maximize2, Minimize2 } from 'lucide-react';
 import type { TournamentConfig, GameDay } from '@/types/Tournament';
 import { lichessBroadcastService } from '@/services/LichessBroadcastService';
 import { lichessTournamentService } from '@/services/LichessTournamentService';
 import type { LiveGame } from '@/types/LiveBroadcast';
-import { useLocation, useNavigate } from 'react-router-dom';
 
 interface TournamentGameDayProps {
   config: TournamentConfig;
   slug: string;
+  /** A game of the round, opened over the tournament's hub (one page per collection, plan B2, 2026-12-10). */
+  onOpenGame: (lichessRoundId: string, gameId: string) => void;
+  /** Back to the hub: the round is a layer over it. */
+  onBack: () => void;
 }
 
-export function TournamentGameDay({ config, slug }: TournamentGameDayProps) {
-  const navigate = useNavigate();
-  const location = useLocation();
+export function TournamentGameDay({ config, slug, onOpenGame, onBack }: TournamentGameDayProps) {
 
   // Find game day
   const gameDay = config.gameDays.find(gd => gd.slug === slug);
@@ -41,16 +42,11 @@ export function TournamentGameDay({ config, slug }: TournamentGameDayProps) {
 
   // Handle game card click
   const handleGameClick = (game: LiveGame) => {
-    if (gameDay?.lichessRoundId) {
-      // The round page's own address, so the live viewer's Go to can lead back to it (E5).
-      navigate(`/live-game/${gameDay.lichessRoundId}/${game.id}`, { state: { from: location.pathname } });
-    }
+    if (gameDay?.lichessRoundId) onOpenGame(gameDay.lichessRoundId, gameKeyOf(game));
   };
 
   const handleWomenGameClick = (game: LiveGame) => {
-    if (gameDay?.womenLichessRoundId) {
-      navigate(`/live-game/${gameDay.womenLichessRoundId}/${game.id}`, { state: { from: location.pathname } });
-    }
+    if (gameDay?.womenLichessRoundId) onOpenGame(gameDay.womenLichessRoundId, gameKeyOf(game));
   };
 
   // Simple polling effect - same for all formats!
@@ -382,12 +378,10 @@ export function TournamentGameDay({ config, slug }: TournamentGameDayProps) {
             <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
             <h2 className="text-2xl font-bold">Game Day Not Found</h2>
             <p className="text-muted-foreground">The requested game day does not exist.</p>
-            <Link to={`/${config.id}`}>
-              <Button variant="outline">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Tournament
-              </Button>
-            </Link>
+            <Button variant="outline" onClick={onBack}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Tournament
+            </Button>
           </div>
         </div>
       </div>
@@ -400,13 +394,14 @@ export function TournamentGameDay({ config, slug }: TournamentGameDayProps) {
       <div className="flex-grow container mx-auto px-4 py-8">
         {/* Breadcrumb Navigation */}
         <div className="mb-6">
-          <Link
-            to={`/${config.id}`}
+          <button
+            type="button"
+            onClick={onBack}
             className="text-muted-foreground hover:text-foreground inline-flex items-center transition-colors"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to {config.shortName}
-          </Link>
+          </button>
         </div>
 
         {/* Game Day Header */}
