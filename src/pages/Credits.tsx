@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ExternalLink } from "lucide-react";
 import SeoHead from '@/components/SeoHead';
 import { HOME_PORTRAIT_OVERRIDES, PLAYER_PORTRAIT_CREDITS, PORTRAIT_CREDITS } from '@/config/championPortraits';
+import { CARLSEN_PHOTO_CREDITS } from '@/features/champions/zone/content/carlsen/photoCredits';
 import { HOME_V2_LIVE } from '@/design/designFlags';
 
 const Credits = () => {
@@ -313,6 +314,40 @@ const Credits = () => {
                         <span className="font-semibold text-foreground">
                           {credit.champion}{credit.year ? `, ${credit.year}` : ''}
                         </span>
+                        <span>Photo: {credit.author}</span>
+                        <span>
+                          {credit.licenceUrl ? (
+                            <a href={credit.licenceUrl} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">
+                              {credit.licence}
+                            </a>
+                          ) : credit.licence}
+                        </span>
+                        <a href={credit.source} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">
+                          Source
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+
+              {/* Magnus Carlsen's page (#654 D8): its photos, cropped, credited here and under each story photo. */}
+              <Card id="carlsen-photos">
+                <CardHeader>
+                  <CardTitle as="h2">Magnus Carlsen's Page</CardTitle>
+                  <CardDescription>
+                    Photos from Wikimedia Commons
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-muted-foreground">
+                    We cropped and resized these photos, and darkened the Dubai 2021 photo behind the match score. Those made from a CC BY-SA photo are shared under the same licence.
+                  </p>
+                  <ul className="space-y-2 text-sm">
+                    {CARLSEN_PHOTO_CREDITS.map((credit) => (
+                      <li key={credit.champion} className="flex flex-wrap gap-x-2 gap-y-0.5 text-muted-foreground">
+                        <span className="font-semibold text-foreground">{credit.champion}</span>
                         <span>Photo: {credit.author}</span>
                         <span>
                           {credit.licenceUrl ? (

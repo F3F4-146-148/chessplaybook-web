@@ -75,6 +75,26 @@
     "heading": "Bobby Fischer",
     "body": "Bobby Fischer, the 11th World Chess Champion. He taught himself, beat the Soviet school on his own and won the World Championship in Reykjavik in 1972. His life in episodes, his famous games told move by move, puzzles from games he won, his record and every tournament he played."
   },
+  "champions/carlsen": {
+    "title": "Magnus Carlsen: His Life, Games and Puzzles | Chess Playbook",
+    "description": "Magnus Carlsen, the 16th World Chess Champion: his life from Lommedalen to five title matches, his famous games told move by move, and puzzles from his wins.",
+    "ogTitle": "Magnus Carlsen: His Life, Games and Puzzles",
+    "ogDescription": "The 16th World Chess Champion, a grandmaster at thirteen and number one since 2011: his story, his famous games told move by move, and puzzles from his wins.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/champion-carlsen.jpg",
+    "keywords": "Magnus Carlsen, Carlsen games, Magnus Carlsen puzzles, Carlsen world championship, world chess champion",
+    "heading": "Magnus Carlsen",
+    "body": "Magnus Carlsen, the 16th World Chess Champion. A grandmaster at thirteen, world champion from 2013 to 2023 and number one in the world since July 2011. His life in episodes, his famous games told move by move, puzzles from games he won, his record and every tournament he played."
+  },
+  "champions/stories": {
+    "title": "Champion Stories: The Lives of the World Chess Champions",
+    "description": "The lives of the World Chess Champions told in episodes, with their famous games move by move and puzzles from their wins. Bobby Fischer and Magnus Carlsen.",
+    "ogTitle": "Champion Stories",
+    "ogDescription": "The lives of the World Chess Champions told in episodes, with their famous games move by move and puzzles from their wins.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/champion-carlsen.jpg",
+    "keywords": "world chess champions, chess champion biography, Magnus Carlsen, Bobby Fischer, famous chess games",
+    "heading": "Champion Stories",
+    "body": "The lives of the World Chess Champions, told in episodes, with their famous games move by move and puzzles from the games they won. Magnus Carlsen and Bobby Fischer so far, and the other champions to come."
+  },
   "champions/list": {
     "title": "World Chess Champions: Complete List by Year, 1886 to Today",
     "description": "Every World Chess Champion from Wilhelm Steinitz in 1886 to Gukesh Dommaraju, with reign years, photos, short biographies and each champion's games.",

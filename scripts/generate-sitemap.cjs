@@ -153,6 +153,8 @@ const LASTMOD = {
   championsList: '2026-12-09',
   // Bobby Fischer's page (#654): its own date, so a change to it says nothing about the 36 list pages.
   championFischer: '2026-12-09',
+  championCarlsen: '2026-12-10',
+  championStories: '2026-12-10',
   // Event hubs: the events are over; these are archival end dates.
   worldCup2025: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
   candidates2026: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
@@ -248,6 +250,22 @@ function generateSitemap() {
   urls.push(createUrlEntry(
     DOMAIN + '/champions/fischer',
     LASTMOD.championFischer,
+    CHANGEFREQ.champions,
+    PRIORITIES.champions
+  ));
+
+  // Champion stories (#654 D6): the list of the champion pages, the menu's "Champion stories".
+  urls.push(createUrlEntry(
+    DOMAIN + '/champions/stories',
+    LASTMOD.championStories,
+    CHANGEFREQ.champions,
+    PRIORITIES.champions
+  ));
+
+  // Magnus Carlsen's page (#654), the second champion page.
+  urls.push(createUrlEntry(
+    DOMAIN + '/champions/carlsen',
+    LASTMOD.championCarlsen,
     CHANGEFREQ.champions,
     PRIORITIES.champions
   ));

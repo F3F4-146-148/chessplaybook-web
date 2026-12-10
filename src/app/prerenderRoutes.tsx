@@ -54,6 +54,8 @@ export const PuzzleTrainer = prerenderable(() => lazyRetry(() => import('@/featu
 export const ChampionsList = prerenderable(() => lazyRetry(() => import('@/pages/ChampionsList')));
 export const ChampionGames = prerenderable(() => lazyRetry(() => import('@/pages/GameList')));
 export const FischerChampionPage = prerenderable(() => lazyRetry(() => import('@/features/champions/zone/FischerChampionPage')));
+export const ChampionStories = prerenderable(() => lazyRetry(() => import('@/pages/ChampionStories')));
+export const CarlsenChampionPage = prerenderable(() => lazyRetry(() => import('@/features/champions/zone/CarlsenChampionPage')));
 export const ChampionBestGames = prerenderable(() => lazyRetry(() => import('@/pages/BestGames')));
 // Phase E, the articles, hubs and fixed-text pages (2026-11-20): their written content. `/live-events` is not built:
 // it no longer redirects (2026-11-30), but its featured card and live link follow today's date.
@@ -97,6 +99,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   },
   { path: '/puzzles', Component: PuzzleTrainer, source: 'src/features/puzzles/components/TrainerLayoutSkeleton.tsx' },
   { path: '/champions/list', Component: ChampionsList, source: 'src/pages/ChampionsList.tsx' },
+  { path: '/champions/stories', Component: ChampionStories, source: 'src/pages/ChampionStories.tsx' },
   {
     path: '/champions/fischer', Component: FischerChampionPage, source: 'src/features/champions/zone/FischerChampionPage.tsx',
     // The hero painting is the page's largest element (measured 2026-12-09: LCP 3.6 s on a slow phone, found late as a
@@ -104,6 +107,13 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
     preloadImages: [
       { href: '/assets/images/champions/fischer-v1/hero-960.webp', media: '(max-width: 1023px)' },
       { href: '/assets/images/champions/fischer-v1/hero-1600.webp', media: '(min-width: 1024px)' },
+    ],
+  },
+  {
+    path: '/champions/carlsen', Component: CarlsenChampionPage, source: 'src/features/champions/zone/CarlsenChampionPage.tsx',
+    preloadImages: [
+      { href: '/assets/images/champions/carlsen-v1/hero-960.webp', media: '(max-width: 1023px)' },
+      { href: '/assets/images/champions/carlsen-v1/hero-1600.webp', media: '(min-width: 1024px)' },
     ],
   },
   { path: '/champions/:name/games', Component: ChampionGames, source: 'src/pages/GameList.tsx' },

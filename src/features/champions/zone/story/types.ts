@@ -38,8 +38,10 @@ export interface Chapter {
   years: string;
   /** One line for the chapter list. */
   summary: string;
-  /** The painting behind the title (an AI-generated illustration, labelled on the page). */
+  /** The picture behind the title: an AI-generated illustration (labelled so on the page) or a photo (`artCredit`). */
   art?: string;
+  /** When `art` is a photo: its credit, shown where an illustration says "AI-generated illustration" (Carlsen, D8). */
+  artCredit?: string;
   blocks: StoryBlock[];
   games: GameRef[];
   /** Told games of this chapter (their slugs). */

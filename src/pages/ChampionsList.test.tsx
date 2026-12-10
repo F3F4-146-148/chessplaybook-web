@@ -96,7 +96,7 @@ describe('ChampionsList visual, data and SEO contract', () => {
     expect(container.querySelector('main a[href="/champions"]')).toBeNull();
   });
 
-  it('points Fischer at his own page in the ItemList and has a two-level breadcrumb', () => {
+  it('points Fischer and Carlsen at their own pages in the ItemList and has a two-level breadcrumb', () => {
     renderPage();
     const [breadcrumb, itemList] = [...screen.getByTestId('seo-head').querySelectorAll('script')].map((x) => JSON.parse(x.textContent ?? '{}'));
     expect(breadcrumb.itemListElement).toHaveLength(2);
@@ -104,7 +104,9 @@ describe('ChampionsList visual, data and SEO contract', () => {
     const fischer = itemList.itemListElement.find((x: { item: { name: string } }) => x.item.name === 'Bobby Fischer');
     expect(fischer.item.url).toBe('https://www.chessplaybook.com/champions/fischer');
     const carlsen = itemList.itemListElement.find((x: { item: { name: string } }) => x.item.name === 'Magnus Carlsen');
-    expect(carlsen.item.url).toBe('https://www.chessplaybook.com/champions/carlsen/games');
+    expect(carlsen.item.url).toBe('https://www.chessplaybook.com/champions/carlsen');
+    const tal = itemList.itemListElement.find((x: { item: { name: string } }) => x.item.name === 'Mikhail Tal');
+    expect(tal.item.url).toBe('https://www.chessplaybook.com/champions/tal/games');
   });
   it('answers the six questions on the page and in FAQPage data, from one list', () => {
     renderPage();

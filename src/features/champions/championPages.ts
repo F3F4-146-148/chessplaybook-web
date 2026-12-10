@@ -4,4 +4,5 @@
  */
 export const CHAMPION_PAGES: Readonly<Record<string, string>> = {
   fischer: '/champions/fischer',
+  carlsen: '/champions/carlsen',
 };

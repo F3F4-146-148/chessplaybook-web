@@ -106,7 +106,7 @@ function Episode({ chapter, told, champion, open, onToggle }: {
             on a phone's first load). The box is there either way, so opening it moves nothing else. */}
         {chapter.art && (
           <div className="cz-episode-art" style={open ? { backgroundImage: `url(${chapter.art})` } : undefined}>
-            <span className="cz-art-label">AI-generated illustration</span>
+            <span className="cz-art-label" data-photo={chapter.artCredit ? '' : undefined}>{chapter.artCredit ?? 'AI-generated illustration'}</span>
           </div>
         )}
         <div className="cz-episode-body">

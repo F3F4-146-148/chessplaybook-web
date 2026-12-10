@@ -217,9 +217,10 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
       </section>
 
       <div className="cz-body">
-        {/* WHO HE WAS: the essay a visitor reads first (analysis v2, section 4, item 2). */}
+        {/* WHO HE WAS: the essay a visitor reads first (analysis v2, section 4, item 2). "Who he is" for a living champion
+            (owner, 2026-12-10), read from his structured data: a death date makes it the past. */}
         <section className="cz-section" id="who">
-          <span className="home-eyebrow">Who he was</span>
+          <span className="home-eyebrow">{c.person.deathDate ? 'Who he was' : 'Who he is'}</span>
           <h2 className="cz-h2">{c.essay.title}</h2>
           <p className="cz-byline">By Chess Playbook · Last reviewed {c.essay.reviewed} · Every fact is in the episodes below, with its sources</p>
           {/* WHAT FOLLOWS, SAID BEFORE THE ESSAY (owner, 2026-12-09: "so people see his stats and numbers"). */}

@@ -23,7 +23,7 @@ describe('the five-menu header: the lists (#662 A1)', () => {
 
   it("Champions holds the champions, Fischer's page and the Challenge", () => {
     expect(championsItems('x').map((i) => [i.id, i.to])).toEqual([
-      ['champions', '/champions/list'], ['fischer', '/champions/fischer'], ['challenge', '/champion-challenge'],
+      ['champions', '/champions/list'], ['stories', '/champions/stories'], ['challenge', '/champion-challenge'],
     ]);
   });
 

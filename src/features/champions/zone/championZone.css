@@ -248,6 +248,8 @@ html[data-theme="light"] .cz-match {
 /* ===== A chapter of his life, and a famous game told (#654 analysis v2) ===== */
 .cz-chapter-meta { margin: 0; color: hsl(var(--muted-foreground)); font-size: 15px; }
 .cz-art-label { position: absolute; right: 14px; bottom: 10px; font-size: 11px; color: hsl(var(--muted-foreground)); opacity: 0.85; }
+/* A photo's credit (Carlsen, D8): photos are bright where the paintings are dark, so the credit gets its own ground. */
+.cz-art-label[data-photo] { left: auto; max-width: calc(100% - 28px); padding: 2px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.62); color: rgb(240 236 228); opacity: 1; }
 .cz-chapter-body { max-width: 760px; margin: 0 auto; padding: 8px 20px 56px; display: flex; flex-direction: column; gap: 48px; }
 
 .cz-prose { font-size: 18px; line-height: 1.75; }
@@ -347,9 +349,15 @@ html[data-theme="light"] .cz-match {
 /* Who he was: the essay, in the chapters' reading column. */
 .cz-byline { margin: 6px 0 0; font-size: 14px; color: hsl(var(--muted-foreground)); }
 .cz-essay { max-width: 720px; margin: 28px 0 0; }
-/* Folded: the opening paragraph and the start of the next, fading out (owner, 2026-12-09). */
-.cz-essay:not([data-open]) { max-height: 17em; overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+/* Folded: the opening paragraph and the start of the next, fading out (owner, 2026-12-09). The fold ends ON the text
+   (2026-12-10): a fixed 17em box faded from its middle left up to 100px of nothing over the button (Carlsen's ended on
+   a faded heading), so the fold shows the first paragraph whole, skips the heading, and fades three lines of the next. */
+.cz-essay:not([data-open]) .cz-prose > :nth-child(n+2) { display: none; }
+.cz-essay:not([data-open]) .cz-prose > :first-child + .cz-prose-h + p,
+.cz-essay:not([data-open]) .cz-prose > :first-child + p { display: block; max-height: 5.25em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 15%, transparent); mask-image: linear-gradient(180deg, #000 15%, transparent); }
+.cz-essay:not([data-open]) .cz-prose > * { margin-bottom: 0; }
+.cz-essay:not([data-open]) .cz-prose > :first-child { margin-bottom: 1em; }
 .cz-essay-toggle { align-self: flex-start; margin-top: 12px; }
 .cz-onpage { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .cz-onpage-label { font-size: 13px; font-weight: 600; color: hsl(var(--muted-foreground)); }

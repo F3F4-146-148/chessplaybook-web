@@ -302,7 +302,7 @@ for (const [from, opts] of [['/champions', {}], ['/champions/', {}], ['/Champion
     response?.statusCode === 301 && response.headers.location.value === want,
     `got ${response?.statusCode} ${response?.headers?.location?.value ?? ''}`);
 }
-for (const keep of ['/champions/list', '/champions/fischer', '/champions/tal/games', '/champions/tal/best-games']) {
+for (const keep of ['/champions/list', '/champions/fischer', '/champions/carlsen', '/champions/tal/games', '/champions/tal/best-games']) {
   const { kind } = call(keep);
   check(`${keep} is not redirected`, kind === 'pass', `got ${kind}`);
 }

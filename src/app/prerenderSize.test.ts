@@ -35,7 +35,7 @@ describe('prerender size limit', () => {
   });
 
   it('gives only the pages named their own limit', () => {
-    expect(Object.keys(PRERENDER_MAX_GZIP_BY_KEY)).toEqual(['champions/fischer']);
+    expect(Object.keys(PRERENDER_MAX_GZIP_BY_KEY)).toEqual(['champions/fischer', 'champions/carlsen']);
     expect(limitFor('champions/fischer')).toBe(70 * 1024);
     expect(limitFor('champions/fischer/games')).toBe(PRERENDER_MAX_GZIP);
     expect(() => assertPrerenderSizes([{ key: 'champions/fischer', size: 60 * 1024 }])).not.toThrow();

@@ -18,6 +18,7 @@ licence text is in its package under `node_modules/`.
 | Component | Licence | Source |
 |---|---|---|
 | Champion portraits (`public/assets/images/champions/portraits-v1/`) | Creative Commons, per image; author, licence and source for each are in `src/config/championPortraits.ts` and on https://www.chessplaybook.com/credits | Wikimedia Commons |
+| Magnus Carlsen's page photos (`public/assets/images/champions/carlsen-v1/`) | Creative Commons or CC0, per image, cropped and resized by us (derivatives of CC BY-SA photos are shared under the same licence); author, licence and source for each are in `src/features/champions/zone/content/carlsen/photoCredits.ts` and on https://www.chessplaybook.com/credits | Wikimedia Commons |
 | Piece set "cburnett" (drawn through chessground's CSS) | By Colin M.L. Burnett, offered by its author under GPL-2.0-or-later (among other licences); used here under the GPL | https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces |
 | Lichess puzzle database (served by our API, not included here) | CC0 | https://database.lichess.org/ |
 

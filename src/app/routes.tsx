@@ -8,7 +8,7 @@ import { WorkspaceKindLayout } from "@/app/WorkspaceKindLayout";
 // loaders (prerender plan A5): see prerenderRoutes.tsx.
 import {
   lazyRetry, Terms, Privacy, RefundPolicy, OpeningTrainer, PuzzleTrainer, PlayComputer,
-  ChampionsList, ChampionGames, ChampionBestGames, FischerChampionPage,
+  ChampionsList, ChampionGames, ChampionBestGames, FischerChampionPage, CarlsenChampionPage, ChampionStories,
   // Phase E: the articles, hubs and fixed-text pages.
   News, CandidatesArticle2026, CandidatesArticleWomen2026, CandidatesRound1Recap2026, CandidatesRound3Recap2026,
   CandidatesConclusion2026, SindarovGukeshHeadToHead, VaishaliJuWenjunTitleMatch, WorldChampionship2026Announced,
@@ -308,9 +308,11 @@ export function AppRoutes() {
         {/* Champions & Games */}
         {/* One page for the champions since 2026-12-09: the old gallery address goes to the list (the CDN answers 301). */}
         <Route path="/champions" element={<ChampionsListRedirect />} />
-        {/* A literal route, not /champions/:name: the other 17 slugs and junk ones stay 404 (#654 B3). */}
+        {/* A literal route, not /champions/:name: the other slugs and junk ones stay 404 (#654 B3). */}
         <Route path="/champions/fischer" element={<FischerChampionPage />} />
+        <Route path="/champions/carlsen" element={<CarlsenChampionPage />} />
         <Route path="/champions/list" element={<ChampionsList />} />
+        <Route path="/champions/stories" element={<ChampionStories />} />
         <Route path="/champions/:name/games" element={<ChampionSlugGuard><ChampionGames /></ChampionSlugGuard>} />
         <Route path="/champions/:name/best-games" element={<ChampionSlugGuard><ChampionBestGames /></ChampionSlugGuard>} />
 

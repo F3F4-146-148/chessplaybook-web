@@ -37,9 +37,8 @@ export function championsItems(iconClass: string): NavMenuItem[] {
   return [
     // One page for the champions since the merge (2026-12-09): the list, with the gallery and the questions.
     { id: 'champions', to: '/champions/list', label: 'World Champions', description: 'All 18, from Steinitz to Gukesh', icon: <Users className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
-    // The first champion page (#654, owner 2026-12-09: "from the card but also in the menu"). When more champions
-    // have pages, this item becomes "Champion pages".
-    { id: 'fischer', to: '/champions/fischer', label: 'Bobby Fischer', description: 'His story, games and puzzles', icon: <BookOpen className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+    // The champion pages (#654 D6, owner 2026-12-10): one item for all of them, so the menu does not grow with each.
+    { id: 'stories', to: '/champions/stories', label: 'Champion stories', description: 'Their lives, games and puzzles', icon: <BookOpen className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
     { id: 'challenge', to: '/champion-challenge', label: 'Champion Challenge', description: "Play the champion's move", icon: <Crown className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
   ];
 }
