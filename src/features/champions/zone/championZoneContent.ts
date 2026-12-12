@@ -54,14 +54,20 @@ export interface ChampionZoneContent {
   /** The third training card (the first two are his puzzles and the Champion Challenge). */
   play: { label: string; strong: string; muted: string; to: string; foot: string };
   /** `opponent` filters his games list (a substring of the opponent's name as the PGN spells it). */
-  versus: { name: string; opponent: string; w: number; d: number; l: number }[];
+  /** `initial`: no portrait (not a champion), the ring shows his initial. */
+  versus: { name: string; opponent: string; w: number; d: number; l: number; initial?: boolean }[];
   versusNote: string;
+  /** The versus section's label and its line under the title, when not "Against other champions" (Sindarov: no other champion has played him much). */
+  versusLabel?: string;
   career: CareerYear[];
   openings: ChampionOpening[];
   events: ChampionEvent[];
   faq: { q: string; a: string }[];
   /** schema.org Person, without its @type. */
   person: Record<string, string>;
+  /** A living champion's last event, first under the hero (Sindarov D5); updated after every event he plays. */
+  latest?: { eyebrow: string; event: string; when: string; text: string; link: { to: string; label: string }; updated: string };
   prev: { to: string; portrait: string; ordinal: string; name: string };
-  next: { to: string; portrait: string; ordinal: string; name: string };
+  /** None for the latest champion. */
+  next?: { to: string; portrait: string; ordinal: string; name: string };
 }

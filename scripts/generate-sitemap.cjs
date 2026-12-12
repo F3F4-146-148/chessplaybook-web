@@ -156,6 +156,7 @@ const LASTMOD = {
   // The World Rapid and World Blitz champions (growth W3): bump after each December edition.
   speedChampions: '2026-12-12',
   championCarlsen: '2026-12-10',
+  championSindarov: '2026-12-12',
   championStories: '2026-12-10',
   // Event hubs: the events are over; these are archival end dates.
   worldCup2025: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
@@ -275,6 +276,14 @@ function generateSitemap() {
   urls.push(createUrlEntry(
     DOMAIN + '/champions/carlsen',
     LASTMOD.championCarlsen,
+    CHANGEFREQ.champions,
+    PRIORITIES.champions
+  ));
+
+  // Javokhir Sindarov's page (W4), the third champion page, kept current after each event he plays.
+  urls.push(createUrlEntry(
+    DOMAIN + '/champions/sindarov',
+    LASTMOD.championSindarov,
     CHANGEFREQ.champions,
     PRIORITIES.champions
   ));

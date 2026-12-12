@@ -240,6 +240,8 @@ html[data-theme="light"] .cz-match {
 .cz-vb-track { fill: none; stroke: hsl(var(--gold-top) / 0.15); stroke-width: 5; }
 .cz-vb-arc { fill: none; stroke: hsl(var(--gold-top)); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 4px hsl(var(--gold-top) / 0.6)); }
 .cz-vb-ring img { position: absolute; left: 16px; top: 16px; width: 64px; height: 64px; border-radius: 50%; }
+.cz-vb-initial { position: absolute; left: 16px; top: 16px; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: hsl(var(--muted)); color: hsl(var(--foreground)); font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 700; }
 .cz-vb-text { display: flex; flex-direction: column; gap: 2px; }
 .cz-vb-text b { font-family: 'Playfair Display', Georgia, serif; font-size: 36px; line-height: 1; color: hsl(var(--link)); font-variant-numeric: lining-nums; }
 .cz-vb-text span { font-size: 14px; }
@@ -257,9 +259,24 @@ html[data-theme="light"] .cz-match {
 .cz-prose p { margin: 0 0 1.1em; color: hsl(var(--foreground) / 0.92); }
 .cz-prose h2 { margin: 1.6em 0 0.6em; font-size: 28px; line-height: 1.15; clear: both; }
 .cz-figure { margin: 0.3em 0 1.2em; width: 100%; max-width: 340px; margin-inline: auto; }
-@media (min-width: 720px) { .cz-figure { float: right; width: 300px; margin: 0.3em 0 1em 28px; } }
+/* clear: right: a board never sits beside another board, squeezing the text between them to a word (owner, 12 Dec). */
+@media (min-width: 720px) { .cz-figure { float: right; clear: right; width: 300px; margin: 0.3em 0 1em 28px; } }
 .cz-figure figcaption { margin-top: 8px; font-size: 13px; line-height: 1.45; color: hsl(var(--muted-foreground)); text-align: center; }
 .cz-figure-link { color: hsl(var(--link)); white-space: nowrap; }
+/* A link inside a story, on its own line (Sindarov's chapter 6 to our round 3 report). */
+.cz-story-link { margin: 0 0 1em; }
+.cz-story-link a { display: inline-flex; align-items: center; gap: 2px; min-height: 24px; color: hsl(var(--link)); font-weight: 600; text-decoration: none; }
+.cz-story-link a:hover, .cz-story-link a:focus-visible { text-decoration: underline; }
+/* LATEST (Sindarov D5): his last event, first under the hero, kept current after every event he plays. */
+.cz-latest { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 12px; border: 1px solid hsl(var(--link) / 0.45); background: hsl(var(--card)); }
+.cz-latest-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.cz-latest-event { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.cz-latest-when { font-size: 14px; color: hsl(var(--muted-foreground)); }
+.cz-latest-text { margin: 0; font-size: 15px; line-height: 1.5; max-width: 46em; }
+.cz-latest-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 14px; }
+.cz-latest-foot a { display: inline-flex; align-items: center; min-height: 24px; color: hsl(var(--link)); font-weight: 600; text-decoration: none; }
+.cz-latest-foot a:hover, .cz-latest-foot a:focus-visible { text-decoration: underline; }
+.cz-latest-updated { color: hsl(var(--muted-foreground)); }
 .cz-pull { margin: 1.4em 0; padding: 6px 0 6px 22px; border-left: 3px solid hsl(var(--gold-top)); clear: both; }
 .cz-pull blockquote { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 24px; line-height: 1.35; font-style: italic; }
 .cz-pull figcaption { margin-top: 8px; font-size: 14px; color: hsl(var(--foreground)); }

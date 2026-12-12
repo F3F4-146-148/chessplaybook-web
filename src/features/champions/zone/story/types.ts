@@ -20,6 +20,8 @@ export type StoryBlock =
   /** A board in the text, the paragraphs wrapping around it; `game` opens that moment in the viewer. */
   | { kind: 'board'; marks: BoardMarks; caption: string; game?: GameRef }
   | { kind: 'quote'; text: string; who: string; source: string }
+  /** A line that opens another page of the site (a recap, an article), e.g. Sindarov's Candidates chapter. */
+  | { kind: 'link'; text: string; to: string }
   /**
    * A picture of the time: a photo whose licence allows it (Commons, an archive), or a drawing made from one. `credit`
    * is shown under it (author, licence, where it came from); `drawn` marks a drawing ("Drawing after a photo by ...").
@@ -55,6 +57,8 @@ export interface ToldGame {
   title: string;
   /** "Reykjavik 1972, game 6". */
   occasion: string;
+  /** The card's players when the surname is not the last word (Wei Yi). */
+  cardWho?: string;
   white: string;
   black: string;
   result: string;

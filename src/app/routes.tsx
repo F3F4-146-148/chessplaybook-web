@@ -8,7 +8,7 @@ import { WorkspaceKindLayout } from "@/app/WorkspaceKindLayout";
 // loaders (prerender plan A5): see prerenderRoutes.tsx.
 import {
   lazyRetry, Terms, Privacy, RefundPolicy, OpeningTrainer, PuzzleTrainer, PlayComputer,
-  ChampionsList, ChampionGames, ChampionBestGames, FischerChampionPage, CarlsenChampionPage, ChampionStories,
+  ChampionsList, ChampionGames, ChampionBestGames, FischerChampionPage, CarlsenChampionPage, SindarovChampionPage, ChampionStories,
   ChampionsRapid, ChampionsBlitz,
   // Phase E: the articles, hubs and fixed-text pages.
   News, CandidatesArticle2026, CandidatesArticleWomen2026, CandidatesRound1Recap2026, CandidatesRound3Recap2026,
@@ -312,6 +312,7 @@ export function AppRoutes() {
         {/* A literal route, not /champions/:name: the other slugs and junk ones stay 404 (#654 B3). */}
         <Route path="/champions/fischer" element={<FischerChampionPage />} />
         <Route path="/champions/carlsen" element={<CarlsenChampionPage />} />
+        <Route path="/champions/sindarov" element={<SindarovChampionPage />} />
         <Route path="/champions/list" element={<ChampionsList />} />
         <Route path="/champions/stories" element={<ChampionStories />} />
         <Route path="/champions/rapid" element={<ChampionsRapid />} />

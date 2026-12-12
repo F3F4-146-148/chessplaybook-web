@@ -149,7 +149,7 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
     const at = c.cardMoment[t.slug] ?? plies.length;
     const fen = plies[at - 1]?.fen ?? (parsed.ok ? parsed.game.startFen : '');
     const name = (x: string) => x.split(' ').slice(-1)[0];
-    return { slug: t.slug, occasion: t.occasion, title: t.title, who: `${name(t.white)} - ${name(t.black)}`, fen, orientation: t.orientation };
+    return { slug: t.slug, occasion: t.occasion, title: t.title, who: t.cardWho ?? `${name(t.white)} - ${name(t.black)}`, fen, orientation: t.orientation };
   }), [c]);
   const pageRef = useRef<HTMLDivElement>(null);
   useChampionPageEvents(pageRef, c.slug);
@@ -219,6 +219,20 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
       </section>
 
       <div className="cz-body">
+        {c.latest && (
+          <section className="cz-section cz-latest" id="latest" aria-labelledby="cz-latest-event">
+            <span className="home-eyebrow">{c.latest.eyebrow}</span>
+            <div className="cz-latest-head">
+              <h2 className="cz-latest-event" id="cz-latest-event">{c.latest.event}</h2>
+              <span className="cz-latest-when">{c.latest.when}</span>
+            </div>
+            <p className="cz-latest-text">{c.latest.text}</p>
+            <p className="cz-latest-foot">
+              <Link to={c.latest.link.to}>{c.latest.link.label}<ChevronRight className="inline h-4 w-4" aria-hidden /></Link>
+              <span className="cz-latest-updated">Updated {c.latest.updated}</span>
+            </p>
+          </section>
+        )}
         {/* WHO HE WAS: the essay a visitor reads first (analysis v2, section 4, item 2). "Who he is" for a living champion
             (owner, 2026-12-10), read from his structured data: a death date makes it the past. */}
         <section className="cz-section" id="who">
@@ -229,7 +243,7 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
           <nav className="cz-onpage" aria-label="On this page">
             <span className="cz-onpage-label">On this page</span>
             <ul>
-              {ON_PAGE.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}
+              {ON_PAGE.map(([id, label]) => <li key={id}><a href={`#${id}`}>{id === 'versus' && c.versusLabel ? c.versusLabel : label}</a></li>)}
             </ul>
           </nav>
           <EssayFold>
@@ -327,7 +341,7 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
 
         <section className="cz-section cz-has-art" id="versus">
           <div className="cz-section-art cz-art-sized" style={art(c.art.folder, c.art.versus)} aria-hidden />
-          <span className="home-eyebrow">Against other champions</span>
+          <span className="home-eyebrow">{c.versusLabel ?? 'Against other champions'}</span>
           <h2 className="cz-h2">How he did against them</h2>
           <p className="cz-note">{c.versusNote}</p>
           {/* The record as a gold ring around the opponent, his share of the points (owner's pick of four, 2026-12-08). */}
@@ -345,7 +359,9 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
                         <circle cx="48" cy="48" r={r} className="cz-vb-track" />
                         <circle cx="48" cy="48" r={r} className="cz-vb-arc" strokeDasharray={`${circ * share} ${circ}`} />
                       </svg>
-                      <img src={`/${portraitPath(v.name)}`} alt="" width={64} height={64} />
+                      {v.initial
+                        ? <span className="cz-vb-initial" aria-hidden>{v.name[0]}</span>
+                        : <img src={`/${portraitPath(v.name)}`} alt="" width={64} height={64} />}
                     </div>
                     <div className="cz-vb-text">
                       <b>{Math.round(share * 100)}%</b>
@@ -393,11 +409,13 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
             <img src={`/${portraitPath(c.prev.portrait)}`} alt="" width={64} height={64} />
             <span><small>{c.prev.ordinal}</small>{c.prev.name}</span>
           </Link>
-          <Link to={c.next.to} className="home-glass cz-np cz-np-next">
-            <span><small>{c.next.ordinal}</small>{c.next.name}</span>
-            <img src={`/${portraitPath(c.next.portrait)}`} alt="" width={64} height={64} />
-            <ChevronRight className="h-5 w-5 text-link" aria-hidden />
-          </Link>
+          {c.next && (
+            <Link to={c.next.to} className="home-glass cz-np cz-np-next">
+              <span><small>{c.next.ordinal}</small>{c.next.name}</span>
+              <img src={`/${portraitPath(c.next.portrait)}`} alt="" width={64} height={64} />
+              <ChevronRight className="h-5 w-5 text-link" aria-hidden />
+            </Link>
+          )}
         </nav>
       </div>
     </div>

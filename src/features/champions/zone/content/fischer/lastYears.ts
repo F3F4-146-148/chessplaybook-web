@@ -21,6 +21,7 @@ export const LAST_YEARS: Chapter = {
     { kind: 'p', text: "After the 1992 match Fischer did not go back to the United States, where a warrant for his arrest was waiting. He lived abroad, in Hungary, the Philippines and Japan among other places. He never played another tournament or match game." },
     { kind: 'p', text: "In these years he gave a number of radio interviews, many of them from Baguio in the Philippines. The statements he made in them were widely condemned, among others by Garry Kasparov." },
     { kind: 'h', text: 'Fischer Random' },
+    { kind: 'board', marks: { fen: 'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w - - 0 1' }, caption: 'One of the 960 starting positions. The pieces behind the pawns are shuffled, the same way for both sides.' },
     { kind: 'p', text: "In 1996, at a press conference in Buenos Aires, he announced a new way of playing chess. The pawns stand where they always do, but the pieces behind them are set up at random, the same way for both sides, with the king somewhere between the two rooks and the bishops on squares of opposite colours. There are 960 such starting positions." },
     { kind: 'p', text: "He called it Fischer Random Chess. Later it also became known as Chess960. According to FIDE, it was added to an appendix of the Laws of Chess in 2008, and the first official Fischer Random world championship was played in 2019." },
     { kind: 'h', text: 'Narita' },

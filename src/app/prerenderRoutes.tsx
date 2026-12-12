@@ -59,6 +59,7 @@ export const ChampionStories = prerenderable(() => lazyRetry(() => import('@/pag
 export const ChampionsRapid = prerenderable(() => lazyRetry(() => import('@/pages/ChampionsRapid')));
 export const ChampionsBlitz = prerenderable(() => lazyRetry(() => import('@/pages/ChampionsBlitz')));
 export const CarlsenChampionPage = prerenderable(() => lazyRetry(() => import('@/features/champions/zone/CarlsenChampionPage')));
+export const SindarovChampionPage = prerenderable(() => lazyRetry(() => import('@/features/champions/zone/SindarovChampionPage')));
 export const ChampionBestGames = prerenderable(() => lazyRetry(() => import('@/pages/BestGames')));
 // Phase E, the articles, hubs and fixed-text pages (2026-11-20): their written content. `/live-events` is not built:
 // it no longer redirects (2026-11-30), but its featured card and live link follow today's date.
@@ -121,6 +122,13 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
     preloadImages: [
       { href: '/assets/images/champions/carlsen-v1/hero-960.webp', media: '(max-width: 1023px)' },
       { href: '/assets/images/champions/carlsen-v1/hero-1600.webp', media: '(min-width: 1024px)' },
+    ],
+  },
+  {
+    path: '/champions/sindarov', Component: SindarovChampionPage, source: 'src/features/champions/zone/SindarovChampionPage.tsx',
+    preloadImages: [
+      { href: '/assets/images/champions/sindarov-v1/hero-960.webp', media: '(max-width: 1023px)' },
+      { href: '/assets/images/champions/sindarov-v1/hero-1600.webp', media: '(min-width: 1024px)' },
     ],
   },
   { path: '/champions/:name/games', Component: ChampionGames, source: 'src/pages/GameList.tsx' },

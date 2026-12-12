@@ -37,6 +37,13 @@ export function StoryText({ blocks, champion, boards = true, level = 2 }: { bloc
             </figure>
           );
         }
+        if (b.kind === 'link') {
+          return (
+            <p key={i} className="cz-story-link">
+              <Link to={b.to}>{b.text}<ChevronRight aria-hidden="true" className="inline h-4 w-4" /></Link>
+            </p>
+          );
+        }
         if (!boards) return null;
         return (
           <figure key={i} className="cz-figure">

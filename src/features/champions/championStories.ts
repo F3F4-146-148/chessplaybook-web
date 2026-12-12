@@ -45,4 +45,13 @@ export const CHAMPION_STORIES: ChampionStory[] = [
     pic960: '/assets/images/champions/fischer-v1/hero-960.webp',
     pic1600: '/assets/images/champions/fischer-v1/hero-1600.webp',
   },
+  {
+    name: 'Sindarov',
+    fullName: 'Javokhir Sindarov',
+    to: '/champions/sindarov',
+    reign: 'World Champion since 2026',
+    line: 'A grandmaster at twelve, the youngest World Cup winner and world champion at twenty-one. His life, his greatest games, and puzzles from them.',
+    pic960: '/assets/images/champions/sindarov-v1/hero-960.webp',
+    pic1600: '/assets/images/champions/sindarov-v1/hero-1600.webp',
+  },
 ];
