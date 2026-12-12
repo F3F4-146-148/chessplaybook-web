@@ -23,6 +23,7 @@ import { MOMENT_AUTO_ADVANCE_MAX_MS, MOMENT_LOOK_MS } from '../lib/progressMomen
 import { usePuzzleSettings } from '../hooks/usePuzzleSettings';
 import { usePuzzleRecord } from '../hooks/usePuzzleRecord';
 import { usePuzzleRun } from '../hooks/usePuzzleRun';
+import { addressHref, addressParams, addressSearch as viewAddressSearch, viewLink } from '@/app/viewState';
 import { resolveLinkedFilters, linkedRunGame, linkedRunSelection, linkedRunTheme } from '../lib/linkedFilters';
 import { missedOnLabel } from '../services/trainingRecord';
 import { usePlan } from '../hooks/usePlan';
@@ -67,7 +68,8 @@ import { BookOpen, CheckCircle2, Clock, Crown, FastForward, History, Infinity as
  * built page is a first visit with a plain address, and the head check builds any other address from scratch.
  */
 function addressSearch(): string {
-  return typeof window === 'undefined' ? '' : window.location.search;
+  // View keys may be after `#` (SEO plan B4); old `?` links still read.
+  return typeof window === 'undefined' ? '' : viewAddressSearch(window.location.search, window.location.hash);
 }
 
 /**
@@ -184,10 +186,10 @@ export default function TrainerLayoutSkeleton() {
     return asked && /^[A-Za-z0-9_]{1,32}$/.test(asked) ? asked : null;
   });
   const dropLinkedPuzzleId = useCallback(() => {
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has('id')) return;
-    url.searchParams.delete('id');
-    navigate(`${url.pathname}${url.search}${url.hash}`, { replace: true });
+    const params = addressParams(window.location.search, window.location.hash);
+    if (!params.has('id')) return;
+    params.delete('id');
+    navigate(addressHref(window.location.pathname, params), { replace: true });
   }, [navigate]);
   /* Which arrangement the page shows (`layoutArm.ts`); read before the draw, which depends on it. */
   const [arm] = useState(layoutArm);
@@ -565,7 +567,7 @@ export default function TrainerLayoutSkeleton() {
      moment, so they carry it too, with their own GA4 source. */
   const openPremiumFromAsk = (from: 'puzzle_ask' | 'puzzle_run_button') => {
     logGA4Event({ name: 'premium_link_clicked', params: { from } });
-    navigate(askPlan ? `/premium?plan=${askPlan.key}&from=puzzle_ask` : '/premium?from=puzzle_ask');
+    navigate(viewLink('/premium', { plan: askPlan?.key, from: 'puzzle_ask' }));
   };
   const ask = askLimit ? {
     title: `You've reached the daily limit of ${askLimit.limit} free puzzles.`,
@@ -996,6 +998,7 @@ export default function TrainerLayoutSkeleton() {
         stackedFit={newHalf}
         /* One panel on a phone: the puzzle card under the board, New Puzzle included, on the first screen (owner). */
         stackedReserve={oneLane ? CARD_TYPES.puzzleLivePanel.stackHeight : undefined}
+        stackedReservePx={oneLane ? CARD_TYPES.puzzleLivePanel.stackPx : undefined}
         lanes={oneLane ? 'one' : 'two'}
         board={
           /*

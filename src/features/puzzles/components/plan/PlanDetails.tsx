@@ -90,7 +90,7 @@ export function PlanDetails({
             <p className="mt-0.5 text-xs text-muted-foreground">Your plan comes with you.</p>
             <Button asChild variant="outline" size="sm" className="mt-2 w-full">
               <Link
-                to={`/login?returnTo=${encodeURIComponent('/puzzles/plan')}`}
+                to={`/login#returnTo=${encodeURIComponent('/puzzles/plan')}`}
                 onClick={() => logGA4Event({ name: 'reminder_sign_in_started', params: { source: 'plan' } })}
               >
                 Sign in
@@ -121,7 +121,7 @@ export function PlanDetails({
           <div className="mt-3 rounded-md border border-border bg-muted/40 p-2.5">
             <p className="text-xs text-foreground">This training plan lives on this device. Sign in and it follows you.</p>
             <div className="mt-2 flex items-center gap-2">
-              <Link to={`/login?returnTo=${encodeURIComponent(returnTo)}`}
+              <Link to={`/login#returnTo=${encodeURIComponent(returnTo)}`}
                 className="rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90">Sign in</Link>
               <button type="button" onClick={onDismissJustCreated}
                 className="text-xs text-muted-foreground hover:text-foreground">Not now</button>

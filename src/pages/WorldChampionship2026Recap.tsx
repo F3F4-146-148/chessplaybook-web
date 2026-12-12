@@ -19,12 +19,14 @@ import { MarkedBoard } from '@/components/chess/MarkedBoard';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { MatchVideo } from '@/features/world-championship/MatchVideo';
 import { RecapShort } from '@/features/world-championship/RecapShort';
-import { MATCH_PATH, gamePath } from '@/features/world-championship/match';
+import { MATCH_PATH, PLAYERS, PLAYER_ORDER, gamePath } from '@/features/world-championship/match';
+import { championHref } from '@/features/champions/championStories';
 import { recapBySlug, recapOfGame, recapPath } from '@/features/world-championship/recaps/recaps';
 import { ChevronLeft, ChevronRight, LayoutList } from 'lucide-react';
 import type { BakedMoment, GameRecap, RecapDiagram, RecapMoment, RecapPhoto } from '@/features/world-championship/recaps/types';
 import { GIFT_SVG_INNER } from '@/features/world-championship/recaps/giftIcon';
 import { DRAGON_SVG_INNER, DRAGON_VIEWBOX } from '@/features/world-championship/recaps/dragonIcon';
+import { CUP_SVG_INNER } from '@/features/world-championship/recaps/cupIcon';
 import NotFound from './NotFound';
 
 const H2 = 'text-2xl font-playfair font-bold text-foreground mb-4 border-b border-primary/30 pb-2';
@@ -67,8 +69,10 @@ function TitleWithIcon({ title, icon }: { title: string; icon?: GameRecap['title
         aria-hidden="true"
         className={icon === 'dragon'
           ? 'inline-block h-[1.2em] w-[1.07em] ml-[0.18em] align-[-0.22em]'
-          : 'inline-block h-[0.9em] w-[0.9em] ml-[0.22em] align-[-0.08em]'}
-        dangerouslySetInnerHTML={{ __html: icon === 'dragon' ? DRAGON_SVG_INNER : GIFT_SVG_INNER }}
+          : icon === 'cup'
+            ? 'inline-block h-[1.3em] w-[1.3em] ml-[0.2em] align-[-0.24em]'
+            : 'inline-block h-[0.9em] w-[0.9em] ml-[0.22em] align-[-0.08em]'}
+        dangerouslySetInnerHTML={{ __html: icon === 'dragon' ? DRAGON_SVG_INNER : icon === 'cup' ? CUP_SVG_INNER : GIFT_SVG_INNER }}
       />
       </span>
       {title.slice(end)}
@@ -227,7 +231,21 @@ function RecapBody({ recap }: { recap: GameRecap }) {
           )}
 
           {/* Where next */}
-          <RecapNav recap={recap} className="mb-10" liveBoard />
+          <RecapNav recap={recap} className="mb-6" liveBoard />
+
+          {/* The players' own pages (2026-12-12): recaps linked to no champion page. */}
+          <p className="mb-10 text-sm text-muted-foreground">
+            More on the players:{' '}
+            {PLAYER_ORDER.map((key, i) => {
+              const { to, label } = championHref(PLAYERS[key].shortName);
+              return (
+                <span key={key}>
+                  {i > 0 && ', '}
+                  <Link to={to} className={linkClass}>{label}</Link>
+                </span>
+              );
+            })}
+          </p>
 
           {/* Sources: one short line (owner, 2026-11-24); the photo credit is under each photo */}
           {recap.sources.length > 0 && (

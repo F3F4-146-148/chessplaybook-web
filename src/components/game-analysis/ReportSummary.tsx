@@ -6,6 +6,7 @@
  * explainer...") is not shown: the button replaces its first sentence, and its second
  * is the same in every report (plan §2, confirmed by the owner at review).
  */
+import { cleanInternalHref } from '@/app/viewState';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import type { GameSummaryResult } from './useGameReview';
@@ -46,7 +47,7 @@ export function ChampionModelGames({ summary }: { summary: GameSummaryResult }) 
     return (
       <>
         World Champion{' '}
-        <a href={l.url} {...NEW_TAB} className="font-semibold text-link underline decoration-link/40 underline-offset-[3px] hover:decoration-link"
+        <a href={cleanInternalHref(l.url)} {...NEW_TAB} className="font-semibold text-link underline decoration-link/40 underline-offset-[3px] hover:decoration-link"
           aria-label={`${name}'s games in this opening (opens in a new tab)`}>{name}</a>
         {years ? ` (${years})` : ''}
       </>

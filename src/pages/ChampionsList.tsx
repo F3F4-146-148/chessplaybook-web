@@ -17,7 +17,7 @@ import { CHAMPION_PAGES } from '@/features/champions/championPages';
 /*
   ONE PAGE FOR THE WORLD CHAMPIONS (2026-12-09, plan CHAMPIONS_PAGES_MERGE_IMPLEMENTATION_PLAN.md). /champions (the
   gallery) and /champions/list (this table) answered the same searches; they are one page here: the table first (what
-  ranks on the "list of world chess champions" searches), then the gallery's 18 cards, then the records.
+  ranks on the "list of world chess champions" searches), then the gallery's 19 cards, then the records.
 */
 
 const SITE = 'https://www.chessplaybook.com';
@@ -30,11 +30,11 @@ const SITE = 'https://www.chessplaybook.com';
 */
 export const CHAMPIONS_FAQ: { q: string; a: string }[] = [
   { q: 'How many World Chess Champions have there been?',
-    a: 'Eighteen, from Wilhelm Steinitz in 1886 to Gukesh Dommaraju in 2024. FIDE calls Gukesh the 18th in the line of champions.' },
+    a: 'Nineteen, from Wilhelm Steinitz in 1886 to Javokhir Sindarov in 2026. Sindarov is the 19th in the line of champions.' },
   { q: 'Who was the first World Chess Champion?',
     a: 'Wilhelm Steinitz. He won the first official title match against Johannes Zukertort in 1886, 12.5 to 7.5, and held the title until 1894.' },
   { q: 'Who is the current World Chess Champion?',
-    a: 'Gukesh Dommaraju of India. He won the title from Ding Liren in Singapore in December 2024, 7.5 to 6.5, and defends it against Javokhir Sindarov in Geneva in December 2026.' },
+    a: 'Javokhir Sindarov of Uzbekistan. He beat Gukesh Dommaraju 7.5-5.5 in Geneva and won the title on 10 December 2026, at 21.' },
   { q: 'Who held the title the longest?',
     a: 'Emanuel Lasker, for 27 years, from 1894 to 1921. No other champion has come close.' },
   { q: 'Who is the youngest World Chess Champion?',
@@ -119,10 +119,18 @@ const ChampionsList = () => {
 
               <WorkspaceCard title="Championship chronology" icon={<History className="h-3.5 w-3.5 text-link" aria-hidden="true" />} className="mb-3" testId="champions-list-intro">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-3xl text-sm leading-5 text-muted-foreground">
-                    Follow the World Championship from Wilhelm Steinitz in 1886 to the present,
-                    with every champion, reign and games collection in one reference.
-                  </p>
+                  <div className="max-w-3xl">
+                    <p className="text-sm leading-5 text-muted-foreground">
+                      Follow the World Championship from Wilhelm Steinitz in 1886 to the present,
+                      with every champion, reign and games collection in one reference.
+                    </p>
+                    {/* The faster titles (growth W3, owner 2026-12-12): their own lists. */}
+                    <p className="mt-1.5 text-sm">
+                      <Link to="/champions/rapid" className="text-link hover:underline">World Rapid Champions</Link>
+                      <span className="text-muted-foreground"> · </span>
+                      <Link to="/champions/blitz" className="text-link hover:underline">World Blitz Champions</Link>
+                    </p>
+                  </div>
                   {/* The way down to the cards (owner, 2026-12-09): faces and a moving arrow, so the gallery under the
                       table is not missed. The portraits are the gallery's own files, so they are cached for it. */}
                   <a
@@ -174,7 +182,7 @@ const ChampionsList = () => {
               </div>
             </div>
 
-            {/* The gallery (was /champions): the same 18 cards, the bios and photos. */}
+            {/* The gallery (was /champions): the same 19 cards, the bios and photos. */}
             <section id="gallery" aria-labelledby="champions-gallery-heading" className="mt-6 scroll-mt-24">
               <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
                 <h2 id="champions-gallery-heading" className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">

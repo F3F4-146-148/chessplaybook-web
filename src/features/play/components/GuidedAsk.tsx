@@ -13,6 +13,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { viewLink } from '@/app/viewState';
 import { Infinity as InfinityIcon } from 'lucide-react';
 
 import { logGA4Event } from '@/services/analytics';
@@ -40,7 +41,7 @@ export function GuidedAsk({ moment, onPlayUnguided, focusOnShow = false }: {
 
   const toPremium = () => {
     logGA4Event({ name: 'premium_link_clicked', params: { from: 'guided_ask' } });
-    navigate(plan ? `/premium?plan=${plan.key}` : '/premium');
+    navigate(viewLink('/premium', { plan: plan?.key }));
   };
 
   return (

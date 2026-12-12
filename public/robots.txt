@@ -16,6 +16,3 @@ Disallow: /.git/
 
 # Sitemap
 Sitemap: https://www.chessplaybook.com/sitemap.xml
-
-# Crawl delay (polite to servers)
-Crawl-delay: 1

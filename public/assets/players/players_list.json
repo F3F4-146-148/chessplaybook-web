@@ -1,8 +1,14 @@
 {
+  "Sindarov": {
+    "fullName": "Javokhir Sindarov",
+    "imagePath": "assets/images/champions/portraits-v1/Sindarov.webp",
+    "championshipYears": "World Champion 2026-Present",
+    "biography": "Born in Tashkent in 2005, he became a grandmaster at 12, won the 2025 World Cup and the 2026 Candidates without a loss, then took the title from Gukesh in Geneva at 21. The first world champion from Uzbekistan."
+  },
   "Gukesh": {
     "fullName": "Gukesh Dommaraju",
     "imagePath": "assets/images/champions/portraits-v1/Gukesh.webp",
-    "championshipYears": "World Champion 2024-Present",
+    "championshipYears": "World Champion 2024-2026",
     "biography": "The youngest world chess champion in history, winning the title at age 18. Known for his deep preparation and exceptional tactical vision."
   },
   "Ding": {

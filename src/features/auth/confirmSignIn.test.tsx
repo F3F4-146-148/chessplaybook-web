@@ -92,7 +92,7 @@ describe('confirmEmail', () => {
 describe('the code page', () => {
   function Where() {
     const l = useLocation();
-    return <div data-testid="where">{l.pathname + l.search}</div>;
+    return <div data-testid="where">{l.pathname + l.search + l.hash}</div>;
   }
   async function submitAt(path: string) {
     render(
@@ -124,8 +124,11 @@ describe('the code page', () => {
     const where = await submitAt('/verify-email?email=a%40example.com&returnTo=%2Fpuzzles%2Fplan');
     const url = new URL(where!, 'https://x');
     expect(url.pathname).toBe('/login');
-    expect(url.searchParams.get('confirmed')).toBe('1');
-    expect(url.searchParams.get('email')).toBe('a@example.com');
-    expect(url.searchParams.get('returnTo')).toBe('/puzzles/plan');
+    // All after `#` (#863): the email address never reaches a server log or GA4's page_location.
+    expect(url.search).toBe('');
+    const view = new URLSearchParams(url.hash.slice(1));
+    expect(view.get('confirmed')).toBe('1');
+    expect(view.get('email')).toBe('a@example.com');
+    expect(view.get('returnTo')).toBe('/puzzles/plan');
   });
 });

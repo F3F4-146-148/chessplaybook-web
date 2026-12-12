@@ -28,7 +28,8 @@
  * is what to do now" would bury the only thing most visits need.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAddressParams } from '@/app/useViewState';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -42,7 +43,7 @@ import { DURATIONS } from '../components/plan/planFormat';
 
 export default function PuzzlePlan() {
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useAddressParams();
   const { user } = useAuth();
 
   const {

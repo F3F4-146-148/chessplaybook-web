@@ -81,7 +81,7 @@ export function gameCardLines(puzzle: {
     if (san) played = `In the game ${solver} played ${source.moveNumber}${solverIsWhite ? '.' : '...'}${san}.`;
   }
 
-  const href = g.champion?.gameId !== undefined ? `/champions/${g.champion.slug}/games?game=${g.champion.gameId}` : null;
+  const href = g.champion?.gameId !== undefined ? `/champions/${g.champion.slug}/games#game=${g.champion.gameId}` : null;
   return { game, played, href };
 }
 

@@ -120,7 +120,7 @@ describe('PuzzleProgress', () => {
     const next = screen.getByRole('region', { name: /next step/i });
     expect(within(next).getByText(/you have not tried a tactics puzzle yet/i)).toBeInTheDocument();
     expect(within(next).getByRole('link', { name: /solve middlegame puzzles/i }))
-      .toHaveAttribute('href', '/puzzles?area=middlegame');
+      .toHaveAttribute('href', '/puzzles#area=middlegame');
     // The untouched areas say so on their own rows as well.
     const areasSection = screen.getByRole('region', { name: /by area/i });
     expect(within(areasSection).getAllByText(/not trained yet/i)).toHaveLength(2);
@@ -349,9 +349,9 @@ describe('PuzzleProgress — strengths, weak spots, history, one click to train 
     await waitFor(() => expect(screen.getByText(/by area/i)).toBeInTheDocument());
     const areas = screen.getByRole('region', { name: /by area/i });
     expect(within(areas).getByRole('link', { name: /train middlegame/i }))
-      .toHaveAttribute('href', '/puzzles?area=middlegame');
+      .toHaveAttribute('href', '/puzzles#area=middlegame');
     expect(within(areas).getByRole('link', { name: /train tactics/i }))
-      .toHaveAttribute('href', '/puzzles?area=tactics');
+      .toHaveAttribute('href', '/puzzles#area=tactics');
     // Every area is trainable, including the one with no phase tag of its own.
     expect(within(areas).getAllByRole('link', { name: /^Train .+ →$/ })).toHaveLength(3);
   });
@@ -421,7 +421,7 @@ describe('PuzzleProgress — rating graph and replay (#108)', () => {
     renderPage();
     const next = await screen.findByRole('region', { name: /next step/i });
     expect(within(next).getByText('12 puzzles you missed are waiting.')).toBeInTheDocument();
-    expect(within(next).getByRole('link', { name: 'Replay them' })).toHaveAttribute('href', '/puzzles?run=missed');
+    expect(within(next).getByRole('link', { name: 'Replay them' })).toHaveAttribute('href', '/puzzles#run=missed');
   });
 
   it('draws the graph, the peak and the change, with no verdict word', async () => {
@@ -496,7 +496,7 @@ describe('PuzzleProgress — the next step (#107)', () => {
     const next = await screen.findByRole('region', { name: /next step/i });
     expect(within(next).getByText(/you have not solved an endgame puzzle since/i)).toBeInTheDocument();
     expect(within(next).getByRole('link', { name: /solve endgame puzzles/i }))
-      .toHaveAttribute('href', '/puzzles?area=endgame');
+      .toHaveAttribute('href', '/puzzles#area=endgame');
   });
 
   it('puts an owed plan day first and links to the plan', async () => {
@@ -563,7 +563,7 @@ describe('PuzzleProgress - patterns and the evidence rule (#109)', () => {
     const next = await screen.findByRole('region', { name: /next step/i });
     expect(within(next).getByText('You solve fork puzzles below expectation.')).toBeInTheDocument();
     expect(within(next).getByText('You solved 41% of 34. 58% was expected for puzzles this hard.')).toBeInTheDocument();
-    expect(within(next).getByRole('link', { name: 'Solve fork puzzles' })).toHaveAttribute('href', '/puzzles?theme=fork');
+    expect(within(next).getByRole('link', { name: 'Solve fork puzzles' })).toHaveAttribute('href', '/puzzles#theme=fork');
     const patterns = screen.getByRole('region', { name: /patterns/i });
     expect(within(patterns).getByText('Below expectation')).toBeInTheDocument();
     expect(within(patterns).getByText('· expected 58%')).toBeInTheDocument();
@@ -591,7 +591,7 @@ describe('PuzzleProgress - patterns and the evidence rule (#109)', () => {
     renderPage();
     const next = await screen.findByRole('region', { name: /next step/i });
     expect(within(next).getByText('You solve endgame puzzles below expectation.')).toBeInTheDocument();
-    expect(within(next).getByRole('link', { name: 'Solve endgame puzzles' })).toHaveAttribute('href', '/puzzles?area=endgame');
+    expect(within(next).getByRole('link', { name: 'Solve endgame puzzles' })).toHaveAttribute('href', '/puzzles#area=endgame');
   });
 
   it('a pattern with misses links to a replay run of that pattern only', async () => {
@@ -600,7 +600,7 @@ describe('PuzzleProgress - patterns and the evidence rule (#109)', () => {
     }));
     renderPage();
     const link = await screen.findByRole('link', { name: 'Replay 3 missed discovered attack puzzles' });
-    expect(link).toHaveAttribute('href', '/puzzles?run=missed&theme=discoveredAttack');
+    expect(link).toHaveAttribute('href', '/puzzles#run=missed&theme=discoveredAttack');
   });
 
   it('below ten rated puzzles a pattern shows no figures and no verdict', async () => {

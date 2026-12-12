@@ -1,5 +1,7 @@
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { viewLink } from '@/app/viewState';
+import { useAddressParams } from '@/app/useViewState';
 import type { Key } from '@lichess-org/chessground/types';
 import { Crown } from 'lucide-react';
 import { type WorkspaceMode } from '@/components/workspace/Workspace';
@@ -73,7 +75,7 @@ export const GUIDE_IDS = ['principles', 'how'] as const;
 export type GuideId = (typeof GUIDE_IDS)[number];
 
 export function useOpeningTrainerModel({ goalsOnWelcome = true, browseTrainingLine = false, levels = false, guides = false }: { goalsOnWelcome?: boolean; browseTrainingLine?: boolean; levels?: boolean; guides?: boolean } = {}) {
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useAddressParams();
   /*
     #337 (owner, 2026-11-18): a first visit opens on the welcome (the goals of the opening), not on the London; the
     player then chooses an opening. A returning player goes straight to the last one used, and a link naming one
@@ -143,7 +145,7 @@ export function useOpeningTrainerModel({ goalsOnWelcome = true, browseTrainingLi
   const limitCountry = useVisitorCountry(!!refusedLimit);
   const limitPlan = refusedLimit && limitCountry !== undefined ? plansForCountry(limitCountry)[0] ?? null : null;
   const [limitBuy, setLimitBuy] = useState<AskBuy | null>(null);
-  const toPremium = () => navigate(limitPlan ? `/premium?plan=${limitPlan.key}` : '/premium');
+  const toPremium = () => navigate(viewLink('/premium', { plan: limitPlan?.key }));
   const refusedButton = (
     <>
       <Crown aria-hidden />

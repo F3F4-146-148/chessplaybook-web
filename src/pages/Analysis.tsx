@@ -24,6 +24,7 @@ import env from '@/config/env';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
 import { readPositionDeepLink } from '@/lib/positionDeepLink';
+import { addressSearch, viewLink } from '@/app/viewState';
 import { positionFromFen } from '@/components/chess/chessLogic';
 import { makeFen } from 'chessops/fen';
 import { Workspace, WorkspaceList, type WorkspaceMode } from '@/components/workspace/Workspace';
@@ -73,7 +74,7 @@ const Analysis = () => {
   const navigate = useNavigate();
   const routeState = location.state as RouteState | null;
   const { currentTheme, changeTheme } = useBoardTheme();
-  const linkedPosition = readPositionDeepLink(location.search);
+  const linkedPosition = readPositionDeepLink(addressSearch(location.search, location.hash));
 
   /*
     THE WORKSPACE SIZES EVERYTHING (layout redesign D3b). The board budget
@@ -309,8 +310,7 @@ const Analysis = () => {
         setMode('live');
         // The FEN as chessops completes it (a FEN of only the pieces gets White to move, no castling): the live
         // board reads it with chess.js, which refuses a partial FEN, and the page went blank on one.
-        const params = new URLSearchParams({ fen: makeFen(position.chess.toSetup()), orientation: position.turnColor });
-        navigate(`/analysis?${params.toString()}`);
+        navigate(viewLink('/analysis', { fen: makeFen(position.chess.toSetup()), orientation: position.turnColor }));
         return;
       }
       // Eight ranks and nothing else: it was meant as a FEN, so say that rather than the PGN reader's error.

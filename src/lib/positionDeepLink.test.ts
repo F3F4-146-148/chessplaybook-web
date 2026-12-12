@@ -7,7 +7,7 @@ const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/8/1P3N2/PBPPPPPP/RN1QKB1R w KQkq - 2 3';
 describe('position deep links', () => {
   it('round-trips a puzzle FEN and displayed orientation', () => {
     const href = buildPositionHref('/analysis', FEN, 'black');
-    expect(readPositionDeepLink(new URL(href, 'https://chessplaybook.com').search)).toEqual({
+    expect(readPositionDeepLink(href.slice(href.indexOf('#')).replace('#', '?'))).toEqual({
       value: { fen: FEN, orientation: 'black', source: 'puzzle' },
       error: null,
     });

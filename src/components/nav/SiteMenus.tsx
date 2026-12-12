@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, BookMarked, CalendarDays, Crown, FileSearch, FileText, History, Lightbulb, Newspaper, Puzzle, Radio, Trophy, Users } from 'lucide-react';
+import { BarChart3, BookOpen, BookMarked, CalendarDays, Crown, FileSearch, FileText, History, Lightbulb, Newspaper, Puzzle, Radio, Timer, Trophy, Users } from 'lucide-react';
 import { newsArticles } from '@/config/newsArticles';
 import { NavMenu, NavMenuGroup, type NavMenuItem, type NavMenuSurface } from '@/components/nav/NavMenu';
 import { logGA4Event } from '@/services/analytics';
@@ -29,16 +29,18 @@ export function trainItems(iconClass: string): NavMenuItem[] {
     { id: 'my_games', to: '/puzzles/from-games', label: 'From My Games', description: 'Puzzles made from your own games', icon: <History className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
     /* Out of the /puzzles panel (owner, 2026-12-03): it holds only this puzzle and this session. Here guests reach it too. */
     { id: 'plan', to: '/puzzles/plan', label: 'Training plan', description: 'A plan with a session each day', icon: <CalendarDays className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
-    { id: 'rankings', to: '/leaderboard?tc=puzzle', label: 'Puzzle rankings', description: 'Where you stand among players', icon: <Trophy className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
+    { id: 'rankings', to: '/leaderboard', label: 'Puzzle rankings', description: 'Where you stand among players', icon: <Trophy className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
   ];
 }
 
 export function championsItems(iconClass: string): NavMenuItem[] {
   return [
     // One page for the champions since the merge (2026-12-09): the list, with the gallery and the questions.
-    { id: 'champions', to: '/champions/list', label: 'World Champions', description: 'All 18, from Steinitz to Gukesh', icon: <Users className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+    { id: 'champions', to: '/champions/list', label: 'World Champions', description: 'All 19, from Steinitz to Sindarov', icon: <Users className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
     // The champion pages (#654 D6, owner 2026-12-10): one item for all of them, so the menu does not grow with each.
-    { id: 'stories', to: '/champions/stories', label: 'Champion stories', description: 'Their lives, games and puzzles', icon: <BookOpen className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+    { id: 'stories', to: '/champions/stories', label: 'Champion Stories', description: 'Their lives, games and puzzles', icon: <BookOpen className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+    // The faster world titles (growth W3, owner 2026-12-12): one item for both; the rapid page links the blitz one.
+    { id: 'speed', to: '/champions/rapid', label: 'Rapid & Blitz Champions', description: 'Every world title since 2012', icon: <Timer className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
     { id: 'challenge', to: '/champion-challenge', label: 'Champion Challenge', description: "Play the champion's move", icon: <Crown className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
   ];
 }

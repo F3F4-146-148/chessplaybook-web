@@ -97,11 +97,11 @@ export function composeYourDay(
     const r = rep(opening.repertoireId)!;
     const move = lastMoveLabel([...r.rootLine, ...opening.line]);
     facts.push(move ? `You stopped the ${r.name} at ${move}.` : `You paused your ${r.name} training.`);
-    continueTo = { label: r.name, sub: move ? `You stopped at ${move}` : 'Your paused training', href: `/openings?repertoire=${encodeURIComponent(r.id)}&mode=train` };
+    continueTo = { label: r.name, sub: move ? `You stopped at ${move}` : 'Your paused training', href: `/openings#repertoire=${encodeURIComponent(r.id)}&mode=train` };
   } else if (activity?.learning && recent(activity.learning.at, now) && rep(activity.learning.repertoireId)) {
     const r = rep(activity.learning.repertoireId)!;
     facts.push(`You were learning the ${r.name}.`);
-    continueTo = { label: r.name, sub: 'The line you were learning', href: `/openings?repertoire=${encodeURIComponent(r.id)}` };
+    continueTo = { label: r.name, sub: 'The line you were learning', href: `/openings#repertoire=${encodeURIComponent(r.id)}` };
   }
   const greeting = facts.length ? `${greetingTime(now)} ${facts.slice(0, 2).join(' ')}` : `${greetingTime(now)} Welcome back.`;
 

@@ -101,7 +101,7 @@ describe('helpers', () => {
     expect(parseGameParam('0')).toBeNull();
     expect(parseGameParam('game-1')).toBeNull();
     expect(parseGameParam(null)).toBeNull();
-    expect(gamePath(12)).toBe('/world-championship-2026?game=12');
+    expect(gamePath(12)).toBe('/world-championship-2026#game=12');
   });
 
   it('reads the game number however the Round tag is written', () => {

@@ -39,6 +39,7 @@ export interface PortraitCredit {
  * licence to be shown; the public domain and CC0 ones are credited anyway.
  */
 export const PORTRAIT_CREDITS: PortraitCredit[] = [
+  { champion: 'Sindarov', year: 2026, author: 'ChessKelly', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0', source: 'https://commons.wikimedia.org/wiki/File:Javokhir_Sindarov_at_the_Naroditsky_Memorial_Rapid_and_Blitz_2026.jpg' },
   { champion: 'Gukesh', year: 2024, author: 'Eldar Azimov', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0', source: 'https://commons.wikimedia.org/wiki/File:Alireza_Firouzja_-_Gukesh_D,_Candidates_Tournament_2024_03_(cropped1).jpg' },
   { champion: 'Ding', year: 2026, author: 'TheBoburshokh', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0', source: 'https://commons.wikimedia.org/wiki/File:Ding_Liren_at_the_46th_FIDE_Chess_Olympiad.jpg' },
   { champion: 'Carlsen', year: 2012, author: 'Autopilot', licence: 'CC BY-SA 3.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0', source: 'https://commons.wikimedia.org/wiki/File:Magnus_Carlsen_(2012)_cropped.jpg' },
@@ -62,10 +63,9 @@ export const PORTRAIT_CREDITS: PortraitCredit[] = [
 /**
  * Players who are not champions, made the same way (`scripts/portraits/make_portrait.py`).
  * Same folder: each is a new file name, so no cached file is overwritten. Kept out of
- * `PORTRAIT_CREDITS`, which is pinned to the 18-champion roster.
+ * `PORTRAIT_CREDITS`, which is pinned to the champion roster (Sindarov moved there as the 19th, 2026-12).
  */
 export const PLAYER_PORTRAIT_CREDITS: PortraitCredit[] = [
-  { champion: 'Sindarov', year: 2026, author: 'ChessKelly', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0', source: 'https://commons.wikimedia.org/wiki/File:Javokhir_Sindarov_at_the_Naroditsky_Memorial_Rapid_and_Blitz_2026.jpg' },
 ];
 
 /**

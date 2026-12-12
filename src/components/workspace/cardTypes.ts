@@ -53,6 +53,13 @@ export interface CardTypeSpec {
    */
   stackHeight?: number;
   /**
+   * Pixels added to `stackHeight` (default 0), for a card whose content is partly fixed in pixels (floors such as a
+   * label's 11px and the buttons' clamps), so its height is not a constant number of em across phones. The /puzzles
+   * one-panel card measured 15.0em at 360x640 (type 12.4px) and 13.6em at 412x915 (type 18px): 17em left a 3.4em gap
+   * on big phones (owner, 2026-12-11). Both terms are fitted from those measurements.
+   */
+  stackPx?: number;
+  /**
    * IN A ONE-LANE PANEL, COLUMNS MODE (`lanes="one"`, board pages plan A2): the card is exactly this tall, in multiples
    * of the lane's base type (which is also its own type), and the cards with shares divide the rest. For a small card
    * whose few rows a share would over-size and so squeeze the others (the panel's Settings/More rows and record row:
@@ -91,11 +98,14 @@ export const CARD_TYPES = {
     gaps: 1, spacers: 0, nested: 6,
   },
   /** The one panel's puzzle card (the mocks 2b-2e): the task, the Master's row, the free count, the buttons side by side.
-   *  Columns: the live card's own rule. Stacked: as tall as that content (`stackHeight`, measured at 360-430 wide). */
+   *  Columns: the live card's own rule. Stacked: as tall as that content, measured 2026-12-11 at 360x640 to 430x932
+   *  with the longest goal on two lines: 186.6px at a 12.44px type, 245.4px at 18px, i.e. 10.58em + 55px. Declared
+   *  11.1em + 56px (7-10px of air), plus 0.5em of room above the buttons (workspace.css). It was 17em: a 34-62px
+   *  empty band between the goal and the Master (owner). */
   puzzleLivePanel: {
     rows: 4, reserve: 0.36, content: 6.15,
     controls: 'clamp(28px, 21cqh, 64px) + clamp(26px, 17cqh, 52px)',
-    gaps: 1, spacers: 0, nested: 6, stackHeight: 17, fitHeight: 18.8,
+    gaps: 1, spacers: 0, nested: 6, stackHeight: 11.6, stackPx: 56, fitHeight: 18.8,
   },
   /** Run setup: length, mode and the start control. */
   puzzleRunSetup: { rows: 7, reserve: 0, content: 10.99, gaps: 5, spacers: 4, nested: 4 },

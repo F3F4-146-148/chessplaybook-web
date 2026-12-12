@@ -181,6 +181,9 @@ type GA4Event =
   // otherwise have left with nothing.
   | { name: 'online_seek_fallback_taken'; params: { time_control: string; from_phase: string } }
   | { name: 'champion_game_opened'; params: { champion: string; game_index: number; from_best_games: boolean; game_id?: number } }
+  // A round or a game opened over a hub (SEO plan, owner D6, 2026-12-11): opening one now changes only the part after
+  // `#`, which GA4 counts as no page_view, so this event is what measures it.
+  | { name: 'hub_layer_opened'; params: { hub: string; layer: 'round' | 'game'; key: string } }
   | { name: 'move_played_5plus'; params: { champion: string; game_index: number } }
   | { name: 'champion_challenge_started'; params: { champion: string; challenge_id?: string } }
   // Joined to `champion_challenge_started` on challenge_id — the Champion
@@ -615,11 +618,25 @@ export type SupportSurface = (typeof SUPPORT_SURFACES)[number];
 /** Where a plan event happened. See the `surface` note on the plan events. */
 export type PlanSurface = 'card' | 'plan_page';
 
+/**
+ * Event parameters GA4 reads as the visit's traffic source, renamed before sending.
+ * WHY (2026-12-12): our events sent `source` ('compact', 'token_refresh', 'gameviewer', 'pgn'...), and GA4 took it as
+ * the session's source: from 20 Nov, sessions were filed under those words instead of Google, ChatGPT or
+ * direct, so no page's real referrer could be read. The event types keep their names; only the wire name changes.
+ */
+const TRAFFIC_SOURCE_PARAMS: Record<string, string> = { source: 'origin', medium: 'origin_medium', campaign: 'origin_campaign' };
+
+export function toGtagParams(params: Record<string, unknown> | undefined): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(params ?? {})) out[TRAFFIC_SOURCE_PARAMS[k] ?? k] = v;
+  return out;
+}
+
 export function logGA4Event<E extends GA4Event>(event: E): void {
   if (!MEASUREMENT_ID) return;
   if (typeof window.gtag !== 'function') return;
   window.gtag('event', event.name, {
-    ...event.params,
+    ...toGtagParams((event as { params?: Record<string, unknown> }).params),
     send_to: MEASUREMENT_ID,
   });
 }

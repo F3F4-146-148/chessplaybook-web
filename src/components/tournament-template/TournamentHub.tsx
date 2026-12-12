@@ -13,7 +13,7 @@ import type { TournamentConfig } from '@/types/Tournament';
 import { computeGameDayStatus, getFormatDisplayName } from '@/types/Tournament';
 import { format } from 'date-fns';
 import { Suspense, lazy, useCallback } from 'react';
-import { useLayerAddress } from '@/features/game-layer/useLayerAddress';
+import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLayerAddress';
 import { lazyRetry } from '@/app/prerenderable';
 import { parseTournamentGame, tournamentGameKey } from './tournamentLayerKeys';
 
@@ -37,6 +37,8 @@ export function TournamentHub({ config }: TournamentHubProps) {
   const closeRound = useCallback(() => close(['round']), [close]);
   const closeGame = useCallback(() => close(['game']), [close]);
   const gameHref = useCallback((roundId: string, gameId: string) => hrefWith({ game: tournamentGameKey(roundId, gameId) }), [hrefWith]);
+  useHubLayerEvent(config.id, 'round', round);
+  useHubLayerEvent(config.id, 'game', game ? tournamentGameKey(game.roundId, game.gameId) : null);
 
   // Compute statuses for all game days
   const gameDaysWithStatus = config.gameDays.map(gameDay => ({
@@ -78,7 +80,7 @@ export function TournamentHub({ config }: TournamentHubProps) {
             return (
               <GameDayCard
                 key={gameDay.slug}
-                to={`/${config.id}?round=${gameDay.slug}`}
+                to={`/${config.id}#round=${gameDay.slug}`}
                 state={layer.openState}
                 gameDay={gameDay}
                 status={effectiveStatus}

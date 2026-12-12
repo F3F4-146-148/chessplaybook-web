@@ -14,8 +14,8 @@ const roster: Record<string, { imagePath: string }> = JSON.parse(
 const names = Object.keys(roster);
 
 describe('champion portraits', () => {
-  it('covers all 18 champions', () => {
-    expect(names).toHaveLength(18);
+  it('covers all 19 champions', () => {
+    expect(names).toHaveLength(19);
   });
 
   it.each(names)('players_list.json points %s at portraitPath', (name) => {

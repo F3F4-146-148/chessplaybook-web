@@ -423,6 +423,28 @@
   1200,
   1400
  ],
+ "/assets/news/wch-2026-game-13/at-the-board.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-13/card-sindarov.webp": [
+  480,
+  600
+ ],
+ "/assets/news/wch-2026-game-13/gukesh-d5.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
+ "/assets/news/wch-2026-game-13/sindarov-ne4.webp": [
+  480,
+  800,
+  1200,
+  1400
+ ],
  "/assets/news/wch-2026-game-2/card-split.webp": [
   480,
   600
@@ -640,5 +662,16 @@
   800,
   1200,
   1400
+ ],
+ "/assets/news/world-rapid-blitz-2026/assaubayeva-samarkand-2026.webp": [
+  480,
+  800,
+  1067
+ ],
+ "/assets/news/world-rapid-blitz-2026/istanbul-bosphorus.webp": [
+  480,
+  800,
+  1200,
+  1600
  ]
 }

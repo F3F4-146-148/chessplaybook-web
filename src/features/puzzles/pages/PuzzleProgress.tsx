@@ -202,7 +202,7 @@ function SaveThisRecord() {
         plan and everything you have solved.
       </p>
       <Link
-        to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+        to={`/login#returnTo=${encodeURIComponent(location.pathname + location.search)}`}
         className="mt-3 inline-flex px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90"
       >
         Sign in
@@ -435,7 +435,7 @@ function AreaRow({ area, preference, onPreference }: {
         inline
       />
       <div className="text-right">
-        <TrainLink to={`/puzzles?area=${area.area}`} label={`Train ${name.toLowerCase()}`} />
+        <TrainLink to={`/puzzles#area=${area.area}`} label={`Train ${name.toLowerCase()}`} />
       </div>
     </div>
   );
@@ -481,7 +481,7 @@ function PatternRow({ pattern }: { pattern: MotifProgress }) {
       <div className="text-right">
         {pattern.missed > 0 && (
           <Link
-            to={`/puzzles?run=missed&theme=${encodeURIComponent(pattern.motif)}`}
+            to={`/puzzles#run=missed&theme=${encodeURIComponent(pattern.motif)}`}
             aria-label={`Replay ${pattern.missed} missed ${name.toLowerCase()} ${pattern.missed === 1 ? 'puzzle' : 'puzzles'}`}
             onClick={() => logGA4Event({ name: 'training_record_pattern_replay', params: { motif: pattern.motif, missed: pattern.missed } })}
             className="text-xs font-medium text-link hover:underline whitespace-nowrap"
@@ -638,7 +638,7 @@ function stepCopy(step: NextStep): { heading: string; detail?: string; action: s
           : `${step.missed} puzzles you missed are waiting.`,
         detail: 'Solving a position you got wrong is the quickest way to fix the mistake.',
         action: 'Replay them',
-        to: '/puzzles?run=missed',
+        to: '/puzzles#run=missed',
       };
     case 'plan': {
       const { item, total } = step;
@@ -654,14 +654,14 @@ function stepCopy(step: NextStep): { heading: string; detail?: string; action: s
       return {
         heading: `You have not tried ${AREA_ONE_PUZZLE[step.area]} yet.`,
         action: `Solve ${AREA_LABELS[step.area].toLowerCase()} puzzles`,
-        to: `/puzzles?area=${step.area}`,
+        to: `/puzzles#area=${step.area}`,
       };
     case 'stale': {
       const date = step.lastTrained.toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
       return {
         heading: `You have not solved ${AREA_ONE_PUZZLE[step.area]} since ${date}.`,
         action: `Solve ${AREA_LABELS[step.area].toLowerCase()} puzzles`,
-        to: `/puzzles?area=${step.area}`,
+        to: `/puzzles#area=${step.area}`,
       };
     }
     case 'weakness': {
@@ -670,7 +670,7 @@ function stepCopy(step: NextStep): { heading: string; detail?: string; action: s
         heading: `You solve ${name.toLowerCase()} puzzles below expectation.`,
         detail: `You solved ${Math.round(step.solvedRate * 100)}% of ${step.rated}. ${Math.round(step.usualRate * 100)}% was expected for puzzles this hard.`,
         action: `Solve ${name.toLowerCase()} puzzles`,
-        to: step.area ? `/puzzles?area=${step.area}` : `/puzzles?theme=${encodeURIComponent(step.motif!)}`,
+        to: step.area ? `/puzzles#area=${step.area}` : `/puzzles#theme=${encodeURIComponent(step.motif!)}`,
       };
     }
     case 'none':

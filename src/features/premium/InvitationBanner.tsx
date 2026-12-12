@@ -130,8 +130,8 @@ export function InvitationBanner() {
       <p className="flex items-start gap-2"><Gift className="mt-0.5 h-5 w-5 shrink-0 v2-gold-icon" fill="none" aria-hidden /><span>{line}</span></p>
       {view.kind === 'invited' && (
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link to={`/login?returnTo=${RETURN}`} className="v2-btn-gold inline-flex h-11 items-center px-5 font-semibold">Sign in</Link>
-          <Link to={`/signup?returnTo=${RETURN}`} className="inline-flex h-11 items-center rounded-md border border-border px-5 font-semibold hover:border-link">Create a free account</Link>
+          <Link to={`/login#returnTo=${RETURN}`} className="v2-btn-gold inline-flex h-11 items-center px-5 font-semibold">Sign in</Link>
+          <Link to={`/signup#returnTo=${RETURN}`} className="inline-flex h-11 items-center rounded-md border border-border px-5 font-semibold hover:border-link">Create a free account</Link>
         </div>
       )}
       {view.kind === 'wrong_email' && (
@@ -139,7 +139,7 @@ export function InvitationBanner() {
       )}
       {view.kind === 'sign_in_again' && (
         /* Signed out first: the app still believes in the session, and the token survives sign-out (invitation.ts). */
-        <button type="button" onClick={() => { void signOutUser().catch(() => undefined).then(() => navigate(`/login?returnTo=${RETURN}`)); }} className="v2-btn-gold mt-4 inline-flex h-11 items-center px-5 font-semibold">Sign in again</button>
+        <button type="button" onClick={() => { void signOutUser().catch(() => undefined).then(() => navigate(`/login#returnTo=${RETURN}`)); }} className="v2-btn-gold mt-4 inline-flex h-11 items-center px-5 font-semibold">Sign in again</button>
       )}
       {view.kind === 'error' && (
         <button type="button" onClick={retry} className="mt-4 inline-flex h-11 items-center rounded-md border border-border px-5 font-semibold hover:border-link">Try again</button>

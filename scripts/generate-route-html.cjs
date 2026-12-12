@@ -352,7 +352,7 @@ function hydrateHeadScript(routeKey) {
   }
   const key = JSON.stringify(routeKey);
   return '<style>html.cp-no-hydrate #root[data-prerendered]{display:none}</style>' +
-    `<script>(function(){${source}\ntry{if(!PRERENDER_HYDRATE||!shouldHydrate(location.search,${key},window.localStorage))` +
+    `<script>(function(){${source}\ntry{if(!PRERENDER_HYDRATE||!shouldHydrate(location.search,${key},window.localStorage,location.hash))` +
     `document.documentElement.classList.add('cp-no-hydrate')}catch(e){document.documentElement.classList.add('cp-no-hydrate')}})()</script>`;
 }
 

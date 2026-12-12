@@ -12,7 +12,7 @@
  * character for character (B1's proof: /premium pixel- and HTML-identical).
  */
 import { useEffect, useState, type KeyboardEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useAddressParams } from '@/app/useViewState';
 import { Check } from 'lucide-react';
 import { logGA4Event } from '@/services/analytics';
 import { recordPremiumSeen, type PremiumViewPlace } from '@/services/funnel';
@@ -43,7 +43,7 @@ export interface PlanChoice {
  * purchase opens or waits, the plan being bought stays the plan shown (Codex review; owner, while waiting).
  */
 export function usePlanChoice(cards: ShownPlan[] | null, { locked = false }: { locked?: boolean } = {}): PlanChoice {
-  const [params] = useSearchParams();
+  const [params] = useAddressParams();
   const [selected, setSelected] = useState<PlanKey | null>(null);
   useEffect(() => {
     if (!cards || (selected && cards.some((c) => c.key === selected))) return;

@@ -256,7 +256,7 @@
       max(
         calc(var(--board-plain) * 0.75),
         calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar) - var(--centre-lines)
-          - var(--gap-card) - var(--stacked-reserve-em) * clamp(12px, 2.07cqh, 18px))
+          - var(--gap-card) - var(--stacked-reserve-em) * clamp(12px, 2.07cqh, 18px) - var(--stacked-reserve-px, 0px))
       )
     );
   }
@@ -399,8 +399,16 @@
     );
   }
   .workspace-canvas[data-stacked-fit] .workspace-lane-stack > .workspace-card[data-stack-fit] {
-    block-size: calc(var(--stack-h) * 1em);
+    block-size: calc(var(--stack-h) * 1em + var(--stack-px, 0px));
   }
+  /* The puzzle card's notice (the server unreachable, the reminder offer) holds the Master row's height so nothing
+     moves when it replaces him. On a phone his face is smaller than that hold (6.2em), which made the notice the
+     card's tallest state and kept the card 1.6em too tall for him (measured 2026-12-11). The card's height is fixed
+     here, so the notice needs no hold of its own. */
+  .workspace-canvas[data-stacked-fit] .workspace-card[data-card-type="puzzleLivePanel"] .panel-note { min-height: 0; }
+  /* A little room between the Master's row and the buttons (owner, 2026-12-11: they read too close): the gap the
+     buttons keep between themselves (`.panel-actions`, 0.5em). The card's `stackHeight` carries it. */
+  .workspace-canvas[data-stacked-fit] .workspace-card[data-card-type="puzzleLivePanel"] .panel-top { padding-block-end: 0.5em; }
   .workspace-canvas[data-stacked-fit] .workspace-card[data-stack-fit] > .workspace-card-content {
     font-size: 1em;
     --card-unit: 0.4em;

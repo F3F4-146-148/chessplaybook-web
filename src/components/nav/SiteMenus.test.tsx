@@ -17,13 +17,13 @@ beforeEach(() => logGA4Event.mockClear());
 describe('the five-menu header: the lists (#662 A1)', () => {
   it('Train holds puzzles first (owner, 2026-12-02), the openings trainer, Courses & Books third (#721, owner), puzzles from your games, the training plan, the rankings', () => {
     expect(trainItems('x').map((i) => [i.id, i.to])).toEqual([
-      ['puzzles', '/puzzles'], ['openings', '/openings'], ['courses', '/courses-and-books'], ['my_games', '/puzzles/from-games'], ['plan', '/puzzles/plan'], ['rankings', '/leaderboard?tc=puzzle'],
+      ['puzzles', '/puzzles'], ['openings', '/openings'], ['courses', '/courses-and-books'], ['my_games', '/puzzles/from-games'], ['plan', '/puzzles/plan'], ['rankings', '/leaderboard'],
     ]);
   });
 
   it("Champions holds the champions, Fischer's page and the Challenge", () => {
     expect(championsItems('x').map((i) => [i.id, i.to])).toEqual([
-      ['champions', '/champions/list'], ['stories', '/champions/stories'], ['challenge', '/champion-challenge'],
+      ['champions', '/champions/list'], ['stories', '/champions/stories'], ['speed', '/champions/rapid'], ['challenge', '/champion-challenge'],
     ]);
   });
 

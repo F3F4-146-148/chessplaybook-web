@@ -137,7 +137,7 @@ export function ProgressMomentCard({ moment, offerAccount = false }: { moment: P
         </div>
         {offerAccount && (
           <Link
-            to={`/signup?returnTo=${encodeURIComponent('/puzzles')}`}
+            to={`/signup#returnTo=${encodeURIComponent('/puzzles')}`}
             className="moment-offer"
             onClick={() => logGA4Event({ name: 'puzzle_moment_signup', params: { kind: moment.kind, rating: now } })}
           >

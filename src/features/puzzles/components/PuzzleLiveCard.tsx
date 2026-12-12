@@ -567,6 +567,123 @@ export function PuzzleLiveCard({
   const statusRegion = renderStatus(true);
   const inPanel = panel && !ask;
 
+  /*
+    NEW PUZZLE ON THE RIGHT IN THE ONE PANEL (owner, 2026-12-11: easier to reach, so it is pressed more), Show
+    solution (Explain, See the game) on the left. Swapped in the markup, not with CSS `order`, so Tab and a screen
+    reader meet them in the order they are seen. The stacked live card (`?layout=a`, `b`) keeps New Puzzle on top.
+  */
+  const primaryActions = (
+    <>
+      {/* Same slot, same geometry: the recovery is the primary's LABEL, the
+          way Start run becomes Stop run. Pressing New Puzzle again would ask
+          the server the same impossible question. */}
+      <Action
+        tier="primary"
+        onClick={ask ? ask.onBuy : filterFoundNothing && onClearFilter ? onClearFilter : onNextPuzzle}
+        /*
+          THE RECOVERY IS NEVER DISABLED, and it was - which made it
+          unpressable in exactly the state it exists for. The disable guards
+          against drawing twice while a puzzle is on its way; when the filter
+          found nothing there is no puzzle and no draw in flight, so `status`
+          sits at `loading`/`ready` for ever and the only way out of the dead
+          end was itself dead. Found by the probe, not by reading it.
+
+          `loading` still binds: while the recovery's own fetch is in flight,
+          pressing again would issue a second draw.
+        */
+        disabled={ask ? false : filterFoundNothing
+          ? loading
+          : loading || status === 'loading' || status === 'ready'}
+        icon={ask ? <Crown className="w-[1em] h-[1em]" /> : <ChevronRight className="w-[1em] h-[1em]" />}
+      >
+        {ask ? ask.buyLabel : filterFoundNothing && onClearFilter
+          ? 'Clear the filter'
+          : sessionId ? 'Next Puzzle' : 'New Puzzle'}
+      </Action>
+      {ask?.more && (
+        <button
+          type="button"
+          onClick={ask.more.onPress}
+          data-ask-more
+          className="live-ask-more mx-auto mt-[0.7em] block leading-none text-[length:var(--card-type,14px)] text-link underline underline-offset-2 hover:text-foreground"
+        >
+          {ask.more.label}
+        </button>
+      )}
+    </>
+  );
+  const revealRow = (
+    <div
+      {...(!rowShown || ask ? { inert: '' as unknown as boolean } : {})}
+      /* Gone while the ask shows (owner, 2026-12-03): the free limit is over, so Explain and Try other lines have no
+         place under Buy and "Other plans". The card's size is the Workspace's, so nothing resizes. */
+      className={`live-reveal-row flex items-center ${ask ? 'hidden' : rowShown ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+    >
+      {/*
+        THE SAME RESERVED SLOT, A DIFFERENT CONTROL ONCE RESOLVED (owner,
+        2026-10-21). The row was empty after a solve or a reveal, so the
+        explanation takes it and no card changes size.
+      */}
+      {explainable ? (
+        <>
+          {/* `key` on each of these buttons (#652): React would otherwise reuse one button and rewrite its text,
+              which Chrome's translation has already replaced, so "Show solution" stayed on screen. */}
+          <button
+            key="explain"
+            type="button"
+            onClick={onExplain}
+            data-explain-trigger
+            className="trainer-reveal flex-1 min-h-11 rounded-[0.4em] border border-border text-[length:var(--card-type,14px)] font-medium text-foreground transition-colors hover:bg-muted inline-flex items-center justify-center gap-[0.4em]"
+          >
+            <Lightbulb className="w-[1em] h-[1em]" />
+            {onTryLines ? 'Explain' : 'Explain solution'}
+          </button>
+          {/* #521: the half with the new arrangement. Short labels: two buttons share the row. */}
+          {onTryLines && (
+            <button
+              type="button"
+              onClick={onTryLines}
+              data-try-lines
+              className="trainer-reveal ml-[0.5em] flex-1 min-h-11 rounded-[0.4em] border border-border text-[length:var(--card-type,14px)] font-medium text-foreground transition-colors hover:bg-muted inline-flex items-center justify-center gap-[0.4em]"
+            >
+              <GitBranch className="w-[1em] h-[1em]" />
+              Try other lines
+            </button>
+          )}
+        </>
+      ) : gameLink ? (
+        /* A new tab, so the puzzle, its solved line and the run stay where they were. */
+        <a
+          href={gameLink}
+          target="_blank"
+          rel="noopener"
+          className="trainer-reveal flex-1 min-h-11 rounded-[0.4em] border border-border text-[length:var(--card-type,14px)] font-medium text-foreground transition-colors hover:bg-muted inline-flex items-center justify-center gap-[0.4em]"
+        >
+          <Swords className="w-[1em] h-[1em]" />
+          See the game
+        </a>
+      ) : (
+        /*
+          44px, and it is the second place that number is a constant rather
+          than a ratio. This control ENDS the attempt and the outcomes are not
+          symmetrical (2026-08-13): revealing by accident costs the rating on
+          this puzzle. It must not be easy to hit by mistake, nor so small it
+          is hard to hit on purpose.
+        */
+        <button
+          key="show-solution"
+          type="button"
+          onClick={onShowSolutionPressed}
+          disabled={isAnnouncing}
+          className="trainer-reveal flex-1 min-h-11 rounded-[0.4em] border border-border text-[length:var(--card-type,14px)] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground inline-flex items-center justify-center gap-[0.4em]"
+        >
+          <Eye className="w-[1em] h-[1em]" />
+          Show solution
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <>
       {inPanel ? (
@@ -602,112 +719,7 @@ export function PuzzleLiveCard({
       {/* The ask's actions sit at the card's foot (owner, 2026-12-03: "too close to the items above it ... plenty of
           unused space below"); its invisible row takes no room then. The card's size is the Workspace's, not its own. */}
       <div ref={actionsRef} className={`live-actions shrink-0${ask ? ' mt-auto' : ''}${inPanel ? ' panel-actions' : ''}`}>
-        {/* Same slot, same geometry: the recovery is the primary's LABEL, the
-            way Start run becomes Stop run. Pressing New Puzzle again would ask
-            the server the same impossible question. */}
-        <Action
-          tier="primary"
-          onClick={ask ? ask.onBuy : filterFoundNothing && onClearFilter ? onClearFilter : onNextPuzzle}
-          /*
-            THE RECOVERY IS NEVER DISABLED, and it was - which made it
-            unpressable in exactly the state it exists for. The disable guards
-            against drawing twice while a puzzle is on its way; when the filter
-            found nothing there is no puzzle and no draw in flight, so `status`
-            sits at `loading`/`ready` for ever and the only way out of the dead
-            end was itself dead. Found by the probe, not by reading it.
-
-            `loading` still binds: while the recovery's own fetch is in flight,
-            pressing again would issue a second draw.
-          */
-          disabled={ask ? false : filterFoundNothing
-            ? loading
-            : loading || status === 'loading' || status === 'ready'}
-          icon={ask ? <Crown className="w-[1em] h-[1em]" /> : <ChevronRight className="w-[1em] h-[1em]" />}
-        >
-          {ask ? ask.buyLabel : filterFoundNothing && onClearFilter
-            ? 'Clear the filter'
-            : sessionId ? 'Next Puzzle' : 'New Puzzle'}
-        </Action>
-        {ask?.more && (
-          <button
-            type="button"
-            onClick={ask.more.onPress}
-            data-ask-more
-            className="live-ask-more mx-auto mt-[0.7em] block leading-none text-[length:var(--card-type,14px)] text-link underline underline-offset-2 hover:text-foreground"
-          >
-            {ask.more.label}
-          </button>
-        )}
-
-        <div
-          {...(!rowShown || ask ? { inert: '' as unknown as boolean } : {})}
-          /* Gone while the ask shows (owner, 2026-12-03): the free limit is over, so Explain and Try other lines have no
-             place under Buy and "Other plans". The card's size is the Workspace's, so nothing resizes. */
-          className={`live-reveal-row flex items-center ${ask ? 'hidden' : rowShown ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-        >
-          {/*
-            THE SAME RESERVED SLOT, A DIFFERENT CONTROL ONCE RESOLVED (owner,
-            2026-10-21). The row was empty after a solve or a reveal, so the
-            explanation takes it and no card changes size.
-          */}
-          {explainable ? (
-            <>
-              {/* `key` on each of these buttons (#652): React would otherwise reuse one button and rewrite its text,
-                  which Chrome's translation has already replaced, so "Show solution" stayed on screen. */}
-              <button
-                key="explain"
-                type="button"
-                onClick={onExplain}
-                data-explain-trigger
-                className="trainer-reveal flex-1 min-h-11 rounded-[0.4em] border border-border text-[length:var(--card-type,14px)] font-medium text-foreground transition-colors hover:bg-muted inline-flex items-center justify-center gap-[0.4em]"
-              >
-                <Lightbulb className="w-[1em] h-[1em]" />
-                {onTryLines ? 'Explain' : 'Explain solution'}
-              </button>
-              {/* #521: the half with the new arrangement. Short labels: two buttons share the row. */}
-              {onTryLines && (
-                <button
-                  type="button"
-                  onClick={onTryLines}
-                  data-try-lines
-                  className="trainer-reveal ml-[0.5em] flex-1 min-h-11 rounded-[0.4em] border border-border text-[length:var(--card-type,14px)] font-medium text-foreground transition-colors hover:bg-muted inline-flex items-center justify-center gap-[0.4em]"
-                >
-                  <GitBranch className="w-[1em] h-[1em]" />
-                  Try other lines
-                </button>
-              )}
-            </>
-          ) : gameLink ? (
-            /* A new tab, so the puzzle, its solved line and the run stay where they were. */
-            <a
-              href={gameLink}
-              target="_blank"
-              rel="noopener"
-              className="trainer-reveal flex-1 min-h-11 rounded-[0.4em] border border-border text-[length:var(--card-type,14px)] font-medium text-foreground transition-colors hover:bg-muted inline-flex items-center justify-center gap-[0.4em]"
-            >
-              <Swords className="w-[1em] h-[1em]" />
-              See the game
-            </a>
-          ) : (
-            /*
-              44px, and it is the second place that number is a constant rather
-              than a ratio. This control ENDS the attempt and the outcomes are not
-              symmetrical (2026-08-13): revealing by accident costs the rating on
-              this puzzle. It must not be easy to hit by mistake, nor so small it
-              is hard to hit on purpose.
-            */
-            <button
-              key="show-solution"
-              type="button"
-              onClick={onShowSolutionPressed}
-              disabled={isAnnouncing}
-              className="trainer-reveal flex-1 min-h-11 rounded-[0.4em] border border-border text-[length:var(--card-type,14px)] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground inline-flex items-center justify-center gap-[0.4em]"
-            >
-              <Eye className="w-[1em] h-[1em]" />
-              Show solution
-            </button>
-          )}
-        </div>
+        {inPanel ? <>{revealRow}{primaryActions}</> : <>{primaryActions}{revealRow}</>}
       </div>
     </>
   );

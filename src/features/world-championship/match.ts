@@ -42,14 +42,15 @@ export interface MatchPlayer {
   pgnMatch: string;
   /** ISO 3166 code, for the flag. */
   countryCode: 'IN' | 'UZ';
-  /** "World Champion" or "Challenger". */
+  /** The player's role IN THIS MATCH, true for good: "Defending champion" or "Challenger". "World Champion" for
+   *  Gukesh became false when Sindarov won on 10 Dec (SEO audit F12, 2026-12-11). */
   role: string;
   /** The studio portrait, in the champion portraits' style (`championPortraits.ts`). */
   portrait: string;
 }
 
 export const PLAYERS: Record<PlayerKey, MatchPlayer> = {
-  gukesh: { key: 'gukesh', name: 'Gukesh Dommaraju', shortName: 'Gukesh', country: 'India', countryCode: 'IN', pgnMatch: 'gukesh', role: 'World Champion', portrait: `/${portraitPath('Gukesh')}` },
+  gukesh: { key: 'gukesh', name: 'Gukesh Dommaraju', shortName: 'Gukesh', country: 'India', countryCode: 'IN', pgnMatch: 'gukesh', role: 'Defending champion', portrait: `/${portraitPath('Gukesh')}` },
   sindarov: { key: 'sindarov', name: 'Javokhir Sindarov', shortName: 'Sindarov', country: 'Uzbekistan', countryCode: 'UZ', pgnMatch: 'sindarov', role: 'Challenger', portrait: `/${portraitPath('Sindarov')}` },
 };
 
@@ -133,7 +134,7 @@ export const SCHEDULED_GAMES: ScheduledGame[] = MATCH_DAYS
 
 export function gamePath(game: number): string {
   // One page per collection (plan B1, 2026-12-10): a game opens over the hub; /world-championship-2026/game-N is a 404.
-  return `${MATCH_PATH}?game=${game}`;
+  return `${MATCH_PATH}#game=${game}`;
 }
 
 /** "game-7" -> 7; anything else -> null. */

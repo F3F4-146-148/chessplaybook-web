@@ -99,7 +99,7 @@ export interface GameRecap {
   kicker: string;
   title: string;
   /** An icon drawn in the title right after its word (game 5: 'gift' after "gift", owner); the text title stays plain. */
-  titleIcon?: 'gift' | 'dragon';
+  titleIcon?: 'gift' | 'dragon' | 'cup';
   subtitle: string;
   /** 2-3 sentences: what decided the game. */
   lead: string;

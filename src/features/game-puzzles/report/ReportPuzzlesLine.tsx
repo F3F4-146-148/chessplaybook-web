@@ -42,7 +42,7 @@ export function ReportPuzzlesLine({ state, wanted, onWanted, onRetry, className 
         <Puzzle className="h-4 w-4 shrink-0 text-link" aria-hidden />
         <span className="truncate">{n} {n === 1 ? 'puzzle' : 'puzzles'} from this game.</span>
         <Link
-          to={`/puzzles?run=game&game=${state.hash}`}
+          to={`/puzzles#run=game&game=${state.hash}`}
           onClick={() => logGA4Event({ name: 'report_puzzles_solve_clicked', params: { puzzles: n } })}
           className="shrink-0 font-medium text-link underline-offset-2 hover:underline"
         >

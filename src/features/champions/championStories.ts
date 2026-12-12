@@ -12,6 +12,17 @@ export interface ChampionStory {
   line: string;
   pic960: string;
   pic1600: string;
+  /** Where the picture sits vertically on the homepage's wide card from 768px (default 30%). */
+  homePicY?: string;
+}
+
+/**
+ * Where a link to a champion goes: his story when he has one, else his games (2026-12-12: the match recaps and hub
+ * linked to no champion page, so a reader never found Sindarov's or Gukesh's games).
+ */
+export function championHref(name: string): { to: string; label: string } {
+  const story = CHAMPION_STORIES.find((s) => s.name === name);
+  return story ? { to: story.to, label: `${name}'s story` } : { to: `/champions/${name.toLowerCase()}/games`, label: `${name}'s games` };
 }
 
 export const CHAMPION_STORIES: ChampionStory[] = [
@@ -23,6 +34,7 @@ export const CHAMPION_STORIES: ChampionStory[] = [
     line: 'A grandmaster at thirteen, winner of all five of his title matches and number one since 2011. His life, his greatest games, and puzzles from them.',
     pic960: '/assets/images/champions/carlsen-v1/hero-960.webp',
     pic1600: '/assets/images/champions/carlsen-v1/hero-1600.webp',
+    homePicY: '18%',
   },
   {
     name: 'Fischer',

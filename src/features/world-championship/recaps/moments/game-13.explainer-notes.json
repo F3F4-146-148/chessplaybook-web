@@ -1,0 +1,576 @@
+{
+  "pipelineVersion": "4.9.6",
+  "notes": [
+    {
+      "ply": 56,
+      "san": "g6",
+      "fen": "r1q3k1/5p2/p3p1pp/3pP3/6P1/bP1Q1N1P/P4P2/5RK1 w - - 0 29",
+      "action": "Black is maneuvering to strengthen the advantage. White's best move is Kg2. Maintain the e5 pawn and attack on the kingside. The space advantage supports piece maneuvers.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a clear advantage",
+          "opening": "French Advance pawn structure",
+          "phase": "middlegame"
+        },
+        "action": "Black is maneuvering to strengthen the advantage. White's best move is Kg2. Maintain the e5 pawn and attack on the kingside. The space advantage supports piece maneuvers.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "White's e5 pawn covers a square near Black's king, a marker Black should keep in mind.",
+            "items": [
+              {
+                "text": "White's e5 pawn covers a square near Black's king, a marker Black should keep in mind.",
+                "side": "black",
+                "priority": 65
+              },
+              {
+                "text": "Both kings are castled kingside; with the kings on the same flank, advancing pawns at one king loosens the other's own shelter, so an attack here has to be built with pieces.",
+                "side": "neutral",
+                "priority": 50
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is level.",
+            "items": [
+              {
+                "text": "Material is level.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's queen on c8 and bishop on a3 give it the heavier presence on the queenside.",
+            "items": [
+              {
+                "text": "Black's queen on c8 and bishop on a3 give it the heavier presence on the queenside.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "The half-open b-file gives Black a natural lane for rook pressure against the enemy pawn.",
+                "side": "black",
+                "priority": 35
+              },
+              {
+                "text": "White's knight on f3 and rook on f1 concentrate on the kingside, outnumbering the opponent there.",
+                "side": "white",
+                "priority": 62
+              },
+              {
+                "text": "The open c-file is a potential source of pressure for whoever can make use of it first.",
+                "side": "neutral",
+                "priority": 35
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "The practical chances belong to Black. White has to work for the half point.",
+            "items": [
+              {
+                "text": "The practical chances belong to Black. White has to work for the half point.",
+                "side": "black",
+                "priority": 86
+              },
+              {
+                "text": "The passed pawn on d5 is protected by another pawn, making it self-sufficient and extremely difficult to deal with.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Black has built the pawn chain d5-e6-f7-g6, defining the character of the position.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 72,
+      "san": "g5",
+      "fen": "8/2q2pk1/4p2p/p2pP1p1/1b1N2P1/1P5P/P3QPK1/8 w - - 0 37",
+      "action": "Nb5. Maintain the e5 pawn and attack on the kingside. The space advantage supports piece maneuvers.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "opening": "French Advance pawn structure",
+          "phase": "middlegame"
+        },
+        "action": "Nb5. Maintain the e5 pawn and attack on the kingside. The space advantage supports piece maneuvers.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "The pawn on e5 aims at Black's king.",
+            "items": [
+              {
+                "text": "The pawn on e5 aims at Black's king.",
+                "side": "black",
+                "priority": 78
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is balanced; the result will turn on activity, structure, and king safety.",
+            "items": [
+              {
+                "text": "Material is balanced; the result will turn on activity, structure, and king safety.",
+                "side": "neutral",
+                "priority": 25
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's queen on c7 and bishop on b4 give it the heavier presence on the queenside.",
+            "items": [
+              {
+                "text": "Black's queen on c7 and bishop on b4 give it the heavier presence on the queenside.",
+                "side": "black",
+                "priority": 62
+              },
+              {
+                "text": "White's knight occupies the ideal d4 outpost, radiating influence across the board.",
+                "side": "white",
+                "priority": 60
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "The balance holds, but the position is far from dull: both sides have concrete plans to pursue.",
+            "items": [
+              {
+                "text": "The balance holds, but the position is far from dull: both sides have concrete plans to pursue.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "The practical chances belong to Black. White has to work for the half point.",
+                "side": "black",
+                "priority": 86
+              },
+              {
+                "text": "Black's passed pawn on d5 is blockaded by the knight. Its advance is completely halted.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black has built the pawn chain d5-e6-f7, defining the character of the position. The base is the natural target for the opponent.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's h-pawn on h6 is backward: it cannot advance safely and is a long-term weakness.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's pawn on f7 lags behind its neighbors and cannot push forward, a structural liability.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "White holds a two vs one pawn majority on the queenside. Mobilizing these pawns is a key long-term plan.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "White's h-pawn on h3 is backward, creating a long-term target for the opponent to pressure.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 83,
+      "san": "Qe2",
+      "fen": "6k1/2q2pb1/3Np2p/p2pP1p1/P5P1/1P5P/4QPK1/8 b - - 8 42",
+      "action": "Qc3. Undermine the e5 pawn with ...f6.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "opening": "French Advance pawn structure",
+          "phase": "middlegame"
+        },
+        "action": "Qc3. Undermine the e5 pawn with ...f6.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Nothing is hanging on either side.",
+            "items": [
+              {
+                "text": "Nothing is hanging on either side.",
+                "side": "neutral",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Black is castled kingside; the king is off the centre and the rook joins the game.",
+            "items": [
+              {
+                "text": "Black is castled kingside; the king is off the centre and the rook joins the game.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          },
+          "material": {
+            "summary": "Material is level. Neither side enjoys a material edge.",
+            "items": [
+              {
+                "text": "Material is level. Neither side enjoys a material edge.",
+                "side": "neutral",
+                "priority": 25
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "White's knight on d6 is a dominant force, planted in the center where no pawn can dislodge it.",
+            "items": [
+              {
+                "text": "White's knight on d6 is a dominant force, planted in the center where no pawn can dislodge it.",
+                "side": "white",
+                "priority": 60
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "An even position, but not a lifeless one.",
+            "items": [
+              {
+                "text": "An even position, but not a lifeless one.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "The practical chances belong to Black. White has to work for the half point.",
+                "side": "black",
+                "priority": 86
+              },
+              {
+                "text": "The passed pawn on d5 is protected by another pawn, making it self-sufficient and extremely difficult to deal with.",
+                "side": "black",
+                "priority": 55
+              },
+              {
+                "text": "Black's pawns are connected on the d5-e6-f7 chain.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's h-pawn on h6 is backward, creating a long-term target for the opponent to pressure.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "Black's f-pawn on f7 is backward: it cannot advance safely and is a long-term weakness.",
+                "side": "black",
+                "priority": 50
+              },
+              {
+                "text": "White's two-vs-one pawn majority on the queenside gives them the potential to create a passed pawn.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "White's b-pawn on b3 is backward: it cannot advance safely and is a long-term weakness.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "White's pawn on h3 lags behind its neighbors and cannot push forward, a structural liability.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 91,
+      "san": "Nxf7",
+      "fen": "8/3Q1Nbk/4p2p/p3q1p1/P2p2P1/1P5P/5PK1/8 b - - 0 46",
+      "action": "Play Qe4+.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "opening": "French pawn structure",
+          "phase": "middlegame"
+        },
+        "action": "Play Qe4+.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White's knight on f7 attacks the queen on e5.",
+            "items": [
+              {
+                "text": "White's knight on f7 attacks the queen on e5.",
+                "side": "white",
+                "priority": 76,
+                "tag": "problem"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "The queen on e5 is the only attacker on White's king.",
+            "items": [
+              {
+                "text": "The queen on e5 is the only attacker on White's king.",
+                "side": "white",
+                "priority": 78
+              },
+              {
+                "text": "Black has a check available: the queen can move to e4.",
+                "side": "black",
+                "priority": 78
+              },
+              {
+                "text": "Black's kingside pawns have pushed forward, leaving the squares in front of the king on h7 without pawn cover.",
+                "side": "black",
+                "priority": 70
+              }
+            ]
+          },
+          "material": {
+            "summary": "The material count is even, so the game will be decided positionally.",
+            "items": [
+              {
+                "text": "The material count is even, so the game will be decided positionally.",
+                "side": "neutral",
+                "priority": 25
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's bishop on g7 works along the a1-h8 toward the centre.",
+            "items": [
+              {
+                "text": "Black's bishop on g7 works along the a1-h8 toward the centre.",
+                "side": "black",
+                "priority": 55
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "A razor-sharp equilibrium where both sides walk a tightrope. Precision is essential.",
+            "items": [
+              {
+                "text": "A razor-sharp equilibrium where both sides walk a tightrope. Precision is essential.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "Black's three pawn islands versus White's two tells the story: a fractured pawn structure is a long-term liability.",
+                "side": "both",
+                "priority": 50
+              },
+              {
+                "text": "The queenside pawn majority favors White (two vs one). A potential passed pawn looms.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "White's three-vs-two pawn majority on the kingside gives them the potential to create a passed pawn.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "White's b-pawn on b3 is backward: it cannot advance safely and is a long-term weakness.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "White's pawn on h3 lags behind its neighbors and cannot push forward, a structural liability.",
+                "side": "white",
+                "priority": 50
+              },
+              {
+                "text": "Black's h-pawn on h6 is backward, creating a long-term target for the opponent to pressure.",
+                "side": "black",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 108,
+      "san": "d1=Q",
+      "fen": "8/3Q2bk/4N2p/p3q1p1/P5P1/1P5P/5PK1/3q4 w - - 0 55",
+      "action": "White's best try is Qxd1.",
+      "structured": {
+        "verdict": {
+          "eval": "Equal position",
+          "phase": "middlegame"
+        },
+        "action": "White's best try is Qxd1.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "White must deal with Black's threat of mate in 3, starting with Qe4+.",
+            "items": [
+              {
+                "text": "White must deal with Black's threat of mate in 3, starting with Qe4+.",
+                "side": "black",
+                "priority": 99,
+                "tag": "asset"
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "No concrete threats against either king yet, but neither side has castled. Both still have decisions to make about king safety.",
+            "items": [
+              {
+                "text": "No concrete threats against either king yet, but neither side has castled. Both still have decisions to make about king safety.",
+                "side": "both",
+                "priority": 35
+              }
+            ]
+          },
+          "material": {
+            "summary": "After the exchanges on d1 and e6, Black has more material.",
+            "items": [
+              {
+                "text": "After the exchanges on d1 and e6, Black has more material.",
+                "side": "black",
+                "priority": 10
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's bishop on g7 is pinned to the king and cannot move without exposing it.",
+            "items": [
+              {
+                "text": "Black's bishop on g7 is pinned to the king and cannot move without exposing it.",
+                "side": "black",
+                "priority": 82
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "The balance holds, but the position is far from dull: both sides have concrete plans to pursue.",
+            "items": [
+              {
+                "text": "The balance holds, but the position is far from dull: both sides have concrete plans to pursue.",
+                "side": "both",
+                "priority": 90
+              },
+              {
+                "text": "Black plays for two results, a win or a draw; White is playing for the draw.",
+                "side": "black",
+                "priority": 86
+              },
+              {
+                "text": "White holds a two vs one pawn majority on the queenside. Mobilizing these pawns is a key long-term plan.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "With three pawns against two on the kingside, White can look to create a passer by advancing the majority.",
+                "side": "white",
+                "priority": 55
+              },
+              {
+                "text": "White's b-pawn on b3 is backward, creating a long-term target for the opponent to pressure.",
+                "side": "white",
+                "priority": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "ply": 109,
+      "san": "Nxg5+",
+      "fen": "8/3Q2bk/7p/p3q1N1/P5P1/1P5P/5PK1/3q4 b - - 0 55",
+      "action": "Black has to answer the check. hxg5: Black's pawn wins White's knight on g5, winning material.",
+      "structured": {
+        "verdict": {
+          "eval": "Black has a clear advantage",
+          "phase": "endgame"
+        },
+        "action": "Black has to answer the check. hxg5: Black's pawn wins White's knight on g5, winning material.",
+        "sections": {
+          "threats_and_tactics": {
+            "summary": "Black has a threat to answer first.",
+            "items": [
+              {
+                "text": "Black has a threat to answer first.",
+                "side": "black",
+                "priority": 10
+              }
+            ]
+          },
+          "king_safety": {
+            "summary": "Neither king is in danger; in this endgame, central kings are an asset, not a liability.",
+            "items": [
+              {
+                "text": "Neither king is in danger; in this endgame, central kings are an asset, not a liability.",
+                "side": "both",
+                "priority": 35
+              }
+            ]
+          },
+          "material": {
+            "summary": "With a queen and a bishop for a knight and 3 pawns, Black has a tangible material advantage.",
+            "items": [
+              {
+                "text": "With a queen and a bishop for a knight and 3 pawns, Black has a tangible material advantage.",
+                "side": "black",
+                "priority": 65
+              }
+            ]
+          },
+          "pieces": {
+            "summary": "Black's bishop on g7 is absolutely pinned. It is tied to the king and unavailable for other duties.",
+            "items": [
+              {
+                "text": "Black's bishop on g7 is absolutely pinned. It is tied to the king and unavailable for other duties.",
+                "side": "black",
+                "priority": 82
+              }
+            ]
+          },
+          "pawn_structure": {
+            "summary": "With pawns only on one side of the board, White holds reasonable drawing chances.",
+            "items": [
+              {
+                "text": "With pawns only on one side of the board, White holds reasonable drawing chances.",
+                "side": "white",
+                "priority": 62
+              },
+              {
+                "text": "Pawns on both flanks favor Black in this endgame.",
+                "side": "black",
+                "priority": 62
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

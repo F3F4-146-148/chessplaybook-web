@@ -66,7 +66,7 @@ function renderFromScratch() {
   createRoot(container).render(<App />);
 }
 
-if (builtRoute !== undefined && PRERENDER_HYDRATE && shouldHydrate(location.search, builtRoute, safeStorage())) {
+if (builtRoute !== undefined && PRERENDER_HYDRATE && shouldHydrate(location.search, builtRoute, safeStorage(), location.hash)) {
   void resolvePrerendered(location.pathname).then((ready) => {
     if (!ready) { renderFromScratch(); return; }
     notePrerender('hydrate');

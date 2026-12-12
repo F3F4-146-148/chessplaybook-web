@@ -25,10 +25,10 @@ interface Props {
 export function contactHref(surface: SupportSurface, from?: string, topic: 'problem' | 'account' | null = 'problem'): string {
   const params = new URLSearchParams();
   if (topic) params.set('topic', topic);
-  const page = from ?? (typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '');
+  const page = from ?? (typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}${window.location.hash}` : '');
   if (page && page !== '/contact') params.set('from', page.slice(0, 300));
   params.set('via', surface);
-  return `/contact?${params.toString()}`;
+  return `/contact#${params.toString()}`;
 }
 
 export default function ReportProblemLink({ surface, from, asAnchor, label = 'Report a problem', className }: Props) {

@@ -17,7 +17,7 @@ const LINES: Record<string, { free: string; premium: string }> = {
   '/puzzles': { free: 'Free, as many as you like', premium: 'Every solution explained' },
   '/explain': { free: `Free: ${A.explain_position} positions a day`, premium: 'Any position, any time' },
   '/play': { free: `Free: ${A.guided_game} guided game a day`, premium: 'Every game guided' },
-  '/champion-challenge': { free: `Free: ${A.challenge_session} session a day`, premium: 'All 18 champions, as often as you like' },
+  '/champion-challenge': { free: `Free: ${A.challenge_session} session a day`, premium: 'All 19 champions, as often as you like' },
   '/champions/list': { free: 'Free, always', premium: 'Free, always' },
 };
 

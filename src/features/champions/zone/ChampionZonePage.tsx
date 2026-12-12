@@ -61,7 +61,7 @@ function EventsTable({ events, gamesList }: { events: ChampionZoneContent['event
                   <td className="cz-num cz-wdl">{e.l}</td>
                   <td className="cz-num">{half(e.w + e.d / 2)}/{n}</td>
                   <td>
-                    <Link to={`${gamesList}?event=${encodeURIComponent(e.event)}&date-from=${e.year}&date-to=${e.year}&classical=1`} className="cz-events-link" aria-label={`${e.name} ${e.year}: the games`}>
+                    <Link to={`${gamesList}#event=${encodeURIComponent(e.event)}&date-from=${e.year}&date-to=${e.year}&classical=1`} className="cz-events-link" aria-label={`${e.name} ${e.year}: the games`}>
                       Games <ChevronRight className="h-4 w-4" aria-hidden />
                     </Link>
                   </td>
@@ -170,8 +170,10 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',
-            '@type': 'ProfilePage',
-            mainEntity: { '@type': 'Person', ...c.person },
+            // A Person, not a ProfilePage: Google keeps ProfilePage for a person "affiliated with the overall website"
+            // (SEO audit analysis F2, 2026-12-11); a champion is the page's subject, not one of ours.
+            '@type': 'Person',
+            ...c.person,
           })}
         </script>
         <script type="application/ld+json">
@@ -251,7 +253,7 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
             <p>{c.match.text}</p>
             <div className="cz-match-actions">
               <a href={`#${c.match.story}`} className="home-btn home-btn-gold">Read the story</a>
-              <Link to={`${GAMES_LIST}?${c.match.gamesQuery}`} className="home-btn home-btn-gold-line">Play through the match games</Link>
+              <Link to={`${GAMES_LIST}#${c.match.gamesQuery}`} className="home-btn home-btn-gold-line">Play through the match games</Link>
             </div>
           </div>
         </section>
@@ -292,7 +294,7 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
                     <span className="cz-card-muted">{g.what}</span>
                   </div>
                 </div>
-                <Link to={`${GAMES_LIST}?game=${g.id}&ply=${g.ply}`} className="cz-card-foot">Play through <ChevronRight className="h-4 w-4" aria-hidden /></Link>
+                <Link to={`${GAMES_LIST}#game=${g.id}&ply=${g.ply}`} className="cz-card-foot">Play through <ChevronRight className="h-4 w-4" aria-hidden /></Link>
               </article>
             ))}
           </div>
@@ -351,7 +353,7 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
                       <small>{v.w} won, {v.d} drawn, {v.l} lost</small>
                     </div>
                   </div>
-                  <Link to={`${GAMES_LIST}?opponent=${encodeURIComponent(v.opponent)}&classical=1`} className="cz-card-foot"><span className="cz-card-muted">{n} classical games</span>View the games <ChevronRight className="h-4 w-4" aria-hidden /></Link>
+                  <Link to={`${GAMES_LIST}#opponent=${encodeURIComponent(v.opponent)}&classical=1`} className="cz-card-foot"><span className="cz-card-muted">{n} classical games</span>View the games <ChevronRight className="h-4 w-4" aria-hidden /></Link>
                 </article>
               );
             })}

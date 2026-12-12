@@ -1,5 +1,227 @@
 {
-  "engine": "none yet: the preview has no moments; the full recap bakes them (bake-recap-moments.ts)",
-  "bakedAt": "2026-12-10",
-  "moments": []
+  "engine": "Stockfish 18 lite, depth 20",
+  "bakedAt": "",
+  "moments": [
+    {
+      "ply": 56,
+      "moveNumber": 28,
+      "color": "black",
+      "san": "g6",
+      "lastMove": [
+        "g7",
+        "g6"
+      ],
+      "fen": "r1q3k1/5p2/p3p1pp/3pP3/6P1/bP1Q1N1P/P4P2/5RK1 w - - 0 29",
+      "before": {
+        "eval": -0.71,
+        "line": [
+          "Bc1",
+          "Kg2",
+          "Ra7",
+          "Rd1",
+          "Rc7",
+          "Ne1",
+          "Rc3",
+          "Qe2"
+        ]
+      },
+      "after": {
+        "eval": -0.5,
+        "line": [
+          "Kg2",
+          "Qc7",
+          "Rd1",
+          "Kg7",
+          "Rd2",
+          "Qb7",
+          "Rc2",
+          "Rc8"
+        ]
+      }
+    },
+    {
+      "ply": 72,
+      "moveNumber": 36,
+      "color": "black",
+      "san": "g5",
+      "lastMove": [
+        "g6",
+        "g5"
+      ],
+      "fen": "8/2q2pk1/4p2p/p2pP1p1/1b1N2P1/1P5P/P3QPK1/8 w - - 0 37",
+      "before": {
+        "eval": -0.35,
+        "line": [
+          "Be7",
+          "Nb5",
+          "Qc5",
+          "a4",
+          "Qb4",
+          "Qc2",
+          "Qe1",
+          "Qc3"
+        ]
+      },
+      "after": {
+        "eval": -0.2,
+        "line": [
+          "Nb5",
+          "Qd7",
+          "Qd3",
+          "Qc6",
+          "a4",
+          "Kg8",
+          "Qf3",
+          "Bc5"
+        ]
+      }
+    },
+    {
+      "ply": 83,
+      "moveNumber": 42,
+      "color": "white",
+      "san": "Qe2",
+      "lastMove": [
+        "e3",
+        "e2"
+      ],
+      "fen": "6k1/2q2pb1/3Np2p/p2pP1p1/P5P1/1P5P/4QPK1/8 b - - 8 42",
+      "before": {
+        "eval": 0,
+        "line": [
+          "Kf1",
+          "Bf8",
+          "Ne8",
+          "Qc2",
+          "Nf6+",
+          "Kg7",
+          "Ne8+"
+        ]
+      },
+      "after": {
+        "eval": -0.66,
+        "line": [
+          "Qc3",
+          "Qb5",
+          "Qxe5",
+          "Qe8+",
+          "Kh7",
+          "Qd7",
+          "d4",
+          "Nxf7"
+        ]
+      }
+    },
+    {
+      "ply": 91,
+      "moveNumber": 46,
+      "color": "white",
+      "san": "Nxf7",
+      "lastMove": [
+        "d6",
+        "f7"
+      ],
+      "fen": "8/3Q1Nbk/4p2p/p3q1p1/P2p2P1/1P5P/5PK1/8 b - - 0 46",
+      "before": {
+        "eval": -0.7,
+        "line": [
+          "Nxf7",
+          "Qe4+",
+          "Kg1",
+          "d3",
+          "Nd8",
+          "Qe1+",
+          "Kg2",
+          "d2"
+        ]
+      },
+      "after": {
+        "eval": -0.63,
+        "line": [
+          "Qe4+",
+          "Kg1",
+          "d3",
+          "Nd8",
+          "Qe1+",
+          "Kg2",
+          "d2",
+          "Nxe6"
+        ]
+      }
+    },
+    {
+      "ply": 108,
+      "moveNumber": 54,
+      "color": "black",
+      "san": "d1=Q",
+      "lastMove": [
+        "d2",
+        "d1"
+      ],
+      "fen": "8/3Q2bk/4N2p/p3q1p1/P5P1/1P5P/5PK1/3q4 w - - 0 55",
+      "before": {
+        "eval": -0.74,
+        "line": [
+          "d1=Q",
+          "Qxd1",
+          "Qxe6",
+          "Qd3+",
+          "Qg6",
+          "Qd5",
+          "Qb6",
+          "Kg1"
+        ]
+      },
+      "after": {
+        "eval": -0.57,
+        "line": [
+          "Nxg5+",
+          "hxg5",
+          "Qxd1",
+          "Qe4+",
+          "f3",
+          "Qe5",
+          "Qd3+",
+          "Kg8"
+        ]
+      }
+    },
+    {
+      "ply": 109,
+      "moveNumber": 55,
+      "color": "white",
+      "san": "Nxg5+",
+      "lastMove": [
+        "e6",
+        "g5"
+      ],
+      "fen": "8/3Q2bk/7p/p3q1N1/P5P1/1P5P/5PK1/3q4 b - - 0 55",
+      "before": {
+        "eval": -0.57,
+        "line": [
+          "Nxg5+",
+          "hxg5",
+          "Qxd1",
+          "Qe4+",
+          "f3",
+          "Qe5",
+          "Qd3+",
+          "Kg8"
+        ]
+      },
+      "after": {
+        "eval": -0.7,
+        "line": [
+          "hxg5",
+          "Qxd1",
+          "Bf8",
+          "Qf3",
+          "Kg8",
+          "Kf1",
+          "Qc5",
+          "Kg1"
+        ]
+      }
+    }
+  ]
 }

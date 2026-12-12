@@ -47,7 +47,7 @@ export function RemindersSwitch({ signedIn, source, compact = false }: {
     return (
       <p className="text-sm text-muted-foreground">
         <Link
-          to={`/login?returnTo=${encodeURIComponent(REMINDERS_RETURN_TO)}`}
+          to={`/login#returnTo=${encodeURIComponent(REMINDERS_RETURN_TO)}`}
           onClick={() => logGA4Event({ name: 'reminder_sign_in_started', params: { source } })}
           className="text-link hover:underline"
         >

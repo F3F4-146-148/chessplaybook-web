@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import type { Champion } from '@/features/champions/championGallery';
 
 const countryCodes: Record<string, string> = {
-  gukesh: 'in', ding: 'cn', carlsen: 'no', anand: 'in', kramnik: 'ru',
+  sindarov: 'uz', gukesh: 'in', ding: 'cn', carlsen: 'no', anand: 'in', kramnik: 'ru',
   kasparov: 'ru', karpov: 'ru', fischer: 'us', spassky: 'ru', petrosian: 'am',
   tal: 'lv', smyslov: 'ru', botvinnik: 'ru', euwe: 'nl', alekhine: 'ru',
   capablanca: 'cu', lasker: 'de', steinitz: 'at',

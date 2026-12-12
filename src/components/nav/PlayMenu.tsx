@@ -52,7 +52,7 @@ export function playItems(iconClass: string): PlayItem[] {
     /* Coloured icons (owner, 2026-11-17: in grey "you might almost think the last two items are not available"):
        the homepage's Play green for online play, its sky blue for a friend's challenge. */
     { id: 'online', to: '/play-online', label: 'Play online', description: 'A real opponent, now', icon: <Globe className={`${iconClass} text-feature-play`} aria-hidden="true" /> },
-    { id: 'friend', to: '/play-online?setup=friend', label: 'Challenge a friend', description: 'Send a link, play together', icon: <UserPlus className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
+    { id: 'friend', to: '/play-online#setup=friend', label: 'Challenge a friend', description: 'Send a link, play together', icon: <UserPlus className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
   ];
 }
 

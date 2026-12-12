@@ -81,7 +81,7 @@ function Tile({ tile }: { tile: DayTile }) {
         )}
       </div>
       {used && (
-        <Link to="/premium?from=home_tile" className="yd-tile-offer" onClick={() => logDayClick('tile_offer', '/premium', tile.title)}>
+        <Link to="/premium#from=home_tile" className="yd-tile-offer" onClick={() => logDayClick('tile_offer', '/premium', tile.title)}>
           Unlimited with Premium
         </Link>
       )}
@@ -144,7 +144,7 @@ export function YourDay({ data, member = false }: { data: YourDayData; member?: 
               </div>
             </>
           )}
-          <Link to="/premium?from=home_tile" className="yd-premium" onClick={() => logDayClick('premium', '/premium')}>
+          <Link to="/premium#from=home_tile" className="yd-premium" onClick={() => logDayClick('premium', '/premium')}>
             <Crown className="yd-premium-crown" aria-hidden />
             <span><b>Premium</b> · every guided game, opening and review, as often as you like{data.premiumPrice ? ` · ${data.premiumPrice} a year` : ''}</span>
             <span aria-hidden>→</span>

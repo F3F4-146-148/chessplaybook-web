@@ -7,11 +7,12 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '../AuthContext';
 import { returnToFrom, stashReturnTo } from '../utils/returnTo';
+import { addressHref, viewLink } from '@/app/viewState';
 
 export default function SignupPage() {
   const { signUpWithEmail, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
-  const returnTo = returnToFrom(window.location.search);
+  const returnTo = returnToFrom(window.location.search, window.location.hash);
 
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -35,7 +36,7 @@ export default function SignupPage() {
         // The destination rides along, so a confirmed account lands where it was going.
         const params = new URLSearchParams({ email });
         if (returnTo) params.set('returnTo', returnTo);
-        navigate(`/verify-email?${params.toString()}`);
+        navigate(addressHref('/verify-email', params));
       } else {
         navigate(returnTo || '/', { replace: true });
       }
@@ -60,7 +61,7 @@ export default function SignupPage() {
         Google leaves the site, so the destination cannot ride the URL. Stashed
         for `/auth/callback` to pick up — one tab, one attempt.
       */
-      stashReturnTo(returnToFrom(window.location.search));
+      stashReturnTo(returnToFrom(window.location.search, window.location.hash));
       await signInWithGoogle();
     } catch {
       setError('Google sign in failed. Please try again.');
@@ -156,7 +157,7 @@ export default function SignupPage() {
 
               <p className="text-center text-sm text-muted-foreground">
                 Already have an account?{' '}
-                <Link to={returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : '/login'} className="text-link hover:underline">Sign in</Link>
+                <Link to={returnTo ? viewLink('/login', { returnTo }) : '/login'} className="text-link hover:underline">Sign in</Link>
               </p>
             </CardContent>
           </Card>

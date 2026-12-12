@@ -41,7 +41,7 @@ export function DailyLimitDialog() {
   const toPremium = () => {
     if (limit) logGA4Event({ name: 'premium_link_clicked', params: { from: 'limit_dialog', feature: limit.feature } });
     setLimit(null);
-    navigate(plan ? `/premium?plan=${plan.key}` : '/premium');
+    navigate(plan ? `/premium#plan=${plan.key}` : '/premium');
   };
 
   return (
@@ -72,7 +72,7 @@ export function DailyLimitDialog() {
             ) : (
               <Button asChild>
                 <Link
-                  to={plan ? `/premium?plan=${plan.key}` : '/premium'}
+                  to={plan ? `/premium#plan=${plan.key}` : '/premium'}
                   onClick={() => {
                     logGA4Event({ name: 'premium_link_clicked', params: { from: 'limit_dialog', feature: limit.feature } });
                     setLimit(null);

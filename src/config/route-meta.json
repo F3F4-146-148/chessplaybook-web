@@ -47,14 +47,14 @@
     "body": "Coverage of the FIDE Candidates Tournament 2026 in Paphos, Cyprus, won by Javokhir Sindarov."
   },
   "world-championship-2026": {
-    "title": "World Chess Championship 2026 Live: Gukesh vs Sindarov",
-    "description": "Follow Gukesh vs Sindarov live: the score, today's game on a live board, and every game of the 2026 World Championship in Geneva, 24 Nov to 11 Dec.",
-    "ogTitle": "Gukesh vs Sindarov: the World Championship 2026, live",
-    "ogDescription": "The score, the live board and every game of the 2026 World Championship match in Geneva.",
+    "title": "World Chess Championship 2026: Sindarov Beats Gukesh 7½-5½",
+    "description": "Javokhir Sindarov beat Gukesh 7½-5½ in Geneva to become world champion. Every game of the 2026 World Championship on a board, with the recaps.",
+    "ogTitle": "Sindarov beats Gukesh: the World Championship 2026",
+    "ogDescription": "The final score and every game of the 2026 World Championship match in Geneva, with the recaps.",
     "ogImage": "https://www.chessplaybook.com/assets/share/geneva-jet-deau.jpg",
-    "keywords": "world chess championship 2026 live, Gukesh vs Sindarov live, Gukesh Sindarov score, world championship 2026 games, Gukesh Sindarov game 1",
+    "keywords": "world chess championship 2026, Gukesh vs Sindarov, Sindarov world champion, Gukesh Sindarov score, world championship 2026 games",
     "heading": "Gukesh vs Sindarov",
-    "body": "The 2026 World Chess Championship in Geneva: Gukesh Dommaraju against Javokhir Sindarov, fourteen classical games from 24 November to 11 December, first to 7.5 points. The match score, each game on a live board, and the schedule."
+    "body": "The 2026 World Chess Championship in Geneva: Javokhir Sindarov beat Gukesh Dommaraju 7½-5½ and became world champion. The thirteenth game, on 10 December, was the last. Every game on a board, the recaps and the final score."
   },
   "champion-challenge": {
     "title": "Champion Challenge: Play Like a World Champion",
@@ -97,12 +97,30 @@
   },
   "champions/list": {
     "title": "World Chess Champions: Complete List by Year, 1886 to Today",
-    "description": "Every World Chess Champion from Wilhelm Steinitz in 1886 to Gukesh Dommaraju, with reign years, photos, short biographies and each champion's games.",
+    "description": "Every World Chess Champion from Wilhelm Steinitz in 1886 to Javokhir Sindarov, with reign years, photos, short biographies and each champion's games.",
     "ogTitle": "World Chess Champions: Complete List by Year, 1886 to Today",
-    "ogDescription": "Every World Chess Champion from Wilhelm Steinitz in 1886 to Gukesh Dommaraju, with reign years, photos, short biographies and each champion's games.",
+    "ogDescription": "Every World Chess Champion from Wilhelm Steinitz in 1886 to Javokhir Sindarov, with reign years, photos, short biographies and each champion's games.",
     "keywords": "chess champions list, world chess champion history, chess champions chronology",
     "heading": "World Chess Champions List",
-    "body": "Complete chronological list of World Chess Champions from Wilhelm Steinitz (1886) to Gukesh (2024)."
+    "body": "Complete chronological list of World Chess Champions from Wilhelm Steinitz (1886) to Javokhir Sindarov (2026)."
+  },
+  "champions/rapid": {
+    "title": "World Rapid Chess Champions: Every Winner Since 2012",
+    "description": "Every World Rapid Chess Champion, open and women's, from 2012 to Magnus Carlsen and Aleksandra Goryachkina in 2025, with host cities and most titles.",
+    "ogTitle": "World Rapid Chess Champions: Every Winner Since 2012",
+    "ogDescription": "Every World Rapid Chess Champion, open and women's, from 2012 to Magnus Carlsen and Aleksandra Goryachkina in 2025, with host cities and most titles.",
+    "keywords": "world rapid chess champion, world rapid chess championship winners, women's world rapid champion",
+    "heading": "World Rapid Chess Champions",
+    "body": "Every FIDE World Rapid Chess Champion, open and women's, since 2012."
+  },
+  "champions/blitz": {
+    "title": "World Blitz Chess Champions: Every Winner Since 2012",
+    "description": "Every World Blitz Chess Champion, open and women's, from 2012 to Magnus Carlsen and Bibisara Assaubayeva in 2025, with host cities and most titles.",
+    "ogTitle": "World Blitz Chess Champions: Every Winner Since 2012",
+    "ogDescription": "Every World Blitz Chess Champion, open and women's, from 2012 to Magnus Carlsen and Bibisara Assaubayeva in 2025, with host cities and most titles.",
+    "keywords": "world blitz chess champion, world blitz chess championship winners, women's world blitz champion",
+    "heading": "World Blitz Chess Champions",
+    "body": "Every FIDE World Blitz Chess Champion, open and women's, since 2012."
   },
   "contact": {
     "title": "Contact Us | Chess Playbook",
@@ -416,17 +434,30 @@
     "dateModified": "2026-12-08"
   },
   "news/world-championship-2026/game-13": {
-    "title": "World Championship Game 13: A Draw Makes Sindarov Champion",
-    "description": "Game 13 of the 2026 World Chess Championship. Sindarov leads Gukesh 7-5 with two games left and has White today. A draw makes him world champion.",
-    "ogTitle": "World Championship Game 13: a draw today makes Sindarov world champion",
-    "ogDescription": "Sindarov leads 7-5 and has White. Gukesh must win game 13 and game 14 to force a tiebreak.",
-    "ogImage": "https://www.chessplaybook.com/assets/share/wch-2026-game-13.jpg",
+    "title": "World Championship Game 13: Sindarov Is World Champion",
+    "description": "Sindarov drew game 13 of the 2026 World Chess Championship after a long defence and beat Gukesh 7½-5½. He is the new world champion.",
+    "ogTitle": "World Championship Game 13: defence wins championships, and Sindarov is world champion",
+    "ogDescription": "Gukesh built an edge and queened a pawn. Sindarov defended, drew in 69 moves and won the match 7½-5½.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/wch-2026-game-13-v2.jpg",
     "keywords": "World Chess Championship 2026 game 13, Sindarov vs Gukesh, Sindarov Gukesh game 13, Sindarov world champion, world championship report",
-    "heading": "Game 13: a draw today makes Sindarov world champion",
-    "body": "Sindarov leads 7-5 with two games left, and he has White in game 13. A draw today makes him world champion. Gukesh has to win this game and game 14 to take the match to a tiebreak.",
+    "heading": "Game 13: defence wins championships, and Sindarov is world champion",
+    "body": "Defence wins championships, and it did again today. In game 13 of the 2026 World Chess Championship in Geneva, Gukesh built an edge, kept it for forty moves and pushed a passed pawn all the way to a new queen. Sindarov’s defence was out of this world. He drew in 69 moves, won the match 7½-5½ and is the new world champion.",
     "articleType": "NewsArticle",
     "datePublished": "2026-12-10",
     "dateModified": "2026-12-10"
+  },
+  "news/world-rapid-blitz-2026-preview": {
+    "title": "World Rapid and Blitz Championship 2026: Preview and Format",
+    "description": "Four world titles in five days in Istanbul, 26-30 December. The format, the schedule, the favourites and Magnus Carlsen's 14 titles since 2012.",
+    "ogTitle": "World Rapid and Blitz 2026: Four Titles, and Carlsen Defends Both",
+    "ogDescription": "Four world titles in five days in Istanbul, 26-30 December. The format, the schedule, the favourites and Magnus Carlsen's 14 titles since 2012.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/champion-carlsen.jpg",
+    "keywords": "world rapid and blitz championship 2026, world rapid chess championship 2026, world blitz chess championship 2026, Istanbul, Magnus Carlsen",
+    "heading": "World Rapid and Blitz 2026: Four Titles, and Carlsen Defends Both",
+    "body": "A preview of the FIDE World Rapid and Blitz Championships 2026 in Istanbul: the format, the schedule, the favourites and the defending champions.",
+    "articleType": "NewsArticle",
+    "datePublished": "2026-12-12",
+    "dateModified": "2026-12-12"
   },
   "news/sindarov-gukesh-head-to-head": {
     "title": "Sindarov vs Gukesh: The Champion Is Ranked 26th",
@@ -558,19 +589,20 @@
     "body": "Train as much as you want, every day. Premium removes the free plan's daily limits on guided games with the Master, opening training, position explanations and Champion Challenge."
   },
   "world-championship-cycle": {
-    "title": "World Championship Cycle: How to Become World Champion",
-    "description": "The complete FIDE World Championship cycle: how players qualify through the World Cup, Grand Swiss and Candidates to the title match.",
-    "ogTitle": "World Championship Cycle",
-    "ogDescription": "How players qualify through the World Cup, Grand Swiss and Candidates to the title match.",
-    "keywords": "world championship cycle, chess qualification, candidates tournament, FIDE cycle",
-    "heading": "The World Championship Cycle",
-    "body": "How the FIDE World Championship cycle works: qualification through the World Cup, Grand Swiss and Candidates to the title match."
+    "title": "How the World Chess Championship Works: 2026-2028 Cycle",
+    "description": "The title match is usually every two years. Eight players qualify for the Candidates, and its winner plays the champion over up to 14 games.",
+    "ogTitle": "How the World Chess Championship Works",
+    "ogDescription": "The four paths to the Candidates 2028, the match format, and who starts ahead after Sindarov's title.",
+    "keywords": "world chess championship cycle, how often is the world chess championship, candidates 2028 qualification, FIDE cycle",
+    "heading": "World Chess Championship Cycle",
+    "body": "How a player becomes world champion, the four paths to the Candidates 2028, the match format, and who starts ahead."
   },
   "world-cup-2025": {
     "title": "FIDE World Cup 2025 - Results and Coverage | Chess Playbook",
     "description": "The FIDE World Cup 2025 in Goa, India: results, decisive games and qualifiers from the knockout that shaped the 2026 Candidates.",
     "ogTitle": "FIDE World Cup 2025 - Results and Coverage",
     "ogDescription": "Results, decisive games and qualifiers from the FIDE World Cup 2025 in Goa.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/world-cup-2025.jpg",
     "keywords": "FIDE World Cup 2025, chess world cup results, Goa chess tournament",
     "heading": "FIDE World Cup 2025",
     "body": "Results and coverage of the FIDE World Cup 2025 in Goa, India: the knockout that fed the 2026 Candidates."

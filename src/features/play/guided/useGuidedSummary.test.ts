@@ -44,8 +44,8 @@ describe('writeMistakes (#428 D4)', () => {
 
 describe('workOnFor (#428 D4)', () => {
   it('the opening principles in the opening, else the puzzles of the stage', () => {
-    expect(workOnFor('opening').href).toBe('/openings?welcome=1');
-    expect(workOnFor('middlegame').href).toBe('/puzzles?area=middlegame');
-    expect(workOnFor('endgame').href).toBe('/puzzles?area=endgame');
+    expect(workOnFor('opening').href).toBe('/openings#welcome=1');
+    expect(workOnFor('middlegame').href).toBe('/puzzles#area=middlegame');
+    expect(workOnFor('endgame').href).toBe('/puzzles#area=endgame');
   });
 });

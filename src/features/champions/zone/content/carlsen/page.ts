@@ -71,7 +71,7 @@ export const CARLSEN_PAGE: ChampionZoneContent = {
     label: 'Play',
     strong: 'Play against Carlsen',
     muted: 'Plays his own openings, then at world-champion strength.',
-    to: '/play?level=champion-carlsen',
+    to: '/play#level=champion-carlsen',
     foot: 'Play Carlsen now',
   },
   versus: [

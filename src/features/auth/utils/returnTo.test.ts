@@ -7,7 +7,7 @@
  * can write, and a login that forwards off-site after authenticating is an open
  * redirect with a session attached.
  */
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, it } from 'vitest';
 import { safeReturnTo, returnToFrom } from './returnTo';
 
 describe('returnTo', () => {
@@ -31,5 +31,23 @@ describe('returnTo', () => {
 
   test('a malformed encoding is refused rather than thrown', () => {
     expect(safeReturnTo('%E0%A4%A')).toBeNull();
+  });
+});
+
+describe('the return address after # (SEO plan B6)', () => {
+  it('reads #returnTo= and the old ?returnTo=, the fragment first', () => {
+    expect(returnToFrom('', '#returnTo=%2Fpuzzles')).toBe('/puzzles');
+    expect(returnToFrom('?returnTo=%2Fplay', '')).toBe('/play');
+    expect(returnToFrom('?returnTo=%2Fplay', '#returnTo=%2Fpuzzles')).toBe('/puzzles');
+  });
+
+  it('keeps a return address that holds its own view state', () => {
+    const hash = '#returnTo=' + encodeURIComponent('/champions/fischer/games#game=5&ply=3');
+    expect(returnToFrom('', hash)).toBe('/champions/fischer/games#game=5&ply=3');
+  });
+
+  it('still refuses another origin', () => {
+    expect(returnToFrom('', '#returnTo=' + encodeURIComponent('//evil.example'))).toBeNull();
+    expect(returnToFrom('', '#returnTo=https%3A%2F%2Fevil.example')).toBeNull();
   });
 });

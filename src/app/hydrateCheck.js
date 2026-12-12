@@ -13,7 +13,11 @@
 /** The committed switch (A11): off, every page is built from scratch and the built body is always hidden. */
 export const PRERENDER_HYDRATE = true;
 
-export function shouldHydrate(search, routeKey, storage) {
+export function shouldHydrate(search, routeKey, storage, hash) {
+  // A view state after `#` (`#game=5`, SEO plan B5) changes the first render as a query would; an anchor (`#games`,
+  // no `=`) does not. `#invite=` is read and removed by main.tsx before this runs.
+  var h = (hash || '').replace(/^#/, '');
+  if (h.indexOf('=') !== -1) return false;
   // A query string the page could read changes its first render; the tracking ones are read by nothing on the page.
   var params = (search || '').replace(/^\?/, '').split('&');
   for (var i = 0; i < params.length; i++) {

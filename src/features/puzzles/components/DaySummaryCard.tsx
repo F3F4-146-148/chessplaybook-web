@@ -98,7 +98,7 @@ export function DaySummaryCard({ summary, offerAccount = false }: { summary: Day
         </div>
         {offerAccount && now != null && (
           <Link
-            to={`/signup?returnTo=${encodeURIComponent('/puzzles')}`}
+            to={`/signup#returnTo=${encodeURIComponent('/puzzles')}`}
             className="moment-offer"
             onClick={() => logGA4Event({ name: 'puzzle_moment_signup', params: { kind: 'day_end', rating: now } })}
           >

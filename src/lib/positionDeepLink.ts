@@ -40,5 +40,5 @@ export function buildPositionHref(
   source: 'puzzle' | 'opening' = 'puzzle',
 ): string {
   const params = new URLSearchParams({ fen, orientation, source });
-  return `${pathname}?${params.toString()}`;
+  return `${pathname}#${params.toString()}`;
 }

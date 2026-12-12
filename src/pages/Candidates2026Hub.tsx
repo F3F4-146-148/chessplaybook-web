@@ -39,15 +39,7 @@ export default function Candidates2026Hub() {
             { "@type": "Person", "name": "Javokhir Sindarov" },
             { "@type": "Person", "name": "Matthias Bluebaum" },
             { "@type": "Person", "name": "Andrey Esipenko" }
-          ],
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD",
-            "availability": "https://schema.org/InStock",
-            "validFrom": "2026-03-01",
-            "url": "https://www.chessplaybook.com/candidates-2026"
-          }
+          ]
         })}</script>
       </SeoHead>
       <TournamentHub config={CANDIDATES_2026_CONFIG} />

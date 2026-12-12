@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAddressParams } from '@/app/useViewState';
+import { addressHref } from '@/app/viewState';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,10 +14,10 @@ import { logGA4Event } from '@/services/analytics';
 export default function VerifyEmailPage() {
   const { confirmEmail, resendCode } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams] = useAddressParams();
   const email = searchParams.get('email') || '';
   // Where the player was going when they chose to create an account.
-  const returnTo = returnToFrom(`?${searchParams.toString()}`);
+  const returnTo = returnToFrom(`?${searchParams.toString()}`, window.location.hash);
 
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -35,7 +37,7 @@ export default function VerifyEmailPage() {
         // Confirmed but not signed in (see confirmEmail): sign in once, then on.
         const params = new URLSearchParams({ confirmed: '1', email });
         if (returnTo) params.set('returnTo', returnTo);
-        navigate(`/login?${params.toString()}`, { replace: true });
+        navigate(addressHref('/login', params), { replace: true });
       }
     } catch (err: any) {
       if (err.name === 'CodeMismatchException') {

@@ -80,7 +80,8 @@ function Episode({ chapter, told, champion, open, onToggle }: {
 
   const close = () => {
     onToggle(false);
-    if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
+    // Only a chapter anchor is removed; a view state after `#` (`#game=`, SEO plan B5) is not this code's to drop.
+    if (window.location.hash && !window.location.hash.includes('=')) history.replaceState(null, '', window.location.pathname + window.location.search);
     requestAnimationFrame(() => row.current?.scrollIntoView({ block: 'start' }));
   };
   const minutes = readingMinutes(chapter.blocks) + told.reduce((n, t) => n + readingMinutes(t.blocks), 0);

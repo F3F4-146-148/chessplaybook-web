@@ -8,9 +8,9 @@ import { CHAMPION_ROSTER } from './championRoster';
 describe('the bundled champion roster', () => {
   const entries = Object.entries(CHAMPION_ROSTER);
 
-  it('holds all 18 champions, newest first', () => {
-    expect(entries).toHaveLength(18);
-    expect(entries[0][0]).toBe('Gukesh');
+  it('holds all 19 champions, newest first', () => {
+    expect(entries).toHaveLength(19);
+    expect(entries[0][0]).toBe('Sindarov');
     expect(entries.at(-1)?.[0]).toBe('Steinitz');
   });
 

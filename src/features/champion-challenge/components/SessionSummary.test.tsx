@@ -35,7 +35,7 @@ describe('SessionSummary', () => {
     expect(screen.getByText(/54 more Kasparov positions/)).toBeVisible();
     expect(screen.getByRole('link', { name: /Playing as guest/ })).toHaveAttribute(
       'href',
-      '/login?returnTo=%2Fchampion-challenge%3Ffrom%3Dtest',
+      '/login#returnTo=%2Fchampion-challenge%3Ffrom%3Dtest',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
     fireEvent.click(screen.getByRole('button', { name: 'Pick another champion' }));

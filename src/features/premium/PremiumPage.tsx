@@ -11,7 +11,9 @@
  * account; a guest signs in and comes back with the chosen plan still chosen.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { viewLink } from '@/app/viewState';
+import { useAddressParams } from '@/app/useViewState';
 import { BarChart3, Check, ChevronDown, Crown, GraduationCap, Lightbulb, Loader2, ShieldCheck, Sparkles, Swords } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -47,7 +49,7 @@ const img = (name: string) => `/assets/premium-v2/${name}.jpg`;
   beside its tall picture). Every point is what the page does today: the trainer's hint appears by
   itself after a minute and untrained lines come first; the report's summary links "the critical
   moment" and, when champions played the opening, their games in it with each colour (the report's summary block, ReportSummary; the redesigned report is report-v2, #374; report-v3 since #379, Carlsen-Karjakin TB4); the explanation's
-  sections; the Challenge's 18 champions and its verdict.
+  sections; the Challenge's 19 champions and its verdict.
 */
 const BENEFITS = [
   /* #428 (owner, 2026-11-27): guided games first, since puzzles lead the hero and the Master is what people use next.
@@ -90,7 +92,7 @@ const BENEFITS = [
   },
   {
     icon: Crown, title: 'Champion Challenge', img: 'challenge', line: "Play your move in a World Champion's position, then see what they played.",
-    points: ['18 World Champions, from Steinitz to Gukesh.', 'After your move, see what the champion played and how good yours was.'],
+    points: ['19 World Champions, from Steinitz to Sindarov.', 'After your move, see what the champion played and how good yours was.'],
     free: `Free: ${A.challenge_session} session a day.`,
   },
 ];
@@ -177,7 +179,7 @@ export default function PremiumPage() {
     && (provider === 'stripe' || oneYear.priceId !== null);
   /* #521 B3: a visit from the puzzle ask (`?from=puzzle_ask`), carried through sign-in and onto the Buy events, so
      GA4 can follow the ask to a checkout. Only that one value: the address is the visitor's to edit. */
-  const [urlParams, setUrlParams] = useSearchParams();
+  const [urlParams, setUrlParams] = useAddressParams();
   const fromAsk = urlParams.get('from') === 'puzzle_ask';
   const askParam = fromAsk ? { from: 'puzzle_ask' as const } : {};
 
@@ -192,11 +194,11 @@ export default function PremiumPage() {
     logGA4Event({ name: 'premium_buy_clicked', params: { plan: chosen.key, signed_in: Boolean(user), control, ...askParam } });
     if (user || buysAsGuest) void buy({ key: chosen.key, priceId: chosen.priceId, minor: chosen.minor, currency: chosen.currency }, country);
     /* #521 B: back from sign-in with `buy=1`: they chose and pressed Buy already, so the checkout opens by itself. */
-    else navigate(`/login?returnTo=${encodeURIComponent(`/premium?plan=${chosen.key}&buy=1${fromAsk ? '&from=puzzle_ask' : ''}`)}`);
+    else navigate(`/login#returnTo=${encodeURIComponent(viewLink('/premium', { plan: chosen.key, buy: '1', from: fromAsk ? 'puzzle_ask' : null }))}`);
   };
 
   /*
-    #521 B: BUY PRESSED BEFORE SIGN-IN IS NOT PRESSED AGAIN. "Sign in to buy" returns here with `?plan=<key>&buy=1`;
+    #521 B: BUY PRESSED BEFORE SIGN-IN IS NOT PRESSED AGAIN. "Sign in to buy" returns here with `#plan=<key>&buy=1`;
     once a Buy press would work here, the checkout opens by itself, once, and the parameter is removed so Back does
     not open it again. Through `buy()` and `canBuy`, so a holder, a pending
     purchase or a refused country never reaches a checkout: the page simply shows what it always shows.

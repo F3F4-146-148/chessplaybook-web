@@ -65,7 +65,7 @@ const LASTMOD = {
     Core pages: bump when the content of a page still sharing this key changes.
 
     What is left on `core` after 2026-08-20: /explain, /live-events,
-    /champion-challenge and /world-championship-cycle (/champions redirects and
+    /champion-challenge (/world-championship-cycle has its own key since 2026-12-12; /champions redirects and
     /champions/list has its own key since 2026-12-09). Everything that moved on its own cadence has been
     split out below, because a shared key can only ever be right for one of its
     members.
@@ -148,17 +148,21 @@ const LASTMOD = {
   // Champion pages: bump when the game corpus or champion data changes.
   // 2026-11-11: each list page got its own sourced content, facts and questions, ~650 other players'
   // games left the lists and every date was repaired (CHAMPION_PAGES_CONTENT_ANALYSIS).
-  champions: '2026-12-10', // games links open over the list page (plan A), h1 says chess games (S4)
+  champions: '2026-12-10',
   // /champions/list since the merge (#805, 9 Dec): the table, the 18 gallery cards from /champions and six questions.
-  championsList: '2026-12-09',
+  championsList: '2026-12-10',
   // Bobby Fischer's page (#654): its own date, so a change to it says nothing about the 36 list pages.
   championFischer: '2026-12-09',
+  // The World Rapid and World Blitz champions (growth W3): bump after each December edition.
+  speedChampions: '2026-12-12',
   championCarlsen: '2026-12-10',
   championStories: '2026-12-10',
   // Event hubs: the events are over; these are archival end dates.
   worldCup2025: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
   candidates2026: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
   worldChampionship2026: '2026-12-10', // games open over the hub (plan B)
+  // /world-championship-cycle, split from `core` 2026-12-12: reworked for the 2026-2028 cycle (W2).
+  wcCycle: '2026-12-12',
   // Articles: publish dates.
   news: '2026-11-11', // the hub lists the Geneva schedule article (articleWch2026Geneva)
   articleCandidatesPreview: '2026-03-27',
@@ -254,6 +258,11 @@ function generateSitemap() {
     PRIORITIES.champions
   ));
 
+  // The World Rapid and World Blitz champions (growth W3, 2026-12-12).
+  for (const speed of ['rapid', 'blitz']) {
+    urls.push(createUrlEntry(DOMAIN + '/champions/' + speed, LASTMOD.speedChampions, CHANGEFREQ.champions, PRIORITIES.champions));
+  }
+
   // Champion stories (#654 D6): the list of the champion pages, the menu's "Champion stories".
   urls.push(createUrlEntry(
     DOMAIN + '/champions/stories',
@@ -346,6 +355,12 @@ function generateSitemap() {
     'monthly',
     0.8
   ));
+
+  // World Rapid and Blitz 2026 preview (growth W3 A3): its lastmod is its route-meta dateModified.
+  {
+    const rm = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'config', 'route-meta.json'), 'utf-8'))['news/world-rapid-blitz-2026-preview'];
+    urls.push(createUrlEntry(DOMAIN + '/news/world-rapid-blitz-2026-preview', rm.dateModified || rm.datePublished, 'weekly', '0.9'));
+  }
 
   // Title-match build-up series. Priority above the other news pages: the
   // Sindarov-Gukesh window is the highest-intent chess search period there is,
@@ -455,7 +470,7 @@ function generateSitemap() {
   // World Championship Cycle educational page
   urls.push(createUrlEntry(
     DOMAIN + '/world-championship-cycle',
-    currentDate,
+    LASTMOD.wcCycle,
     CHANGEFREQ.educational,
     PRIORITIES.educational
   ));

@@ -59,6 +59,7 @@ const EXEMPT_FILES: Record<string, string> = {
   'src/features/world-championship/recaps/giftIcon.ts': 'an illustration, its colours fixed by design',
   // Owner, 2026-11-30: game 6's dragon is OpenMoji's drawing, used unchanged (CC BY-SA 4.0).
   'src/features/world-championship/recaps/dragonIcon.ts': 'a third-party illustration, used unchanged',
+  'src/features/world-championship/recaps/cupIcon.ts': 'an illustration, its colours fixed by design',
 };
 const EXEMPT_DIRS: Record<string, string> = {
 };

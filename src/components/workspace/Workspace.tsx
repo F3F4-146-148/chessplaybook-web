@@ -84,6 +84,8 @@ export interface WorkspaceProps {
    * `stackedFit` and that card's `stackHeight`. The board never gives up more than a quarter (a phone held sideways).
    */
   stackedReserve?: number;
+  /** Pixels added to `stackedReserve`: that card's `stackPx`. */
+  stackedReservePx?: number;
 }
 
 /**
@@ -266,7 +268,7 @@ function Lane({ role, lane, focus }: { role: 'activity' | 'context'; lane?: Work
       >
         {(cards as ReactElement<WorkspaceCardProps>[]).map((c, i) => {
           const { share = 1, type, keepInFocus, children } = c.props;
-          const { stackHeight, fitHeight } = CARD_TYPES[type] as CardTypeSpec;
+          const { stackHeight, stackPx, fitHeight } = CARD_TYPES[type] as CardTypeSpec;
           return (
             <div
               key={c.key ?? i}
@@ -278,6 +280,7 @@ function Lane({ role, lane, focus }: { role: 'activity' | 'context'; lane?: Work
               style={{
                 ['--share' as string]: share,
                 ...(stackHeight ? { ['--stack-h' as string]: stackHeight } : {}),
+                ...(stackHeight && stackPx ? { ['--stack-px' as string]: `${stackPx}px` } : {}),
                 ...(fitHeight ? { ['--fit-h' as string]: fitHeight } : {}),
               }}
               hidden={(focus && !keepInFocus) || undefined}
@@ -311,7 +314,7 @@ function Lane({ role, lane, focus }: { role: 'activity' | 'context'; lane?: Work
   );
 }
 
-export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit, lanes = 'two', boardLines, stackedReserve }: WorkspaceProps) {
+export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit, lanes = 'two', boardLines, stackedReserve, stackedReservePx }: WorkspaceProps) {
   if (lanes === 'one' && context) {
     throw new Error('Workspace: a one-lane page passes no context lane; its panel is the activity lane (board pages plan A1).');
   }
@@ -327,7 +330,10 @@ export function Workspace({ board, toolbar, activity, context, focus, onModeChan
       <div className="workspace-canvas" ref={canvasRef} data-focus={isFocus || undefined} data-stacked-fit={stackedFit || undefined}
         data-lanes={lanes === 'one' ? 'one' : undefined} data-board-lines={boardLines ? '' : undefined}
         data-stacked-reserve={stackedFit && stackedReserve ? '' : undefined}
-        style={stackedFit && stackedReserve ? { ['--stacked-reserve-em' as string]: stackedReserve } : undefined}>
+        style={stackedFit && stackedReserve ? {
+          ['--stacked-reserve-em' as string]: stackedReserve,
+          ['--stacked-reserve-px' as string]: `${stackedReservePx ?? 0}px`,
+        } : undefined}>
         <div className="workspace-centre">
           {boardLines && <div className="workspace-line" data-line="above">{boardLines.above}</div>}
           <div className="workspace-board">{board}</div>

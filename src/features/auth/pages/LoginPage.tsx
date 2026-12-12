@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useAuth } from '../AuthContext';
 import { logGA4Event } from '@/services/analytics';
 import { returnToFrom, stashReturnTo } from '../utils/returnTo';
+import { addressHref, addressParams, viewLink } from '@/app/viewState';
 
 export default function LoginPage() {
   const { signInWithEmail, signInWithGoogle } = useAuth();
@@ -21,9 +22,9 @@ export default function LoginPage() {
     sent all of them home — losing the page, and with it whatever the player
     was in the middle of.
   */
-  const from = returnToFrom(location.search) || (location.state as any)?.from || '/';
+  const from = returnToFrom(location.search, location.hash) || (location.state as any)?.from || '/';
 
-  const query = new URLSearchParams(location.search);
+  const query = addressParams(location.search, location.hash);
   // Arrived from the code page with the account confirmed but not signed in.
   const confirmed = query.get('confirmed') === '1';
   const [email, setEmail] = useState(query.get('email') || '');
@@ -65,9 +66,9 @@ export default function LoginPage() {
     } catch (err: any) {
       if (err.name === 'UserNotConfirmedException') {
         const params = new URLSearchParams({ email });
-        const returnTo = returnToFrom(location.search);
+        const returnTo = returnToFrom(location.search, location.hash);
         if (returnTo) params.set('returnTo', returnTo);
-        navigate(`/verify-email?${params.toString()}`);
+        navigate(addressHref('/verify-email', params));
       } else if (err.name === 'NotAuthorizedException') {
         setError('Incorrect email or password.');
       } else if (err.name === 'UserNotFoundException') {
@@ -86,7 +87,7 @@ export default function LoginPage() {
         Google leaves the site, so the destination cannot ride the URL. Stashed
         for `/auth/callback` to pick up — one tab, one attempt.
       */
-      stashReturnTo(returnToFrom(window.location.search));
+      stashReturnTo(returnToFrom(window.location.search, window.location.hash));
       await signInWithGoogle();
     } catch (err: any) {
       setError('Google sign in failed. Please try again.');
@@ -182,7 +183,7 @@ export default function LoginPage() {
 
               <p className="text-center text-sm text-muted-foreground">
                 Don't have an account?{' '}
-                <Link to={returnToFrom(location.search) ? `/signup?returnTo=${encodeURIComponent(returnToFrom(location.search)!)}` : '/signup'} className="text-link hover:underline">
+                <Link to={returnToFrom(location.search, location.hash) ? viewLink('/signup', { returnTo: returnToFrom(location.search, location.hash) }) : '/signup'} className="text-link hover:underline">
                   Create a free account
                 </Link>
               </p>

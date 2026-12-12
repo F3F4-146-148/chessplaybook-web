@@ -1169,8 +1169,8 @@
   },
   "gukesh": {
     "name": "Gukesh Dommaraju",
-    "reign": "World Champion since 2024",
-    "intro": "Gukesh became the youngest undisputed world champion in December 2024, at 18, by beating Ding Liren 7.5-6.5 in Singapore. He defends the title against Javokhir Sindarov in Geneva, with the first game on 24 November 2026.",
+    "reign": "World Champion 2024-2026",
+    "intro": "Gukesh became the youngest undisputed world champion in December 2024, at 18, by beating Ding Liren 7.5-6.5 in Singapore. He lost the title to Javokhir Sindarov in Geneva in December 2026, 5.5-7.5.",
     "about": [
       "Gukesh was born in Chennai on 29 May 2006. He became a grandmaster on 15 January 2019, aged 12 years, 7 months and 17 days, at the time the second-youngest in history.",
       "His rise was fast. He won the board 1 gold medal at the 2022 Chennai Olympiad with 9 out of 11. On the September 2023 rating list he passed Viswanathan Anand as India's top player, the first time since 1986 that Anand was not India's number one. In April 2024 he won the Candidates in Toronto with 9 out of 14, losing only to Alireza Firouzja, and became the youngest challenger ever. That September he scored 9 out of 10 on board 1 at the Budapest Olympiad, where India won its first open team gold.",
@@ -1191,8 +1191,9 @@
         "year": "2026",
         "opponent": "Javokhir Sindarov",
         "place": "Cologny, Geneva",
-        "score": "from 24 November",
-        "result": "upcoming"
+        "score": "5.5-7.5",
+        "result": "lost",
+        "opponentSlug": "sindarov"
       }
     ],
     "faq": [
@@ -1205,8 +1206,8 @@
         "a": "The score was level going into game 14. Ding played 55.Rf2 in a level rook ending, the rooks came off, and the king and pawn ending was winning for Gukesh. He won the match 7.5-6.5."
       },
       {
-        "q": "When does Gukesh defend his title?",
-        "a": "Against Javokhir Sindarov, the 2026 Candidates winner, at the Fondation Martin Bodmer in Cologny near Geneva. Game 1 is on 24 November 2026, the last classical game on 11 December, and a tiebreak on 12 December if the match is level at 7-7."
+        "q": "Who took the title from Gukesh?",
+        "a": "Javokhir Sindarov of Uzbekistan, the 2026 Candidates winner. He beat Gukesh 7.5-5.5 in Cologny near Geneva and won the title on 10 December 2026."
       }
     ],
     "bestGamesNote": "The 2024 title match and his games since 2025 are not ranked yet.",
@@ -1214,6 +1215,46 @@
       "https://en.wikipedia.org/wiki/Gukesh_Dommaraju",
       "https://www.wikidata.org/wiki/Q56026072",
       "https://ratings.fide.com/profile/46616543"
+    ]
+  },
+  "sindarov": {
+    "name": "Javokhir Sindarov",
+    "reign": "World Champion since 2026",
+    "intro": "Javokhir Sindarov became the 19th world champion on 10 December 2026, at 21, by beating Gukesh Dommaraju 7.5-5.5 in Geneva. He is the first world champion from Uzbekistan.",
+    "about": [
+      "Sindarov was born in Tashkent on 8 December 2005. He became a grandmaster at 12 years and 10 months, one of the youngest in history at the time.",
+      "He played for Uzbekistan when it won gold at the 2022 Chennai Olympiad, and his breakthrough came in 2025, when he won the FIDE World Cup as the youngest winner it has had.",
+      "That put him in the 2026 Candidates in Cyprus, where he scored 10 out of 14 without losing a game. He finished 1.5 points ahead of Anish Giri and became the challenger.",
+      "The title match against [[champion:gukesh|Gukesh Dommaraju]] was played in Cologny near Geneva from 24 November 2026. Sindarov won games 5 and 6, Gukesh won game 11, and Sindarov answered in game 12 with a queen sacrifice that ended the game on move 33. A draw in game 13 gave him the 7.5 points he needed."
+    ],
+    "titleMatches": [
+      {
+        "year": "2026",
+        "opponent": "Gukesh Dommaraju",
+        "opponentSlug": "gukesh",
+        "place": "Cologny, Geneva",
+        "score": "7.5-5.5",
+        "result": "won"
+      }
+    ],
+    "faq": [
+      {
+        "q": "How old was Sindarov when he became world champion?",
+        "a": "He was 21. He was born on 8 December 2005 and won the title on 10 December 2026."
+      },
+      {
+        "q": "How did Sindarov win the 2026 title match?",
+        "a": "He won games 5 and 6 to lead by two points, lost game 11, and won game 12 with a queen sacrifice. A draw in game 13 gave him the 7.5 points he needed."
+      },
+      {
+        "q": "Where is Sindarov from?",
+        "a": "Tashkent, Uzbekistan. He is the first world champion from his country."
+      }
+    ],
+    "bestGamesNote": "Ranked from his classical games in our collection up to October 2026. The title match is not ranked yet.",
+    "sameAs": [
+      "https://en.wikipedia.org/wiki/Javokhir_Sindarov",
+      "https://ratings.fide.com/profile/14205483"
     ]
   }
 }

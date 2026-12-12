@@ -9,9 +9,10 @@ import { WorkspaceKindLayout } from "@/app/WorkspaceKindLayout";
 import {
   lazyRetry, Terms, Privacy, RefundPolicy, OpeningTrainer, PuzzleTrainer, PlayComputer,
   ChampionsList, ChampionGames, ChampionBestGames, FischerChampionPage, CarlsenChampionPage, ChampionStories,
+  ChampionsRapid, ChampionsBlitz,
   // Phase E: the articles, hubs and fixed-text pages.
   News, CandidatesArticle2026, CandidatesArticleWomen2026, CandidatesRound1Recap2026, CandidatesRound3Recap2026,
-  CandidatesConclusion2026, SindarovGukeshHeadToHead, VaishaliJuWenjunTitleMatch, WorldChampionship2026Announced,
+  CandidatesConclusion2026, SindarovGukeshHeadToHead, WorldRapidBlitz2026Preview, VaishaliJuWenjunTitleMatch, WorldChampionship2026Announced,
   Candidates2026Hub, WorldCup2025Hub, WorldChampionship2026Hub, WorldChampionshipCycle, Contact, Credits,
   WorldChampionship2026Recap,
   // Phase F: the homepage, Premium and Explain.
@@ -313,6 +314,8 @@ export function AppRoutes() {
         <Route path="/champions/carlsen" element={<CarlsenChampionPage />} />
         <Route path="/champions/list" element={<ChampionsList />} />
         <Route path="/champions/stories" element={<ChampionStories />} />
+        <Route path="/champions/rapid" element={<ChampionsRapid />} />
+        <Route path="/champions/blitz" element={<ChampionsBlitz />} />
         <Route path="/champions/:name/games" element={<ChampionSlugGuard><ChampionGames /></ChampionSlugGuard>} />
         <Route path="/champions/:name/best-games" element={<ChampionSlugGuard><ChampionBestGames /></ChampionSlugGuard>} />
 
@@ -334,6 +337,7 @@ export function AppRoutes() {
         <Route path="/news/candidates-2026-round-3" element={<CandidatesRound3Recap2026 />} />
         <Route path="/news/candidates-2026-conclusion" element={<CandidatesConclusion2026 />} />
         <Route path="/news/sindarov-gukesh-head-to-head" element={<SindarovGukeshHeadToHead />} />
+        <Route path="/news/world-rapid-blitz-2026-preview" element={<WorldRapidBlitz2026Preview />} />
         <Route path="/news/vaishali-ju-wenjun-title-match" element={<VaishaliJuWenjunTitleMatch />} />
         <Route path="/news/world-championship-2026-geneva" element={<WorldChampionship2026Announced />} />
         {/* A game recap per match game (owner, 2026-11-23); the slug picks the recap, an unknown one is the 404 page. */}

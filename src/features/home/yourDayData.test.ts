@@ -40,7 +40,7 @@ describe('composeYourDay', () => {
       { now: NOW, premiumPrice: '€22.49' },
     );
     expect(day.greeting).toMatch(/^Good (morning|afternoon|evening)\. Yesterday you solved 3 of 4 puzzles\. You stopped the London System at 2\.Bf4\.$/);
-    expect(day.continueTo).toEqual({ label: 'London System', sub: 'You stopped at 2.Bf4', href: '/openings?repertoire=london&mode=train' });
+    expect(day.continueTo).toEqual({ label: 'London System', sub: 'You stopped at 2.Bf4', href: '/openings#repertoire=london&mode=train' });
   });
 
   it('nothing recorded recently: Welcome back, no Continue', () => {

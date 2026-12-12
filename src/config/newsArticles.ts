@@ -43,6 +43,16 @@ const recapArticles: NewsArticle[] = [...PUBLISHED_RECAPS].reverse().map((r) => 
 }));
 
 export const newsArticles: NewsArticle[] = [
+  // Growth W3 A3: the date is the deploy day (set it then, here and in route-meta's datePublished).
+  {
+    category: 'World Rapid and Blitz 2026',
+    title: 'World Rapid and Blitz 2026: Four Titles, and Carlsen Defends Both',
+    excerpt:
+      'Four world titles in five days in Istanbul. The format, the schedule, the favourites, and Carlsen\'s record of six rapid and eight blitz titles since 2012.',
+    date: '12 December 2026',
+    href: '/news/world-rapid-blitz-2026-preview',
+    image: '/assets/images/champions/carlsen-v1/hero-960.webp',
+  },
   ...recapArticles,
   {
     category: 'Title Match Build-up',

@@ -76,7 +76,7 @@ const PremiumClassic = () => {
     if (busy) return;
     logGA4Event({ name: 'premium_buy_clicked', params: { plan: kind, signed_in: Boolean(user) } });
     if (user) void buy({ key: kind, priceId: plan.priceId, minor: plan.minor, currency: plan.currency }, country);
-    else navigate(`/login?returnTo=${encodeURIComponent('/premium')}`);
+    else navigate(`/login#returnTo=${encodeURIComponent('/premium')}`);
   };
 
   /* The plans in one shape: Paddle's preview, or the Stripe table for the visitor's country (once known). */

@@ -94,7 +94,7 @@ function OfferEntry({ sentence, onShown, onAccept, onDismiss }: {
       <span className="card-row card-lead">
         <CalendarDays className="shrink-0 text-link" />
         <Link
-          to="/puzzles/plan?mode=setup&from=offer"
+          to="/puzzles/plan#mode=setup&from=offer"
           onClick={onAccept}
           data-testid="plan-link"
           className="font-medium text-foreground after:absolute after:inset-0 after:content-['']"
@@ -180,7 +180,7 @@ export function PuzzlePlanCard({
   if (!plan) {
     return (
       <Link
-        to="/puzzles/plan?mode=setup&from=card"
+        to="/puzzles/plan#mode=setup&from=card"
         data-testid="plan-link"
         className="card-body group text-left"
       >

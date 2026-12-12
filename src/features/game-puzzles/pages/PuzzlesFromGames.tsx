@@ -411,7 +411,7 @@ function RunPanel({ run, ready, onStart }: {
   const current = total - run.remaining + 1;
   const tally = `${puzzles} ${puzzles === 1 ? 'puzzle' : 'puzzles'} from ${saved.length} ${saved.length === 1 ? 'game' : 'games'}`;
   const solve = firstId && (
-    <Link to={`/puzzles?id=${firstId}`} className="text-sm font-medium text-link hover:underline">Solve them</Link>
+    <Link to={`/puzzles#id=${firstId}`} className="text-sm font-medium text-link hover:underline">Solve them</Link>
   );
 
   return (

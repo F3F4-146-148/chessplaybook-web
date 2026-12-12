@@ -138,7 +138,7 @@ export function OpeningsList({ openings, gamesList }: { openings: FischerOpening
           <ol>
             {openings.filter((o) => o.side === side).map((o) => {
               const n = o.w + o.d + o.l;
-              const href = `${gamesList}?ecoFrom=${o.from}&ecoTo=${o.to}&ecoLabel=${encodeURIComponent(o.name)}&color=${side}&classical=1`;
+              const href = `${gamesList}#ecoFrom=${o.from}&ecoTo=${o.to}&ecoLabel=${encodeURIComponent(o.name)}&color=${side}&classical=1`;
               return (
                 <li key={o.name}>
                   <div className="cz-opening-row">
@@ -147,7 +147,7 @@ export function OpeningsList({ openings, gamesList }: { openings: FischerOpening
                   </div>
                   <div className="cz-opening-links">
                     <Link to={href} className="cz-events-link">His games <ChevronRight className="h-4 w-4" aria-hidden /></Link>
-                    {o.train && <Link to={`/openings?repertoire=${o.train}`} className="cz-events-link">Train this opening <ChevronRight className="h-4 w-4" aria-hidden /></Link>}
+                    {o.train && <Link to={`/openings#repertoire=${o.train}`} className="cz-events-link">Train this opening <ChevronRight className="h-4 w-4" aria-hidden /></Link>}
                   </div>
                 </li>
               );

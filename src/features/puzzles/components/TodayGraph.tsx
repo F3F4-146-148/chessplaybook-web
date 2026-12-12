@@ -62,7 +62,7 @@ export function TodayGraph({ line, offerAccount = false, bare = false }: { line:
           </div>
           {offerAccount && (
             <Link
-              to={`/signup?returnTo=${encodeURIComponent('/puzzles')}`}
+              to={`/signup#returnTo=${encodeURIComponent('/puzzles')}`}
               className="moment-offer"
               onClick={() => logGA4Event({ name: 'puzzle_moment_signup', params: { kind: 'today', rating: now } })}
             >

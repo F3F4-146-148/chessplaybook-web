@@ -39,7 +39,8 @@ import {
 import { startOf, useMatchBroadcast } from '@/features/world-championship/useMatchBroadcast';
 import { MatchVideo, hubVideo } from '@/features/world-championship/MatchVideo';
 import { recapOfGame, recapPath } from '@/features/world-championship/recaps/recaps';
-import { useLayerAddress } from '@/features/game-layer/useLayerAddress';
+import { championHref } from '@/features/champions/championStories';
+import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLayerAddress';
 import { lazyRetry } from '@/app/prerenderable';
 
 /* One page per collection (plan B1, 2026-12-10): a game opens over this hub at ?game=N. The board, the broadcast
@@ -51,28 +52,21 @@ const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'SportsEvent',
   name: 'FIDE World Championship Match 2026',
-  description: 'Gukesh Dommaraju defends the World Chess Championship against Javokhir Sindarov over fourteen classical games in Geneva.',
+  // The match is over (SEO audit F3, 2026-12-11): Sindarov won 7½-5½, game 13 on 10 Dec was the last.
+  description: 'Javokhir Sindarov beat Gukesh Dommaraju 7½-5½ in Geneva to become World Chess Champion; the thirteenth game, on 10 December, was the last.',
   startDate: '2026-11-24T15:00:00+01:00',
-  endDate: '2026-12-12',
+  endDate: '2026-12-10',
   eventStatus: 'https://schema.org/EventScheduled',
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
   location: {
     '@type': 'Place',
     name: 'Fondation Martin Bodmer',
-    address: { '@type': 'PostalAddress', addressLocality: 'Cologny', addressRegion: 'Geneva', addressCountry: 'CH' },
+    // The street from the foundation's own site (fondationbodmer.ch, read 2026-12-11).
+    address: { '@type': 'PostalAddress', streetAddress: 'Route Martin-Bodmer 19', postalCode: '1223', addressLocality: 'Cologny', addressRegion: 'Geneva', addressCountry: 'CH' },
   },
   organizer: { '@type': 'Organization', name: 'FIDE', url: 'https://www.fide.com' },
-  // Search Console "Missing field offers" (2026-12-06): FIDE's ticket shop, read 2026-12-07. Fan Zone from CHF 54
-  // (ages 7-17; standard 74), VIP day pass to CHF 569; prices are dynamic and tickets limited.
-  offers: {
-    '@type': 'AggregateOffer',
-    url: 'https://tickets.fide.com/',
-    lowPrice: 54,
-    highPrice: 569,
-    priceCurrency: 'CHF',
-    availability: 'https://schema.org/LimitedAvailability',
-    validFrom: '2026-10-14',
-  },
+  // No `offers` once the match is over (SEO audit F3, 2026-12-11): FIDE's tickets are no longer on sale. Search
+  // Console's "Missing field offers" is a non-critical warning; a stale offer is false markup.
   competitor: [
     { '@type': 'Person', name: 'Gukesh Dommaraju' },
     { '@type': 'Person', name: 'Javokhir Sindarov' },
@@ -179,6 +173,7 @@ export default function WorldChampionship2026Hub() {
   const selectGame = useCallback((g: number) => select({ game: String(g) }), [select]);
   const hrefForGame = useCallback((g: number) => hrefWith({ game: String(g) }), [hrefWith]);
   const closeGame = useCallback(() => close(['game']), [close]);
+  useHubLayerEvent('world-championship-2026', 'game', openGame === null ? null : String(openGame));
 
   return (
     <>
@@ -219,7 +214,7 @@ export default function WorldChampionship2026Hub() {
                     className="h-14 w-14 sm:h-20 sm:w-20"
                   />
                   <div>
-                    <div className="text-lg sm:text-2xl font-semibold text-foreground">{PLAYERS[key].shortName}</div>
+                    <Link to={championHref(PLAYERS[key].shortName).to} className="text-lg sm:text-2xl font-semibold text-foreground underline-offset-4 hover:underline" title={championHref(PLAYERS[key].shortName).label}>{PLAYERS[key].shortName}</Link>
                     {/* The role and the country on separate lines: "Champion, India" read as
                         champion of India (owner). */}
                     <div className="text-xs sm:text-sm text-muted-foreground">{PLAYERS[key].role}</div>

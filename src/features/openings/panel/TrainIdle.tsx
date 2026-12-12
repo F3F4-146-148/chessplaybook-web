@@ -127,7 +127,7 @@ export function TrainSummary({ m, next, onChange }: {
       {sess.justEnded && !user && (
         <p className="text-[0.86em] text-foreground" data-trainer-signin>
           Your progress lives on this device.{' '}
-          <Link to={`/login?returnTo=${encodeURIComponent(`/openings?mode=train&repertoire=${repertoireId}`)}`} className="openings-text-link">Sign in</Link>
+          <Link to={`/login#returnTo=${encodeURIComponent(`/openings#mode=train&repertoire=${repertoireId}`)}`} className="openings-text-link">Sign in</Link>
           {' '}and it follows you.
         </p>
       )}

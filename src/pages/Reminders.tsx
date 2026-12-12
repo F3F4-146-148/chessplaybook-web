@@ -79,7 +79,7 @@ export default function Reminders() {
                 <RemindersSwitch signedIn source="reminders_page" />
               ) : (
                 <p>
-                  <Link to={`/login?returnTo=${encodeURIComponent(REMINDERS_RETURN_TO)}`} className="text-link hover:underline">
+                  <Link to={`/login#returnTo=${encodeURIComponent(REMINDERS_RETURN_TO)}`} className="text-link hover:underline">
                     Sign in
                   </Link>{' '}
                   to change your reminder emails.

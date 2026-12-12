@@ -67,7 +67,7 @@ export function getChampionContent(slug?: string): ChampionContent | null {
   return slug && CONTENT[slug] && !slug.startsWith('_') ? CONTENT[slug] : null;
 }
 /**
- * A slug that is not one of the 18 champions (SEO audit, 2026-11-15). The CloudFront function
+ * A slug that is not one of the 19 champions (SEO audit, 2026-11-15). The CloudFront function
  * lets any /champions/<slug>/games through, so the server cannot 404 it, and the page used to
  * render the homepage's title and description with no heading: a soft 404. It says noindex
  * instead, the same answer a missing player gets. Keyed on the bundled content, never on a
@@ -83,7 +83,7 @@ export function ChampionNotFound() {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-3 px-4 text-center">
         <h1 className="text-xl font-bold">Champion not found</h1>
         <p className="text-muted-foreground text-sm">There is no World Champion at this address.</p>
-        <Link to="/champions/list" className="text-link text-sm hover:underline">See all 18 champions</Link>
+        <Link to="/champions/list" className="text-link text-sm hover:underline">See all 19 champions</Link>
       </div>
     </>
   );
@@ -433,7 +433,7 @@ export function BestGamesDetails({ slug }: { slug?: string }) {
             {b.top.map(g => (
               <tr key={g.rank} className="border-b border-border/50">
                 <td className={cell}>{g.rank}</td>
-                <td className={cell}><Link to={`/champions/${slug}/best-games?game=${g.rank}`} className="text-link hover:underline">{gameLabel(g)}</Link></td>
+                <td className={cell}><Link to={`/champions/${slug}/best-games#game=${g.rank}`} className="text-link hover:underline">{gameLabel(g)}</Link></td>
                 <td className={cell}>{g.resultForPlayer === 'win' ? 'Won' : g.resultForPlayer === 'loss' ? 'Lost' : 'Drawn'}</td>
                 <td className={cell}>{g.playerAccuracy === null ? '—' : `${g.playerAccuracy}%`}</td>
                 <td className={cell}>{g.qualityScore}</td>
@@ -473,7 +473,7 @@ export function BestGamesDetails({ slug }: { slug?: string }) {
             <div>
               <h3 className="text-lg font-semibold text-foreground mb-1">{`Which of ${name}'s games ranks highest?`}</h3>
               <p className="text-muted-foreground">
-                <Link to={`/champions/${slug}/best-games?game=${best.rank}`} className="text-link hover:underline">{gameLabel(best)}</Link>
+                <Link to={`/champions/${slug}/best-games#game=${best.rank}`} className="text-link hover:underline">{gameLabel(best)}</Link>
                 {`, which he ${best.resultForPlayer === 'win' ? 'won' : best.resultForPlayer === 'loss' ? 'lost' : 'drew'}, with a quality score of ${best.qualityScore}. He played it with ${best.playerAccuracy}% accuracy.`}
               </p>
             </div>

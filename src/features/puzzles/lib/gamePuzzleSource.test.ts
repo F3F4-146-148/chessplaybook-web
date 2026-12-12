@@ -17,7 +17,7 @@ describe('the game line on a puzzle made from a game (#245 B4)', () => {
     expect(gameCardLines(puzzle(source()))).toEqual({
       game: 'Kasparov vs Karpov, World Championship 1990',
       played: 'In the game Kasparov played 5.Qd1.',
-      href: '/champions/kasparov/games?game=4471',
+      href: '/champions/kasparov/games#game=4471',
     });
   });
 

@@ -39,8 +39,8 @@ describe('the invitation banner on /premium (D6)', () => {
     peek.mockResolvedValue({ valid: true, email: 'm***@gmail.com', length: { kind: 'months', months: 12 }, expiresAt: '2099-01-01 00:00:00.000' });
     show();
     expect(await screen.findByText("You're invited to Premium for 12 months. Sign in or create a free account with m***@gmail.com to start it.")).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/login?returnTo=%2Fpremium');
-    expect(screen.getByRole('link', { name: 'Create a free account' }).getAttribute('href')).toBe('/signup?returnTo=%2Fpremium');
+    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/login#returnTo=%2Fpremium');
+    expect(screen.getByRole('link', { name: 'Create a free account' }).getAttribute('href')).toBe('/signup#returnTo=%2Fpremium');
     expect(redeem).not.toHaveBeenCalled();
     expect(readInvite()).toBe(TOKEN);
   });

@@ -213,6 +213,11 @@ for (const asset of ASSETS) {
   check('a player profile is served its own shell', player.request?.uri === '/shell-player-x.html', `got ${player.kind} ${player.request?.uri}`);
   check('/shell-player-x.html asked for directly is a 404', call('/shell-player-x.html').kind === '404');
   check('/player with no name is a 404', call('/player').kind === '404');
+  // 2026-12-11 (SEO audit): a name with a dot was read as a file and answered 404.
+  for (const name of ['P.S%20Sriharini', 'a.b', 'j.doe.html']) {
+    const dotted = call(`/player/${name}`);
+    check(`/player/${name} (a dot in the name) is served the player shell`, dotted.request?.uri === '/shell-player-x.html', `got ${dotted.kind} ${dotted.request?.uri}`);
+  }
   const qs = call('/player/someplayer', { querystring: { tab: { value: 'games' } } });
   check(
     'a shell page keeps its query string',
@@ -336,15 +341,6 @@ const UNKNOWN = [
   '/foo/bar',
   '/champions/gukesh/nope',
   '/champions/gukesh/games/12/extra',
-  // One page per collection (2026-12-10): a game opens over its list at
-  // ?game=, so the old one-address-per-game routes are gone and answer 404.
-  '/champions/fischer/games/5',
-  '/champions/carlsen/best-games/7',
-  // Plan B (2026-12-10): a tournament's rounds and games open over its hub; their own addresses are gone.
-  '/world-championship-2026/game-12',
-  '/candidates-2026/round-1',
-  '/world-cup-2025/final',
-  '/live-game/abcd1234/efgh5678',
   '/news/no-such-article',
   '/puzzles/nope',
   '/wp-admin',
@@ -362,6 +358,29 @@ const UNKNOWN = [
 for (const url of UNKNOWN) {
   const { kind } = call(url);
   check(`unknown ${url}`, kind === '404', `got ${kind}, expected 404`);
+}
+
+/* The address families removed on 10 Dec 2026 (one page per collection) answer 410 Gone (SEO plan D1, owner D5):
+   a game opens over its list, a round or game over its hub, after `#`. Same page and headers as the 404. */
+const GONE = [
+  '/champions/fischer/games/5',
+  '/champions/carlsen/best-games/7',
+  '/world-championship-2026/game-12',
+  '/candidates-2026/round-1',
+  '/world-cup-2025/final',
+  '/live-game/abcd1234/efgh5678',
+  '/champions/Fischer/games/5', // capitalised: lowercased first, then gone
+];
+for (const url of GONE) {
+  const { kind, response } = call(url);
+  check(`removed ${url} is 410`, kind === '410', `got ${kind}, expected 410`);
+  check(`removed ${url} carries noindex and its own CSP`,
+    /noindex/i.test(response?.headers?.['x-robots-tag']?.value ?? '') &&
+      (response?.headers?.['content-security-policy']?.value ?? '').includes("default-src 'none'"), '');
+}
+// The hubs and lists themselves are pages, never gone.
+for (const url of ['/champions/fischer/games', '/champions/fischer/best-games', '/world-championship-2026', '/candidates-2026', '/world-cup-2025']) {
+  check(`${url} is not gone`, call(url).kind !== '410', `got ${call(url).kind}`);
 }
 
 /* -------------------------------------------------- the 404 response body */

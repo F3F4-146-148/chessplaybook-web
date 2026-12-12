@@ -25,7 +25,13 @@ export default function WorldCup2025Hub() {
           "location": { "@type": "Place", "name": "Resort Rio", "address": { "@type": "PostalAddress", "addressLocality": "Goa", "addressCountry": "IN" } },
           "organizer": { "@type": "Organization", "name": "FIDE", "url": "https://www.fide.com" },
           "sport": "Chess",
-          "performer": { "@type": "Organization", "name": "206 Elite Chess Players" }
+          // The trophy at the opening ceremony, 31 Oct 2025 (Michal Walusza / FIDE, credited on /credits). Search
+          // Console asked for an image (2026-12-11); Google recommends 16:9, 4:3 and 1:1.
+          "image": [
+            "https://www.chessplaybook.com/assets/share/world-cup-2025-16x9.jpg",
+            "https://www.chessplaybook.com/assets/share/world-cup-2025-4x3.jpg",
+            "https://www.chessplaybook.com/assets/share/world-cup-2025-1x1.jpg"
+          ]
         })}</script>
       </SeoHead>
 

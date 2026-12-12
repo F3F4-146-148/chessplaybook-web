@@ -42,7 +42,7 @@ export function GuestBadge({ context, inCard = false }: GuestBadgeProps) {
 
   return (
     <Link
-      to={`/login?returnTo=${returnTo}`}
+      to={`/login#returnTo=${returnTo}`}
       className={`block bg-muted/40 border border-border/50 hover:bg-muted/60 transition-colors group ${inCard ? 'rounded-[0.5em] px-[0.75em] py-[0.5em] text-[0.86em]' : 'rounded-lg px-3 py-2.5 text-xs'}`}
     >
       <div className={`flex items-start ${inCard ? 'gap-[0.5em]' : 'gap-2'}`}>

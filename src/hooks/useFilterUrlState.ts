@@ -1,154 +1,102 @@
 /**
  * useFilterUrlState Hook
  *
- * Manages synchronization between filter/sort state and URL query parameters.
- * Enables shareable filtered views and browser back/forward navigation.
+ * The games list's filters and sort live in the address, after `#` (SEO plan, 2026-12-11; read and written through
+ * src/app/viewState.ts). The address is the ONLY source: the page derives its filters from it on every render and
+ * writes it on a user action. No effect copies local state into the address (that two-way sync wrote the address on
+ * mount and could loop once the reader followed the address).
  *
- * URL Format Example:
- * /champions/Kasparov/games?search=sicilian&result=white-win&color=white&date-from=1985&date-to=2000&sort=date&order=desc
+ * Address example: /champions/kasparov/games#search=sicilian&result=white-win&date-from=1985&sort=date&order=desc
+ * Old `?search=...` addresses still read; the first change moves them after `#`.
  */
 
-import { useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useCallback, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FilterState, SortState, DEFAULT_FILTER_STATE, DEFAULT_SORT_STATE } from '@/types/filter';
+import { useViewState } from '@/app/useViewState';
 
-/**
- * Custom hook for managing filter and sort state in URL
- */
-export function useFilterUrlState() {
-  const [searchParams, setSearchParams] = useSearchParams();
+/** The keys the filter bar owns. Other view keys (an open game, the opening range) survive a filter change. */
+export const FILTER_KEYS = [
+  'search', 'result', 'color', 'date-from', 'date-to', 'opponent', 'opening', 'event', 'length', 'eco', 'best',
+  'quality', 'sort', 'order',
+] as const;
 
-  /**
-   * Parse URL query parameters into FilterState and SortState
-   */
-  const parseUrlToState = useCallback((): { filters: FilterState; sort: SortState } => {
-    const filters: FilterState = {
-      // Search
-      searchText: searchParams.get('search') || DEFAULT_FILTER_STATE.searchText,
+const int = (raw: string | null): number | null => {
+  if (raw === null || raw === '') return null;
+  const n = parseInt(raw, 10);
+  return Number.isFinite(n) ? n : null;
+};
 
-      // Basic filters
-      result: (searchParams.get('result') as FilterState['result']) || DEFAULT_FILTER_STATE.result,
-      color: (searchParams.get('color') as FilterState['color']) || DEFAULT_FILTER_STATE.color,
-      dateFrom: searchParams.get('date-from') ? parseInt(searchParams.get('date-from')!) : DEFAULT_FILTER_STATE.dateFrom,
-      dateTo: searchParams.get('date-to') ? parseInt(searchParams.get('date-to')!) : DEFAULT_FILTER_STATE.dateTo,
-      opponent: searchParams.get('opponent') || DEFAULT_FILTER_STATE.opponent,
-
-      // Advanced filters
-      openingFamily: searchParams.get('opening') || DEFAULT_FILTER_STATE.openingFamily,
-      eventType: searchParams.get('event') || DEFAULT_FILTER_STATE.eventType,
-      gameLength: (searchParams.get('length') as FilterState['gameLength']) || DEFAULT_FILTER_STATE.gameLength,
-      hasEcoCode: (searchParams.get('eco') as FilterState['hasEcoCode']) || DEFAULT_FILTER_STATE.hasEcoCode,
-
-      // Future filters
-      bestGamesOnly: searchParams.get('best') === 'true',
-      minQuality: searchParams.get('quality') ? parseInt(searchParams.get('quality')!) : DEFAULT_FILTER_STATE.minQuality,
-    };
-
-    const sort: SortState = {
-      field: (searchParams.get('sort') as SortState['field']) || DEFAULT_SORT_STATE.field,
-      order: (searchParams.get('order') as SortState['order']) || DEFAULT_SORT_STATE.order,
-    };
-
-    return { filters, sort };
-  }, [searchParams]);
-
-  /**
-   * Serialize FilterState and SortState into URL query parameters
-   */
-  const updateUrl = useCallback((filters: FilterState, sort: SortState, replace: boolean = false, keep: Record<string, string | null> = {}) => {
-    const params = new URLSearchParams();
-    // Values the page holds outside the filters (GameList's opening range from the game report's
-    // link), kept so a reload or a copied address keeps them (#374).
-    for (const [key, value] of Object.entries(keep)) if (value) params.set(key, value);
-    // State that is not a filter survives a filter change: the open game (`?game=`, one page per games collection,
-    // 2026-12-10), its move (`ply`) and the visit's tracking tags. Read from the address now, not a stale closure.
-    const current = new URLSearchParams(window.location.search);
-    for (const [key, value] of current) {
-      if (key === 'game' || key === 'ply' || key.startsWith('utm_') || key === 'gclid') params.set(key, value);
-    }
-
-    // Only add non-default values to keep URL clean
-    if (filters.searchText) {
-      params.set('search', filters.searchText);
-    }
-
-    if (filters.result !== 'any') {
-      params.set('result', filters.result);
-    }
-
-    if (filters.color !== 'any') {
-      params.set('color', filters.color);
-    }
-
-    if (filters.dateFrom !== null) {
-      params.set('date-from', filters.dateFrom.toString());
-    }
-
-    if (filters.dateTo !== null) {
-      params.set('date-to', filters.dateTo.toString());
-    }
-
-    if (filters.opponent) {
-      params.set('opponent', filters.opponent);
-    }
-
-    if (filters.openingFamily) {
-      params.set('opening', filters.openingFamily);
-    }
-
-    if (filters.eventType) {
-      params.set('event', filters.eventType);
-    }
-
-    if (filters.gameLength !== 'any') {
-      params.set('length', filters.gameLength);
-    }
-
-    if (filters.hasEcoCode !== 'any') {
-      params.set('eco', filters.hasEcoCode);
-    }
-
-    if (filters.bestGamesOnly) {
-      params.set('best', 'true');
-    }
-
-    if (filters.minQuality !== null) {
-      params.set('quality', filters.minQuality.toString());
-    }
-
-    // Sort parameters (only if not default)
-    if (sort.field !== DEFAULT_SORT_STATE.field) {
-      params.set('sort', sort.field);
-    }
-
-    if (sort.order !== DEFAULT_SORT_STATE.order) {
-      params.set('order', sort.order);
-    }
-
-    // Update URL (replace = true prevents adding to history)
-    setSearchParams(params, { replace });
-  }, [setSearchParams]);
-
-  /**
-   * Clear all filters and reset to defaults
-   */
-  const clearUrl = useCallback(() => {
-    setSearchParams(new URLSearchParams(), { replace: false });
-  }, [setSearchParams]);
-
-  /**
-   * Check if any filters are active (different from defaults)
-   */
-  const hasActiveFilters = useCallback((): boolean => {
-    return searchParams.toString().length > 0;
-  }, [searchParams]);
-
-  return {
-    parseUrlToState,
-    updateUrl,
-    clearUrl,
-    hasActiveFilters,
+/** Filters and sort from a view's parameters. */
+export function parseFilterView(params: URLSearchParams): { filters: FilterState; sort: SortState } {
+  const filters: FilterState = {
+    searchText: params.get('search') || DEFAULT_FILTER_STATE.searchText,
+    result: (params.get('result') as FilterState['result']) || DEFAULT_FILTER_STATE.result,
+    color: (params.get('color') as FilterState['color']) || DEFAULT_FILTER_STATE.color,
+    dateFrom: int(params.get('date-from')) ?? DEFAULT_FILTER_STATE.dateFrom,
+    dateTo: int(params.get('date-to')) ?? DEFAULT_FILTER_STATE.dateTo,
+    opponent: params.get('opponent') || DEFAULT_FILTER_STATE.opponent,
+    openingFamily: params.get('opening') || DEFAULT_FILTER_STATE.openingFamily,
+    eventType: params.get('event') || DEFAULT_FILTER_STATE.eventType,
+    gameLength: (params.get('length') as FilterState['gameLength']) || DEFAULT_FILTER_STATE.gameLength,
+    hasEcoCode: (params.get('eco') as FilterState['hasEcoCode']) || DEFAULT_FILTER_STATE.hasEcoCode,
+    bestGamesOnly: params.get('best') === 'true',
+    minQuality: int(params.get('quality')) ?? DEFAULT_FILTER_STATE.minQuality,
   };
+  const sort: SortState = {
+    field: (params.get('sort') as SortState['field']) || DEFAULT_SORT_STATE.field,
+    order: (params.get('order') as SortState['order']) || DEFAULT_SORT_STATE.order,
+  };
+  return { filters, sort };
+}
+
+/** The view with the filter keys replaced by these filters (defaults are left out); other view keys kept. */
+export function withFilters(view: URLSearchParams, filters: FilterState, sort: SortState): URLSearchParams {
+  const next = new URLSearchParams(view);
+  for (const key of FILTER_KEYS) next.delete(key);
+  if (filters.searchText) next.set('search', filters.searchText);
+  if (filters.result !== 'any') next.set('result', filters.result);
+  if (filters.color !== 'any') next.set('color', filters.color);
+  if (filters.dateFrom !== null) next.set('date-from', filters.dateFrom.toString());
+  if (filters.dateTo !== null) next.set('date-to', filters.dateTo.toString());
+  if (filters.opponent) next.set('opponent', filters.opponent);
+  if (filters.openingFamily) next.set('opening', filters.openingFamily);
+  if (filters.eventType) next.set('event', filters.eventType);
+  if (filters.gameLength !== 'any') next.set('length', filters.gameLength);
+  if (filters.hasEcoCode !== 'any') next.set('eco', filters.hasEcoCode);
+  if (filters.bestGamesOnly) next.set('best', 'true');
+  if (filters.minQuality !== null) next.set('quality', filters.minQuality.toString());
+  if (sort.field !== DEFAULT_SORT_STATE.field) next.set('sort', sort.field);
+  if (sort.order !== DEFAULT_SORT_STATE.order) next.set('order', sort.order);
+  return next;
+}
+
+export function useFilterUrlState() {
+  const { view, hrefFor, location } = useViewState();
+  const navigateTo = useNavigate();
+  const { filters, sort } = useMemo(() => parseFilterView(view), [view]);
+
+  /**
+   * Write filters and sort. `replace` as the page always did it: a filter change replaces the entry (Back does not
+   * walk through every keystroke); clearing pushes. Writes nothing when the address would not change.
+   */
+  const updateUrl = useCallback((nextFilters: FilterState, nextSort: SortState, replace = true) => {
+    const href = hrefFor(withFilters(view, nextFilters, nextSort));
+    if (href === `${location.pathname}${location.search}${location.hash}`) return;
+    navigateTo(href, { replace });
+  }, [hrefFor, view, location.pathname, location.search, location.hash, navigateTo]);
+
+  const clearUrl = useCallback(() => updateUrl(DEFAULT_FILTER_STATE, DEFAULT_SORT_STATE, false), [updateUrl]);
+
+  const hasActiveFilters = useCallback(
+    () => FILTER_KEYS.some((key) => view.has(key)),
+    [view],
+  );
+
+  /** Kept for callers that read once; the page derives `filters` and `sort` on every render instead. */
+  const parseUrlToState = useCallback(() => ({ filters, sort }), [filters, sort]);
+
+  return { filters, sort, view, parseUrlToState, updateUrl, clearUrl, hasActiveFilters };
 }
 
 /**

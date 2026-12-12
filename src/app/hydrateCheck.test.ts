@@ -78,4 +78,12 @@ describe('shouldHydrate', () => {
     const throwing = { getItem: () => { throw new Error('blocked'); } };
     expect(shouldHydrate('', 'puzzles', throwing)).toBe(false);
   });
+
+  it('a view state after # rebuilds the page; an anchor hydrates (SEO plan B5)', () => {
+    expect(shouldHydrate('', 'terms', storageWith({}), '#game=5')).toBe(false);
+    expect(shouldHydrate('', 'terms', storageWith({}), '#round=round-1&game=a.b')).toBe(false);
+    expect(shouldHydrate('', 'terms', storageWith({}), '#games')).toBe(true);
+    expect(shouldHydrate('', 'terms', storageWith({}), '')).toBe(true);
+    expect(shouldHydrate('', 'terms', storageWith({}))).toBe(true);
+  });
 });

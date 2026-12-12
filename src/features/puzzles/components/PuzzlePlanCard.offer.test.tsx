@@ -41,13 +41,13 @@ describe('the plan offer on the plan card', () => {
       'You have solved 41 positions and not one endgame. A training plan covers all three areas.',
     );
     expect(screen.getByRole('link', { name: 'Train with a plan' }))
-      .toHaveAttribute('href', '/puzzles/plan?mode=setup&from=offer');
+      .toHaveAttribute('href', '/puzzles/plan#mode=setup&from=offer');
   });
 
   test('no true sentence, no offer: the standing entry, unchanged', () => {
     card({ eligible: false, reason: 'nothing_specific', form: null, area: null, facts: null });
     expect(screen.queryByTestId('plan-offer')).toBeNull();
-    expect(screen.getByTestId('plan-link')).toHaveAttribute('href', '/puzzles/plan?mode=setup&from=card');
+    expect(screen.getByTestId('plan-link')).toHaveAttribute('href', '/puzzles/plan#mode=setup&from=card');
   });
 
   test('it claims coverage, and predicts nothing', () => {

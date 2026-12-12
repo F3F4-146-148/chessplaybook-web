@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAddressParams } from '@/app/useViewState';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +11,7 @@ import { useAuth } from '../AuthContext';
 export default function ResetPasswordPage() {
   const { confirmNewPassword } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams] = useAddressParams();
   const email = searchParams.get('email') || '';
 
   const [code, setCode] = useState('');
@@ -30,7 +31,7 @@ export default function ResetPasswordPage() {
     setIsLoading(true);
     try {
       await confirmNewPassword(email, code.trim(), newPassword);
-      navigate('/login?reset=success');
+      navigate('/login'); // `reset=success` was read by nothing (2026-12-11, #863)
     } catch (err: any) {
       if (err.name === 'CodeMismatchException') {
         setError('Invalid code. Please check and try again.');

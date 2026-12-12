@@ -2702,6 +2702,11 @@ html[data-theme="light"] .home-bubble { background: hsl(42 78% 95%); color: hsl(
   background: hsl(var(--home-ink)); box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)); }
 .home-story-pic { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 72% 30%; }
 .home-story-body { position: relative; padding: 16px 18px 18px; }
+/* The rotation (FeaturedChampionStory.tsx): every story's words in one grid cell, the card as tall as the longest;
+   the picture being replaced sits under the new one while it fades in. */
+.home-story-bodies { position: relative; z-index: 1; display: grid; }
+.home-story-bodies > .home-story-body { grid-area: 1 / 1; }
+.home-story-pic-prev { position: absolute; top: 0; left: 0; }
 .home-story-eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--link)); }
 .home-story-title { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 26px; line-height: 1.1; margin-top: 6px; }
 .home-story-line { font-size: 15px; margin-top: 8px; color: hsl(var(--muted-foreground)); }
@@ -2713,7 +2718,7 @@ html[data-theme="light"] .home-bubble { background: hsl(42 78% 95%); color: hsl(
 .home-story:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 @media (min-width: 768px) {
   .home-story { min-height: 300px; margin-bottom: 36px; background: hsl(var(--card)); }
-  .home-story-pic { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-position: right 30%; }
+  .home-story-pic { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-position: right var(--story-pic-y, 30%); }
   .home-story::after { content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(90deg, hsl(var(--card) / 0.94) 0%, hsl(var(--card) / 0.74) 38%, hsl(var(--card) / 0) 62%); }
   .home-story-body { z-index: 1; max-width: 46%; padding: 40px 44px; }
@@ -2804,14 +2809,14 @@ html[data-theme="light"]:has(.board-backdrop) nav { background-color: hsl(40 16%
 /* THE CARDS ON IT ARE THE HOME PAGE'S GLASS (the mocks' .glass): see-through navy, blurred, the warm hairline, a long
    soft shadow; in light, white with the grey edge and a faint navy shadow, opaque, no blur. Every surface of the page:
    the cards, the board's bar, the foot, a panel opened over the lane. */
-:root:has(.board-backdrop) :is(.workspace-card, .workspace-foot, .workspace-lane-overlay, .board-controls, .workspace-line) {
+:root:has(.board-backdrop) :is(.workspace-card, .workspace-foot, .workspace-lane-overlay, .board-controls, .workspace-line, .doc-glass) {
   border-radius: 16px;
   background: hsl(var(--home-glass) / 0.78);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border-color: transparent;
   box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), inset 0 1px 0 hsl(var(--foreground) / 0.06), 0 30px 80px -30px rgb(0 0 0 / 0.8);
 }
-html[data-theme="light"]:has(.board-backdrop) :is(.workspace-card, .workspace-foot, .workspace-lane-overlay, .board-controls, .workspace-line) {
+html[data-theme="light"]:has(.board-backdrop) :is(.workspace-card, .workspace-foot, .workspace-lane-overlay, .board-controls, .workspace-line, .doc-glass) {
   background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none;
   box-shadow: inset 0 0 0 1px rgb(212 217 223), 0 2px 12px rgb(16 26 46 / 0.12);
 }

@@ -40,7 +40,7 @@ export function ReminderOfferLine({ state, signedIn, onAccept, onDismiss }: {
           </button>
         ) : (
           <Link
-            to={`/login?returnTo=${encodeURIComponent(REMINDERS_RETURN_TO)}`}
+            to={`/login#returnTo=${encodeURIComponent(REMINDERS_RETURN_TO)}`}
             onClick={onAccept}
             className={ACTION}
           >

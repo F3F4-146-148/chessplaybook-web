@@ -117,6 +117,19 @@ const Credits = () => {
                     of chess. We source official tournament data, world championship information, and
                     player rankings from FIDE.
                   </p>
+                  <p className="text-muted-foreground">
+                    The photo of the World Cup 2025 trophy, shown when the FIDE World Cup 2025 page is shared, is by
+                    Michal Walusza for FIDE (FIDE World Cup Goa 2025, the opening ceremony,{' '}
+                    <a
+                      href="https://www.flickr.com/photo.gne?id=54891491437"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-link hover:underline"
+                    >
+                      on FIDE's Flickr
+                    </a>
+                    ). We cropped and resized it.
+                  </p>
 
                   <div className="pt-2">
                     <a
@@ -276,11 +289,23 @@ const Credits = () => {
                     </a>
                     . We are grateful to the chess community for preserving and sharing these legendary games.
                   </p>
+                  <p className="text-muted-foreground">
+                    Javokhir Sindarov's games come from{' '}
+                    <a
+                      href="https://theweekinchess.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-link hover:underline"
+                    >
+                      The Week in Chess (TWIC)
+                    </a>
+                    , by Mark Crowther.
+                  </p>
 
                   <div className="space-y-2">
                     <h3 className="font-semibold text-sm">Featured Champions:</h3>
                     <p className="text-sm text-muted-foreground">
-                      18 World Chess Champions from Wilhelm Steinitz (1886) to Gukesh Dommaraju (2024)
+                      19 World Chess Champions from Wilhelm Steinitz (1886) to Javokhir Sindarov (2026)
                     </p>
                   </div>
                 </CardContent>

@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { useContext, useLayoutEffect, useMemo, useState, type ReactNode, useRef } from 'react';
 import { ChromeContext, type Chrome } from './chromeContext';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { DailyLimitDialog } from '@/features/premium/DailyLimitDialog';
@@ -55,8 +55,15 @@ export function useChrome(): Chrome {
 function useNewPageAtTop() {
   const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
+  // SEO plan B5 (2026-12-11): what is open or filtered inside a page lives after `#` (`#game=5`), so a change of the
+  // hash alone (open, close, clear filters) is the same page and never scrolls; only a new PATH does. An anchor
+  // (`#games`, no `=`) is still left to its page, which scrolls once its content exists.
+  const lastPath = useRef(pathname);
   useLayoutEffect(() => {
-    if (navigationType === 'POP' || hash) return;
+    const samePage = lastPath.current === pathname;
+    lastPath.current = pathname;
+    if (samePage || navigationType === 'POP') return;
+    if (hash && !hash.includes('=')) return;
     window.scrollTo(0, 0);
   }, [pathname, hash, navigationType]);
 }

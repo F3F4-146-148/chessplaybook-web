@@ -10,6 +10,7 @@
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { viewLink } from '@/app/viewState';
 import { makeFen } from 'chessops/fen';
 import { positionFromFen } from '@/components/chess/chessLogic';
 import { logGA4Event } from '@/services/analytics';
@@ -58,8 +59,7 @@ export function useGameImport(onGame: (game: ImportedGame) => void) {
       const position = positionFromFen(trimmed);
       if (position) {
         logGA4Event({ name: 'game_review_submitted', params: { source: 'fen' } });
-        const params = new URLSearchParams({ fen: makeFen(position.chess.toSetup()), orientation: position.turnColor });
-        navigate(`/analysis?${params.toString()}`);
+        navigate(viewLink('/analysis', { fen: makeFen(position.chess.toSetup()), orientation: position.turnColor }));
         return;
       }
     }

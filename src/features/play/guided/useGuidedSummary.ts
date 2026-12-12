@@ -27,9 +27,9 @@ export interface WorkOn { label: string; href: string }
 
 /** The link for a stage (owner to approve the words). */
 export function workOnFor(stage: HintStage): WorkOn {
-  if (stage === 'opening') return { label: 'Opening principles', href: '/openings?welcome=1' };
-  if (stage === 'endgame') return { label: 'Endgame puzzles', href: '/puzzles?area=endgame' };
-  return { label: 'Middlegame puzzles', href: '/puzzles?area=middlegame' };
+  if (stage === 'opening') return { label: 'Opening principles', href: '/openings#welcome=1' };
+  if (stage === 'endgame') return { label: 'Endgame puzzles', href: '/puzzles#area=endgame' };
+  return { label: 'Middlegame puzzles', href: '/puzzles#area=middlegame' };
 }
 
 const numbered = (ply: number, san: string) => `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '...'} ${san}`;

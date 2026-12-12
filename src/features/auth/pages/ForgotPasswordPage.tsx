@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { viewLink } from '@/app/viewState';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,11 +22,11 @@ export default function ForgotPasswordPage() {
     setIsLoading(true);
     try {
       await requestPasswordReset(email);
-      navigate(`/reset-password?email=${encodeURIComponent(email)}`);
+      navigate(viewLink('/reset-password', { email }));
     } catch (err: any) {
       if (err.name === 'UserNotFoundException') {
         // Don't reveal whether the account exists
-        navigate(`/reset-password?email=${encodeURIComponent(email)}`);
+        navigate(viewLink('/reset-password', { email }));
       } else {
         setError(err.message || 'Failed to send reset email. Please try again.');
       }

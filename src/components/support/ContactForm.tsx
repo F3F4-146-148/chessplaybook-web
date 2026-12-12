@@ -7,7 +7,7 @@
  * The page, browser and screen size go with the message, and the form says so.
  */
 import { useEffect, useId, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useAddressParams } from '@/app/useViewState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -63,7 +63,7 @@ function failureText(error: unknown): string {
 
 export default function ContactForm() {
   const { user } = useAuth();
-  const [params] = useSearchParams();
+  const [params] = useAddressParams();
   const [category, setCategory] = useState<SupportCategory | ''>(() => {
     const topic = params.get('topic');
     return TOPICS.some(t => t.value === topic) ? (topic as SupportCategory) : '';

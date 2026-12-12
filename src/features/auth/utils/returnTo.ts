@@ -19,6 +19,8 @@
  * left — which is exactly how the training system vanished after sign-in (when
  * it lived behind `?trainer=v2`, deleted in C6).
  */
+import { addressParams } from '@/app/viewState';
+
 const STASH_KEY = 'cp_return_to';
 
 const PROTOCOL_RELATIVE = /^\/[/\\]/;
@@ -39,10 +41,14 @@ export function safeReturnTo(raw: string | null | undefined): string | null {
   return value;
 }
 
-/** Read it from a location's query string. */
-export function returnToFrom(search: string): string | null {
+/**
+ * Read it from an address: `#returnTo=` (SEO plan B6: links to sign-in carry it after `#`, so they point at the clean
+ * /login) or the old `?returnTo=`. EVERY read goes through here, including the later ones for the verify-email
+ * hand-off and the Google stash, or a sign-in from a `#returnTo=` link would lose where it came from.
+ */
+export function returnToFrom(search: string, hash = ''): string | null {
   try {
-    return safeReturnTo(new URLSearchParams(search).get('returnTo'));
+    return safeReturnTo(addressParams(search, hash).get('returnTo'));
   } catch {
     return null;
   }

@@ -7,7 +7,8 @@
  */
 
 import { useEffect, useState, useMemo } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { useViewState } from '@/app/useViewState';
 import { Helmet } from 'react-helmet-async';
 import { backendAPIClient } from '@/services/BackendAPIClient';
 import type { BestGame } from '@/types/bestGames';
@@ -22,8 +23,8 @@ import { useChampionGameLayer } from '@/features/champions/games/useChampionGame
 
 const BestGames = () => {
   const { name } = useParams<{ name: string }>();
-  const [searchParams] = useSearchParams();
-  const ecoFilter = searchParams.get('eco');
+  // `#eco=` (old `?eco=` still reads): the address is read through viewState (SEO plan B3).
+  const ecoFilter = useViewState().view.get('eco');
   const [games, setGames] = useState<BestGame[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

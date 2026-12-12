@@ -236,7 +236,7 @@ export function ChampionPuzzleBoard({ puzzles, champion, slug, intro }: { puzzle
         {/* The game it came from, opened at this moment (#654: every part of the page leads somewhere). */}
         {puzzle.gameId !== undefined ? (
           <Link className="cz-puzzle-from cz-puzzle-from-link" title={puzzle.game.event ?? undefined}
-            to={`/champions/${slug}/games?game=${puzzle.gameId}&ply=${pliesTo(puzzle.fen)}`}>{caption(puzzle.game)}</Link>
+            to={`/champions/${slug}/games#game=${puzzle.gameId}&ply=${pliesTo(puzzle.fen)}`}>{caption(puzzle.game)}</Link>
         ) : (
           <span className="cz-puzzle-from" title={puzzle.game.event ?? undefined}>{caption(puzzle.game)}</span>
         )}

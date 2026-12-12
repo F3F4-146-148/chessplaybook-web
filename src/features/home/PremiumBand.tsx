@@ -64,7 +64,7 @@ export function PremiumBand() {
           {monthly ? ` · or ${monthly.price} monthly` : ''}
         </div>
         <Link
-          to="/premium?plan=yearly"
+          to="/premium#plan=yearly"
           className="home-btn home-btn-gold w-full mt-4"
           onClick={() => logGA4Event({ name: 'premium_link_clicked', params: { from: 'home_band' } })}
         >

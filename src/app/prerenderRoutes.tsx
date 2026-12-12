@@ -55,6 +55,9 @@ export const ChampionsList = prerenderable(() => lazyRetry(() => import('@/pages
 export const ChampionGames = prerenderable(() => lazyRetry(() => import('@/pages/GameList')));
 export const FischerChampionPage = prerenderable(() => lazyRetry(() => import('@/features/champions/zone/FischerChampionPage')));
 export const ChampionStories = prerenderable(() => lazyRetry(() => import('@/pages/ChampionStories')));
+// Growth W3 (2026-12-12): the World Rapid and World Blitz champions, written content only.
+export const ChampionsRapid = prerenderable(() => lazyRetry(() => import('@/pages/ChampionsRapid')));
+export const ChampionsBlitz = prerenderable(() => lazyRetry(() => import('@/pages/ChampionsBlitz')));
 export const CarlsenChampionPage = prerenderable(() => lazyRetry(() => import('@/features/champions/zone/CarlsenChampionPage')));
 export const ChampionBestGames = prerenderable(() => lazyRetry(() => import('@/pages/BestGames')));
 // Phase E, the articles, hubs and fixed-text pages (2026-11-20): their written content. `/live-events` is not built:
@@ -66,6 +69,7 @@ export const CandidatesRound1Recap2026 = prerenderable(() => lazyRetry(() => imp
 export const CandidatesRound3Recap2026 = prerenderable(() => lazyRetry(() => import('@/pages/CandidatesRound3Recap2026')));
 export const CandidatesConclusion2026 = prerenderable(() => lazyRetry(() => import('@/pages/CandidatesConclusion2026')));
 export const SindarovGukeshHeadToHead = prerenderable(() => lazyRetry(() => import('@/pages/SindarovGukeshHeadToHead')));
+export const WorldRapidBlitz2026Preview = prerenderable(() => lazyRetry(() => import('@/pages/WorldRapidBlitz2026Preview')));
 export const VaishaliJuWenjunTitleMatch = prerenderable(() => lazyRetry(() => import('@/pages/VaishaliJuWenjunTitleMatch')));
 export const WorldChampionship2026Announced = prerenderable(() => lazyRetry(() => import('@/pages/WorldChampionship2026Announced')));
 export const Candidates2026Hub = prerenderable(() => lazyRetry(() => import('@/pages/Candidates2026Hub')));
@@ -100,6 +104,8 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/puzzles', Component: PuzzleTrainer, source: 'src/features/puzzles/components/TrainerLayoutSkeleton.tsx' },
   { path: '/champions/list', Component: ChampionsList, source: 'src/pages/ChampionsList.tsx' },
   { path: '/champions/stories', Component: ChampionStories, source: 'src/pages/ChampionStories.tsx' },
+  { path: '/champions/rapid', Component: ChampionsRapid, source: 'src/pages/ChampionsRapid.tsx' },
+  { path: '/champions/blitz', Component: ChampionsBlitz, source: 'src/pages/ChampionsBlitz.tsx' },
   {
     path: '/champions/fischer', Component: FischerChampionPage, source: 'src/features/champions/zone/FischerChampionPage.tsx',
     // The hero painting is the page's largest element (measured 2026-12-09: LCP 3.6 s on a slow phone, found late as a
@@ -125,6 +131,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/news/candidates-2026-round-3', Component: CandidatesRound3Recap2026, source: 'src/pages/CandidatesRound3Recap2026.tsx' },
   { path: '/news/candidates-2026-conclusion', Component: CandidatesConclusion2026, source: 'src/pages/CandidatesConclusion2026.tsx' },
   { path: '/news/sindarov-gukesh-head-to-head', Component: SindarovGukeshHeadToHead, source: 'src/pages/SindarovGukeshHeadToHead.tsx' },
+  { path: '/news/world-rapid-blitz-2026-preview', Component: WorldRapidBlitz2026Preview, source: 'src/pages/WorldRapidBlitz2026Preview.tsx' },
   { path: '/news/vaishali-ju-wenjun-title-match', Component: VaishaliJuWenjunTitleMatch, source: 'src/pages/VaishaliJuWenjunTitleMatch.tsx' },
   { path: '/news/world-championship-2026-geneva', Component: WorldChampionship2026Announced, source: 'src/pages/WorldChampionship2026Announced.tsx' },
   { path: '/news/world-championship-2026/:slug', Component: WorldChampionship2026Recap, source: 'src/pages/WorldChampionship2026Recap.tsx' },

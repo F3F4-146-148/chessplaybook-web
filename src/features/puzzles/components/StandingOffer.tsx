@@ -97,7 +97,7 @@ export function StandingRow({
 
   if (!hasStanding(standing)) {
     return (
-      <Link to={`/login?returnTo=${encodeURIComponent(returnTo)}`} className={rowClass}>
+      <Link to={`/login#returnTo=${encodeURIComponent(returnTo)}`} className={rowClass}>
         <Cloud className="w-3.5 h-3.5 shrink-0" />
         {/* One line at 192px: the longer "Sign in to save progress" wrapped, and
             a 48px row against its 28px neighbours overflowed the card. */}
@@ -132,8 +132,8 @@ export function StandingOffer({ standing, open, onOpenChange, returnTo, surface 
     on the homepage. An offer that sends someone away from the board they were
     just told about would reproduce that bug by hand.
   */
-  const login = `/login?returnTo=${encodeURIComponent(returnTo)}`;
-  const signup = `/signup?returnTo=${encodeURIComponent(returnTo)}`;
+  const login = `/login#returnTo=${encodeURIComponent(returnTo)}`;
+  const signup = `/signup#returnTo=${encodeURIComponent(returnTo)}`;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

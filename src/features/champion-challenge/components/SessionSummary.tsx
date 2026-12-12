@@ -54,7 +54,7 @@ function GuestPrompt({ champion }: { champion: string }) {
 
   return (
     <Link
-      to={`/login?returnTo=${returnTo}`}
+      to={`/login#returnTo=${returnTo}`}
       className="block rounded-lg bg-muted/40 border border-border/50 px-3 py-2.5 hover:bg-muted/60 transition-colors group"
     >
       <div className="flex items-start gap-2">

@@ -46,7 +46,7 @@
  */
 
 // --- BEGIN GENERATED ROUTE TABLE (scripts/generate-cloudfront-function.cjs) ---
-var ROUTES = 'analysis auth/callback candidates-2026 champion-challenge champion-challenge/: champions champions/:/best-games champions/:/games champions/carlsen champions/fischer champions/list champions/stories contact courses-and-books credits explain forgot-password game-history game-review game-review/game game/: leaderboard live-events login membership news news/candidates-2026 news/candidates-2026-conclusion news/candidates-2026-round-1 news/candidates-2026-round-3 news/candidates-2026-women news/sindarov-gukesh-head-to-head news/vaishali-ju-wenjun-title-match news/world-championship-2026-geneva news/world-championship-2026/: openings play play-online player/: premium privacy profile puzzles puzzles/from-games puzzles/plan puzzles/progress refund-policy reminders reset-password set-password signup terms verify-email world-championship-2026 world-championship-cycle world-cup-2025'.split(' ');
+var ROUTES = 'analysis auth/callback candidates-2026 champion-challenge champion-challenge/: champions champions/:/best-games champions/:/games champions/blitz champions/carlsen champions/fischer champions/list champions/rapid champions/stories contact courses-and-books credits explain forgot-password game-history game-review game-review/game game/: leaderboard live-events login membership news news/candidates-2026 news/candidates-2026-conclusion news/candidates-2026-round-1 news/candidates-2026-round-3 news/candidates-2026-women news/sindarov-gukesh-head-to-head news/vaishali-ju-wenjun-title-match news/world-championship-2026-geneva news/world-championship-2026/: news/world-rapid-blitz-2026-preview openings play play-online player/: premium privacy profile puzzles puzzles/from-games puzzles/plan puzzles/progress refund-policy reminders reset-password set-password signup terms verify-email world-championship-2026 world-championship-cycle world-cup-2025'.split(' ');
 var SHELL = 'auth/callback champion-challenge/: champions forgot-password game-history game/: login player/: profile reset-password signup verify-email'.split(' ');
 var TWO_CARDS = 'AG AI AL AM AO AR AS AW AZ BA BB BD BF BI BJ BO BQ BR BS BT BV BW BZ CC CG CI CK CL CM CN CO CR CV CW CX DJ DM DO DZ EC EG EH ER ET FJ FK FM GA GD GE GH GM GN GQ GS GT GW GY HM HN ID IN IO IQ JM JO KE KG KH KI KM KN KZ LA LB LC LK LR LS MA MD ME MG MH MK MN MP MR MS MU MV MW MX MY MZ NA NC NE NF NG NP NR NU PA PE PF PG PH PK PN PS PW PY RS RW SB SC SH SL SN SR ST SV SX SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TZ UA UG UM UY UZ VC VG VN VU WF WS XK ZA ZM';
 // --- END GENERATED ROUTE TABLE ---
@@ -146,7 +146,9 @@ function matchTable(table, uri) {
 }
 
 /**
- * A request for a file, not a page. Route paths never contain a dot, so every
+ * A request for a file, not a page. Route paths never contain a dot (but a
+ * player's name may: /player/P.S%20Sriharini answered 404 until 2026-12-11, so
+ * nothing under /player/ is a file), so every
  * asset reaches S3 without the route table knowing about any of them — while
  * the per-route prerendered objects, deliberately EXTENSIONLESS, are judged as
  * routes. Two things a dot does NOT exempt, because both would otherwise get
@@ -160,11 +162,16 @@ function matchTable(table, uri) {
 var DOC_EXT = '|html|htm|php|asp|aspx|jsp|cgi|shtml|';
 
 function looksLikeFile(uri) {
+  if (uri.indexOf('/player/') === 0) return false;
   var last = uri.slice(uri.lastIndexOf('/') + 1);
   var dot = last.lastIndexOf('.');
   if (dot < 1) return false;
   return DOC_EXT.indexOf('|' + last.slice(dot + 1).toLowerCase() + '|') === -1;
 }
+
+// The removed families: a champion's single game or best game, a match game's page, a tournament's round or game,
+// a live game. Patterns, not a list.
+var GONE = /^\/(champions\/[a-z-]+\/(games|best-games)\/\d+|world-championship-2026\/game-\d+|candidates-2026\/[^\/]+|world-cup-2025\/[^\/]+|live-game\/[^\/]+\/[^\/]+)$/;
 
 function handler(event) {
   var request = event.request;
@@ -220,9 +227,13 @@ function handler(event) {
   if (!looksLikeFile(canonicalUri)) {
     var routed = canonicalRoute(canonicalUri);
     if (routed === null) {
+      // 410 Gone for the address families removed on purpose on 10 Dec 2026 (one page per collection; owner D5, SEO
+      // plan D1, 2026-12-11): Google treats both as removed and may drop a 410 a little sooner. Anything else unknown
+      // stays a 404. Same page, same headers.
+      var gone = GONE.test(canonicalUri);
       return {
-        statusCode: 404,
-        statusDescription: 'Not Found',
+        statusCode: gone ? 410 : 404,
+        statusDescription: gone ? 'Gone' : 'Not Found',
         headers: {
           'content-type': { value: 'text/html; charset=utf-8' },
           'cache-control': { value: 'max-age=60' },

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Link, useSearchParams, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { useAddressParams } from '@/app/useViewState';
 import { StandingOffer, hasStanding } from '@/features/puzzles/components/StandingOffer';
 import { fetchRunLeaderboard, type RunEntry } from '@/features/puzzles/services/RunLeaderboardService';
 import { fetchPuzzleStanding, ordinal, type PuzzleStanding } from '@/features/puzzles/services/StandingService';
@@ -204,7 +205,7 @@ interface SearchResult {
 }
 
 export default function Leaderboard() {
-  const [searchParams] = useSearchParams();
+  const [searchParams] = useAddressParams();
   const initialTc = searchParams.get('tc') || DEFAULT_TIME_CONTROL;
   const [timeControl, setTimeControl] = useState(
     TIME_CONTROLS.some(tc => tc.value === initialTc) || runLengthFor(initialTc)
@@ -558,7 +559,7 @@ export default function Leaderboard() {
                 nothing consumed it.
               */}
               <Link
-                to={`/login?returnTo=${encodeURIComponent(`${location.pathname}?tc=${timeControl}`)}`}
+                to={`/login#returnTo=${encodeURIComponent(`${location.pathname}?tc=${timeControl}`)}`}
                 className="text-link hover:underline"
               >
                 Sign in
@@ -684,7 +685,7 @@ export default function Leaderboard() {
           */}
           {runLength != null && !user && (
             <Link
-              to={`/login?returnTo=${encodeURIComponent(`${location.pathname}?tc=${timeControl}`)}`}
+              to={`/login#returnTo=${encodeURIComponent(`${location.pathname}?tc=${timeControl}`)}`}
               onClick={() => logGA4Event({
                 name: 'run_board_signin_prompt',
                 params: { length: runLength },
@@ -825,7 +826,7 @@ export default function Leaderboard() {
                           </button>
                         ) : (
                           <Link
-                            to={`/login?returnTo=${encodeURIComponent(`${location.pathname}?tc=${timeControl}`)}`}
+                            to={`/login#returnTo=${encodeURIComponent(`${location.pathname}?tc=${timeControl}`)}`}
                             className="flex-1 font-medium text-sm hover:text-link transition-colors truncate"
                           >
                             <span translate="no">{entry.username}</span>

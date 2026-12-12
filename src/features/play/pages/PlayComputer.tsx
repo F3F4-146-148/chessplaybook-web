@@ -31,6 +31,7 @@ import { ChessClock } from '@/features/online/components/ChessClock';
 import { soundService } from '@/services/SoundService';
 import { useComputerGame } from '../hooks/useComputerGame';
 import { readPositionDeepLink } from '@/lib/positionDeepLink';
+import { addressSearch } from '@/app/viewState';
 import { defaultLevelId, findLevel, nearestMasterLevel, playLevels, type PlayLevel } from '../services/playLevels';
 import { CHAMPION_BOT_LIVE, GUIDED_LIVE, MAIA_LIVE, MASTER_LIVE } from '@/design/designFlags';
 import { MasterStrip } from '../components/MasterStrip';
@@ -192,7 +193,7 @@ export function PlayComputer() {
     A POSITION TO PLAY ON FROM (opening trainer E3b, F7): `?fen=...&orientation=...`, as /analysis takes it. The
     trainer opens it in a new tab after a move outside the book. Without it, /play is unchanged.
   */
-  const fromPosition = useMemo(() => readPositionDeepLink(location.search).value, [location.search]);
+  const fromPosition = useMemo(() => readPositionDeepLink(addressSearch(location.search, location.hash)).value, [location.search, location.hash]);
   /* #428 A4: the guided game's DEV-only mock (`?guidedMock=1` or `=warn`); null in a production build. */
   const guidedMock = useMemo(() => readGuidedMock(location.search), [location.search]);
   /* The switch is ON by default (owner, 2026-11-26) and remembered per browser once changed (analysis 4.2). */
@@ -213,9 +214,9 @@ export function PlayComputer() {
   const [activeColor, setActiveColor] = useState<Color>('white');
   /* An opponent chosen in the address (`?level=champion-fischer`, from a champion's page); only an id /play offers. */
   const linkedLevelId = useMemo(() => {
-    const id = new URLSearchParams(location.search).get('level');
+    const id = new URLSearchParams(addressSearch(location.search, location.hash)).get('level');
     return id && LEVELS.some((l) => l.id === id) ? id : null;
-  }, [location.search]);
+  }, [location.search, location.hash]);
   const [selectedLevelId, setSelectedLevelId] = useState(() => linkedLevelId ?? defaultLevelId(MAIA_LIVE));
   useEffect(() => { if (linkedLevelId) setSelectedLevelId(linkedLevelId); }, [linkedLevelId]);
   const [selectedTimeControl, setSelectedTimeControl] = useState<(typeof TIME_CONTROLS)[number]>(TIME_CONTROLS[0]);
@@ -345,7 +346,7 @@ export function PlayComputer() {
     actions.startGame(color, chosen, fromPosition ? startFen : undefined, clock);
   };
 
-  const challengeFriend = () => navigate('/play-online?setup=friend');
+  const challengeFriend = () => navigate('/play-online#setup=friend');
 
   const reviewMove = (orig: Key, dest: Key) => {
     if (!isEnded) return;

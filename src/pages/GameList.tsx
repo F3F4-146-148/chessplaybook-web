@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useState, useMemo } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useChampionGameLayer } from '@/features/champions/games/useChampionGameLayer';
 import { Helmet } from 'react-helmet-async';
 import { backendAPIClient } from '@/services/BackendAPIClient';
@@ -25,26 +25,24 @@ import { BookOpen } from 'lucide-react';
 
 const GameList = () => {
   const { name } = useParams<{ name: string }>();
-  // Capture ECO family params on mount (the URL keeps them: updateUrl is passed them back). Read through the router, not
-  // `window`: the page is built at deploy time too (prerender plan D1), where the router holds the same query.
-  const [searchParams] = useSearchParams();
-  const [ecoRange] = useState(() => {
-    const params = searchParams;
-    return {
-      from: params.get('ecoFrom'),
-      to: params.get('ecoTo'),
-      label: params.get('ecoLabel'),
-      /* #374: the game summary's link names the colour the champion played (owner, 2026-11-19). */
-      color: params.get('color') === 'white' || params.get('color') === 'black' ? params.get('color') as 'white' | 'black' : null,
-    };
-  });
+  // The address is the only source of the list's view (SEO plan B3, 2026-12-11): filters, sort, the opening range and
+  // classical-only are derived from it on every render, through the router (the page is also built at deploy time,
+  // prerender plan D1, where the router holds the same address). Old `?ecoFrom=` links still read.
+  const { filters, sort, view, updateUrl } = useFilterUrlState();
+  const ecoRange = useMemo(() => ({
+    from: view.get('ecoFrom'),
+    to: view.get('ecoTo'),
+    label: view.get('ecoLabel'),
+    /* #374: the game summary's link names the colour the champion played (owner, 2026-11-19). */
+    color: view.get('color') === 'white' || view.get('color') === 'black' ? view.get('color') as 'white' | 'black' : null,
+  }), [view]);
   const ecoFrom = ecoRange.from;
   const ecoTo = ecoRange.to;
   const ecoLabel = ecoRange.label;
   const ecoColor = ecoRange.color;
   // `?classical=1`: classical games only (a champion page's record against another champion links here with the
   // opponent, so the list shows exactly the games its figures count, #654).
-  const [classicalOnly] = useState(() => searchParams.get('classical') === '1');
+  const classicalOnly = view.get('classical') === '1';
   const championShort = name ? name.charAt(0).toUpperCase() + name.slice(1) : '';
   const colorWord = ecoColor === 'white' ? 'White' : ecoColor === 'black' ? 'Black' : null;
   const [games, setGames] = useState<GameMetadata[]>([]);
@@ -57,27 +55,13 @@ const GameList = () => {
   const [gameIds, setGameIds] = useState<number[]>([]);
   const championContent = getChampionContent(name);
 
-  // Filter and sort state
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTER_STATE);
-  const [sort, setSort] = useState<SortState>(DEFAULT_SORT_STATE);
-  const { parseUrlToState, updateUrl } = useFilterUrlState();
+  // Filter and sort changes replace the history entry, as before (Back does not walk through every change).
+  const setFilters = (next: FilterState) => updateUrl(next, sort, true);
+  const setSort = (next: SortState) => updateUrl(filters, next, true);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const GAMES_PER_PAGE = 50;
-
-  // Load filters from URL on mount
-  useEffect(() => {
-    const urlState = parseUrlToState();
-    setFilters(urlState.filters);
-    setSort(urlState.sort);
-  }, []); // Only on mount
-
-  // Update URL when filters or sort change (replace history to avoid polluting back button)
-  useEffect(() => {
-    // replace: true to avoid adding history entries; the opening range stays in the address.
-    updateUrl(filters, sort, true, { ecoFrom, ecoTo, ecoLabel, classical: classicalOnly ? '1' : null });
-  }, [filters, sort, updateUrl, ecoFrom, ecoTo, ecoLabel, classicalOnly]);
 
   useEffect(() => {
     if (name) {
@@ -208,8 +192,8 @@ const GameList = () => {
 
   // Handler to clear all filters
   const handleClearAllFilters = () => {
-    setFilters(DEFAULT_FILTER_STATE);
-    setSort(DEFAULT_SORT_STATE);
+    // One write: two setters would each start from the same address and the second would undo the first.
+    updateUrl(DEFAULT_FILTER_STATE, DEFAULT_SORT_STATE, true);
   };
 
   // One page per games collection (2026-12-10): `?game=<id>` opens the game over this list.
@@ -349,7 +333,7 @@ const GameList = () => {
             )}
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <CardTitle as="h2" className="text-link text-2xl font-normal">
-                {ecoLabel ? (colorWord ? `${championShort}'s games with ${colorWord}: ${ecoLabel}` : `${ecoLabel} Games`) : 'Games Collection'}
+                {ecoLabel ? (colorWord ? `${championShort}'s games with ${colorWord}: ${ecoLabel}` : `${ecoLabel} Games`) : 'Games database'} {/* #827: people search "<champion> games database" */}
               </CardTitle>
               <CompactFilterControls
                 filters={filters}
@@ -503,7 +487,7 @@ const GameList = () => {
         <ChampionDetails
           slug={name}
           gameHref={id => {
-            return gameIds.includes(id) ? `/champions/${name}/games?game=${id}` : null;
+            return gameIds.includes(id) ? `/champions/${name}/games#game=${id}` : null;
           }}
         />
         </div>

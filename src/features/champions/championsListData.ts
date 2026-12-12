@@ -3,7 +3,7 @@ import type { ChampionListEntry } from './components/ChampionChronologyRow';
 import { CHAMPION_ROSTER } from './championRoster';
 
 const countryNames: Record<string, string> = {
-  Gukesh: 'India', Ding: 'China', Carlsen: 'Norway', Anand: 'India',
+  Sindarov: 'Uzbekistan', Gukesh: 'India', Ding: 'China', Carlsen: 'Norway', Anand: 'India',
   Kramnik: 'Russia', Kasparov: 'Russia', Karpov: 'Russia', Fischer: 'United States',
   Spassky: 'Russia', Petrosian: 'Armenia/USSR', Tal: 'Latvia/USSR', Smyslov: 'USSR',
   Botvinnik: 'USSR', Euwe: 'Netherlands', Alekhine: 'Russia/France',
@@ -11,7 +11,7 @@ const countryNames: Record<string, string> = {
 };
 
 const countryCodes: Record<string, string> = {
-  Gukesh: 'in', Ding: 'cn', Carlsen: 'no', Anand: 'in', Kramnik: 'ru',
+  Sindarov: 'uz', Gukesh: 'in', Ding: 'cn', Carlsen: 'no', Anand: 'in', Kramnik: 'ru',
   Kasparov: 'ru', Karpov: 'ru', Fischer: 'us', Spassky: 'ru', Petrosian: 'am',
   Tal: 'lv', Smyslov: 'ru', Botvinnik: 'ru', Euwe: 'nl', Alekhine: 'ru',
   Capablanca: 'cu', Lasker: 'de', Steinitz: 'at',

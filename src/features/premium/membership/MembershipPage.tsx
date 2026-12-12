@@ -11,6 +11,7 @@
  */
 import { useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { viewLink } from '@/app/viewState';
 import { Check } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
 import { logGA4Event } from '@/services/analytics';
@@ -74,7 +75,7 @@ export function MembershipPage() {
     logGA4Event({ name: 'premium_buy_clicked', params: { plan: chosen.key, signed_in: Boolean(user), control: 'membership' } });
     if (user || buysAsGuest) void buy({ key: chosen.key, priceId: chosen.priceId, minor: chosen.minor, currency: chosen.currency }, country);
     /* Not signed in where guests cannot buy: /premium's sign-in path, which opens the checkout once back (#521 B). */
-    else navigate(`/login?returnTo=${encodeURIComponent(`/premium?plan=${chosen.key}&buy=1`)}`);
+    else navigate(`/login#returnTo=${encodeURIComponent(viewLink('/premium', { plan: chosen.key, buy: '1' }))}`);
   };
 
   return (
@@ -103,7 +104,7 @@ export function MembershipPage() {
 
         {show('signIn') && (
           <p className="text-[15px]" data-membership="sign-in">
-            <Link to={`/login?returnTo=${encodeURIComponent('/membership')}`} className="text-link hover:underline">Sign in</Link> to see your membership.
+            <Link to={`/login#returnTo=${encodeURIComponent('/membership')}`} className="text-link hover:underline">Sign in</Link> to see your membership.
           </p>
         )}
 

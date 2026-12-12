@@ -68,7 +68,7 @@ export function PuzzleStandingsCard({ onAbout }: { onAbout?: () => void } = {}) 
           trainer has always linked. The page defaults to the puzzles tab now
           (2026-08-13), so this is belt and braces rather than load-bearing.
         */}
-        <Link to="/leaderboard?tc=puzzle" className={row} data-testid="go-to-rankings">
+        <Link to="/leaderboard" className={row} data-testid="go-to-rankings">
           <Trophy className="w-[1em] h-[1em] shrink-0" />
           Puzzle rankings
           <ChevronRight className="ml-auto w-[1em] h-[1em] shrink-0" />

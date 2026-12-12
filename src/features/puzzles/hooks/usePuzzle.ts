@@ -138,7 +138,7 @@ export interface PuzzleState {
  * for it would inflate the denominator of the first-move rate.
  */
 export interface PuzzleLoadMeta {
-  /** `link`: opened from `/puzzles?id=` (#245 B3). */
+  /** `link`: opened from `/puzzles#id=` (old `?id=` still read; #245 B3). */
   source: 'network' | 'queued' | 'daily' | 'restored' | 'link';
   /** `performance.now()` at the moment the API response resolved. */
   responseAt?: number;
