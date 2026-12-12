@@ -53,6 +53,16 @@ export const newsArticles: NewsArticle[] = [
     href: '/news/world-rapid-blitz-2026-preview',
     image: '/assets/images/champions/carlsen-v1/hero-960.webp',
   },
+  // Growth W2: the match conclusion. The date is the deploy day (set it then, here and in route-meta's datePublished).
+  {
+    category: 'World Championship 2026',
+    title: 'Sindarov\'s Match: Pressure, Youth and a Champion Who Wants More',
+    excerpt:
+      'The youngest title match in history, played without a war. What decided Geneva, Sindarov\'s best moments, what Gukesh must fix, and the road to 2028.',
+    date: '12 December 2026',
+    href: '/news/world-championship-2026-conclusion',
+    image: '/assets/news/wch-2026-conclusion/sindarov-trophy.webp',
+  },
   ...recapArticles,
   {
     category: 'Title Match Build-up',

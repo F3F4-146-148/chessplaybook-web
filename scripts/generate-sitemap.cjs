@@ -356,6 +356,12 @@ function generateSitemap() {
     0.8
   ));
 
+  // World Championship 2026 conclusion (growth W2): its lastmod is its route-meta dateModified.
+  {
+    const rm = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'config', 'route-meta.json'), 'utf-8'))['news/world-championship-2026-conclusion'];
+    urls.push(createUrlEntry(DOMAIN + '/news/world-championship-2026-conclusion', rm.dateModified || rm.datePublished, 'weekly', '0.9'));
+  }
+
   // World Rapid and Blitz 2026 preview (growth W3 A3): its lastmod is its route-meta dateModified.
   {
     const rm = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'config', 'route-meta.json'), 'utf-8'))['news/world-rapid-blitz-2026-preview'];

@@ -70,6 +70,7 @@ export const CandidatesRound3Recap2026 = prerenderable(() => lazyRetry(() => imp
 export const CandidatesConclusion2026 = prerenderable(() => lazyRetry(() => import('@/pages/CandidatesConclusion2026')));
 export const SindarovGukeshHeadToHead = prerenderable(() => lazyRetry(() => import('@/pages/SindarovGukeshHeadToHead')));
 export const WorldRapidBlitz2026Preview = prerenderable(() => lazyRetry(() => import('@/pages/WorldRapidBlitz2026Preview')));
+export const WorldChampionship2026Conclusion = prerenderable(() => lazyRetry(() => import('@/pages/WorldChampionship2026Conclusion')));
 export const VaishaliJuWenjunTitleMatch = prerenderable(() => lazyRetry(() => import('@/pages/VaishaliJuWenjunTitleMatch')));
 export const WorldChampionship2026Announced = prerenderable(() => lazyRetry(() => import('@/pages/WorldChampionship2026Announced')));
 export const Candidates2026Hub = prerenderable(() => lazyRetry(() => import('@/pages/Candidates2026Hub')));
@@ -132,6 +133,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/news/candidates-2026-conclusion', Component: CandidatesConclusion2026, source: 'src/pages/CandidatesConclusion2026.tsx' },
   { path: '/news/sindarov-gukesh-head-to-head', Component: SindarovGukeshHeadToHead, source: 'src/pages/SindarovGukeshHeadToHead.tsx' },
   { path: '/news/world-rapid-blitz-2026-preview', Component: WorldRapidBlitz2026Preview, source: 'src/pages/WorldRapidBlitz2026Preview.tsx' },
+  { path: '/news/world-championship-2026-conclusion', Component: WorldChampionship2026Conclusion, source: 'src/pages/WorldChampionship2026Conclusion.tsx' },
   { path: '/news/vaishali-ju-wenjun-title-match', Component: VaishaliJuWenjunTitleMatch, source: 'src/pages/VaishaliJuWenjunTitleMatch.tsx' },
   { path: '/news/world-championship-2026-geneva', Component: WorldChampionship2026Announced, source: 'src/pages/WorldChampionship2026Announced.tsx' },
   { path: '/news/world-championship-2026/:slug', Component: WorldChampionship2026Recap, source: 'src/pages/WorldChampionship2026Recap.tsx' },
