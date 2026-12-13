@@ -1,5 +1,5 @@
 {
-  "pipelineVersion": "4.9.4",
+  "pipelineVersion": "4.9.7",
   "bakedAt": "",
   "byFen": {
     "2rr2k1/1b3ppp/pb2p3/1p2P3/1P2BPnq/P1N3P1/1B2Q2P/R4R1K b - - 0 22": {
@@ -93,7 +93,7 @@
                 "priority": 60
               },
               {
-                "text": "Black's bishop on b7 works along the a8-h1 toward the centre.",
+                "text": "Black's bishop on b7 works along the a8-h1 diagonal toward the centre.",
                 "side": "black",
                 "priority": 55
               },
@@ -261,16 +261,6 @@
                 "text": "Two pieces converge on Black's king: the pawn on g5 and the rook on h7 are pressing in.",
                 "side": "black",
                 "priority": 80
-              },
-              {
-                "text": "Black's king walks the tighter tightrope. White's king is exposed too, but has more room to manoeuvre if things get sharp.",
-                "side": "black",
-                "priority": 55
-              },
-              {
-                "text": "The pawn cover in front of both kings is gone. King safety factors into every calculation, not just the distant ones.",
-                "side": "both",
-                "priority": 60
               }
             ]
           },
@@ -347,13 +337,8 @@
             ]
           },
           "king_safety": {
-            "summary": "Both sides have castled kingside: the kings sit on the same wing, which takes the mutual pawn-storm race off the table.",
+            "summary": "White's castled-king pawn shield is intact.",
             "items": [
-              {
-                "text": "Both sides have castled kingside: the kings sit on the same wing, which takes the mutual pawn-storm race off the table.",
-                "side": "neutral",
-                "priority": 50
-              },
               {
                 "text": "White's castled-king pawn shield is intact.",
                 "side": "white",
