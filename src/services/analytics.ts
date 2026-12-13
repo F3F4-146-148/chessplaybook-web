@@ -519,6 +519,8 @@ type GA4Event =
   | { name: 'puzzle_ask_offer'; params: { to: 'guided_game' | 'opening_session' | 'champions' } }
   /** A link to one of our own accounts elsewhere (2026-11-25: the YouTube channel, from the footer). */
   | { name: 'social_link_clicked'; params: { network: 'youtube'; from: 'footer' } }
+  /** A footer link pressed (2026-12-12, FOOTER_UPDATE_ANALYSIS): which of the sitewide links are used. */
+  | { name: 'footer_link_clicked'; params: { to: string } }
   /* /membership seen (#467 plan B6): the first block the visitor got (status, plans, signIn, couldNotCheck...). */
   | { name: 'membership_viewed'; params: { state: string } }
   /* A Premium invitation on /premium (grants plan D6): what the server answered. Never the token or an email. */

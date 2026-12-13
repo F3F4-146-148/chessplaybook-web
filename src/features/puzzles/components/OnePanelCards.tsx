@@ -143,7 +143,16 @@ export function PanelFreeCount({ left, limit, onPremium }: { left: number; limit
 }
 
 /** Today in one line: the rating (and its change today), puzzles solved today, days in a row; opens the record. */
-export function PuzzleTodayCard({ rating, provisional, change, solvedToday, daysInARow, graph = null }: {
+/** The least rated results a performance is shown over (the server's `SESSION_PERFORMANCE_MIN`, a run's shortest length). */
+export const PERFORMANCE_MIN = 5;
+
+/**
+ * #902 (owner, 2026-12-13): the performance of this session or, during a run, of the run. `value` is null below
+ * `PERFORMANCE_MIN` rated results, and then nothing is shown (an "after 5" line took a third line at 1080x810).
+ */
+export interface TodayPerformance { run: boolean; value: number | null }
+
+export function PuzzleTodayCard({ rating, provisional, change, solvedToday, daysInARow, performance = null, graph = null }: {
   /** Today's rating graph, in the space the lane leaves (`TodayGraph bare`). */
   graph?: ReactNode;
   rating: number | null;
@@ -151,22 +160,34 @@ export function PuzzleTodayCard({ rating, provisional, change, solvedToday, days
   change: number | null;
   solvedToday: number | null;
   daysInARow: number | null;
+  performance?: TodayPerformance | null;
 }) {
-  const parts: ReactNode[] = [
-    <span key="r">Rating <b className="tabular-nums">{rating ?? '-'}</b>{provisional ? <span className="text-muted-foreground"> est.</span> : null}
+  /* Each part with the class of its wrapper, so a hidden part takes its separator with it. */
+  const parts: { node: ReactNode; cls?: string }[] = [
+    { node: <span>Rating <b className="tabular-nums">{rating ?? '-'}</b>{provisional ? <span className="text-muted-foreground"> est.</span> : null}
       {change != null && change !== 0 && (
         <span className={`font-semibold ${change > 0 ? 'text-success' : 'text-destructive'}`}> {change > 0 ? '▲' : '▼'}{Math.abs(change)}</span>
-      )}</span>,
+      )}</span> },
   ];
-  if (solvedToday != null) parts.push(<span key="s">{solvedToday} solved</span>);
-  if (daysInARow != null && daysInARow > 0) parts.push(<span key="d">{daysInARow} {daysInARow === 1 ? 'day' : 'days'} in a row</span>);
+  const perf = performance?.value != null ? performance : null;
+  if (perf) {
+    parts.push({ node: (
+      <span data-testid="panel-performance" title={perf.run ? 'How strong this run was, from the puzzles in it' : 'How strong this session was, from its rated puzzles'}>
+        {perf.run ? 'Run performance' : 'Performance'} <b className="tabular-nums">{/* no thousands separator: Rating reads "1218" */}{perf.value}</b>
+      </span>
+    ) });
+  }
+  /* With the performance shown, a narrow row drops "solved", a phone's also "days in a row": `.today-row` in index.css. */
+  if (solvedToday != null) parts.push({ node: <span>{solvedToday} solved</span>, cls: 'today-solved' });
+  if (daysInARow != null && daysInARow > 0) parts.push({ node: <span>{daysInARow} {daysInARow === 1 ? 'day' : 'days'} in a row</span>, cls: 'today-days' });
   return (
     <>
       <span className="card-label">Today</span>
       <div className="card-body" style={{ gap: 0 }} data-testid="panel-today">
-        <div className={ROW}>
+        <div className={`${ROW} today-row`} data-perf={perf ? '' : undefined}>
           <span className="min-w-0 flex-1">
-            {parts.map((p, i) => <span key={i}>{i > 0 && <span className="text-muted-foreground"> · </span>}{p}</span>)}
+            {/* A part never breaks inside ("Performance" and its number on two lines, 1920x947): the line wraps at the dots. */}
+            {parts.map((p, i) => <span key={i} className={p.cls}>{i > 0 && <span className="text-muted-foreground"> · </span>}<span className="whitespace-nowrap">{p.node}</span></span>)}
           </span>
           <Link to="/puzzles/progress" className={`${LINK} inline-flex items-center`} data-testid="panel-record-link">
             Record<ChevronRight className="w-[1em] h-[1em]" />

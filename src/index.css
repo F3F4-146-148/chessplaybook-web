@@ -3148,6 +3148,18 @@ html[data-theme="light"] .report-more button { background: hsl(var(--tonal)); co
 .review-panel { gap: calc(var(--card-air, 0.3em) * 2.4) !important; }
 .review-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.6em; }
 .review-head .card-label { white-space: nowrap; }
+/* #902 (owner, 2026-12-13): the one panel's Today line holds two lines, and a part never breaks inside. With the
+   performance shown, a row under 26em drops "N solved" (measured: 23-25.3em windows took three lines, 1920x947 among
+   them) and a row under 22em (phones, 19-19.7em) also "days in a row"; both are on the training record. The em is the
+   row's own type (the query container). Written with :is() so the critical CSS step keeps the rules in the built page,
+   which is served without a performance. */
+.today-row { container-type: inline-size; }
+@container (max-width: 26em) {
+  .today-row:is([data-perf]) .today-solved { display: none; }
+}
+@container (max-width: 22em) {
+  .today-row:is([data-perf]) .today-days { display: none; }
+}
 .review-another {
   display: inline-flex; align-items: center; gap: 0.35em; flex: none; padding: 0.3em 0.75em; border-radius: 999px;
   font-size: 0.82em; font-weight: 600; color: hsl(var(--link)); border: 1px solid hsl(var(--link) / 0.55);

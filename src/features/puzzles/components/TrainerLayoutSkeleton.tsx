@@ -47,7 +47,7 @@ import { ReminderOfferLine } from '@/features/reminders/ReminderOfferLine';
 import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
 import { BoardThemePicker } from '@/components/chess/BoardThemePicker';
 import { PanelFreeCount } from './OnePanelCards';
-import { OnePanelOverlay, PanelBarButtons, PuzzleChoicesPanel, PuzzlePracticeCard, PuzzleTodayCard } from './OnePanelCards';
+import { OnePanelOverlay, PanelBarButtons, PERFORMANCE_MIN, PuzzleChoicesPanel, PuzzlePracticeCard, PuzzleTodayCard } from './OnePanelCards';
 import { Toggle } from './TrainerUI';
 import { PUZZLE_THEMES, RATING_PRESETS } from '../hooks/usePuzzleSettings';
 import RouteHeading from '@/components/RouteHeading';
@@ -1204,6 +1204,11 @@ export default function TrainerLayoutSkeleton() {
                   change={todayLine && todayLine.points.length > 1 ? todayLine.points[todayLine.points.length - 1] - todayLine.points[0] : null}
                   solvedToday={todayLine?.solved ?? null}
                   daysInARow={todayLine?.days?.inARow ?? null}
+                  /* #902: the run's performance while a run is on screen, else this session's (both the server's). */
+                  performance={(runOnScreen || runFinished) && run.session
+                    ? { run: true, value: run.session.progress.scoredAttempts >= PERFORMANCE_MIN ? run.session.progress.performanceRating : null }
+                    /* the session's is null on the server below its 5th rated result (SESSION_PERFORMANCE_MIN) */
+                    : todayLine?.session ? { run: false, value: todayLine.session.performance } : null}
                   graph={<TodayGraph line={todayLine} offerAccount={!user && !authLoading} bare />}
                 />
               )),

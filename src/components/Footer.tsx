@@ -27,18 +27,35 @@ export const Footer = () => {
       links: [
         { label: "Play Online", to: "/play-online" },
         { label: "Play vs Computer", to: "/play" },
+        // Guided games are /play with the Master's help switched on, its default (owner, 2026-12-12: list them).
+        { label: "Guided Games", to: "/play" },
         { label: "Puzzle Training", to: "/puzzles" },
         { label: "Champion Challenge", to: "/champion-challenge" },
         { label: "Leaderboard", to: "/leaderboard" },
       ],
     },
     {
-      title: "Watch",
+      // "Events", not "Watch" (2026-12-12, FOOTER_UPDATE_ANALYSIS): the column holds the cycle explainer and the
+      // archives too. The Rapid and Blitz link points at the preview until the event's hub is live (W3, 24 Dec).
+      title: "Events",
       links: [
         { label: "World Championship 2026", to: "/world-championship-2026" },
+        { label: "Championship Cycle", to: "/world-championship-cycle" },
+        { label: "Rapid & Blitz 2026", to: "/news/world-rapid-blitz-2026-preview" },
         { label: "Live Events", to: "/live-events" },
-        { label: "Tournament Schedule", to: "/world-championship-cycle" },
         { label: "Candidates 2026", to: "/candidates-2026" },
+        { label: "World Cup 2025", to: "/world-cup-2025" },
+      ],
+    },
+    {
+      // The header's Champions menu, as footer links (2026-12-12). The single story pages are reached from
+      // Champion Stories, so the footer does not grow with each new story.
+      title: "Champions",
+      links: [
+        { label: "World Champions", to: "/champions/list" },
+        { label: "Champion Stories", to: "/champions/stories" },
+        { label: "Rapid Champions", to: "/champions/rapid" },
+        { label: "Blitz Champions", to: "/champions/blitz" },
       ],
     },
     {
@@ -48,7 +65,6 @@ export const Footer = () => {
         { label: "Explain a Position", to: "/explain" },
         { label: "Free Game Review", to: "/game-review" },
         { label: "Analysis Board", to: "/analysis" },
-        { label: "World Champions", to: "/champions/list" },
         { label: "News & Articles", to: "/news" },
       ],
     },
@@ -68,10 +84,13 @@ export const Footer = () => {
   return (
     <footer data-site-footer className="border-t border-border/50 mt-auto">
       <div data-footer-container className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-        {/* Footer grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6 sm:gap-8 mb-10">
+        {/* The brand, then the link columns (2026-12-12, FOOTER_UPDATE_ANALYSIS section 4). Columns are sized to
+            their longest label, never equal fractions, so no label wraps from 1024 (the widest five need 804px):
+            from 1280 the brand sits beside them in one row, 1024-1279 above them with the five in one row,
+            768-1023 above them in rows of three, phones two columns from sm and one below. */}
+        <div className="mb-10 flex flex-col gap-8 xl:flex-row xl:gap-12">
           {/* Brand column */}
-          <div className="col-span-2 md:col-span-1">
+          <div className="xl:w-[16rem] xl:shrink-0">
             {/*
               THE BRAND SITS ON THE COLUMN TITLES' LINE (owner, 2026-08-15: *"move
               the logo and the king crown icon at the bottom of the page a bit
@@ -87,10 +106,10 @@ export const Footer = () => {
               An OPTICAL correction, which is why it is a negative margin rather
               than a layout change: the tile has to keep its size, and aligning
               the two centres is exactly what "aligned with the titles" means when
-              one row is taller than the other. `sm:` only — below that the footer
-              is a single column and there is nothing beside it to align to.
+              one row is taller than the other. `xl:` only (2026-12-12): below it the
+              brand sits above the columns and there is nothing beside it to align to.
             */}
-            <Link to="/" className="flex items-center gap-2 mb-4 sm:-mt-1.5">
+            <Link to="/" className="flex items-center gap-2 mb-4 xl:-mt-1.5">
               <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
                 <span className="text-sm">&#9812;</span>
               </div>
@@ -113,6 +132,7 @@ export const Footer = () => {
           </div>
 
           {/* Link columns */}
+          <div className="grid flex-1 grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 md:grid-cols-3 lg:grid-cols-[repeat(5,auto)] lg:justify-between">
           {footerSections.map((section) => (
             <div key={section.title}>
               {/* Not a heading (2026-12-10, SEO analysis S3): "Play", "Learn" on every page tell search engines
@@ -124,8 +144,11 @@ export const Footer = () => {
                   <li key={link.label}>
                     <Link
                       to={link.to}
-                      /* The footer is one of the ways to Premium; counted with the others (#467 B6). */
-                      onClick={link.to === '/premium' ? () => logGA4Event({ name: 'premium_link_clicked', params: { from: 'footer' } }) : undefined}
+                      /* Every footer link is counted (2026-12-12), and Premium also with the other ways to it (#467 B6). */
+                      onClick={() => {
+                        logGA4Event({ name: 'footer_link_clicked', params: { to: link.to } });
+                        if (link.to === '/premium') logGA4Event({ name: 'premium_link_clicked', params: { from: 'footer' } });
+                      }}
                       className="inline-flex items-center min-h-[36px] py-1 text-sm text-muted-foreground hover:text-link transition-colors"
                     >
                       {link.label}
@@ -135,6 +158,7 @@ export const Footer = () => {
               </ul>
             </div>
           ))}
+          </div>
         </div>
 
         {/* Bottom bar */}
@@ -143,7 +167,6 @@ export const Footer = () => {
             &copy; {currentYear} {COMPANY.legalName}. All rights reserved.
           </p>
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <a href="/credits" className="hover:text-link transition-colors">Credits & Attribution</a>
             <button type="button" onClick={openConsentSettings} className="hover:text-link transition-colors">Cookie settings</button>
             <a
               href="https://github.com/F3F4-146-148/chessplaybook-web"
