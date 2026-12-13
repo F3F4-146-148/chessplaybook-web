@@ -15,8 +15,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { GameViewerWorkspace, sideResult } from '@/components/game-viewer/GameViewerWorkspace';
 import { useLiveAnalysisBoard } from '@/components/analysis/useLiveAnalysisBoard';
 import { EngineAnalysisCard } from '@/components/analysis/EngineAnalysisCard';
-import { Upload, FileText, History, ChevronRight, Crown, Minimize2, Search } from 'lucide-react';
-import { PlayerGamesOverlay } from '@/features/game-review/PlayerGamesOverlay';
+import { Upload, FileText, History, ChevronRight, Crown, Minimize2, Search, Bookmark } from 'lucide-react';
+import { LaneOverlayPanel, PlayerGamesOverlay } from '@/features/game-review/PlayerGamesOverlay';
+import { SaveGameButton } from '@/features/saved-games/SaveGameButton';
+import { SavedGamesList, type OpenedSavedGame } from '@/features/saved-games/SavedGamesList';
+import { updateSavedGame } from '@/features/saved-games/savedGamesApi';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getRequestHeaders } from '@/features/auth/utils/getAuthToken';
 import { GuestBadge } from '@/components/GuestBadge';
@@ -403,8 +406,23 @@ const Analysis = () => {
     setMode('live');
   };
 
+  /* #898: the saved game under review (reopened from Saved games, or saved here) and the move to open on. Its
+     move left is kept on the server after a pause while it is stepped through (never per key press). */
+  const [savedGame, setSavedGame] = useState<{ id: string | null; startPly: number } | null>(null);
+  const playedRef = useRef(0);
+  const plySaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (plySaveTimer.current) clearTimeout(plySaveTimer.current); }, []);
+  const onReviewPly = (played: number) => {
+    playedRef.current = played;
+    const id = savedGame?.id;
+    if (!id) return;
+    if (plySaveTimer.current) clearTimeout(plySaveTimer.current);
+    plySaveTimer.current = setTimeout(() => { void updateSavedGame(id, { lastPly: played }); }, 1200);
+  };
+
   // Helper: load a PGN and switch to review mode
-  const loadPgnAndReview = (newPgn: string, newMetadata?: GameMetadata) => {
+  const loadPgnAndReview = (newPgn: string, newMetadata?: GameMetadata, saved?: { id: string; startPly: number }) => {
+    setSavedGame(saved ?? null);
     setPgn(newPgn);
     setMetadata(newMetadata);
     setBack(undefined); // a game imported here did not come from the article that sent the last one
@@ -464,7 +482,12 @@ const Analysis = () => {
             ...(source === 'play-online' ? [{ label: 'Play Online', to: '/play-online', direction: 'back' as const }] : []),
             ...(back ? [{ label: back.label, to: back.to, direction: 'back' as const }] : []),
           ]}
-          initialPly="start"
+          initialPly={savedGame?.startPly ? savedGame.startPly : 'start'}
+          onPlyChange={onReviewPly}
+          exportExtra={(
+            <SaveGameButton pgn={() => pgn} source="analysis" savedId={savedGame?.id ?? null} lastPly={() => playedRef.current}
+              surface="analysis" onSaved={(id) => setSavedGame((g) => ({ id, startPly: g?.startPly ?? 0 }))} />
+          )}
           review={{
             gameResult: reviewMeta.result === '1-0' ? 'white' : reviewMeta.result === '0-1' ? 'black' : 'draw',
             metadata: {
@@ -531,6 +554,10 @@ const Analysis = () => {
                     recentGames={recentGames}
                     handleSelectGame={handleSelectGame}
                     navigate={navigate}
+                    onSavedGame={(g: OpenedSavedGame) => {
+                      const first = extractFirstGame(g.pgn);
+                      loadPgnAndReview(first, extractMetadataFromPgn(first), { id: g.id, startPly: g.lastPly });
+                    }}
                     onPlayerGame={(pgnText: string) => {
                       const first = extractFirstGame(pgnText);
                       loadPgnAndReview(first, extractMetadataFromPgn(first));
@@ -563,13 +590,19 @@ function ImportCard({
   pgnInput, setPgnInput, importError, setImportError,
   fetchingUrl, handleLoadPgn, handleFileUpload,
   user, loadRecentGames, loadingGames, gamesLoaded, recentGames, handleSelectGame,
-  navigate, onPlayerGame,
+  navigate, onPlayerGame, onSavedGame,
 }: any) {
+  /* #898: the player's saved games, over this lane. */
+  const [savedOpen, setSavedOpen] = useState(false);
+  const savedButton = useRef<HTMLButtonElement>(null);
   /* #897: the player's last Lichess or Chess.com games, over this lane. */
   const [playerGamesOpen, setPlayerGamesOpen] = useState(false);
   const playerGamesButton = useRef<HTMLButtonElement>(null);
   return (
     <>
+      <LaneOverlayPanel open={savedOpen} title="Your saved games" onClose={() => setSavedOpen(false)} returnFocusTo={savedButton}>
+        <SavedGamesList surface="analysis" onOpen={(g) => { setSavedOpen(false); onSavedGame(g); }} />
+      </LaneOverlayPanel>
       <PlayerGamesOverlay
         open={playerGamesOpen}
         onClose={() => setPlayerGamesOpen(false)}
@@ -584,6 +617,10 @@ function ImportCard({
         <button ref={playerGamesButton} type="button" onClick={() => setPlayerGamesOpen(true)} className="card-btn w-full text-[0.92em]">
           <Search aria-hidden />
           Lichess or Chess.com games
+        </button>
+        <button ref={savedButton} type="button" onClick={() => setSavedOpen(true)} className="card-btn w-full text-[0.92em]">
+          <Bookmark aria-hidden />
+          Saved games
         </button>
         {user && (
           <>

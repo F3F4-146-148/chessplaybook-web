@@ -3297,4 +3297,24 @@ html[data-theme="light"] .player-games-row { background: hsl(var(--background));
 .player-games-opponent { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .player-games-date { color: hsl(var(--muted-foreground)); font-size: 13px; white-space: nowrap; }
 .player-games-detail { font-size: 13px; color: hsl(var(--muted-foreground)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* #898: a saved game's row with its remove button beside it. */
+.saved-games-item { display: flex; gap: 6px; align-items: stretch; }
+.saved-games-item .player-games-row { flex: 1; min-width: 0; }
+.saved-games-remove {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; border-radius: 10px;
+  color: hsl(var(--muted-foreground)); border: 1px solid hsl(var(--hairline-warm));
+}
+.saved-games-remove:hover { color: hsl(var(--destructive)); border-color: hsl(var(--destructive) / 0.6); }
+.saved-games-remove:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 1px; }
+/* #898: managing collections (a new one; the chosen one renamed or deleted, asking first when it holds games). */
+.saved-games-collections { flex-wrap: wrap; }
+.saved-games-name { display: flex; flex-wrap: wrap; gap: 8px; }
+.saved-games-name .home-btn { font-size: 15px; font-weight: 700; }
+.saved-games-tools { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+.saved-games-tools button { display: inline-flex; align-items: center; gap: 6px; color: hsl(var(--link)); }
+.saved-games-tools button:hover { color: hsl(var(--foreground)); }
+.saved-games-tools button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 4px; }
+.saved-games-confirm { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid hsl(var(--destructive) / 0.5); }
+.home-btn.saved-games-danger { background: hsl(var(--destructive)); color: hsl(var(--destructive-foreground)); font-size: 15px; font-weight: 700; }
+.home-btn.saved-games-danger:disabled { opacity: 0.6; }
 .review-import .game-review-actions .home-btn { font-size: 15px; }

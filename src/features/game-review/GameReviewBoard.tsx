@@ -35,6 +35,8 @@ import { gamePgnFileName, pgnTagDate } from '@/features/games/gamePgn';
 import { logGA4Event } from '@/services/analytics';
 import type { ChessGame } from '@/types/chess';
 import { ImportBox } from './ImportBox';
+import { SaveGameButton } from '@/features/saved-games/SaveGameButton';
+import { updateSavedGame, type SaveSource } from '@/features/saved-games/savedGamesApi';
 import { useGameReviewPanel } from './useGameReviewPanel';
 import { readReviewGame, saveReviewGame } from './reviewGameStore';
 import type { ImportedGame } from './useGameImport';
@@ -47,6 +49,12 @@ function ReviewPlayerLine({ name, detail, side }: { name: string; detail: string
       <span className="play-line-detail">{detail}</span>
     </div>
   );
+}
+
+/** How the game came in, as the saved games' source (#898). */
+function saveSourceOf(source: ImportedGame['source']): SaveSource {
+  return source === 'pgn' || source === 'file' || source === 'lichess' || source === 'chesscom'
+    || source === 'lichess_user' || source === 'chesscom_user' ? source : 'other';
 }
 
 function resultWord(side: 'white' | 'black', result: string | undefined): string {
@@ -68,7 +76,19 @@ function Review({ game, onAnother, importing, onCancelImport, onGame }: {
   const model = parsed.ok ? parsed.game : null;
   const plies = useMemo(() => model?.plies ?? [], [model]);
   const last = plies.length - 1;
-  const [ply, setPly] = useState(-1);
+  /* #898: a saved game opens on the move left (half-moves played). */
+  const [ply, setPly] = useState(() => Math.max(-1, Math.min(last, (game.startPly ?? 0) - 1)));
+  const [savedId, setSavedId] = useState<string | null>(game.savedId ?? null);
+  /* The move left, kept while a saved game is stepped through: on the server after a pause (never per key press),
+     and in the tab's copy of the game so a reload opens there too. */
+  useEffect(() => {
+    if (!savedId) return;
+    const t = setTimeout(() => {
+      void updateSavedGame(savedId, { lastPly: ply + 1 });
+      saveReviewGame({ ...game, savedId, startPly: ply + 1 });
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [savedId, ply, game]);
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const current = ply >= 0 ? plies[ply] : null;
   const stepTo = (to: number) => setPly(Math.max(-1, Math.min(last, to)));
@@ -97,7 +117,13 @@ function Review({ game, onAnother, importing, onCancelImport, onGame }: {
         </button>
       </div>
     ),
-    footActions: <GamePgnActions pgn={() => game.pgn} fileName={gamePgnFileName(meta.white || 'white', meta.black || 'black', pgnTagDate(game.pgn))} mode="imported" surface="analysis" />,
+    footActions: (
+      <span className="inline-flex items-center gap-[0.9em]">
+        <SaveGameButton pgn={() => game.pgn} source={saveSourceOf(game.source)} savedId={savedId} lastPly={() => ply + 1}
+          surface="game_review" onSaved={(id) => { setSavedId(id); saveReviewGame({ ...game, savedId: id ?? undefined }); }} />
+        <GamePgnActions pgn={() => game.pgn} fileName={gamePgnFileName(meta.white || 'white', meta.black || 'black', pgnTagDate(game.pgn))} mode="imported" surface="analysis" />
+      </span>
+    ),
   });
 
   /* Focus mode and settings, as /play's one panel. */

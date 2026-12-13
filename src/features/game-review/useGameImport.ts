@@ -20,12 +20,17 @@ import {
 } from '@/features/analysis/gameImport';
 
 /* `lichess_user` and `chesscom_user`: picked from the player's last games by username (#897). */
-export type ImportSource = 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'lichess_user' | 'chesscom_user';
+/* `saved`: reopened from the player's saved games (#898). */
+export type ImportSource = 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'lichess_user' | 'chesscom_user' | 'saved';
 
 export interface ImportedGame {
   pgn: string;
   metadata: GameMetadata;
   source: ImportSource;
+  /** #898: the saved game this is (reopened from Saved games), so the move left is kept as it changes. */
+  savedId?: string;
+  /** #898: half-moves played to open on (the move left). */
+  startPly?: number;
 }
 
 /** A bare username (#897): what the paste box hands to My recent games instead of reading it as a game. */
@@ -104,8 +109,15 @@ export function useGameImport(onGame: (game: ImportedGame) => void, onUsername?:
     reader.readAsText(file);
   };
 
+  /** A saved game reopened (#898): read as a pasted one, on the move left. */
+  const openSaved = (saved: { id: string; pgn: string; lastPly: number }) => {
+    const first = extractFirstGame(saved.pgn);
+    logGA4Event({ name: 'game_review_submitted', params: { source: 'saved' } });
+    onGame({ pgn: first, metadata: extractMetadataFromPgn(first), source: 'saved', savedId: saved.id, startPly: saved.lastPly });
+  };
+
   /** A game picked from the player's last games (#897): read as a pasted one. */
   const pick = (pgn: string, site: 'lichess' | 'chesscom') => fromPgnText(pgn, site === 'lichess' ? 'lichess_user' : 'chesscom_user');
 
-  return { input, setInput, error, loading, submit, readFile, pick };
+  return { input, setInput, error, loading, submit, readFile, pick, openSaved };
 }

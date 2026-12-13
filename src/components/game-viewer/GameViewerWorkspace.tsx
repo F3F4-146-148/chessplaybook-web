@@ -125,10 +125,15 @@ export interface GameViewerWorkspaceProps {
    * `shareId`: a stored game's public link (/game/<id>), for games played here.
    */
   pgnExport?: { fileName: string; mode: PgnExportMode; surface: PgnExportSurface; shareId?: string | null };
+  /** #898: a control beside the export buttons (/analysis's Save). */
+  exportExtra?: ReactNode;
+  /** #898: half-moves played after each step (a saved game keeps its move left). */
+  onPlyChange?: (played: number) => void;
 }
 
 export function GameViewerWorkspace({
   pgn, info, players, goTo, live = false, initialPly, review, analyticsSurface, boardLabel, onPositionChange, movesMedia, result, pgnExport,
+  exportExtra, onPlyChange,
 }: GameViewerWorkspaceProps) {
   const parsed = useMemo(() => parseGame(pgn), [pgn]);
   const model = parsed.ok ? parsed.game : null;
@@ -160,6 +165,9 @@ export function GameViewerWorkspace({
   const onPositionChangeRef = useRef(onPositionChange);
   onPositionChangeRef.current = onPositionChange;
   useEffect(() => { if (fen) onPositionChangeRef.current?.(fen); }, [fen]);
+  const onPlyChangeRef = useRef(onPlyChange);
+  onPlyChangeRef.current = onPlyChange;
+  useEffect(() => { onPlyChangeRef.current?.(ply + 1); }, [ply]);
 
   const stepTo = (to: number) => setPly(Math.max(-1, Math.min(last, to)));
   const attachWheel = useBoardStepInput({
@@ -295,7 +303,12 @@ export function GameViewerWorkspace({
                 metadata={reviewInfo.metadata} gameResult={reviewInfo.gameResult} source={analyticsSurface}
                 puzzles={analyticsSurface === 'analysis' || analyticsSurface === 'shared_game'}
                 onClose={() => setReviewing(false)} onBoard={setReviewBoard}
-                footActions={pgnExport ? <GamePgnActions pgn={() => pgn} fileName={pgnExport.fileName} mode={pgnExport.mode} surface={pgnExport.surface} shareId={pgnExport.shareId} /> : undefined} />
+                footActions={pgnExport ? (
+                  <span className="inline-flex items-center gap-[0.9em]">
+                    {exportExtra}
+                    <GamePgnActions pgn={() => pgn} fileName={pgnExport.fileName} mode={pgnExport.mode} surface={pgnExport.surface} shareId={pgnExport.shareId} />
+                  </span>
+                ) : undefined} />
             ) : (
               <>
                 <span className="card-label inline-flex items-center gap-[0.35em]">
@@ -305,7 +318,8 @@ export function GameViewerWorkspace({
                 <div className="card-body">
                   {/* The export row: the card's title row holds only its title (owner rule), so the buttons sit in the body. */}
                   {pgnExport && (
-                    <span className="card-row justify-end" data-viewer-pgn-export>
+                    <span className="card-row justify-end gap-[0.9em]" data-viewer-pgn-export>
+                      {exportExtra}
                       <GamePgnActions pgn={() => pgn} fileName={pgnExport.fileName} mode={pgnExport.mode} surface={pgnExport.surface} shareId={pgnExport.shareId} />
                     </span>
                   )}

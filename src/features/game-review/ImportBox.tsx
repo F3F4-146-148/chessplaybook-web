@@ -13,10 +13,13 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BarChart3, Upload, Loader2 } from 'lucide-react';
 import { useGameImport, type ImportedGame } from './useGameImport';
 import { PlayerGamesPicker } from './PlayerGamesPicker';
+import { SavedGamesList } from '@/features/saved-games/SavedGamesList';
 
-type Way = 'paste' | 'mine';
+type Way = 'paste' | 'mine' | 'saved';
 const WAY_KEY = 'cp_import_way';
-const rememberedWay = (): Way => { try { return localStorage.getItem(WAY_KEY) === 'paste' ? 'paste' : 'mine'; } catch { return 'mine'; } };
+const rememberedWay = (): Way => {
+  try { const w = localStorage.getItem(WAY_KEY); return w === 'paste' || w === 'saved' ? w : 'mine'; } catch { return 'mine'; }
+};
 
 export function ImportBox({
   onGame, idPrefix = 'game-review', autoFocus = false, rows = 4, extra, rememberWay = false,
@@ -36,11 +39,11 @@ export function ImportBox({
   /* The way is remembered when a game is OPENED by it, not when a tab is pressed (owner, 2026-12-13: a game picked
      on the default tab saved nothing, so an older "Paste a game" came back in Review another game). */
   const opened = (game: ImportedGame) => {
-    const used: Way = game.source === 'lichess_user' || game.source === 'chesscom_user' ? 'mine' : 'paste';
+    const used: Way = game.source === 'saved' ? 'saved' : game.source === 'lichess_user' || game.source === 'chesscom_user' ? 'mine' : 'paste';
     try { localStorage.setItem(WAY_KEY, used); } catch { /* private mode */ }
     onGame(game);
   };
-  const { input, setInput, error, loading, submit, readFile, pick } = useGameImport(opened, (name) => {
+  const { input, setInput, error, loading, submit, readFile, pick, openSaved } = useGameImport(opened, (name) => {
     setTypedUsername(name);
     setWay('mine');
   });
@@ -63,13 +66,25 @@ export function ImportBox({
 
   const tabs = (
     <div className="import-tabs" role="tablist" aria-label="How to bring your game">
-      {([['mine', 'My recent games'], ['paste', 'Paste a game']] as const).map(([w, label]) => (
+      {([['mine', 'My recent games'], ['saved', 'Saved games'], ['paste', 'Paste a game']] as const).map(([w, label]) => (
         <button key={w} type="button" role="tab" id={`${idPrefix}-tab-${w}`} aria-selected={way === w} className={`import-tab${way === w ? ' is-on' : ''}`} onClick={() => setWay(w)}>
           {label}
         </button>
       ))}
     </div>
   );
+
+  if (way === 'saved') {
+    return (
+      <>
+        {tabs}
+        <div id={`${idPrefix}-panel`} role="tabpanel" aria-labelledby={`${idPrefix}-tab-saved`}>
+          <SavedGamesList surface="game_review" onOpen={openSaved} />
+        </div>
+        {extra && <div className="game-review-actions">{extra}</div>}
+      </>
+    );
+  }
 
   if (way === 'mine') {
     return (
