@@ -240,6 +240,10 @@ export default defineConfig(({ mode, command, isSsrBuild }) => ({
     },
   },
   plugins: [react(), devApiWriteGuard, previewAssets, boardThemePrePaint, matchDayPrePaint, appThemePrePaint, mode === "development" && componentTagger()].filter(Boolean),
+  /* The brilliant-move check (#379) loads Maia through onnxruntime-web only when a report reaches it, so a fresh dev
+     server found the library then, prepared it and reloaded every open tab: the report ran twice (owner, 2026-12-13).
+     Prepared at start instead. Dev server only; a build is unaffected. */
+  optimizeDeps: { include: ["onnxruntime-web/wasm"] },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

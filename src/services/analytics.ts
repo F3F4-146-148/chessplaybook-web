@@ -509,6 +509,11 @@ type GA4Event =
   /* `play_computer`: the review of a game just played on /play (#761 E2e). */
   | { name: 'game_review_report_shown'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'play_computer' | 'play_online' | 'champion_game' | 'live_game' | 'analysis' | 'shared_game' } }
   | { name: 'game_review_another'; params: { step: 'opened' } }
+  /* The first step into a reviewed game, and how it was taken: the Start review button, the board's own controls
+     (arrows, keys, wheel), the report's graph or table, or the move list. */
+  | { name: 'game_review_started'; params: { how: 'button' | 'board' | 'report' | 'list' } }
+  /* The reader's first press on a move card's reason in this browser (it draws on the board): the hand cue answered. */
+  | { name: 'game_review_reason_shown'; params: { list: 'played' | 'better' } }
   /* A free-plan daily limit met (#46 funnel stage 7; FUNNEL_EVENT_CONTRACT names it `limit_reached`). */
   | { name: 'limit_reached'; params: { feature: 'game_report' | 'explain_position' | 'challenge_session' | 'opening_session' | 'opening_variation' | 'game_puzzles' | 'puzzle_explanation' | 'puzzle' | 'guided_game' } }
   /* The way to Premium from the daily-limit dialog, and which feature ran out. */

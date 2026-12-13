@@ -12,7 +12,8 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Key } from '@lichess-org/chessground/types';
-import { ChevronDown, ChevronUp, ListOrdered } from 'lucide-react';
+import { ChevronDown, ChevronUp, ListOrdered, Play } from 'lucide-react';
+import { logGA4Event } from '@/services/analytics';
 import { GameMoveList } from '@/components/chess/GameMoveList';
 import { WorkspaceList } from '@/components/workspace/Workspace';
 import { pliesBefore } from '@/lib/game/moveSpeech';
@@ -31,7 +32,7 @@ import { Chess } from 'chessops/chess';
 import { parseFen } from 'chessops/fen';
 import { makeSan } from 'chessops/san';
 import { parseUci } from 'chessops/util';
-import { MoveCard, type ActiveReason } from './MoveCard';
+import { MoveCard, type ActiveReason, type ReasonCue } from './MoveCard';
 import { useMoveCard } from './useMoveCard';
 
 const INITIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
@@ -48,6 +49,8 @@ function sanOf(fen: string, uci: string): string {
 
 /** The classes the move list marks: the ones a player looks for. Best, excellent and good are most moves. */
 const MARKED: ClassKey[] = ['brilliant', 'inaccuracy', 'mistake', 'blunder', 'severe_blunder'];
+/** The hand cue was answered in this browser (a reason pressed once). */
+const CUE_KEY = 'cp_review_reason_cue_seen';
 const GRAPH_DOTS: ClassKey[] = ['brilliant', 'inaccuracy', 'mistake', 'blunder', 'severe_blunder'];
 
 export interface GameReviewPanelOptions {
@@ -147,7 +150,10 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
     return out;
   }, [analysis]);
   /* The report's positions count plies played (0 = the start); the board's index counts from -1. */
-  const goPosition = (position: number) => stepTo(position - 1);
+  /* How the reader took their first step, for `game_review_started`; the board's own controls when nothing here set it. */
+  const startHow = useRef<'button' | 'report' | 'list' | null>(null);
+  const goPosition = (position: number) => { startHow.current ??= 'report'; stepTo(position - 1); };
+  const stepFromList = (p: number) => { startHow.current ??= 'list'; stepTo(p); };
 
   /* The moves fold, as on /play's guided game (owner, 2026-12-08), remembered in the browser; closed by default. */
   const [movesOpen, setMovesOpen] = useState(() => { try { return localStorage.getItem('cp_review_moves_open') === '1'; } catch { return false; } });
@@ -160,11 +166,46 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
   /* Opened on a move (/play: the last one), the whole report first; the move card from the first step (owner, 2026-12-09). */
   const [openedAt] = useState(ply);
   const [stepped, setStepped] = useState(false);
-  useEffect(() => { if (ply !== openedAt) setStepped(true); }, [ply, openedAt]);
+  const startLogged = useRef(false);
+  useEffect(() => {
+    if (ply === openedAt) return;
+    setStepped(true);
+    if (startLogged.current || !reportReady) return;
+    startLogged.current = true;
+    logGA4Event({ name: 'game_review_started', params: { how: startHow.current ?? 'board' } });
+  }, [ply, openedAt]); // eslint-disable-line react-hooks/exhaustive-deps
   const browsing = ply >= 0 && !movesOpen && !(o.reportFirst && !stepped);
+  /* START REVIEW (owner, 2026-12-13, after chess.com's big button): the reader is asked to start, in the move card's
+     place, until their first step. It goes to move 1 and its card. */
+  const showStart = canReport && reportReady && !stepped && !movesOpen && (ply < 0 || !!o.reportFirst);
+  const startReview = () => { startHow.current ??= 'button'; stepTo(0); };
   const card = useMoveCard({ ply, moves: uci, classified, fenAfter: current?.fen ?? '', enabled: reportReady && canReport });
   const [activeReason, setActiveReason] = useState<ActiveReason>(null);
+  /* The hand cue (MoveCard), until the reader's first press on a reason in this browser; then held invisible for the
+     rest of that move and gone from the next. */
+  const [cueSeen, setCueSeen] = useState(() => { try { return localStorage.getItem(CUE_KEY) === '1'; } catch { return false; } });
+  const [cueFadingAt, setCueFadingAt] = useState<number | null>(null);
+  const selectReason = (a: ActiveReason) => {
+    if (a && !cueSeen) {
+      setCueSeen(true);
+      setCueFadingAt(ply);
+      try { localStorage.setItem(CUE_KEY, '1'); } catch { /* private window */ }
+      logGA4Event({ name: 'game_review_reason_shown', params: { list: a.list } });
+    }
+    setActiveReason(a);
+  };
+  const cue: ReasonCue = !cueSeen ? 'show' : cueFadingAt === ply ? 'fading' : null;
   useEffect(() => { setActiveReason(null); }, [ply]);
+  /* THE FIRST REASON STARTS SELECTED (owner, 2026-12-13): something is on the board from the start. Only a reason of the
+     move played and with marks: a better move's reason would turn the board back to the position before the move.
+     Once per move, so a reader who unselects it keeps it unselected; never counted as the cue answered. */
+  const preselectedAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (card.status !== 'ready' || preselectedAt.current === ply) return;
+    preselectedAt.current = ply;
+    const i = card.card.played?.findIndex(r => r.marks.length > 0) ?? -1;
+    if (i >= 0) setActiveReason({ list: 'played', index: i });
+  }, [ply, card]); // eslint-disable-line react-hooks/exhaustive-deps
   const fenBeforeMove = ply > 0 ? plies[ply - 1].fen : startFen;
   const bestSan = card.status === 'ready' && card.card.better ? sanOf(fenBeforeMove, card.card.better.move) : null;
   const brushes = useMemo(() => reasonBrushes(), []);
@@ -238,19 +279,27 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
         </div>
       </WorkspaceList>
 
-      {!movesOpen && (
+      {showStart && (
+        <div className="review-start" data-review-start>
+          <button type="button" className="review-start-button" onClick={startReview}>
+            <Play aria-hidden />
+            Start review
+          </button>
+        </div>
+      )}
+      {!movesOpen && !showStart && (
         <div className="review-moves" data-review-move-card>
           <WorkspaceList label="Move">
             <MoveCard label={ply >= 0 ? moveLabel(ply) : null} ply={ply}
               classKey={classified ? (classified.classification as ClassKey | 'book') : null}
-              state={card} bestSan={bestSan} active={activeReason} onSelect={setActiveReason}
+              state={card} bestSan={bestSan} active={activeReason} onSelect={selectReason} cue={cue}
               reportReady={reportReady || !canReport} />
           </WorkspaceList>
         </div>
       )}
       <div id="review-moves" className={movesOpen ? 'review-moves' : 'hidden'}>
         <WorkspaceList label="Moves">
-          <GameMoveList moves={sans} startFen={startFen} currentMoveIndex={ply} onMoveClick={stepTo} scrolls={false}
+          <GameMoveList moves={sans} startFen={startFen} currentMoveIndex={ply} onMoveClick={stepFromList} scrolls={false}
             result={result} marks={marks} className="text-[0.92em]" />
         </WorkspaceList>
       </div>

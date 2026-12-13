@@ -3201,6 +3201,15 @@ html[data-theme="light"] .review-panel .report-v2 { background: none; box-shadow
 .review-panel[data-browsing] > [data-workspace-list] { flex: none; }
 .review-panel[data-browsing] .review-moves[data-review-move-card] { flex: 1 1 0%; max-height: none; }
 .review-panel[data-browsing] .review-moves[data-review-move-card] > [data-workspace-list] { flex: 1 1 0%; }
+/* Start review (owner, 2026-12-13): the one thing to press once the report is ready, in the move card's place,
+   full width and large, the site's primary fill. 44px is the touch floor, as on the trainer's actions. */
+.review-start { flex: none; padding: 0.4em 0 0.6em; }
+.review-start-button { width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+  padding: 0.9em 1em; border-radius: 0.5em; background: hsl(var(--primary)); color: hsl(var(--primary-foreground));
+  font-size: 1.15em; font-weight: 600; transition: background-color 0.15s; }
+.review-start-button:hover { background: hsl(var(--primary) / 0.9); }
+.review-start-button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.review-start-button svg { width: 1.1em; height: 1.1em; fill: currentColor; }
 /* #761 E2: the card of the move on the board, in the moves' place while they are folded (owner, 2026-12-09). */
 .move-card { display: flex; flex-direction: column; gap: 0.5em; }
 .move-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; }
@@ -3210,6 +3219,13 @@ html[data-theme="light"] .review-panel .report-v2 { background: none; box-shadow
 /* Not in capitals: the label carries a move in SAN ("Better was Ra1", never "RA1"). */
 .move-card-label { display: block; font-size: 0.86em; font-weight: 600; color: hsl(var(--muted-foreground)); margin-top: 0.3em; }
 .move-card-allowed { margin: 0; font-weight: 600; color: hsl(var(--foreground)); }
+/* The hand cue (owner, 2026-12-13): the homepage's gold band (`.home-band-cue`), in the card's own type. `fading`
+   keeps its space for the rest of the move it was answered on, so the reasons under it stay where they are. */
+.move-card-cue { display: flex; align-items: center; gap: 0.6em; margin: 0.2em 0 0.5em; padding: 0.55em 0.8em; border-radius: 0.6em;
+  background: linear-gradient(180deg, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--primary-foreground));
+  font-weight: 700; line-height: 1.25; }
+.move-card-cue svg { width: 1.35em; height: 1.35em; flex: none; }
+.move-card-cue[data-move-card-cue="fading"] { visibility: hidden; }
 .move-card-note { margin: 0; color: hsl(var(--muted-foreground)); }
 .review-import { display: flex; flex-direction: column; gap: 10px; }
 .review-import .game-review-actions .home-btn { font-size: 15px; }

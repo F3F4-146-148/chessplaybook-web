@@ -3,6 +3,7 @@
  * 2026-12-09). The opening trainer's look: the reasons with their kind markers, a press on one shows its marks on the
  * board. A mistake leads with what it allowed and never lists its own reasons (D3). Wordings: drafts for the owner.
  */
+import { Hand } from 'lucide-react';
 import { ReasonList } from '@/features/openings/components/ReasonList';
 import { MoveClassIcon } from '@/components/game-analysis/MoveClassIcon';
 import type { ClassKey } from '@/components/game-analysis/reportView';
@@ -16,6 +17,7 @@ export const CARD_TEXT = {
   waiting: 'Each move is explained once the report is ready.',
   start: 'Step through the game to see why each move was played.',
   noReason: 'No reasons to show for this move.',
+  cue: 'Tap a reason to see it on the board.',
 } as const;
 
 const CLASS_NAME: Record<ClassKey | 'book', string> = {
@@ -84,7 +86,14 @@ export function classLine(classKey: ClassKey | 'book', ply: number): string {
 /** Which reason the board shows: the move's own, or the better move's. */
 export type ActiveReason = { list: 'played' | 'better'; index: number } | null;
 
-export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelect, reportReady }: {
+/**
+ * THE HAND CUE (owner, 2026-12-13): the reasons can be pressed and each draws its marks on the board, but nothing said
+ * so. The homepage's band, until the reader presses one: `show`; `fading` holds its space, invisible, for the rest of
+ * the move it was pressed on, so the reasons under it do not jump up.
+ */
+export type ReasonCue = 'show' | 'fading' | null;
+
+export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelect, reportReady, cue = null }: {
   /** "30. f4", or null at the start position. */
   label: string | null;
   /** The move's index in the game, which picks the comment's wording. */
@@ -95,10 +104,13 @@ export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelec
   active: ActiveReason;
   onSelect: (a: ActiveReason) => void;
   reportReady: boolean;
+  cue?: ReasonCue;
 }) {
   if (!label) return <p className="move-card-note" data-move-card="start">{CARD_TEXT.start}</p>;
   /* An endgame move has no reasons yet (#545): its section is left out, never a line saying so (owner, 2026-12-09). */
   const endgame = state.status === 'ready' && state.card.stage === 'endgame';
+  const hasReasons = state.status === 'ready'
+    && ((state.card.played?.length ?? 0) > 0 || (!!bestSan && (state.card.better?.reasons.length ?? 0) > 0));
   return (
     <div className="move-card" data-move-card={state.status}>
       <div className="move-card-head">
@@ -123,6 +135,12 @@ export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelec
       {reportReady && state.status === 'ready' && (
         <>
           {state.card.allowed && <p className="move-card-allowed" data-move-card-allowed>{state.card.allowed.text}</p>}
+          {cue && hasReasons && (
+            <p className="move-card-cue" data-move-card-cue={cue} aria-hidden={cue === 'fading' || undefined}>
+              <Hand aria-hidden />
+              {CARD_TEXT.cue}
+            </p>
+          )}
           {state.card.played && !(endgame && state.card.played.length === 0) && (
             <section aria-label={CARD_TEXT.why}>
               <span className="move-card-label">{CARD_TEXT.why}</span>
