@@ -208,6 +208,14 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
   }, [ply, card]); // eslint-disable-line react-hooks/exhaustive-deps
   const fenBeforeMove = ply > 0 ? plies[ply - 1].fen : startFen;
   const bestSan = card.status === 'ready' && card.card.better ? sanOf(fenBeforeMove, card.card.better.move) : null;
+  /* The report's best move for the move shown, with its number, for the comment's "(best move: 23...Rxc4)". */
+  const bestMoveLabel = useMemo(() => {
+    if (!classified || classified.isBestMove || !classified.bestMove || ply < 0) return null;
+    try {
+      const san = sanOf(fenBeforeMove, classified.bestMove);
+      return `${Math.floor((firstPly + ply) / 2) + 1}${(firstPly + ply) % 2 === 0 ? '.' : '...'}${san}`;
+    } catch { return null; }
+  }, [classified, fenBeforeMove, firstPly, ply]);
   const brushes = useMemo(() => reasonBrushes(), []);
   const reasonMarksOnBoard = useMemo(() => {
     if (card.status !== 'ready' || !activeReason || !current) return NO_MARKS;
@@ -323,7 +331,7 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
           <WorkspaceList label="Move">
             <MoveCard label={ply >= 0 ? moveLabel(ply) : null} ply={ply}
               classKey={classified ? (classified.classification as ClassKey | 'book') : null}
-              state={card} bestSan={bestSan} active={activeReason} onSelect={selectReason} cue={cue}
+              state={card} bestSan={bestSan} bestMove={bestMoveLabel} active={activeReason} onSelect={selectReason} cue={cue}
               reportReady={reportReady || !canReport} />
           </WorkspaceList>
         </div>

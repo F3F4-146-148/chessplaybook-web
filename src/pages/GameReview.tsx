@@ -10,7 +10,8 @@
  * In the board pages' look (owner): the castle behind the top (BoardBackdrop), glass cards, gold. It scrolls: it
  * carries text, so it is a Document, not a Workspace.
  *
- * The free plan, said plainly: the review is free and unlimited (#767); explanations of a position are 3 a day.
+ * The free plan, said plainly: the review is free and unlimited (#767), its move explanations too (owner, 2026-12-13:
+ * "it is completely free"; the limit of 3 explanations a day is /explain's, not the review's).
  */
 import { useNavigate } from 'react-router-dom';
 import { BarChart3, CircleGauge, Crown, Puzzle, Lightbulb } from 'lucide-react';
@@ -25,7 +26,7 @@ const FEATURES = [
   { icon: BarChart3, title: 'Every move graded', text: 'Stockfish checks every move and marks it best, good, an inaccuracy, a mistake or a blunder.' },
   { icon: CircleGauge, title: 'Accuracy for both players', text: 'One number for each player, and a graph of the whole game.' },
   { icon: Puzzle, title: 'Puzzles from your mistakes', text: 'The chances you missed become puzzles you can solve right away.' },
-  { icon: Lightbulb, title: 'Explanations in plain English', text: 'Ask why a position is good or bad. 3 explanations a day are free.' },
+  { icon: Lightbulb, title: 'Explanations in plain English', text: 'Why each move was played, and what a mistake allowed.' },
   // #761 A7 (owner's idea, 2026-12-08). "If": the report names a champion only where one played the opening often.
   { icon: Crown, title: 'Games of the World Champions', text: 'If a World Champion played your opening, see his games in it.' },
 ];
@@ -37,7 +38,7 @@ const HOW_TO = [
 ];
 
 const QUESTIONS = [
-  { q: 'Is it really free?', a: 'Yes. The game review is free and unlimited. Explanations of a position are 3 a day on the free plan.' },
+  { q: 'Is it really free?', a: 'Yes. The game review is completely free and unlimited, with every move explained.' },
   { q: 'Do I need an account?', a: 'No. Paste a game and the review starts.' },
   { q: 'Which engine is it?', a: 'Stockfish 18, running in your browser.' },
 ];

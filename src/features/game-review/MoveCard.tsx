@@ -94,7 +94,7 @@ export type ActiveReason = { list: 'played' | 'better'; index: number } | null;
  */
 export type ReasonCue = 'show' | 'fading' | null;
 
-export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelect, reportReady, cue = null }: {
+export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null, active, onSelect, reportReady, cue = null }: {
   /** "30. f4", or null at the start position. */
   label: string | null;
   /** The move's index in the game, which picks the comment's wording. */
@@ -102,6 +102,8 @@ export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelec
   classKey: ClassKey | 'book' | null;
   state: MoveCardState;
   bestSan: string | null;
+  /** The best move with its number ("23...Rxc4") when the move played was not it, from the report. */
+  bestMove?: string | null;
   active: ActiveReason;
   onSelect: (a: ActiveReason) => void;
   reportReady: boolean;
@@ -143,7 +145,17 @@ export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelec
             </span>
           )}
         </div>
-        {classKey && <p className="move-card-comment" data-move-card-comment>{classLine(classKey, ply)}</p>}
+        {classKey && (
+          <p className="move-card-comment" data-move-card-comment>
+            {classLine(classKey, ply)}
+            {/* THE BEST MOVE NAMED (owner, 2026-12-13: "a bit frustrating not knowing each time what other move the
+                commentary means"): after the comment of every move that was not the best, also when a Better move panel
+                below names it (owner: say it in the comment every time). */}
+            {bestMove
+              && classKey !== 'best' && classKey !== 'brilliant' && classKey !== 'book'
+              && <span className="move-card-best" data-move-card-best> (best move: {bestMove})</span>}
+          </p>
+        )}
         {allowed && <p className="move-card-allowed" data-move-card-allowed>{allowed}</p>}
       </div>
       {!reportReady && <p className="move-card-note">{CARD_TEXT.waiting}</p>}
