@@ -3141,6 +3141,8 @@ html[data-theme="light"] .report-more { background: linear-gradient(to bottom, r
   background: hsl(var(--home-glass)); border: 1px solid hsl(var(--link) / 0.6); border-radius: 999px; padding: 7px 16px;
   box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.8); }
 .report-more button svg { color: hsl(var(--link)); }
+/* The same pill on the review board's report (owner, 2026-12-13): inside the column, so no card corners, a shorter fade. */
+.report-more-panel { height: 56px; border-radius: 0; padding-bottom: 6px; }
 html[data-theme="light"] .report-more button { background: hsl(var(--tonal)); color: hsl(var(--tonal-foreground)); font-weight: 700; border-color: transparent; }
 /* THE GAME REVIEW BOARD (#761 D, owner 2026-12-08): /game-review/game's one column. The report's parts in the
    column, not a dialog: the column is the card, so the report draws no card of its own. The report scrolls inside

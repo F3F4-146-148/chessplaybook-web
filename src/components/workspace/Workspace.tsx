@@ -182,9 +182,9 @@ export function WorkspaceCard({ share = 1, type, keepInFocus, children }: Worksp
  * page cannot bound scrolls inside its fixed card. Nothing else in a lane may
  * scroll, and `verify-workspace-contract` checks exactly that.
  */
-export function WorkspaceList({ children, label }: { children: ReactNode; label?: string }) {
+export function WorkspaceList({ children, label, listRef }: { children: ReactNode; label?: string; listRef?: RefObject<HTMLDivElement> }) {
   return (
-    <div data-workspace-list role={label ? 'region' : undefined} aria-label={label} tabIndex={label ? 0 : undefined}>
+    <div ref={listRef} data-workspace-list role={label ? 'region' : undefined} aria-label={label} tabIndex={label ? 0 : undefined}>
       {children}
     </div>
   );

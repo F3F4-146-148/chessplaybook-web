@@ -10,7 +10,7 @@
  * At the start position the whole report shows; once the reader steps into the game, the graph alone with a spot on
  * the move, and the move card under it (owner, 2026-12-09). The report starts by itself once (`autoStart`).
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Key } from '@lichess-org/chessground/types';
 import { ChevronDown, ChevronUp, ListOrdered, Play } from 'lucide-react';
 import { logGA4Event } from '@/services/analytics';
@@ -226,11 +226,32 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
       : null;
   const result = metadata.result === '1-0' || metadata.result === '0-1' || metadata.result === '1/2-1/2' ? metadata.result : undefined;
 
+  /* MORE BELOW (owner, 2026-12-13: most of the report sat under the card's edge with nothing saying so). The report
+     dialog's pill, on the report's own scroller: shown while more is below, gone at the bottom. A scrollbar is not
+     enough: a Mac or a phone hides it until used. */
+  const reportListRef = useRef<HTMLDivElement>(null);
+  const [reportMore, setReportMore] = useState(false);
+  const measureReportMore = useCallback(() => {
+    const el = reportListRef.current;
+    setReportMore(!!el && el.scrollHeight - el.scrollTop - el.clientHeight > 12);
+  }, []);
+  useEffect(() => {
+    const el = reportListRef.current;
+    if (!el) return;
+    measureReportMore();
+    el.addEventListener('scroll', measureReportMore, { passive: true });
+    if (typeof ResizeObserver === 'undefined') return () => el.removeEventListener('scroll', measureReportMore);
+    const ro = new ResizeObserver(measureReportMore);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => { el.removeEventListener('scroll', measureReportMore); ro.disconnect(); };
+  }, [measureReportMore]);
+
   const panel = (
     <div className="card-body review-panel" data-review-panel data-browsing={browsing || undefined}>
       {o.head}
 
-      <WorkspaceList label="Game report">
+      <WorkspaceList label="Game report" listRef={reportListRef}>
         <div className={`review-report ${movesOpen ? 'review-report-short' : ''}`}>
           {status && (
             <div className="review-status" role="status" data-review-status>
@@ -277,6 +298,16 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
             </div>
           )}
         </div>
+        {reportMore && (
+          <div className="pointer-events-none sticky bottom-0 h-0" aria-hidden data-report-more>
+            <div className="report-more report-more-panel">
+              <button type="button" tabIndex={-1} className="pointer-events-auto"
+                onClick={() => reportListRef.current?.scrollBy({ top: reportListRef.current.clientHeight * 0.7, behavior: 'smooth' })}>
+                More below <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </WorkspaceList>
 
       {showStart && (
