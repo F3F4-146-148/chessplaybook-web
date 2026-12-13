@@ -219,6 +219,12 @@ const APP_SHELLS = {
   // #416: a game played on the site, opened from a shared link: the preview every shared link shows (owner, 2026-11-25).
   'game/:': { title: 'A game played on Chess Playbook', description: 'Replay it move by move, copy or download the PGN.' },
   // 2026-12-08: a player's public profile names a real person, so it is never in search, and its preview names no one.
+  // #903 (owner, 2026-12-13): a shared puzzle; the preview a friend sees in a chat, the same for every puzzle.
+  'puzzle/:': {
+    title: 'Can you solve this chess puzzle?',
+    description: 'A friend solved it. Find the best move on Chess Playbook.',
+    image: { file: 'puzzle-challenge.jpg', alt: 'A chess board and the Master, with the words Can you solve it?' },
+  },
   'player/:': { title: 'A player on Chess Playbook', description: 'Ratings and recent games of a Chess Playbook player.' },
   'login': { title: 'Sign In - Chess Playbook', description: 'Sign in to your Chess Playbook account.' },
   'signup': { title: 'Create Account - Chess Playbook', description: 'Create a free Chess Playbook account.' },
@@ -706,6 +712,13 @@ async function generate() {
       out = setMeta(out, 'property', 'og:description', meta.description);
       out = setMeta(out, 'name', 'twitter:title', meta.title);
       out = setMeta(out, 'name', 'twitter:description', meta.description);
+      if (meta.image) {
+        const url = `https://www.chessplaybook.com/assets/share/${meta.image.file}`;
+        out = setMeta(out, 'property', 'og:image', url);
+        out = setMeta(out, 'name', 'twitter:image', url);
+        out = setMeta(out, 'property', 'og:image:alt', meta.image.alt);
+        out = setMeta(out, 'name', 'twitter:image:alt', meta.image.alt);
+      }
       return setRobotsNoindex(out);
     };
     fs.writeFileSync(INDEX_PATH, neutral(shell, 'shell', { title: 'Chess Playbook', description: 'Chess Playbook: play, solve and understand chess.' }), 'utf-8');

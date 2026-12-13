@@ -3160,6 +3160,17 @@ html[data-theme="light"] .report-more button { background: hsl(var(--tonal)); co
 @container (max-width: 22em) {
   .today-row:is([data-perf]) .today-days { display: none; }
 }
+/* #903 (owner, 2026-12-13): the speed line under the result in the one panel's puzzle card, with Share at its end. */
+.panel-speed { display: flex; align-items: center; gap: 0.75em; min-width: 0; }
+.panel-speed-text { display: inline-flex; align-items: flex-start; gap: 0.4em; min-width: 0; color: hsl(var(--success)); line-height: 1.3; }
+.panel-speed-text svg { margin-top: 0.15em; }
+.panel-share { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 0.35em; padding: 0.35em 0.8em; border-radius: 999px;
+  border: 1px solid hsl(var(--link) / 0.6); color: hsl(var(--link)); font-weight: 600; white-space: nowrap; }
+.panel-share:hover { background: hsl(var(--link) / 0.12); }
+/* Stacked: in the chip row's one line, as wide as the row, the Share button no taller than the row. */
+.panel-speed-compact { flex: 1 1 auto; min-width: 0; }
+.panel-speed-compact .panel-speed-text { white-space: nowrap; }
+.panel-speed-compact .panel-share { padding: 0.1em 0.7em; }
 .review-another {
   display: inline-flex; align-items: center; gap: 0.35em; flex: none; padding: 0.3em 0.75em; border-radius: 999px;
   font-size: 0.82em; font-weight: 600; color: hsl(var(--link)); border: 1px solid hsl(var(--link) / 0.55);

@@ -130,6 +130,16 @@ function LazyFallback() {
 }
 
 /**
+ * A SHARED PUZZLE (#903, owner 2026-12-13): `/puzzle/<id>` is the link the Share button sends, so a chat app shows the
+ * challenge's own preview (the served page is shell-puzzle-x.html). It opens the puzzle on /puzzles (`#id=`, read once
+ * at mount), `replace` so Back does not return to this address.
+ */
+function PuzzleLinkRedirect() {
+  const { id = '' } = useParams();
+  return <Navigate to={/^[A-Za-z0-9_]{1,32}$/.test(id) ? `/puzzles#id=${id}` : '/puzzles'} replace />;
+}
+
+/**
  * ONE PAGE FOR THE CHAMPIONS (2026-12-09): /champions (the old gallery) is part of /champions/list now. The CDN
  * answers 301 for a request; this covers a link followed inside the app. Query kept, `replace` so the old address is
  * not left in the back history.
@@ -309,6 +319,9 @@ export function AppRoutes() {
         {/* Champions & Games */}
         {/* One page for the champions since 2026-12-09: the old gallery address goes to the list (the CDN answers 301). */}
         <Route path="/champions" element={<ChampionsListRedirect />} />
+        {/* #903: a shared puzzle. Its own served page carries the challenge's link preview (shell-puzzle-x.html,
+            noindex); the app opens the puzzle on /puzzles. */}
+        <Route path="/puzzle/:id" element={<PuzzleLinkRedirect />} />
         {/* A literal route, not /champions/:name: the other slugs and junk ones stay 404 (#654 B3). */}
         <Route path="/champions/fischer" element={<FischerChampionPage />} />
         <Route path="/champions/carlsen" element={<CarlsenChampionPage />} />

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CheckCircle2, ChevronRight, Compass, Crown, Eye, GitBranch, Lightbulb, RotateCcw, Signal, Swords, Target, TrendingUp, WifiOff, XCircle } from 'lucide-react';
+import { Check, CheckCircle2, ChevronRight, Compass, Crown, Eye, GitBranch, Lightbulb, RotateCcw, Share2, Signal, Swords, Target, TrendingUp, WifiOff, XCircle, Zap } from 'lucide-react';
 import type { GameCardLines } from '../lib/gamePuzzleSource';
 import { Action, LiveStatus } from './TrainerUI';
 import { logGA4Event } from '@/services/analytics';
@@ -57,6 +57,8 @@ export interface PuzzleLiveCardProps {
    * row. When absent, the row keeps the neutral `prompt`.
    */
   opening?: string | null;
+  /** Whose move the puzzle is (#903: the share text's task when the goal is not known). */
+  playerColor?: 'white' | 'black';
   isDailyPuzzle?: boolean;
   /**
    * "Missed on 3 Oct" on a puzzle a "Missed before" run is replaying (#116,
@@ -155,6 +157,11 @@ export interface PuzzleLiveCardProps {
    */
   moment?: ProgressMoment | null;
   /**
+   * #903: how fast this solve was against players on puzzles like it (the server's step, 60-95), shown as a chip
+   * beside the difficulty. Only on the solved puzzle it belongs to.
+   */
+  speed?: { puzzleId: string; fasterThan: number | null; top: number | null } | null;
+  /**
    * #521 B: THE ASK. Today's free puzzles are used up, so the card says so and its primary button, where New Puzzle
    * was, buys Premium. The puzzle on the board stays: Explain and Try other lines keep working beside it.
    */
@@ -173,12 +180,13 @@ export interface PuzzleLiveCardProps {
 }
 
 export function PuzzleLiveCard({
-  status, lastMoveWrong = false, message, rating, prompt, opening = null, isDailyPuzzle = false, missedLabel = null,
+  status, lastMoveWrong = false, message, rating, prompt, opening = null, playerColor, isDailyPuzzle = false, missedLabel = null,
   exploring, isMidSolve, announcement, loading, sessionId,
   filterFoundNothing = false, onClearFilter, runOutcome = null,
   serverUnreachable = false, offer = null,
   onNextPuzzle, onShowSolution, onExplain, onTryLines, puzzleId = null, gameLines = null, onVoiceBusyChange,
   playerRating = null, returning = false, moment = null, momentPending = false, ask = null, panel = false, count = null,
+  speed = null,
 }: PuzzleLiveCardProps) {
   /*
     A WRONG MOVE IS REMEMBERED FOR THE PUZZLE, because `failed` lasts 700 ms: auto-revert returns the status
@@ -256,6 +264,73 @@ export function PuzzleLiveCard({
     return () => clearTimeout(t);
   }, [momentPending, puzzleId]);
   const activeMoment = moment && moment.puzzleId === puzzleId && status === 'correct' && !exploring ? moment : null;
+  /*
+    #903 (owner, 2026-12-13): A SOLVED PUZZLE CAN BE SHARED, with how fast it was when that is good news. The share
+    sheet where the browser has one (phones), else the text and link are copied. Not for a puzzle made from the
+    player's own game: its link opens only for them.
+  */
+  const standing = speed && speed.puzzleId === puzzleId && status === 'correct' && !exploring ? speed : null;
+  const activeSpeed = standing?.fasterThan ?? null;
+  const activeTop = standing?.top ?? null;
+  const shareable = status === 'correct' && !exploring && !gameLines && !!puzzleId;
+  const [copiedFor, setCopiedFor] = useState<string | null>(null);
+  const share = async () => {
+    if (!puzzleId) return;
+    /* Always the live site, so the link is one a chat app makes clickable (owner, 2026-12-13: a localhost link
+       was plain text in WhatsApp) and one a friend can open; /puzzle/<id> is served with the challenge's own preview. */
+    const url = `https://www.chessplaybook.com/puzzle/${puzzleId}`;
+    const task = (opening || (playerColor ? `${playerColor === 'white' ? 'White' : 'Black'} to move` : '')).trim().replace(/\.$/, '');
+    const text = [
+      'Can you solve this chess puzzle?',
+      [task, rating != null ? `difficulty ${rating}` : ''].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase()) + '.',
+      activeTop != null ? `I was in the top ${activeTop}% of players on puzzles like it.`
+        : activeSpeed != null ? `I solved it faster than ${activeSpeed}% of players.` : 'I solved it.',
+    ].filter((l) => l !== '.').join(' ');
+    const faster = activeSpeed ?? 0;
+    const topShare = activeTop ?? 0;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ text, url });
+        logGA4Event({ name: 'puzzle_shared', params: { method: 'share_sheet', faster_than: faster, top: topShare } });
+      } catch { /* closed without sharing */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      setCopiedFor(puzzleId);
+      window.setTimeout(() => setCopiedFor((p) => (p === puzzleId ? null : p)), 2000);
+      logGA4Event({ name: 'puzzle_shared', params: { method: 'copied', faster_than: faster, top: topShare } });
+    } catch { /* clipboard refused: nothing to report */ }
+  };
+  /* The speed and Share (#903): under the result in columns; on a stacked card (its height is fixed, and held to its
+     content, owner 2026-12-11) they take the chip row's place after a solve, directly above the result. */
+  const speedLine = (testId: string, compact = false) => (
+    <div className={`panel-speed${compact ? ' panel-speed-compact' : ''}`} data-testid={testId}>
+      {(activeTop != null || activeSpeed != null) && (
+        <span className="panel-speed-text" data-testid="puzzle-speed"
+          title={[
+            activeTop != null ? `Of everyone who tried a puzzle of this difficulty and length, ${activeTop}% solved one as fast as you or faster.` : '',
+            activeSpeed != null ? `You were faster than ${activeSpeed}% of those who solved one.` : '',
+          ].filter(Boolean).join(' ')}>
+          <Zap className="w-[1em] h-[1em] shrink-0" aria-hidden />
+          {/* Top first (it counts everyone who tried); with the speed when both apply, in one line for the phone. */}
+          {activeTop != null && activeSpeed != null ? <span><b>Top {activeTop}%</b> · faster than {activeSpeed}%</span>
+            : activeTop != null ? <span><b>Top {activeTop}%</b> on puzzles like this</span>
+              : <span><b>Faster than {activeSpeed}%</b> of players</span>}
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={() => void share()}
+        className="panel-share"
+        data-testid="puzzle-share"
+        aria-label={copiedFor === puzzleId ? 'Link copied' : 'Share this puzzle'}
+      >
+        {copiedFor === puzzleId ? <Check className="w-[1em] h-[1em]" aria-hidden /> : <Share2 className="w-[1em] h-[1em]" aria-hidden />}
+        {copiedFor === puzzleId ? 'Copied' : 'Share'}
+      </button>
+    </div>
+  );
   const holding = !activeMoment && momentPending && status === 'correct' && !exploring && holdOver !== puzzleId;
   const momentLines = useMemo(() => (activeMoment ? momentVoiceLines(activeMoment) : null), [activeMoment]);
   /* Each recording's phrases with their times, for the captions while he speaks. */
@@ -508,6 +583,8 @@ export function PuzzleLiveCard({
              (a game's name, #245 B4) truncates inside the card. As `inline-flex` its nowrap text set
              the grid column's minimum and pushed the region 1.3px past the card at 800x600 (measured). */
           <span className="flex w-0 min-w-full items-center gap-[calc(var(--card-w,208px)*0.04)]">
+            {!withDetail && shareable && <span className="ws-stacked-only">{speedLine('puzzle-speed-line-stacked', true)}</span>}
+            <span className={!withDetail && shareable ? 'ws-columns-only' : 'contents'}>
             {isDailyPuzzle && status === 'playing' && (
               <span className="inline-flex items-center gap-[0.35em] font-medium text-link">
                 <Target className="w-[1em] h-[1em]" />
@@ -528,7 +605,7 @@ export function PuzzleLiveCard({
               </span>
             )}
             {rating != null && (
-              <span className="inline-flex items-center gap-[0.35em] tabular-nums">
+              <span className="inline-flex items-center gap-[0.35em] tabular-nums whitespace-nowrap">
                 <Signal className="w-[1em] h-[1em]" />
                 Difficulty {rating}
               </span>
@@ -543,6 +620,7 @@ export function PuzzleLiveCard({
                 Your progress
               </button>
             )}
+            </span>
           </span>
         )}
         headline={(
@@ -689,6 +767,9 @@ export function PuzzleLiveCard({
       {inPanel ? (
         <div className="panel-top">
           {renderStatus(false)}
+          {/* #903 (owner, 2026-12-13): the speed and Share under the result, right above the Master's line, where a solver
+              reads (the chip row's corner was barely seen). In the space between them: nothing else moves. */}
+          {shareable && <div className="ws-columns-only">{speedLine('puzzle-speed-line')}</div>}
           {/* The bubble holds two lines (code review, 2026-12-04): his lines, the prompt, a run's result and a game's
               move fit. The reminder offer (with its buttons) and the two longer notices (the server unreachable, a
               filter that found nothing) take the row his face and bubble use instead, and are never cut. */}

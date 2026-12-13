@@ -1084,11 +1084,13 @@ export default function TrainerLayoutSkeleton() {
                 missedLabel={missedOnLabel(puzzle.puzzleState.puzzle?.missedAt)}
                 prompt={puzzle.puzzleState.puzzle?.prompt}
                 opening={puzzle.puzzleState.puzzle?.opening}
+                playerColor={puzzle.puzzleState.playerColor}
                 exploring={Boolean(puzzle.exploreAt)}
                 isMidSolve={puzzle.isMidSolve}
                 puzzleId={puzzle.puzzleState.puzzle?.id ?? null}
                 onVoiceBusyChange={setVoiceBusy}
                 moment={shownMoment}
+                speed={record.speed}
                 momentPending={momentPending}
                 playerRating={isRatingProvisional(record.progress) ? null : record.progress.estimatedRating}
                 returning={returningRef.current === true}

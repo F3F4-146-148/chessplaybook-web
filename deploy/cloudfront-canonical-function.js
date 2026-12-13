@@ -46,8 +46,8 @@
  */
 
 // --- BEGIN GENERATED ROUTE TABLE (scripts/generate-cloudfront-function.cjs) ---
-var ROUTES = 'analysis auth/callback candidates-2026 champion-challenge champion-challenge/: champions champions/:/best-games champions/:/games champions/blitz champions/carlsen champions/fischer champions/list champions/rapid champions/sindarov champions/stories contact courses-and-books credits explain forgot-password game-history game-review game-review/game game/: leaderboard live-events login membership news news/candidates-2026 news/candidates-2026-conclusion news/candidates-2026-round-1 news/candidates-2026-round-3 news/candidates-2026-women news/sindarov-gukesh-head-to-head news/vaishali-ju-wenjun-title-match news/world-championship-2026-conclusion news/world-championship-2026-geneva news/world-championship-2026/: news/world-rapid-blitz-2026-preview openings play play-online player/: premium privacy profile puzzles puzzles/from-games puzzles/plan puzzles/progress refund-policy reminders reset-password set-password signup terms verify-email world-championship-2026 world-championship-cycle world-cup-2025'.split(' ');
-var SHELL = 'auth/callback champion-challenge/: champions forgot-password game-history game/: login player/: profile reset-password signup verify-email'.split(' ');
+var ROUTES = 'analysis auth/callback candidates-2026 champion-challenge champion-challenge/: champions champions/:/best-games champions/:/games champions/blitz champions/carlsen champions/fischer champions/list champions/rapid champions/sindarov champions/stories contact courses-and-books credits explain forgot-password game-history game-review game-review/game game/: leaderboard live-events login membership news news/candidates-2026 news/candidates-2026-conclusion news/candidates-2026-round-1 news/candidates-2026-round-3 news/candidates-2026-women news/sindarov-gukesh-head-to-head news/vaishali-ju-wenjun-title-match news/world-championship-2026-conclusion news/world-championship-2026-geneva news/world-championship-2026/: news/world-rapid-blitz-2026-preview openings play play-online player/: premium privacy profile puzzle/: puzzles puzzles/from-games puzzles/plan puzzles/progress refund-policy reminders reset-password set-password signup terms verify-email world-championship-2026 world-championship-cycle world-cup-2025'.split(' ');
+var SHELL = 'auth/callback champion-challenge/: champions forgot-password game-history game/: login player/: profile puzzle/: reset-password signup verify-email'.split(' ');
 var TWO_CARDS = 'AG AI AL AM AO AR AS AW AZ BA BB BD BF BI BJ BO BQ BR BS BT BV BW BZ CC CG CI CK CL CM CN CO CR CV CW CX DJ DM DO DZ EC EG EH ER ET FJ FK FM GA GD GE GH GM GN GQ GS GT GW GY HM HN ID IN IO IQ JM JO KE KG KH KI KM KN KZ LA LB LC LK LR LS MA MD ME MG MH MK MN MP MR MS MU MV MW MX MY MZ NA NC NE NF NG NP NR NU PA PE PF PG PH PK PN PS PW PY RS RW SB SC SH SL SN SR ST SV SX SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TZ UA UG UM UY UZ VC VG VN VU WF WS XK ZA ZM';
 // --- END GENERATED ROUTE TABLE ---
 
@@ -194,6 +194,49 @@ function handler(event) {
         'x-robots-tag': { value: 'noindex' }
       },
       body: { encoding: 'text', data: JSON.stringify({ country: cc ? cc.value : null }) }
+    };
+  }
+
+  /*
+    A SHARED PUZZLE (#903, owner 2026-12-13): /puzzle/<id> is the link Share sends. A chat app reads the preview from
+    this page, so it is written here with the puzzle's own picture (drawn by the API, the puzzle's board on the
+    challenge card); a person is sent on to the puzzle at once by its one script (a crawler runs none). Kept to ids
+    the API draws; anything else goes on to the app shell, the challenge card without the board.
+  */
+  var shared = host === 'www.chessplaybook.com' ? /^\/puzzle\/([A-Za-z0-9]{3,12})$/.exec(uri) : null;
+  if (shared) {
+    var pid = shared[1];
+    var t = 'Can you solve this chess puzzle?';
+    var d = 'A friend solved it. Find the best move on Chess Playbook.';
+    var img = 'https://api.chessplaybook.com/api/share/puzzle/' + pid + '.png';
+    return {
+      statusCode: 200,
+      statusDescription: 'OK',
+      headers: {
+        'content-type': { value: 'text/html; charset=utf-8' },
+        'cache-control': { value: 'max-age=3600' },
+        'x-robots-tag': { value: 'noindex' },
+        // Its own CSP, as the 404 page's (the CSP function does not see a generated response): the one script by hash.
+        'content-security-policy': {
+          value:
+            "default-src 'none'; script-src 'sha256-dfVnjiN21ren8tYb3vv0ByEnCtHTbZg236AjWjEGmw4='; " +
+            "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        }
+      },
+      body: {
+        encoding: 'text',
+        data: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + t + '</title>' +
+          '<meta name="robots" content="noindex"><meta name="description" content="' + d + '">' +
+          '<meta property="og:type" content="website">' +
+          '<meta property="og:url" content="https://www.chessplaybook.com/puzzle/' + pid + '">' +
+          '<meta property="og:title" content="' + t + '"><meta property="og:description" content="' + d + '">' +
+          '<meta property="og:image" content="' + img + '">' +
+          '<meta property="og:image:width" content="900"><meta property="og:image:height" content="473">' +
+          '<meta property="og:image:alt" content="The puzzle on a board, with the words Can you solve it?">' +
+          '<meta name="twitter:card" content="summary_large_image">' +
+          "<script>location.replace('/puzzles#id='+location.pathname.split('/')[2])</script></head>" +
+          '<body><a href="/puzzles#id=' + pid + '">Open the puzzle</a></body></html>'
+      }
     };
   }
 

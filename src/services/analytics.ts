@@ -342,6 +342,9 @@ type GA4Event =
   // The Explain button shown after a solve or a reveal, once per puzzle: the denominator of
   // puzzle_explanation_opened (#521).
   | { name: 'puzzle_explain_offered'; params: { outcome: 'solved' | 'revealed'; in_run: boolean } }
+  // A solved puzzle shared from its card (#903): the share sheet or a copied link; `faster_than` the speed step shown
+  // (60-95), 0 when none was.
+  | { name: 'puzzle_shared'; params: { method: 'share_sheet' | 'copied'; faster_than: number; top: number } }
   // What a solver chooses to train (#521): the settings card's picker opened, and each choice made there or on
   // the run setup card. `value` is the choice ('auto' or a band label for strength, a theme key, an area, a length).
   // "Try other lines" pressed after a puzzle (#521, the new arrangement).

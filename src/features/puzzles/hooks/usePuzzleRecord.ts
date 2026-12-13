@@ -176,6 +176,8 @@ export function usePuzzleRecord(
   /* #418: the progress moment a clean solve's answer brought, and the puzzle whose solve is still waiting for its
      answer (the Master holds his ordinary line briefly in case it brings one). */
   const [moment, setMoment] = useState<ProgressMoment | null>(null);
+  /** #903: where this puzzle's solve stands against players on puzzles like it (the server's steps), or null. */
+  const [speed, setSpeed] = useState<{ puzzleId: string; fasterThan: number | null; top: number | null } | null>(null);
   /* #418 v3: the day's summary the result that ended a free player's day brought (any outcome, not only a solve).
      Kept for the rest of the page's life: the day is over; a refused draw also carries it (usePuzzleBoard). */
   const [daySummary, setDaySummary] = useState<DaySummary | null>(null);
@@ -221,6 +223,7 @@ export function usePuzzleRecord(
     setRatingDelta(null);
     setLastSolveFrozen(false);
     setMoment(null);
+    setSpeed(null);
   }, [puzzleState.puzzle?.id]);
 
   /*
@@ -345,6 +348,10 @@ export function usePuzzleRecord(
         if (countFirstDayAttempt()) logGA4Event({ name: 'first_day_five_puzzles', params: {} });
         // only for this puzzle: an answer for another (a slow one) is dropped (analysis 3.7)
         if (solved) setMoment(asProgressMoment(data.moment, puzzle.id));
+        const standing = data.speed as { fasterThan?: unknown; top?: unknown } | undefined;
+        const fasterThan = typeof standing?.fasterThan === 'number' ? standing.fasterThan : null;
+        const top = typeof standing?.top === 'number' ? standing.top : null;
+        if (solved && (fasterThan != null || top != null)) setSpeed({ puzzleId: puzzle.id, fasterThan, top });
         const summary = asDaySummary(data.daySummary);
         if (summary) setDaySummary(summary);
       }
@@ -460,6 +467,8 @@ export function usePuzzleRecord(
     attemptRecordedFor: attemptRecordedFor ?? restored,
     /** The progress moment this puzzle's clean solve brought (#418), or null. */
     moment,
+    /** #903: this puzzle's solve speed step, or null. */
+    speed,
     /** A clean solve of this puzzle is waiting for the server's answer. */
     momentPendingFor: pendingFor,
     /** #418 v3: the day's summary a result brought, or null. */

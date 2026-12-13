@@ -147,10 +147,13 @@ function appShellOf(routePath) {
 
 /* A route kept only to redirect in the app: the function answers it with a 301 (checked below), so it never passes. */
 const REDIRECTED = new Set(['/champions']);
+/* #903: a shared puzzle's link with a puzzle id is answered by the function itself (its link preview, then on to the
+   puzzle), checked below; an id it does not draw still passes to the route's app shell. */
+const ANSWERED = new Set(['/puzzle/:id']);
 
 for (const routePath of routePaths) {
   if (REDIRECTED.has(routePath)) continue;
-  const concrete = routePath.replace(/:[A-Za-z0-9_]+/g, (p) => SAMPLE[p] ?? 'sample');
+  const concrete = ANSWERED.has(routePath) ? routePath.replace(/:[A-Za-z0-9_]+/g, 'x_y') : routePath.replace(/:[A-Za-z0-9_]+/g, (p) => SAMPLE[p] ?? 'sample');
   const { kind, request } = call(concrete);
   check(`route ${routePath} -> ${concrete}`, kind === 'pass', `got ${kind}, expected pass-through`);
   if (kind === 'pass' && manifestKeys) {
@@ -162,6 +165,18 @@ for (const routePath of routePaths) {
       check(`app shell ${want} is built`, fs.existsSync(path.join(ROOT, 'dist', want)), 'missing from dist');
     }
   }
+}
+
+{
+  /* #903: the shared puzzle's preview page: 200, noindex, its own picture, the one script allowed by hash. */
+  const out = handler({ request: { uri: '/puzzle/gHcyb', querystring: {}, headers: { host: { value: 'www.chessplaybook.com' } } } });
+  const html = out?.body?.data ?? '';
+  check('shared puzzle /puzzle/gHcyb is answered 200', out?.statusCode === 200, `got ${out?.statusCode}`);
+  check('shared puzzle names its picture', html.includes('content="https://api.chessplaybook.com/api/share/puzzle/gHcyb.png"'), 'og:image missing');
+  check('shared puzzle is noindex', out?.headers?.['x-robots-tag']?.value === 'noindex' && html.includes('content="noindex"'), 'no noindex');
+  const script = /<script>(.*?)<\/script>/.exec(html)?.[1] ?? '';
+  const hash = (await import('node:crypto')).createHash('sha256').update(script).digest('base64');
+  check('shared puzzle script matches its CSP hash', script !== '' && (out?.headers?.['content-security-policy']?.value ?? '').includes(`'sha256-${hash}'`), 'hash differs');
 }
 
 /* ------------------------------------------------------------- manifest */
