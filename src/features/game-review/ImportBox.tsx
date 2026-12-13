@@ -2,13 +2,24 @@
  * The box a game is pasted or uploaded into (#761): on /game-review and in the review's "Review another game".
  * One component, so the two never drift (Fable, 2026-12-08). `idPrefix` keeps the ids unique when the landing's
  * probe and the review's are on screen in turn.
+ *
+ * Two ways in (#897): pick one of the player's last 10 games by username, or paste or upload a game. My recent games
+ * comes first and is the default (owner, 2026-12-13: he typed his username in the paste box and nothing happened);
+ * a bare username typed in the paste box moves to it, filled in. /game-review always opens on My recent games (the
+ * page is built into its HTML, so its first look cannot depend on this browser's storage); "Review another game"
+ * opens on the way used last, with the list already shown.
  */
-import { useEffect, useRef, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BarChart3, Upload, Loader2 } from 'lucide-react';
 import { useGameImport, type ImportedGame } from './useGameImport';
+import { PlayerGamesPicker } from './PlayerGamesPicker';
+
+type Way = 'paste' | 'mine';
+const WAY_KEY = 'cp_import_way';
+const rememberedWay = (): Way => { try { return localStorage.getItem(WAY_KEY) === 'paste' ? 'paste' : 'mine'; } catch { return 'mine'; } };
 
 export function ImportBox({
-  onGame, idPrefix = 'game-review', autoFocus = false, rows = 4, extra,
+  onGame, idPrefix = 'game-review', autoFocus = false, rows = 4, extra, rememberWay = false,
 }: {
   onGame: (game: ImportedGame) => void;
   idPrefix?: string;
@@ -16,14 +27,30 @@ export function ImportBox({
   rows?: number;
   /** A further button beside the two (the review's Cancel). */
   extra?: React.ReactNode;
+  /** Open on the way used last (the review's "Review another game"); else always My recent games. */
+  rememberWay?: boolean;
 }) {
-  const { input, setInput, error, loading, submit, readFile } = useGameImport(onGame);
+  const [way, setWayState] = useState<Way>(() => (rememberWay ? rememberedWay() : 'mine'));
+  /* A username typed in the paste box: carried to My recent games (the picker is keyed on it, so it starts filled). */
+  const [typedUsername, setTypedUsername] = useState<string | null>(null);
+  /* The way is remembered when a game is OPENED by it, not when a tab is pressed (owner, 2026-12-13: a game picked
+     on the default tab saved nothing, so an older "Paste a game" came back in Review another game). */
+  const opened = (game: ImportedGame) => {
+    const used: Way = game.source === 'lichess_user' || game.source === 'chesscom_user' ? 'mine' : 'paste';
+    try { localStorage.setItem(WAY_KEY, used); } catch { /* private mode */ }
+    onGame(game);
+  };
+  const { input, setInput, error, loading, submit, readFile, pick } = useGameImport(opened, (name) => {
+    setTypedUsername(name);
+    setWay('mine');
+  });
+  const setWay = (w: Way) => setWayState(w);
   const fileRef = useRef<HTMLInputElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   /* After the frame: a panel that opens around the box (OnePanelOverlay) moves focus to its close button in its own
      effect, which runs after this one; the box is where the reader types, so it takes focus last. */
   useEffect(() => {
-    if (!autoFocus) return;
+    if (!autoFocus || way !== 'paste') return;
     const id = requestAnimationFrame(() => areaRef.current?.focus());
     return () => cancelAnimationFrame(id);
   }, [autoFocus]);
@@ -34,8 +61,32 @@ export function ImportBox({
     if (file) readFile(file);
   };
 
+  const tabs = (
+    <div className="import-tabs" role="tablist" aria-label="How to bring your game">
+      {([['mine', 'My recent games'], ['paste', 'Paste a game']] as const).map(([w, label]) => (
+        <button key={w} type="button" role="tab" id={`${idPrefix}-tab-${w}`} aria-selected={way === w} className={`import-tab${way === w ? ' is-on' : ''}`} onClick={() => setWay(w)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (way === 'mine') {
+    return (
+      <>
+        {tabs}
+        <div id={`${idPrefix}-panel`} role="tabpanel" aria-labelledby={`${idPrefix}-tab-mine`}>
+          <PlayerGamesPicker key={typedUsername ?? ''} idPrefix={idPrefix} surface="game_review" autoShow={rememberWay && !typedUsername}
+            autoFocus={autoFocus || !!typedUsername} initialUsername={typedUsername} onPick={(g) => pick(g.pgn, g.site)} />
+        </div>
+        {extra && <div className="game-review-actions">{extra}</div>}
+      </>
+    );
+  }
+
   return (
     <>
+      {tabs}
       <label htmlFor={`${idPrefix}-input`} className="sr-only">Paste a PGN, or a Chess.com or Lichess game link</label>
       <textarea
         ref={areaRef}

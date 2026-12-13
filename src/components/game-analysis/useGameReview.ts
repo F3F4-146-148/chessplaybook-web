@@ -152,6 +152,22 @@ export function useGameReview({
   /* #510: the report's per-position arrays, for puzzles made from this game (its first pass). Not
      kept across a reload: a restored report has none, and the generator then searches itself. */
   const [reportArrays, setReportArrays] = useState<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[] } | null>(null);
+  /* SF's line from each position in this pass (owner, 2026-12-13): the move card shows the recommended move's line.
+     Only from a pass made in this page: a stored report has no lines, and its move card shows none. */
+  const [bestLines, setBestLines] = useState<string[][] | null>(() => {
+    try {
+      if (!gameKey || sessionStorage.getItem(`${storage}_gameKey`) !== gameKey) return null;
+      const stored = sessionStorage.getItem(`${storage}_bestLines`);
+      return stored ? JSON.parse(stored) : null;
+    } catch { return null; }
+  });
+  /* Kept with the report in this tab, so a reload still shows the lines (a report from the server's store has none). */
+  useEffect(() => {
+    try {
+      if (bestLines) sessionStorage.setItem(`${storage}_bestLines`, JSON.stringify(bestLines));
+      else sessionStorage.removeItem(`${storage}_bestLines`);
+    } catch { /* storage full: the lines stay until a reload */ }
+  }, [bestLines, storage]);
   // Progress shown inside the "Analyzing..." button during client-side
   // Stockfish batch analysis. `null` when not running.
   const [reportProgress, setReportProgress] = useState<{ current: number; total: number } | null>(null);
@@ -193,6 +209,7 @@ export function useGameReview({
       setGameAnalysis(null);
       setGameSummary(null);
       setReportArrays(null);
+      setBestLines(null);
       setReportButtonState('initial');
       sessionStorage.removeItem(`${storage}_gameReport`);
       sessionStorage.removeItem(`${storage}_gameKey`);
@@ -455,6 +472,7 @@ export function useGameReview({
       setReportComplete(complete);
       if (!complete && summaryPayload) summaryPayload = { ...summaryPayload, criticalMoveIndex: null };
       setReportArrays({ evals: bundle.evals, bestMoves: bundle.bestMoves, mateIn: bundle.mateIn });
+      setBestLines(batch.lines);
       setGameAnalysis(analysis);
       if (summaryPayload) {
         setGameSummary(summaryPayload);
@@ -724,6 +742,6 @@ export function useGameReview({
     gameAnalysis, reportButtonState, reportProgress, reportStage, reportError, gameSummary,
     showSummary, setShowSummary, currentMoveIndex, setCurrentMoveIndex,
     positionExplanation, setPositionExplanation, explanationLoading, explanationError,
-    setExplanationError, handleGameReport, handleExplainPosition, reportArrays,
+    setExplanationError, handleGameReport, handleExplainPosition, reportArrays, bestLines,
   };
 }

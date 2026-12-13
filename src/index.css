@@ -3141,6 +3141,9 @@ html[data-theme="light"] .report-more { background: linear-gradient(to bottom, r
   background: hsl(var(--home-glass)); border: 1px solid hsl(var(--link) / 0.6); border-radius: 999px; padding: 7px 16px;
   box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.8); }
 .report-more button svg { color: hsl(var(--link)); }
+/* SF's line for the recommended move (owner, 2026-12-13): the moves in the card's type, a small label before. */
+.move-card-line { margin: 0.35em 0 0; font-size: 0.92em; color: hsl(var(--foreground) / 0.85); }
+.move-card-line-label { font-size: 0.78em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: hsl(var(--link)); margin-right: 0.3em; }
 /* The same pill on the review board's report (owner, 2026-12-13): inside the column, so no card corners, a shorter fade. */
 .report-more-panel { height: 56px; border-radius: 0; padding-bottom: 6px; }
 html[data-theme="light"] .report-more button { background: hsl(var(--tonal)); color: hsl(var(--tonal-foreground)); font-weight: 700; border-color: transparent; }
@@ -3255,4 +3258,43 @@ html[data-theme="light"] .review-panel .report-v2 { background: none; box-shadow
 .move-card-cue[data-move-card-cue="fading"] { visibility: hidden; }
 .move-card-note { margin: 0; color: hsl(var(--muted-foreground)); }
 .review-import { display: flex; flex-direction: column; gap: 10px; }
+/* The box's two ways in (#897): paste a game, or pick one of the player's last games by username. */
+.import-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.import-tab, .player-games-site {
+  padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  border: 1px solid hsl(var(--gold-top) / 0.35); color: hsl(var(--muted-foreground));
+}
+.import-tab:hover, .player-games-site:hover { color: hsl(var(--foreground)); }
+.import-tab.is-on, .player-games-site.is-on { background: hsl(var(--gold-top) / 0.18); color: hsl(var(--foreground)); border-color: hsl(var(--gold-top) / 0.7); }
+.import-tab:focus-visible, .player-games-site:focus-visible, .player-games-row:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 1px; }
+.player-games { display: flex; flex-direction: column; gap: 10px; }
+.player-games-sites { display: flex; gap: 6px; }
+.player-games-ask { display: flex; flex-wrap: wrap; gap: 10px; }
+.player-games-ask .home-btn { font-size: 16px; font-weight: 700; }
+.player-games-ask .home-btn:disabled { opacity: 0.6; cursor: default; filter: none; }
+.player-games-username { flex: 1 1 220px; width: auto; min-width: 0; min-height: 0; resize: none; font-family: inherit; font-size: 16px; }
+.player-games-list { display: flex; flex-direction: column; gap: 6px; }
+/* Each time the list is shown (a press with it already there too): it fades in and its border glows once, and the
+   button's arrow bounces three times (#897, owner: a press that changed nothing read as a broken button). */
+.player-games-shown { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: calc(var(--nav-block, 0px) + 16px); animation: player-games-in 0.35s ease-out; }
+.player-games-shown .player-games-list { border-radius: 12px; animation: player-games-glow 1.2s ease-out; }
+@keyframes player-games-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes player-games-glow { 0%, 30% { box-shadow: 0 0 0 2px hsl(var(--gold-top) / 0.85); } 100% { box-shadow: 0 0 0 2px hsl(var(--gold-top) / 0); } }
+.player-games-arrow { animation: player-games-bounce 0.6s ease-in-out 3; }
+@keyframes player-games-bounce { 0%, 100% { transform: none; } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .player-games-shown, .player-games-shown .player-games-list, .player-games-arrow { animation: none; } }
+.player-games-row {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+  background: hsl(var(--home-bg) / 0.55); border: 1px solid hsl(var(--hairline-warm));
+}
+html[data-theme="light"] .player-games-row { background: hsl(var(--background)); }
+.player-games-row:hover { border-color: hsl(var(--gold-top) / 0.7); }
+.player-games-line { display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
+.player-games-outcome { font-weight: 700; min-width: 3em; }
+.player-games-outcome.is-won { color: hsl(var(--success)); }
+.player-games-outcome.is-lost { color: hsl(var(--destructive)); }
+.player-games-outcome.is-draw { color: hsl(var(--muted-foreground)); }
+.player-games-opponent { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-games-date { color: hsl(var(--muted-foreground)); font-size: 13px; white-space: nowrap; }
+.player-games-detail { font-size: 13px; color: hsl(var(--muted-foreground)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .review-import .game-review-actions .home-btn { font-size: 15px; }

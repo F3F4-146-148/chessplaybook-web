@@ -1599,7 +1599,7 @@ export class AnalysisService {
     onProgress?: (progress: { current: number; total: number; latestEval: number }) => void,
     /** Stops the pass between positions (#761: a new game, or the page left). It rejects with an AbortError. */
     signal?: AbortSignal,
-  ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[] }> {
+  ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[]; lines: string[][] }> {
     // Ensure the worker is spun up. Initialize (not setEnabled) — we
     // don't want to flip the user-visible panel toggle from here.
     if (!this.isInitialized) {
@@ -1622,7 +1622,7 @@ export class AnalysisService {
     moves: string[],
     onProgress?: (progress: { current: number; total: number; latestEval: number }) => void,
     signal?: AbortSignal,
-  ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[] }> {
+  ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[]; lines: string[][] }> {
     // Force MultiPV 1 for batch (fastest, cleanest output).
     this.sendCommand('setoption name MultiPV value 1');
     // A fresh hash (#379): depth-16 results depend on what the engine searched before, so without
@@ -1644,6 +1644,8 @@ export class AnalysisService {
     const evals: number[] = [];
     const bestMoves: string[] = [];
     const mateInArr: (number | null)[] = [];
+    /* SF's line from each position (owner, 2026-12-13: show the line of the move we recommend), its first moves. */
+    const lines: string[][] = [];
 
     for (let i = 0; i < fens.length; i++) {
       /* Between positions, never mid-search: the engine finishes its `go` and is handed back clean. */
@@ -1670,6 +1672,7 @@ export class AnalysisService {
       evals.push(result.evalCp);
       bestMoves.push(result.bestMove);
       mateInArr.push(result.mateIn);
+      lines.push(result.pv);
       onProgress?.({
         current: i + 1,
         total: fens.length,
@@ -1681,7 +1684,7 @@ export class AnalysisService {
     // with the user's preference.
     this.sendCommand(`setoption name MultiPV value ${this.multiPvCount}`);
 
-    return { evals, bestMoves, mateIn: mateInArr };
+    return { evals, bestMoves, mateIn: mateInArr, lines };
   }
 
   /**
@@ -1695,7 +1698,7 @@ export class AnalysisService {
     /** What follows `position` (`fen …` by default; `startpos moves …` from the full-game batch). */
     position = `fen ${fen}`,
     timeoutMs = 10_000,
-  ): Promise<{ evalCp: number; bestMove: string; mateIn: number | null }> {
+  ): Promise<{ evalCp: number; bestMove: string; mateIn: number | null; pv: string[] }> {
     return new Promise((resolve) => {
       const isWhite = this.isWhiteToMove(fen);
       const flip = isWhite ? 1 : -1;
@@ -1711,7 +1714,7 @@ export class AnalysisService {
           this.batchSearchResolve = null;
           this.abandonedSearches += 1; // its late bestmove must not end the next search (E3)
           this.sendCommand('stop');
-          resolve({ evalCp: 0, bestMove: '', mateIn: null });
+          resolve({ evalCp: 0, bestMove: '', mateIn: null, pv: [] });
         }
       }, timeoutMs);
 
@@ -1721,6 +1724,7 @@ export class AnalysisService {
         let evalCp = 0;
         let mateIn: number | null = null;
         let bestMove = '';
+        let pv: string[] = [];
 
         for (const line of this.batchSearchOutput) {
           if (line.startsWith('bestmove')) {
@@ -1735,6 +1739,8 @@ export class AnalysisService {
           // lines have stale scores we should skip.
           if (line.includes('lowerbound') || line.includes('upperbound')) continue;
 
+          const pvMatch = line.match(/ pv (.+)$/);
+          if (pvMatch) pv = pvMatch[1].trim().split(/\s+/).slice(0, 8);
           const cpMatch = line.match(/score cp (-?\d+)/);
           const mateMatch = line.match(/score mate (-?\d+)/);
           if (cpMatch) {
@@ -1752,7 +1758,7 @@ export class AnalysisService {
           }
         }
 
-        resolve({ evalCp, bestMove, mateIn });
+        resolve({ evalCp, bestMove, mateIn, pv: pv[0] === bestMove ? pv : bestMove ? [bestMove] : [] });
       };
 
       this.sendCommand(`position ${position}`);

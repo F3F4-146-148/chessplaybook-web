@@ -3,7 +3,7 @@
  * them, with "Solve them" opening a run of this game's puzzles on /puzzles (R4: a replay).
  */
 import { Link } from 'react-router-dom';
-import { Puzzle } from 'lucide-react';
+import { Loader2, Puzzle } from 'lucide-react';
 import { logGA4Event } from '@/services/analytics';
 import type { ReportPuzzlesState } from './useReportPuzzles';
 
@@ -29,8 +29,10 @@ export function ReportPuzzlesLine({ state, wanted, onWanted, onRetry, className 
   }
   if (state.kind === 'making') {
     return (
-      <p className={`${base} text-muted-foreground`} data-report-puzzles="making" aria-live="polite">
-        <Puzzle className="h-4 w-4 shrink-0" aria-hidden />
+      /* A turning icon and the normal text colour (owner, 2026-12-13: the muted line was easy to miss while the
+         puzzles were being made). Same size as the other states' icon, so nothing moves. */
+      <p className={`${base} text-foreground`} data-report-puzzles="making" aria-live="polite">
+        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-link motion-reduce:animate-none" aria-hidden />
         <span className="truncate">Making puzzles from this game…</span>
       </p>
     );

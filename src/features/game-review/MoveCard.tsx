@@ -94,7 +94,7 @@ export type ActiveReason = { list: 'played' | 'better'; index: number } | null;
  */
 export type ReasonCue = 'show' | 'fading' | null;
 
-export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null, active, onSelect, reportReady, cue = null }: {
+export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null, bestLine = null, active, onSelect, reportReady, cue = null }: {
   /** "30. f4", or null at the start position. */
   label: string | null;
   /** The move's index in the game, which picks the comment's wording. */
@@ -104,6 +104,8 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
   bestSan: string | null;
   /** The best move with its number ("23...Rxc4") when the move played was not it, from the report. */
   bestMove?: string | null;
+  /** SF's line from the position before the move, starting with the best move ("29...Rxh3 30.gxh3 Qxh3"), or null. */
+  bestLine?: string | null;
   active: ActiveReason;
   onSelect: (a: ActiveReason) => void;
   reportReady: boolean;
@@ -126,6 +128,12 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
       {CARD_TEXT.cue}
     </p>
   );
+  /* SF'S LINE (owner, 2026-12-13): in the Better move panel when there is one, else in the verdict band, for every move
+     that was not the best. */
+  const betterPanel = state.status === 'ready' && !!state.card.better && !!bestSan;
+  const lineRow = bestLine && classKey && classKey !== 'best' && classKey !== 'brilliant' && classKey !== 'book'
+    ? <p className="move-card-line" data-move-card-line><span className="move-card-line-label">Best line</span> {bestLine}</p>
+    : null;
   const betterHead = (san: string) => (
     <div className="move-card-panel-head">
       <span className="move-card-label">{CARD_TEXT.better}</span>
@@ -157,6 +165,7 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
           </p>
         )}
         {allowed && <p className="move-card-allowed" data-move-card-allowed>{allowed}</p>}
+        {lineRow && !betterPanel && lineRow}
       </div>
       {!reportReady && <p className="move-card-note">{CARD_TEXT.waiting}</p>}
       {/* The panel and its heading hold their place while the move is explained, so nothing jumps as each move loads
@@ -182,6 +191,7 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
           {state.card.better && bestSan && (
             <section className="move-card-panel" aria-label={CARD_TEXT.betterWhy(bestSan)}>
               {betterHead(bestSan)}
+              {lineRow}
               {!state.card.played?.length && cueRow}
               {!(endgame && state.card.better.reasons.length === 0) && <ReasonList reasons={state.card.better.reasons} empty={CARD_TEXT.noReason}
                 active={active?.list === 'better' ? active.index : null}

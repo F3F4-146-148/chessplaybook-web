@@ -15,7 +15,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { GameViewerWorkspace, sideResult } from '@/components/game-viewer/GameViewerWorkspace';
 import { useLiveAnalysisBoard } from '@/components/analysis/useLiveAnalysisBoard';
 import { EngineAnalysisCard } from '@/components/analysis/EngineAnalysisCard';
-import { Upload, FileText, History, ChevronRight, Crown, Minimize2 } from 'lucide-react';
+import { Upload, FileText, History, ChevronRight, Crown, Minimize2, Search } from 'lucide-react';
+import { PlayerGamesOverlay } from '@/features/game-review/PlayerGamesOverlay';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getRequestHeaders } from '@/features/auth/utils/getAuthToken';
 import { GuestBadge } from '@/components/GuestBadge';
@@ -530,6 +531,10 @@ const Analysis = () => {
                     recentGames={recentGames}
                     handleSelectGame={handleSelectGame}
                     navigate={navigate}
+                    onPlayerGame={(pgnText: string) => {
+                      const first = extractFirstGame(pgnText);
+                      loadPgnAndReview(first, extractMetadataFromPgn(first));
+                    }}
                   />
                 )),
               ],
@@ -558,15 +563,28 @@ function ImportCard({
   pgnInput, setPgnInput, importError, setImportError,
   fetchingUrl, handleLoadPgn, handleFileUpload,
   user, loadRecentGames, loadingGames, gamesLoaded, recentGames, handleSelectGame,
-  navigate,
+  navigate, onPlayerGame,
 }: any) {
+  /* #897: the player's last Lichess or Chess.com games, over this lane. */
+  const [playerGamesOpen, setPlayerGamesOpen] = useState(false);
+  const playerGamesButton = useRef<HTMLButtonElement>(null);
   return (
     <>
+      <PlayerGamesOverlay
+        open={playerGamesOpen}
+        onClose={() => setPlayerGamesOpen(false)}
+        returnFocusTo={playerGamesButton}
+        onPick={(g) => { setPlayerGamesOpen(false); onPlayerGame(g.pgn); }}
+      />
       <span className="card-label inline-flex items-center gap-[0.35em]">
         <FileText className="text-link" aria-hidden />
         Import Game
       </span>
       <div className="card-body">
+        <button ref={playerGamesButton} type="button" onClick={() => setPlayerGamesOpen(true)} className="card-btn w-full text-[0.92em]">
+          <Search aria-hidden />
+          Lichess or Chess.com games
+        </button>
         {user && (
           <>
             <button type="button" onClick={loadRecentGames} className="card-btn w-full text-[0.92em]">

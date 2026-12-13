@@ -171,7 +171,7 @@ function Review({ game, onAnother, importing, onCancelImport, onGame }: {
             content: (
               <OnePanelOverlay title="Review another game" onClose={onCancelImport}>
                 <div className="review-import" data-review-import>
-                  <ImportBox idPrefix="review-another" autoFocus rows={5} onGame={onGame}
+                  <ImportBox idPrefix="review-another" autoFocus rememberWay rows={5} onGame={onGame}
                     extra={<button type="button" className="home-btn home-btn-gold-line" onClick={onCancelImport}>Cancel</button>} />
                 </div>
               </OnePanelOverlay>

@@ -19,7 +19,8 @@ import {
   parseLichessUrl, parseChessComUrl, fetchLichessPgn, fetchChessComPgn,
 } from '@/features/analysis/gameImport';
 
-export type ImportSource = 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen';
+/* `lichess_user` and `chesscom_user`: picked from the player's last games by username (#897). */
+export type ImportSource = 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'lichess_user' | 'chesscom_user';
 
 export interface ImportedGame {
   pgn: string;
@@ -27,7 +28,10 @@ export interface ImportedGame {
   source: ImportSource;
 }
 
-export function useGameImport(onGame: (game: ImportedGame) => void) {
+/** A bare username (#897): what the paste box hands to My recent games instead of reading it as a game. */
+const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
+
+export function useGameImport(onGame: (game: ImportedGame) => void, onUsername?: (name: string) => void) {
   const navigate = useNavigate();
   const [input, setInputState] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +85,12 @@ export function useGameImport(onGame: (game: ImportedGame) => void) {
       return;
     }
 
+    if (onUsername && USERNAME.test(trimmed)) {
+      setInputState('');
+      onUsername(trimmed);
+      return;
+    }
+
     fromPgnText(trimmed, 'pgn');
   };
 
@@ -94,5 +104,8 @@ export function useGameImport(onGame: (game: ImportedGame) => void) {
     reader.readAsText(file);
   };
 
-  return { input, setInput, error, loading, submit, readFile };
+  /** A game picked from the player's last games (#897): read as a pasted one. */
+  const pick = (pgn: string, site: 'lichess' | 'chesscom') => fromPgnText(pgn, site === 'lichess' ? 'lichess_user' : 'chesscom_user');
+
+  return { input, setInput, error, loading, submit, readFile, pick };
 }

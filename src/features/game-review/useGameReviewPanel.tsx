@@ -39,6 +39,24 @@ const INITIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
 const isInitialPosition = (fen: string) => fen.trim().split(/\s+/).slice(0, 4).join(' ') === INITIAL;
 
 /** The SAN of a UCI move in a position, for "Better was ..."; the UCI itself if it cannot be read. */
+/** A line of UCI moves as numbered SAN from a position ("29...Rxh3 30.gxh3 Qxh3"); `ply` counts half-moves before it.
+ *  Stops at the first move it cannot read. */
+function lineSan(fen: string, ucis: string[], ply: number): string {
+  const out: string[] = [];
+  try {
+    const pos = Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
+    for (let i = 0; i < ucis.length; i++) {
+      const m = parseUci(ucis[i]);
+      if (!m || !pos.isLegal(m)) break;
+      const n = ply + i, white = n % 2 === 0;
+      const san = makeSan(pos, m);
+      out.push(white ? `${Math.floor(n / 2) + 1}.${san}` : i === 0 ? `${Math.floor(n / 2) + 1}...${san}` : san);
+      pos.play(m);
+    }
+  } catch { /* the line read so far */ }
+  return out.join(' ');
+}
+
 function sanOf(fen: string, uci: string): string {
   try {
     const pos = Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
@@ -209,6 +227,14 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
   const fenBeforeMove = ply > 0 ? plies[ply - 1].fen : startFen;
   const bestSan = card.status === 'ready' && card.card.better ? sanOf(fenBeforeMove, card.card.better.move) : null;
   /* The report's best move for the move shown, with its number, for the comment's "(best move: 23...Rxc4)". */
+  /* SF'S LINE FOR THE RECOMMENDED MOVE (owner, 2026-12-13: "indicate that variation of SF ... with sacrifices or the
+     alternative we recommend"): the report's own depth-16 line from the position before the move, its first 6 moves,
+     only when it starts with the best move the card names. */
+  const bestLineText = useMemo(() => {
+    const line = review.bestLines?.[ply];
+    if (!classified || classified.isBestMove || !line?.length || line[0] !== classified.bestMove || ply < 0) return null;
+    return lineSan(fenBeforeMove, line.slice(0, 6), firstPly + ply) || null;
+  }, [review.bestLines, classified, fenBeforeMove, firstPly, ply]);
   const bestMoveLabel = useMemo(() => {
     if (!classified || classified.isBestMove || !classified.bestMove || ply < 0) return null;
     try {
@@ -331,7 +357,7 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
           <WorkspaceList label="Move">
             <MoveCard label={ply >= 0 ? moveLabel(ply) : null} ply={ply}
               classKey={classified ? (classified.classification as ClassKey | 'book') : null}
-              state={card} bestSan={bestSan} bestMove={bestMoveLabel} active={activeReason} onSelect={selectReason} cue={cue}
+              state={card} bestSan={bestSan} bestMove={bestMoveLabel} bestLine={bestLineText} active={activeReason} onSelect={selectReason} cue={cue}
               reportReady={reportReady || !canReport} />
           </WorkspaceList>
         </div>

@@ -507,10 +507,15 @@ type GA4Event =
   | { name: 'match_calendar_added'; params: { method: 'google' | 'ics'; game: number | 'all'; surface: 'hub' | 'game' | 'article' } }
   | { name: 'match_video_played'; params: { surface: 'hub' | 'game' | 'recap'; video: 'trailer' | 'upcoming' | 'live' | 'replay' | 'short'; game: number } }
   /* /game-review (#761): a game sent on to its report, and how it came in. */
-  | { name: 'game_review_submitted'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' } }
+  | { name: 'game_review_submitted'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'lichess_user' | 'chesscom_user' } }
+  /* #897: a player's last games asked for by username, and what came back. `state`, not `step`: the property's 50
+     event-scoped dimensions are all used, and `state` is already registered (2026-12-13). */
+  | { name: 'game_import_list'; params: { site: 'lichess' | 'chesscom'; state: 'shown' | 'empty' | 'failed' } }
+  /* #897: one of those games picked, on /game-review or /analysis. */
+  | { name: 'game_import_picked'; params: { site: 'lichess' | 'chesscom'; surface: 'game_review' | 'analysis' } }
   /* /game-review/game (#761 D): the report shown on the review board, with how the game came in; and Review another game opened. */
   /* `play_computer`: the review of a game just played on /play (#761 E2e). */
-  | { name: 'game_review_report_shown'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'play_computer' | 'play_online' | 'champion_game' | 'live_game' | 'analysis' | 'shared_game' } }
+  | { name: 'game_review_report_shown'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'lichess_user' | 'chesscom_user' | 'play_computer' | 'play_online' | 'champion_game' | 'live_game' | 'analysis' | 'shared_game' } }
   | { name: 'game_review_another'; params: { step: 'opened' } }
   /* The first step into a reviewed game, and how it was taken: the Start review button, the board's own controls
      (arrows, keys, wheel), the report's graph or table, or the move list. */
