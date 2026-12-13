@@ -13,7 +13,7 @@ export interface MoveCardData {
 }
 
 export async function fetchMoveCard(
-  body: { moves: string[]; cls: CardClass; best?: string; pv?: string[]; mateForOpponent?: boolean },
+  body: { moves: string[]; cls: CardClass; best?: string; pv?: string[]; mateForOpponent?: boolean; mateLine?: string[] },
   signal?: AbortSignal,
 ): Promise<MoveCardData | null> {
   try {

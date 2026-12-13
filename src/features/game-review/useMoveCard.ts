@@ -13,6 +13,8 @@ import { fetchMoveCard, type CardClass, type MoveCardData } from './moveCardApi'
 const SETTLE_MS = 250;
 /** A mistake's search of the position after it, as the guided game's confirmation search. */
 const SEARCH_MS = 1000;
+/** The report stores a forced mate as +-10000 (White's side, GameAnalysisService); anything near it is a mate. */
+const MATE_FLOOR = 9000;
 
 export function cardClassOf(c: ClassifiedMove['classification']): CardClass {
   if (c === 'inaccuracy') return 'inaccuracy';
@@ -56,7 +58,16 @@ export function useMoveCard({ ply, moves, classified, fenAfter, enabled }: {
         pv = s?.pv;
         mateForOpponent = !!s && s.mate !== null && s.mate > 0;
       }
-      const card = await fetchMoveCard({ moves: moves.slice(0, ply + 1), cls, best, pv, mateForOpponent }, ctl.signal);
+      /* #874: the report scores a forced mate for the mover after this move (Opera Game, 16.Qb8+): the same short search
+         gives the mating line, which the server checks and says first. */
+      let mateLine: string[] | undefined;
+      const forMover = ply % 2 === 0 ? classified.evalAfter : -classified.evalAfter;
+      if (cls !== 'mistake' && forMover >= MATE_FLOOR) {
+        const s = await analysisService.searchScore(fenAfter, SEARCH_MS, SEARCH_MS + 1500);
+        if (ctl.signal.aborted) return;
+        if (s && s.mate !== null && s.mate < 0) mateLine = s.pv;
+      }
+      const card = await fetchMoveCard({ moves: moves.slice(0, ply + 1), cls, best, pv, mateForOpponent, mateLine }, ctl.signal);
       if (ctl.signal.aborted) return;
       if (!card) { setState({ status: 'error' }); return; }
       cache.current.set(ply, card);

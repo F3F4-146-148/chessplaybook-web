@@ -20,7 +20,9 @@ const FAMILIES: Record<ReasonKind, string> = {
     + 'battery_open battery_next battery_masked xray discovery uncovers takes_attacker check check_attack retreat_hit '
     + 'takes_away castle_stop stops_freeing '
     // G1 (2026-11-20): a mate threat, and the pawn offer's compensation that hits the other side
-    + 'mate_threat comp_file comp_king comp_piece',
+    + 'mate_threat comp_file comp_king comp_piece'
+    // #874: the game review's forced mate after the move (the server's own line, not the explainer's)
+    + ' forced_mate checkmate',
   centre: 'centre broad_centre control space challenge status_quo holds_break outer_pawn tension contests blocks '
     + 'supports_break flexible opposes in_front noblock phalanx',
   development: 'development activity clears diagonal file rooks rook_file rook_room rook_way rook_lift rooks_double '
