@@ -46,7 +46,7 @@ describe('the nav words under Chrome translation', () => {
   });
 
   it('has a Spanish word for every top-level nav item', () => {
-    for (const label of ['Openings', 'Puzzles', 'Play', 'Live', 'Challenge', 'Champions', 'Analysis', 'News', 'Sign in', 'From My Games', 'Play the Master', 'Play vs computer', 'Play online', 'Challenge a friend']) expect(spanishFor(label)).toBeTruthy();
+    for (const label of ['Openings', 'Puzzles', 'Play', 'Live', 'Challenge', 'Champions', 'Analysis', 'Game review', 'News', 'Sign in', 'From My Games', 'Play the Master', 'Play vs computer', 'Play online', 'Challenge a friend']) expect(spanishFor(label)).toBeTruthy();
     expect(translatedLanguage(html)).toBeNull();
   });
 });

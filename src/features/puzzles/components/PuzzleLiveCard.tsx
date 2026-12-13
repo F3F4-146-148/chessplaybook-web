@@ -288,7 +288,11 @@ export function PuzzleLiveCard({
     ].filter((l) => l !== '.').join(' ');
     const faster = activeSpeed ?? 0;
     const topShare = activeTop ?? 0;
-    if (typeof navigator.share === 'function') {
+    /* The share sheet on a phone only (owner, 2026-12-13): on a computer, Windows' share panel hands WhatsApp the
+       link through its "Send message to" dialog, which sends it with no preview (nginx: WhatsApp never fetched the
+       page). Pasted into a chat, the link gets its preview with the puzzle's board, so a computer copies. */
+    const phone = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    if (phone && typeof navigator.share === 'function') {
       try {
         await navigator.share({ text, url });
         logGA4Event({ name: 'puzzle_shared', params: { method: 'share_sheet', faster_than: faster, top: topShare } });

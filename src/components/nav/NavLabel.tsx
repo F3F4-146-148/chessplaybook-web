@@ -21,6 +21,7 @@ const SPANISH: Record<string, string> = {
   Challenge: 'Desafío',
   Champions: 'Campeones',
   Analysis: 'Análisis',
+  'Game review': 'Revisión de partida',
   News: 'Noticias',
   'Sign in': 'Entrar',
   // The drop-downs (infinitives, as Chess.com's Spanish menus: "Jugar con el entrenador")

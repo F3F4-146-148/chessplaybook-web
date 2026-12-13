@@ -103,9 +103,9 @@ export function isChampionsPath(pathname: string): boolean {
   return /^\/(champions|champion-challenge)(\/|$)/.test(pathname);
 }
 
-/** Analysis is current on the analysis board and Explain a position. */
+/** The Game review menu is current on its three pages: the game review, the analysis board, Explain a position. */
 export function isAnalysisPath(pathname: string): boolean {
-  return /^\/(analysis|explain)(\/|$)/.test(pathname);
+  return /^\/(game-review|analysis|explain)(\/|$)/.test(pathname);
 }
 
 function clicked(menu: SiteMenuId) {
@@ -117,7 +117,8 @@ const MENUS = {
   /* Train goes to Puzzles, its first item (owner, 2026-12-02). */
   train: { to: '/puzzles', label: 'Train', group: 'Ways to train', items: trainItems, icon: Puzzle },
   champions: { to: '/champions/list', label: 'Champions', group: 'The World Champions', items: championsItems, icon: Users },
-  analysis: { to: '/analysis', label: 'Analysis', group: 'Analysis tools', items: analysisItems, icon: BarChart3 },
+  /* Game review (owner, 2026-12-13): the word beginners know and want; "Analysis" read too technical. */
+  analysis: { to: '/game-review', label: 'Game review', group: 'Analysis tools', items: analysisItems, icon: BarChart3 },
 } as const;
 
 /** A desktop row's menu: the word alone, no icon (#662). */

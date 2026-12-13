@@ -11,7 +11,8 @@ import type { MoveCardState } from './useMoveCard';
 
 export const CARD_TEXT = {
   why: 'Why this move',
-  better: (san: string) => `Better was ${san}`,
+  better: 'Better move',
+  betterWhy: (san: string) => `Why ${san} is better`,
   loading: 'Explaining the move...',
   error: 'The explanation could not be loaded.',
   waiting: 'Each move is explained once the report is ready.',
@@ -111,47 +112,65 @@ export function MoveCard({ label, ply, classKey, state, bestSan, active, onSelec
   const endgame = state.status === 'ready' && state.card.stage === 'endgame';
   const hasReasons = state.status === 'ready'
     && ((state.card.played?.length ?? 0) > 0 || (!!bestSan && (state.card.better?.reasons.length ?? 0) > 0));
+  /* LAYOUT C (owner, 2026-12-13, chosen of four drawn with Fable and Codex): the verdict as one band in the move's
+     class colour (the move, its class, the comment, and what a mistake allowed); the explanation in an inset panel
+     whose heading names the move it explains, so a better move's reasons never read as the played move's. */
+  const mistakeLike = classKey === 'mistake' || classKey === 'blunder' || classKey === 'severe_blunder';
+  /* "This gives away too much." is the fallback when the line names nothing; the comment already says it. */
+  const allowed = state.status === 'ready' && state.card.allowed && state.card.allowed.kind !== 'generic' ? state.card.allowed.text : null;
+  const cueRow = cue && hasReasons && (
+    <p className="move-card-cue" data-move-card-cue={cue} aria-hidden={cue === 'fading' || undefined}>
+      <Hand aria-hidden />
+      {CARD_TEXT.cue}
+    </p>
+  );
+  const betterHead = (san: string) => (
+    <div className="move-card-panel-head">
+      <span className="move-card-label">{CARD_TEXT.better}</span>
+      <span className="move-card-san">{san}</span>
+      <span className="move-card-sub">{CARD_TEXT.betterWhy(san)}</span>
+    </div>
+  );
   return (
     <div className="move-card" data-move-card={state.status}>
-      <div className="move-card-head">
-        <span className="move-card-move">{label}</span>
-        {classKey && (
-          <span className="move-card-class">
-            {classKey !== 'book' && <MoveClassIcon classKey={classKey} size={18} />}
-            {CLASS_NAME[classKey]}
-          </span>
-        )}
+      <div className="move-card-verdict" data-class={classKey ?? undefined}>
+        <div className="move-card-head">
+          <span className="move-card-move">{label}</span>
+          {classKey && (
+            <span className="move-card-class">
+              {classKey !== 'book' && <MoveClassIcon classKey={classKey} size={16} />}
+              {CLASS_NAME[classKey]}
+            </span>
+          )}
+        </div>
+        {classKey && <p className="move-card-comment" data-move-card-comment>{classLine(classKey, ply)}</p>}
+        {allowed && <p className="move-card-allowed" data-move-card-allowed>{allowed}</p>}
       </div>
-      {classKey && <p className="move-card-comment" data-move-card-comment>{classLine(classKey, ply)}</p>}
       {!reportReady && <p className="move-card-note">{CARD_TEXT.waiting}</p>}
-      {/* The label holds its place while the move is explained, so it does not jump as each move loads (owner). */}
+      {/* The panel and its heading hold their place while the move is explained, so nothing jumps as each move loads
+          (owner); a mistake's heading is the better move's from the start (it has no reasons of its own). */}
       {reportReady && state.status === 'loading' && (
-        <section aria-label={CARD_TEXT.why}>
-          <span className="move-card-label">{CARD_TEXT.why}</span>
+        <section className="move-card-panel" aria-label={mistakeLike && bestSan ? CARD_TEXT.betterWhy(bestSan) : CARD_TEXT.why}>
+          {mistakeLike && bestSan ? betterHead(bestSan) : <div className="move-card-panel-head"><span className="move-card-label">{CARD_TEXT.why}</span></div>}
           <p className="move-card-note" role="status">{CARD_TEXT.loading}</p>
         </section>
       )}
       {reportReady && state.status === 'error' && <p className="move-card-note" role="alert">{CARD_TEXT.error}</p>}
       {reportReady && state.status === 'ready' && (
         <>
-          {state.card.allowed && <p className="move-card-allowed" data-move-card-allowed>{state.card.allowed.text}</p>}
-          {cue && hasReasons && (
-            <p className="move-card-cue" data-move-card-cue={cue} aria-hidden={cue === 'fading' || undefined}>
-              <Hand aria-hidden />
-              {CARD_TEXT.cue}
-            </p>
-          )}
           {state.card.played && !(endgame && state.card.played.length === 0) && (
-            <section aria-label={CARD_TEXT.why}>
-              <span className="move-card-label">{CARD_TEXT.why}</span>
+            <section className="move-card-panel" aria-label={CARD_TEXT.why}>
+              <div className="move-card-panel-head"><span className="move-card-label">{CARD_TEXT.why}</span></div>
+              {cueRow}
               <ReasonList reasons={state.card.played} empty={CARD_TEXT.noReason}
                 active={active?.list === 'played' ? active.index : null}
                 onSelect={(i) => onSelect(active?.list === 'played' && active.index === i ? null : { list: 'played', index: i })} />
             </section>
           )}
           {state.card.better && bestSan && (
-            <section aria-label={CARD_TEXT.better(bestSan)}>
-              <span className="move-card-label">{CARD_TEXT.better(bestSan)}</span>
+            <section className="move-card-panel" aria-label={CARD_TEXT.betterWhy(bestSan)}>
+              {betterHead(bestSan)}
+              {!state.card.played?.length && cueRow}
               {!(endgame && state.card.better.reasons.length === 0) && <ReasonList reasons={state.card.better.reasons} empty={CARD_TEXT.noReason}
                 active={active?.list === 'better' ? active.index : null}
                 onSelect={(i) => onSelect(active?.list === 'better' && active.index === i ? null : { list: 'better', index: i })} />}

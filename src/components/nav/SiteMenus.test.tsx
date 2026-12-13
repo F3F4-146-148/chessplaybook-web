@@ -38,7 +38,7 @@ describe('the five-menu header: the lists (#662 A1)', () => {
   });
 
   it.each([
-    ['train', '/puzzles'], ['champions', '/champions/list'], ['analysis', '/analysis'],
+    ['train', '/puzzles'], ['champions', '/champions/list'], ['analysis', '/game-review'],
   ] as const)('%s: the word goes to %s, with no icon in the row, and its links stay in the page while closed', (menu, to) => {
     const { container } = inRouter(<SiteMenu menu={menu} isActive={false} />);
     const trigger = container.querySelector('.nav-play > a') as HTMLAnchorElement;
@@ -66,7 +66,7 @@ describe('the five-menu header: the lists (#662 A1)', () => {
 describe('which menu is current', () => {
   it.each(['/openings', '/puzzles', '/puzzles/from-games'])('Train on %s', (p) => expect(isTrainPath(p)).toBe(true));
   it.each(['/champions', '/champions/list', '/champions/fischer/games', '/champion-challenge', '/champion-challenge/tal'])('Champions on %s', (p) => expect(isChampionsPath(p)).toBe(true));
-  it.each(['/analysis', '/explain'])('Analysis on %s', (p) => expect(isAnalysisPath(p)).toBe(true));
+  it.each(['/game-review', '/game-review/game', '/analysis', '/explain'])('Game review on %s', (p) => expect(isAnalysisPath(p)).toBe(true));
   it.each(['/', '/play', '/openings-x', '/championsx', '/news'])('none of them on %s', (p) => {
     expect(isTrainPath(p) || isChampionsPath(p) || isAnalysisPath(p)).toBe(false);
   });

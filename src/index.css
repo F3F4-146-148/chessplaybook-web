@@ -3222,14 +3222,28 @@ html[data-theme="light"] .review-panel .report-v2 { background: none; box-shadow
 .review-start-button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 .review-start-button svg { width: 1.1em; height: 1.1em; fill: currentColor; }
 /* #761 E2: the card of the move on the board, in the moves' place while they are folded (owner, 2026-12-09). */
-.move-card { display: flex; flex-direction: column; gap: 0.5em; }
+.move-card { display: flex; flex-direction: column; gap: 0.75em; }
+/* Layout C (owner, 2026-12-13): the verdict as one band tinted in the move's class colour, the explanation in an inset
+   panel whose heading names the move. Tints over the card's own colour, so both themes keep their text contrast. */
+.move-card-verdict { display: flex; flex-direction: column; gap: 0.25em; padding: 0.6em 0.75em; border-radius: 0.6em; background: hsl(var(--foreground) / 0.06); }
+.move-card-verdict[data-class="brilliant"] { background: hsl(var(--move-brilliant) / 0.14); }
+.move-card-verdict[data-class="best"] { background: hsl(var(--move-best) / 0.12); }
+.move-card-verdict[data-class="excellent"] { background: hsl(var(--move-excellent) / 0.12); }
+.move-card-verdict[data-class="inaccuracy"] { background: hsl(var(--move-inaccuracy) / 0.14); }
+.move-card-verdict[data-class="mistake"] { background: hsl(var(--move-mistake) / 0.14); }
+.move-card-verdict[data-class="blunder"] { background: hsl(var(--move-blunder) / 0.14); }
+.move-card-verdict[data-class="severe_blunder"] { background: hsl(var(--move-severe-blunder) / 0.14); }
+.move-card-panel { padding: 0.55em 0.7em 0.35em; border: 1px solid hsl(var(--border)); border-radius: 0.6em; background: hsl(var(--foreground) / 0.03); }
+.move-card-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5em; margin-bottom: 0.35em; }
+.move-card-san { font-weight: 700; color: hsl(var(--foreground)); }
+.move-card-sub { flex-basis: 100%; font-size: 0.86em; color: hsl(var(--muted-foreground)); }
 .move-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; }
-.move-card-move { font-weight: 600; color: hsl(var(--foreground)); }
-.move-card-comment { margin: 0 0 0.5em; color: hsl(var(--foreground)); }
-.move-card-class { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.9em; color: hsl(var(--muted-foreground)); }
+.move-card-move { font-weight: 700; font-size: 1.12em; color: hsl(var(--foreground)); }
+.move-card-comment { margin: 0; color: hsl(var(--foreground)); }
+.move-card-class { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.15em 0.6em; border-radius: 999px; background: hsl(var(--foreground) / 0.08); font-size: 0.85em; font-weight: 600; color: hsl(var(--foreground)); }
 /* Not in capitals: the label carries a move in SAN ("Better was Ra1", never "RA1"). */
-.move-card-label { display: block; font-size: 0.86em; font-weight: 600; color: hsl(var(--muted-foreground)); margin-top: 0.3em; }
-.move-card-allowed { margin: 0; font-weight: 600; color: hsl(var(--foreground)); }
+.move-card-label { font-size: 0.78em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: hsl(var(--link)); }
+.move-card-allowed { margin: 0; font-weight: 500; color: hsl(var(--foreground)); }
 /* The hand cue (owner, 2026-12-13): the homepage's gold band (`.home-band-cue`), in the card's own type. `fading`
    keeps its space for the rest of the move it was answered on, so the reasons under it stay where they are. */
 .move-card-cue { display: flex; align-items: center; gap: 0.6em; margin: 0.2em 0 0.5em; padding: 0.55em 0.8em; border-radius: 0.6em;
