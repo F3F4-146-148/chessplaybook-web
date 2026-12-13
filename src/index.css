@@ -1400,6 +1400,9 @@
     background: hsl(var(--muted) / 0.5);
     color: hsl(var(--foreground));
   }
+  /* A button's icon keeps its size when the label is long for the lane (2026-12-13: /analysis at 1920 squeezed two
+     icons to 4px); the label wraps or the row wraps instead. */
+  .card-btn > svg { flex-shrink: 0; }
   /*
     #673: in light mode a secondary button is a tonal blue with a dark blue, bold label
     (owner, 2026-12-03; roles and measurements in color.tokens.ts). `:where()` keeps the

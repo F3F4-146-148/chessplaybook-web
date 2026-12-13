@@ -32,6 +32,7 @@ import { addressSearch, viewLink } from '@/app/viewState';
 import { positionFromFen } from '@/components/chess/chessLogic';
 import { makeFen } from 'chessops/fen';
 import { Workspace, WorkspaceList, type WorkspaceMode } from '@/components/workspace/Workspace';
+import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
 import { slot, footSlot } from '@/components/workspace/slots';
 import { useChrome } from '@/app/SiteShell';
 import { PuzzleAppearanceCard } from '@/features/puzzles/components/PuzzleAppearanceCard';
@@ -454,6 +455,9 @@ const Analysis = () => {
       {/* The page's <h1>, from route-meta.json like the prerender's (plan P3: /analysis rendered none). `sr-only`
           because nothing may sit above the board, as on /play and /openings. */}
       <div className="sr-only"><RouteHeading routeKey="analysis" /></div>
+      {/* The board pages' look (owner, 2026-12-04, plan D: every board page): the home page's picture behind the top,
+          the glass cards; focus mode on the live board drops the picture. */}
+      <BoardBackdrop quiet={focusMode} />
 
       {mode === 'review' && pgn ? (
         /*
@@ -614,7 +618,7 @@ function ImportCard({
         Import Game
       </span>
       <div className="card-body">
-        <button ref={playerGamesButton} type="button" onClick={() => setPlayerGamesOpen(true)} className="card-btn w-full text-[0.92em]">
+        <button ref={playerGamesButton} type="button" onClick={() => setPlayerGamesOpen(true)} className="card-btn h-auto min-h-[calc(var(--card-type)*2.2)] w-full py-[0.3em] text-center text-[0.92em]">
           <Search aria-hidden />
           Lichess or Chess.com games
         </button>
@@ -681,11 +685,13 @@ function ImportCard({
           <span role="alert" className="line-clamp-2 text-[0.86em] text-destructive">{importError}</span>
         )}
 
-        <div className="flex shrink-0 gap-[0.4em]">
-          <button type="button" onClick={handleLoadPgn} disabled={fetchingUrl} className="card-btn min-w-0 flex-1 whitespace-nowrap text-[0.92em] disabled:opacity-50">
+        {/* Wraps to two rows when the lane is narrow for its type (1920 wide: 16.6px in 240px squeezed Load Game's icon to
+            4px, 2026-12-13) */}
+        <div className="flex shrink-0 flex-wrap gap-[0.4em]">
+          <button type="button" onClick={handleLoadPgn} disabled={fetchingUrl} className="card-btn flex-1 whitespace-nowrap px-[0.7em] text-[0.92em] disabled:opacity-50">
             {fetchingUrl ? 'Fetching…' : <><FileText aria-hidden /> Load Game</>}
           </button>
-          <label className="card-btn shrink-0 cursor-pointer whitespace-nowrap px-[0.7em] text-[0.92em]">
+          <label className="card-btn flex-1 cursor-pointer whitespace-nowrap px-[0.7em] text-[0.92em]">
             <input type="file" accept=".pgn,.txt" onChange={handleFileUpload} className="hidden" />
             <Upload aria-hidden /> Upload
           </label>
