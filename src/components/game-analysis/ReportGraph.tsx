@@ -94,9 +94,13 @@ export function ReportGraph({
     };
   }, [evals]);
 
+  /* #968: room inside every edge for a dot's radius (6px) and its outline, so a dot at the top or bottom value (a mate)
+     and the first and last moves' dots are drawn whole, not cut in half by the graph's edge. */
+  const PAD = 8;
   const mid = height / 2;
-  const x = useCallback((p: number) => (p / last) * width, [last, width]);
-  const y = useCallback((cp: number) => mid - sigmoid(cp) * (mid - 3), [mid, sigmoid]);
+  const span = Math.max(1, width - 2 * PAD);
+  const x = useCallback((p: number) => PAD + (p / last) * span, [last, span]);
+  const y = useCallback((cp: number) => mid - sigmoid(cp) * (mid - PAD), [mid, sigmoid]);
 
   /* #761 (owner, 2026-12-08: "looks very good" on the mock): drawn as the rating graph of the Master's progress moment,
      a glowing line in the accent (gold in dark, blue in light) with its fade under it, no box. */
@@ -104,7 +108,7 @@ export function ReportGraph({
     if (!width || evals.length === 0) return '';
     return evals.map((cp, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(cp).toFixed(1)}`).join(' ');
   }, [evals, width, x, y]);
-  const areaPath = linePath ? `${linePath} L${x(evals.length - 1).toFixed(1)},${height} L0,${height} Z` : '';
+  const areaPath = linePath ? `${linePath} L${x(evals.length - 1).toFixed(1)},${height} L${x(0).toFixed(1)},${height} Z` : '';
   const fadeId = `${clipId}-fade`;
 
   /* The marked point: a tap (touch) or the keyboard sets it; null when none. */
@@ -113,8 +117,9 @@ export function ReportGraph({
   const [touchMarked, setTouchMarked] = useState(false);
   useEffect(() => { setMark(null); setTouchMarked(false); }, [currentPosition]);
 
+  /* The same margin as x(): a click maps back to the move drawn under it. */
   const posAt = (clientX: number, rect: DOMRect) =>
-    Math.max(0, Math.min(last, Math.round(((clientX - rect.left) / rect.width) * last)));
+    Math.max(0, Math.min(last, Math.round(((clientX - rect.left - PAD) / Math.max(1, rect.width - 2 * PAD)) * last)));
 
   const shown = hover ?? mark;
   const marker = mark ?? currentPosition;
@@ -145,7 +150,14 @@ export function ReportGraph({
   };
 
   const captions = phases.length > 1 || phases.some(p => p.from > 0 || p.to < last);
-  const tipLeft = shown === null ? 0 : Math.min(88, Math.max(12, (shown / last) * 100));
+  /* #968: the move's label is kept wholly inside the graph, measured: centred on its point, held off both edges by
+     half its own width. Held by a percentage before, a long label ("After 4. Qxf7# · White mates") ran past the card's
+     edge near the end of the game and the card scrolled sideways. */
+  const labelRef = useRef<HTMLDivElement>(null);
+  const [labelWidth, setLabelWidth] = useState(0);
+  useLayoutEffect(() => { setLabelWidth(labelRef.current?.offsetWidth ?? 0); }, [shown, sans]);
+  const tipLeft = shown === null ? 0
+    : Math.max(labelWidth / 2, Math.min(width - labelWidth / 2, x(shown)));
 
   return (
     <div className="flex flex-col gap-1">
@@ -158,7 +170,10 @@ export function ReportGraph({
               className={`overflow-hidden whitespace-nowrap ${i > 0 ? 'border-l border-border pl-1.5' : ''}`}
               style={{ width: `${((ph.to - ph.from) / last) * 100}%` }}
             >
-              {ph.name}
+              {/* A label too wide for its phase's strip is left out, the divider kept (owner, 14 Dec: "OPEI MIDDLEGAME"
+                  after a short opening). 10px a letter at 10.5px in capitals with the tracking (measured: "OPENING" 69px), and
+                  the divider's padding. */}
+              {((ph.to - ph.from) / last) * width >= ph.name.length * 10 + (i > 0 ? 8 : 0) ? ph.name : ''}
             </span>
           ))}
         </div>
@@ -216,7 +231,8 @@ export function ReportGraph({
         {shown !== null && evals[shown] !== undefined && (
           <div
             className="pointer-events-none absolute top-1.5 -translate-x-1/2 whitespace-nowrap rounded border border-border-strong bg-popover px-1.5 py-0.5 text-[11px] tabular-nums text-popover-foreground"
-            style={{ left: `${tipLeft}%` }}
+            ref={labelRef}
+            style={{ left: `${tipLeft}px`, visibility: labelWidth ? 'visible' : 'hidden' }}
             data-graph-label
           >
             {positionLabel(shown, sans)} · {evalText(evals[shown])}

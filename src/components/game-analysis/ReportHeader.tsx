@@ -77,7 +77,9 @@ export function ReportHeader({ view }: { view: ReportView }) {
         <div className="sm:hidden"><Ring rating={view.rating} size={84} /></div>
         <div className="hidden sm:block"><Ring rating={view.rating} size={92} /></div>
       </div>
-      <div className="col-start-2 row-start-1 sm:col-start-3"><Player player={view.black} side="black" /></div>
+      {/* min-w-0: this wrapper is the grid item, so without it a long Black name ("Chess Playbook Master (1400)") set
+          the column's minimum and squeezed White's to 34px, White's figures under the ring (owner, 14 Dec). */}
+      <div className="col-start-2 row-start-1 min-w-0 sm:col-start-3"><Player player={view.black} side="black" /></div>
     </div>
   );
 }

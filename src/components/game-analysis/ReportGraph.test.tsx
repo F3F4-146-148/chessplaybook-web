@@ -61,7 +61,8 @@ describe('drawing', () => {
   it('draws a phase line where the middlegame starts, and the captions', () => {
     const { svg } = setup();
     const line = svg.querySelector('[data-phase-line="Middlegame"]')!;
-    expect(Number(line.getAttribute('x1'))).toBeCloseTo((21 / 40) * WIDTH, 5);
+    /* #968: 8px of room inside each edge, so the graph runs from 8 to WIDTH - 8. */
+    expect(Number(line.getAttribute('x1'))).toBeCloseTo(8 + (21 / 40) * (WIDTH - 16), 5);
     expect(screen.getAllByText('Opening').length).toBeGreaterThan(0);
   });
   it('uses colour roles, never fixed colours', () => {
