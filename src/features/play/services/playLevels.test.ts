@@ -32,10 +32,11 @@ describe('champion levels (#654)', () => {
   it('are offered only when switched on, after every other level', () => {
     expect(playLevels(true).some((l) => l.kind === 'champion')).toBe(false);
     const on = playLevels(true, true);
-    expect(on.slice(-2)).toMatchObject([
+    expect(on.slice(-3)).toMatchObject([
       { id: 'champion-fischer', kind: 'champion', champion: 'fischer' },
       { id: 'champion-carlsen', kind: 'champion', champion: 'carlsen' },
+      { id: 'champion-sindarov', kind: 'champion', champion: 'sindarov' },
     ]);
-    expect(on.slice(0, -2)).toEqual(playLevels(true));
+    expect(on.slice(0, -3)).toEqual(playLevels(true));
   });
 });

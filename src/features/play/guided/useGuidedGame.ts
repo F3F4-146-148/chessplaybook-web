@@ -281,7 +281,8 @@ export function useGuidedGame({ enabled, guideRef, game, actions, timed = false,
     setRefused(false);
     setLimitAsk(null);
     pendingMissedRef.current = null;
-  }, [playing]);
+    // and at every start, not only a change of `playing`: Resign and play again keeps it true (#857 follow-up)
+  }, [playing, game.gameStart]);
 
   /* D2: the missed chance is said once his reply has landed; a takeback or the next move drops it. */
   const plies = storeMoves.length;

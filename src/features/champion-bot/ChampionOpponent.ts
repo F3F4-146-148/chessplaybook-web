@@ -12,11 +12,12 @@ import type { GameHistory } from '@/features/master/maia/encode';
 import { ChampionSearch } from './championSearch';
 import { chooseMove, chooserProbabilities, type Candidate } from './chooser';
 
-export type ChampionSlug = 'fischer' | 'carlsen';
+export type ChampionSlug = 'fischer' | 'carlsen' | 'sindarov';
 
 const BOOKS: Record<ChampionSlug, () => Promise<{ default: Record<string, string> }>> = {
   fischer: () => import('./books/fischer.json'),
   carlsen: () => import('./books/carlsen.json'),
+  sindarov: () => import('./books/sindarov.json'),
 };
 
 /** A FEN's first four fields with no en passant square: the book's key (no book position has one). */

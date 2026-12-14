@@ -78,10 +78,10 @@ export const SINDAROV_PAGE: ChampionZoneContent = {
   gamesTotal: 2297,
   play: {
     label: 'Play',
-    strong: 'Play the Master',
-    muted: 'A guided game at your level, with hints and the reasons behind his moves.',
-    to: '/play',
-    foot: 'Play the Master now',
+    strong: 'Play against Sindarov',
+    muted: 'Plays his own openings, then at world-champion strength.',
+    to: '/play#level=champion-sindarov',
+    foot: 'Play Sindarov now',
   },
   versus: [
     { name: 'Gukesh', opponent: 'Gukesh', w: 5, d: 10, l: 1 },

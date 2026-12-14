@@ -1,0 +1,120 @@
+/**
+ * The relay's client (growth W3, owner 2026-12-14): an event's rounds, one round's boards and a section's standings,
+ * read from our backend (/api/relay), which reads Lichess once for everyone (backend/src/services/relay).
+ *
+ * Polling follows the backend's own freshness: a round in play every 15 s, the overview every 60 s, standings every
+ * 60 s while a round is in play; nothing while the tab is hidden (a hidden tab catches up when it is shown again).
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import env from '@/config/env';
+
+export const RELAY_EVENT = 'world-rapid-blitz-2026';
+
+export interface RelayRound { n: number; name: string; startsAt: number | null; finished: boolean; ongoing: boolean; roundIds: string[] }
+export interface RelaySection { key: string; label: string; kind: 'swiss' | 'knockout'; rounds: RelayRound[] }
+export interface RelayOverview { event: string; name: string; sections: RelaySection[]; stale: boolean }
+export interface RelayPlayer { name: string; title: string | null; rating: number | null; fed: string | null; clock: number | null }
+export interface RelayBoard { board: number; roundId: string; gameId: string; white: RelayPlayer; black: RelayPlayer; fen: string; lastMove: string | null; result: string }
+export interface RelayRoundBoards { section: string; n: number; name: string; ongoing: boolean; boards: RelayBoard[]; stale: boolean }
+export interface RelayStanding { rank: number | null; name: string; title: string | null; fed: string | null; rating: number | null; played: number; score: number; performance: number | null; tiebreaks: { code: string; points: number }[] }
+
+const BASE = `${env.apiBaseUrl}/api/relay/${RELAY_EVENT}`;
+
+async function getJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`relay ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+/** Fetches `url` now, then every `everyMs` while the tab is visible (null: once). Keeps the last good answer. */
+export function usePolled<T>(url: string | null, everyMs: number | null) {
+  const [data, setData] = useState<T | null>(null);
+  const [failed, setFailed] = useState(false);
+  const urlRef = useRef(url);
+  urlRef.current = url;
+
+  const load = useCallback(async (target: string) => {
+    try {
+      const value = await getJson<T>(target);
+      if (urlRef.current === target) { setData(value); setFailed(false); }
+    } catch {
+      if (urlRef.current === target) setFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    setData(null);
+    setFailed(false);
+    if (!url) return;
+    void load(url);
+    if (!everyMs) return;
+    const tick = () => { if (document.visibilityState === 'visible') void load(url); };
+    const id = setInterval(tick, everyMs);
+    const onShow = () => { if (document.visibilityState === 'visible') void load(url); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onShow); };
+  }, [url, everyMs, load]);
+
+  return { data, failed };
+}
+
+export const overviewUrl = () => BASE;
+export const roundUrl = (section: string, n: number) => `${BASE}/${encodeURIComponent(section)}/rounds/${n}`;
+export const standingsUrl = (section: string) => `${BASE}/${encodeURIComponent(section)}/standings`;
+
+/** The round to show first: the one in play, else the latest started, else the first. */
+export function defaultRound(section: RelaySection | undefined, now = Date.now()): number | null {
+  if (!section || section.rounds.length === 0) return null;
+  const live = section.rounds.find((r) => r.ongoing);
+  if (live) return live.n;
+  const started = section.rounds.filter((r) => r.finished || (r.startsAt !== null && r.startsAt <= now));
+  return (started.at(-1) ?? section.rounds[0]).n;
+}
+
+/** The section to show first: one with a round in play, else the Swiss section whose latest round started most recently
+    (the earlier listed on a tie, so rapid before blitz, open before women), else the first with rounds. A knockout is
+    shown first only while it is in play: it has no standings and few boards. */
+export function defaultSection(sections: RelaySection[], now = Date.now()): string | null {
+  const live = sections.find((s) => s.rounds.some((r) => r.ongoing));
+  if (live) return live.key;
+  const lastStart = (s: RelaySection) => Math.max(-1, ...s.rounds.filter((r) => r.startsAt !== null && r.startsAt <= now).map((r) => r.startsAt as number));
+  let best: RelaySection | null = null;
+  for (const s of sections) if (s.kind === "swiss" && lastStart(s) > -1 && (!best || lastStart(s) > lastStart(best))) best = s;
+  return (best ?? sections.find((s) => s.rounds.length > 0) ?? null)?.key ?? null;
+}
+
+/** "1-0", "0-1", "½-½" for display; "live" while in play. */
+export function resultLabel(result: string): string {
+  if (result === '1/2-1/2') return '½-½';
+  return result === '*' ? 'live' : result;
+}
+
+/** Centiseconds as m:ss (or h:mm:ss). */
+export function clockLabel(cs: number | null): string {
+  if (cs === null) return '';
+  const total = Math.max(0, Math.floor(cs / 100));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+/** "Carlsen, Magnus" as "Magnus Carlsen"; a name without a comma stays as it is. */
+export function displayName(pgnName: string): string {
+  const i = pgnName.indexOf(',');
+  return i < 0 ? pgnName : `${pgnName.slice(i + 1).trim()} ${pgnName.slice(0, i).trim()}`;
+}
+
+/** 10.5 as "10½", 0.5 as "½", 3 as "3". */
+export function scoreLabel(score: number): string {
+  const whole = Math.floor(score);
+  const half = score - whole >= 0.5;
+  if (!half) return String(whole);
+  return whole === 0 ? "½" : `${whole}½`;
+}
+
+/** "Carlsen, Magnus" as "Carlsen": the small boards on a phone. */
+export function surname(pgnName: string): string {
+  const i = pgnName.indexOf(",");
+  return i < 0 ? pgnName : pgnName.slice(0, i).trim();
+}

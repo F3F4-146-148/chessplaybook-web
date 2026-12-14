@@ -14,7 +14,7 @@ import {
   News, CandidatesArticle2026, CandidatesArticleWomen2026, CandidatesRound1Recap2026, CandidatesRound3Recap2026,
   CandidatesConclusion2026, SindarovGukeshHeadToHead, WorldRapidBlitz2026Preview, WorldChampionship2026Conclusion, VaishaliJuWenjunTitleMatch, WorldChampionship2026Announced,
   Candidates2026Hub, WorldCup2025Hub, WorldChampionship2026Hub, WorldChampionshipCycle, Contact, Credits,
-  WorldChampionship2026Recap,
+  WorldChampionship2026Recap, WorldRapidBlitz2026Hub, WorldRapidBlitz2026Day,
   // Phase F: the homepage, Premium and Explain.
   Home, Premium, Explain,
   // #761: the free game review landing page.
@@ -357,6 +357,9 @@ export function AppRoutes() {
         <Route path="/news/world-championship-2026-geneva" element={<WorldChampionship2026Announced />} />
         {/* A game recap per match game (owner, 2026-11-23); the slug picks the recap, an unknown one is the 404 page. */}
         <Route path="/news/world-championship-2026/:slug" element={<WorldChampionship2026Recap />} />
+        {/* The World Rapid and Blitz 2026 (growth W3, owner 2026-12-14): one page per day, an unknown slug is the 404 page. */}
+        <Route path="/news/world-rapid-blitz-2026/:slug" element={<WorldRapidBlitz2026Day />} />
+        <Route path="/world-rapid-blitz-championship" element={<WorldRapidBlitz2026Hub />} />
 
         {/* Legal & Info */}
         <Route path="/privacy" element={<Privacy />} />

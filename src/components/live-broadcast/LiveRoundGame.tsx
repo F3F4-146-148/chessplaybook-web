@@ -43,6 +43,9 @@ export interface LiveRoundGameProps {
   movesMedia?: { content: ReactNode; half: boolean };
   /** Every game of the event, on the Game card's headline (2026-12-02); `current` is matched to the shown game. */
   picker?: (game: LiveGame) => GamePickerConfig | undefined;
+  /** Fetch this game alone (3 KB) instead of the whole round: a big open section's round is 460 KB (W3, 2026-12-14).
+      `pick` then sees that one game. */
+  gameId?: string;
 }
 
 function defaultInfo(game: LiveGame) {
@@ -55,7 +58,7 @@ function defaultInfo(game: LiveGame) {
   };
 }
 
-export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defaultInfo, onGame, player, loadingView, movesMedia, picker }: LiveRoundGameProps) {
+export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defaultInfo, onGame, player, loadingView, movesMedia, picker, gameId }: LiveRoundGameProps) {
   const [game, setGame] = useState<LiveGame | null>(null);
   const [missing, setMissing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -78,7 +81,9 @@ export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defau
     const fetchGame = async () => {
       if (stopped) return;
       try {
-        const pgnText = await lichessBroadcastService.fetchRoundPGN(roundId);
+        const pgnText = gameId
+          ? await lichessBroadcastService.fetchGamePGN(roundId, gameId)
+          : await lichessBroadcastService.fetchRoundPGN(roundId);
         const found = pickRef.current(lichessBroadcastService.parsePGNText(pgnText));
         if (stopped) return;
         setError(null);
@@ -107,7 +112,7 @@ export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defau
       stopped = true;
       if (intervalId) clearInterval(intervalId);
     };
-  }, [roundId]);
+  }, [roundId, gameId]);
 
   /* The page region is locked to the window on a Workspace route: the loading,
      waiting and error states sit in it, centred, rather than asking for a screen

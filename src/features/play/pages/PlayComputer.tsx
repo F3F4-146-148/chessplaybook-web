@@ -581,7 +581,7 @@ export function PlayComputer() {
     newGame: gameState.gameStatus,
   });
   /* D3c: the opening-principles tab, while SF says the game is in the opening (owner, 2026-11-26). */
-  const inOpening = useOpeningStage({ enabled: guidedUi, gameId: guided.gameId, moves: uciMoves, newGame: gameState.gameStatus });
+  const inOpening = useOpeningStage({ enabled: guidedUi, gameId: guided.gameId, moves: uciMoves, newGame: gameState.gameStatus, gameStart: gameState.gameStart });
   /* D4: his summary when the game ends. */
   const summary = useGuidedSummary({ ended: guidedUi && gameState.gameStatus === 'ended', gameId: guided.gameId, grades: guided.grades, moves: uciMoves });
 

@@ -153,6 +153,10 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
             </span>
           )}
         </div>
+        {/* FIXED AREAS (owner, 2026-12-14: "keeps moving based on the content of each section"): the comment, what a
+            mistake allowed and the best line share a body that always holds four lines, so the explanation below it
+            starts at the same place on every move (measured: the band was 78-157 px, the panel jumped up to 79 px). */}
+        <div className="move-card-body" data-move-card-body>
         {classKey && (
           <p className="move-card-comment" data-move-card-comment>
             {classLine(classKey, ply)}
@@ -166,6 +170,7 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
         )}
         {allowed && <p className="move-card-allowed" data-move-card-allowed>{allowed}</p>}
         {lineRow && !betterPanel && lineRow}
+        </div>
       </div>
       {!reportReady && <p className="move-card-note">{CARD_TEXT.waiting}</p>}
       {/* The panel and its heading hold their place while the move is explained, so nothing jumps as each move loads

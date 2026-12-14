@@ -8,13 +8,28 @@ import { useEffect, useRef, type ReactNode } from 'react';
 export function GameLayerFrame({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
+  /* The page under the frame is held still on <html>, the element that scrolls the window (#941). A lock on <body>
+     did nothing: <html> has `overflow-x: clip` site-wide, so the browser no longer passes body's overflow to the
+     window, and the list behind kept scrolling, its moving top showing above the board. The list's position is kept:
+     the window goes to the top while the frame is open, so the nav is in place and the frame fits under it (opened
+     from far down the list, the nav had scrolled away and the list showed in its place), and comes back on close. */
   useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    const listY = window.scrollY;
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    root.style.overflow = 'hidden';
     ref.current?.focus();
+    return () => {
+      root.style.overflow = previous;
+      window.scrollTo({ top: listY, behavior: 'instant' as ScrollBehavior });
+    };
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey); };
+    return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
   return (

@@ -404,6 +404,26 @@ describe('the guided loop (#428 B4)', () => {
     expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '{}').hintsUsed).toBe(2);
   });
 
+  it('#857 follow-up: Resign and play again starts a new server game (the old id is never sent with the new moves)', async () => {
+    api.start = { ok: true, id: 'srv-1' };
+    replies.push('e7e5');
+    const h = setup();
+    await settle();
+    move(h, 'e2e4');
+    await settle();
+    expect(h.result.current.guided.gameId).toBe('srv-1');
+    // resign and the next game in one press, as PlayComputer's resignNow(true) does (12 Dec: 409 for the rest of the game)
+    api.start = { ok: true, id: 'srv-2' };
+    replies.push('e7e5');
+    act(() => { h.result.current.actions.resign(); h.result.current.actions.startGame('white', master); });
+    expect(h.result.current.guided.gameId).toBeNull();
+    await settle();
+    move(h, 'd2d4');
+    await settle();
+    expect(api.calls.filter((c) => c === 'start')).toHaveLength(2);
+    expect(h.result.current.guided.gameId).toBe('srv-2');
+  });
+
   it('E2 round 2 (Codex): a refusal that arrives after the player resigned opens no dialog', async () => {
     let release: () => void = () => {};
     api.startHold = new Promise<void>((r) => { release = r; });

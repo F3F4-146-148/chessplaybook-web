@@ -26,6 +26,7 @@ const stockfish = (level: number, name?: string): PlayLevel => {
 const CHAMPION_LEVELS: PlayLevel[] = [
   { id: 'champion-fischer', kind: 'champion', name: 'Bobby Fischer', approxRating: 2500, champion: 'fischer' },
   { id: 'champion-carlsen', kind: 'champion', name: 'Magnus Carlsen', approxRating: 2500, champion: 'carlsen' },
+  { id: 'champion-sindarov', kind: 'champion', name: 'Javokhir Sindarov', approxRating: 2500, champion: 'sindarov' },
 ];
 
 export function playLevels(maiaLive: boolean, championLive = false): PlayLevel[] {

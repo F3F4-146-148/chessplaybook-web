@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { extractFirstGame, parseChessComUrl, parseLichessUrl, validatePgn } from './gameImport';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { extractFirstGame, fetchLichessPgn, parseChessComUrl, parseLichessUrl, validatePgn } from './gameImport';
 
 describe('parseChessComUrl', () => {
   it('reads a game link', () => {
@@ -37,5 +37,21 @@ describe('extractFirstGame and validatePgn', () => {
 
   it('refuses a PGN with no moves', () => {
     expect(validatePgn('[Event "A"]').valid).toBe(false);
+  });
+});
+
+describe('fetchLichessPgn', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const stub = (pgn: string) => vi.stubGlobal('fetch', vi.fn(async () => new Response(pgn, { status: 200 })));
+
+  it('returns a finished game', async () => {
+    stub('[Result "1-0"]\n\n1. e4 e5 1-0');
+    await expect(fetchLichessPgn('abcdefgh')).resolves.toContain('1. e4');
+  });
+
+  /* Fair play (extension review, 2026-12-14): a game still being played is never analysed. */
+  it('refuses a game still being played', async () => {
+    stub('[Result "*"]\n\n1. e4 e5 *');
+    await expect(fetchLichessPgn('abcdefgh')).rejects.toThrow(/still being played/);
   });
 });

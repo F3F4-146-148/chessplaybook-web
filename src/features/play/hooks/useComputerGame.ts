@@ -52,6 +52,12 @@ export interface ComputerGameState {
    * before. `saving` while it is sent; `failed` when it could not be (kept in the browser, sent on the next visit).
    */
   savedGame: { status: 'saving' | 'saved' | 'failed'; id: string | null } | null;
+  /**
+   * How many games have started (a new game, a continued one). A new game is not always a change of `gameStatus`:
+   * Resign and play again ends one game and starts the next in one press, so the status stays "playing" (#857
+   * follow-up, 2026-12-14: the guided game kept the old server id and every call answered 409).
+   */
+  gameStart: number;
 }
 
 /** #416: the game's clock, in seconds; 0 and 0 is a game with no clock. */
@@ -622,6 +628,7 @@ export function useComputerGame(options: { guideRef?: { current: Guide | null } 
     masterLine,
     masterReaction,
     savedGame,
+    gameStart: store.started,
   };
 
   const restoreEnded = useCallback((g: EndedGame) => {

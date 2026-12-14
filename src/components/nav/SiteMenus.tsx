@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, BookMarked, CalendarDays, Crown, FileSearch, FileText, History, Lightbulb, Newspaper, Puzzle, Radio, Timer, Trophy, Users } from 'lucide-react';
+import { BarChart3, BookOpen, BookMarked, CalendarDays, Crown, FileSearch, FileText, History, Lightbulb, Newspaper, Puzzle, Timer, Trophy, Users } from 'lucide-react';
 import { newsArticles } from '@/config/newsArticles';
 import { NavMenu, NavMenuGroup, type NavMenuItem, type NavMenuSurface } from '@/components/nav/NavMenu';
 import { logGA4Event } from '@/services/analytics';
@@ -56,11 +56,13 @@ export function analysisItems(iconClass: string): NavMenuItem[] {
 
 /**
  * LIVE'S LIST (owner, 2026-12-04: "on the Live menu, can we have past events? similar to the other menus"). The
- * match while it is on (the word itself goes to today's game), then the finished events, then the events page.
+ * next event first, then the finished events newest first (the match ended 10 Dec), then the events page.
  */
 export function liveItems(iconClass: string, matchTo: string): NavMenuItem[] {
   return [
-    { id: 'match', to: matchTo, label: 'World Championship 2026', description: 'Gukesh v Sindarov, Geneva', icon: <Radio className={`${iconClass} text-live`} aria-hidden="true" /> },
+    // The next event first (growth W3, owner 2026-12-14), then the finished ones, newest first.
+    { id: 'rapid_blitz', to: '/world-rapid-blitz-championship', label: 'Rapid & Blitz 2026', description: 'Istanbul, 26-30 December', icon: <Timer className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+    { id: 'match', to: matchTo, label: 'World Championship 2026', description: 'Sindarov won in Geneva', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
     { id: 'candidates', to: '/candidates-2026', label: 'Candidates 2026', description: 'Sindarov won in Cyprus', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
     { id: 'world_cup', to: '/world-cup-2025', label: 'World Cup 2025', description: 'Goa, India', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
     { id: 'all', to: '/live-events', label: 'All events', description: 'On now, coming up and past', icon: <CalendarDays className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },

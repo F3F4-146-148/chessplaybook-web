@@ -281,6 +281,10 @@ type GA4Event =
         path: string;
       };
     }
+  // A game review's move card could not get its explanation on the first try (2026-12-14): `kind` recovered (the
+  // second try worked) or failed (the card says it could not be loaded); `error_name` the first try's reason
+  // (http_<status>, network, bad_body). Reuses app_error_shown's registered parameters (the property's 50 are full).
+  | { name: 'review_card_failed'; params: { kind: 'recovered' | 'failed'; error_name: string } }
   // The page is read through a translator (#652, Spanish experiment A4): Chrome marked <html> as translated.
   // `to_lang` the language it translated into ('unknown' when only the class says so), `from_lang` the page's own.
   // Register both as event-scoped custom dimensions in GA4.

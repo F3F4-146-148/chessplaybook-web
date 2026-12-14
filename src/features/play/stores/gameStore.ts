@@ -23,6 +23,11 @@ interface PlayGameState {
   result: GameResult;
   playerColor: 'white' | 'black';
   isPlayerTurn: boolean;
+  /**
+   * How many games have started, in the same update as the status: Resign and play again ends a game and starts the
+   * next in one press, so the status stays "playing" and only this count says a new game began (#857 follow-up).
+   */
+  started: number;
 
   // Actions
   startGame: (playerColor: 'white' | 'black') => void;
@@ -42,15 +47,17 @@ export const usePlayGameStore = create<PlayGameState>()((set) => ({
   result: null,
   playerColor: 'white',
   isPlayerTurn: true,
+  started: 0,
 
-  startGame: (playerColor) => set({
+  startGame: (playerColor) => set((state) => ({
     fen: INITIAL_FEN,
     moves: [],
     status: 'playing',
     result: null,
     playerColor,
     isPlayerTurn: playerColor === 'white',
-  }),
+    started: state.started + 1,
+  })),
 
   makeMove: (move, newFen) => set((state) => ({
     fen: newFen,

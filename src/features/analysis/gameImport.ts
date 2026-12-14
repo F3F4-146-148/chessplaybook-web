@@ -95,7 +95,10 @@ export async function fetchLichessPgn(gameId: string): Promise<string> {
     headers: { 'Accept': 'application/x-chess-pgn' },
   });
   if (!response.ok) throw new Error(`Lichess game not found (${response.status})`);
-  return response.text();
+  const pgn = await response.text();
+  // A game still being played has the result "*": never analysed (fair play; the extension review, 2026-12-14).
+  if (/\[Result "\*"\]/.test(pgn)) throw new Error('This game is still being played. Open it again once it has finished.');
+  return pgn;
 }
 
 /**

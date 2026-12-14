@@ -36,12 +36,12 @@ export const Footer = () => {
     },
     {
       // "Events", not "Watch" (2026-12-12, FOOTER_UPDATE_ANALYSIS): the column holds the cycle explainer and the
-      // archives too. The Rapid and Blitz link points at the preview until the event's hub is live (W3, 24 Dec).
+      // archives too. The Rapid and Blitz link points at the event's hub (W3, live from 2026-12-14).
       title: "Events",
       links: [
         { label: "World Championship 2026", to: "/world-championship-2026" },
         { label: "Championship Cycle", to: "/world-championship-cycle" },
-        { label: "Rapid & Blitz 2026", to: "/news/world-rapid-blitz-2026-preview" },
+        { label: "Rapid & Blitz 2026", to: "/world-rapid-blitz-championship" },
         { label: "Live Events", to: "/live-events" },
         { label: "Candidates 2026", to: "/candidates-2026" },
         { label: "World Cup 2025", to: "/world-cup-2025" },

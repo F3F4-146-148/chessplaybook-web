@@ -47,6 +47,16 @@ export class LichessBroadcastService {
   }
 
   /**
+   * One game of a broadcast round, alone (a round is a study and a game its chapter): 3 KB where the round of a
+   * big open section is 460 KB (measured on the 2025 World Rapid). Used by the World Rapid and Blitz game layer.
+   */
+  async fetchGamePGN(roundId: string, gameId: string): Promise<string> {
+    const url = `https://lichess.org/api/study/${encodeURIComponent(roundId)}/${encodeURIComponent(gameId)}.pgn?_=${Date.now()}`;
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Failed to fetch game PGN: ${response.status} ${response.statusText}`);
+    return response.text();
+  }
+  /**
    * Every game of a broadcast tournament, all rounds, in one request
    * (`/api/broadcast/{tournamentId}.pgn`). The World Championship hub reads its
    * score from it rather than fetching fourteen rounds.

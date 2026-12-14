@@ -7,10 +7,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { analysisService } from '@/services/AnalysisService';
 import type { ClassifiedMove } from '@/services/GameAnalysisService';
+import { logGA4Event } from '@/services/analytics';
 import { fetchMoveCard, type CardClass, type MoveCardData } from './moveCardApi';
 
 /** The pause before asking, so holding the arrow key asks once, where it stops. */
 const SETTLE_MS = 250;
+const RETRY_MS = 1000;
 /** A mistake's search of the position after it, as the guided game's confirmation search. */
 const SEARCH_MS = 1000;
 /** The report stores a forced mate as +-10000 (White's side, GameAnalysisService); anything near it is a mate. */
@@ -67,11 +69,25 @@ export function useMoveCard({ ply, moves, classified, fenAfter, enabled }: {
         if (ctl.signal.aborted) return;
         if (s && s.mate !== null && s.mate < 0) mateLine = s.pv;
       }
-      const card = await fetchMoveCard({ moves: moves.slice(0, ply + 1), cls, best, pv, mateForOpponent, mateLine }, ctl.signal);
+      /* ONE MORE TRY, AND WHY (owner, 2026-12-14): a card failed on the owner's screen with no request reaching the
+         server, and the reason was swallowed. Asked again after a second; the reason goes to the console and to GA4
+         (`kind` recovered or failed, `error_name` the first failure's reason), so the next failure says what it was. */
+      const body = { moves: moves.slice(0, ply + 1), cls, best, pv, mateForOpponent, mateLine };
+      let got = await fetchMoveCard(body, ctl.signal);
       if (ctl.signal.aborted) return;
-      if (!card) { setState({ status: 'error' }); return; }
-      cache.current.set(ply, card);
-      setState({ status: 'ready', card });
+      if ('error' in got) {
+        const first = got.error;
+        await new Promise((r) => window.setTimeout(r, RETRY_MS));
+        if (ctl.signal.aborted) return;
+        got = await fetchMoveCard(body, ctl.signal);
+        if (ctl.signal.aborted) return;
+        const failed = 'error' in got;
+        console.warn(`move card ${failed ? 'failed twice' : 'recovered on a second try'}: ${first}${failed && 'error' in got ? `, then ${got.error}` : ''}`);
+        logGA4Event({ name: 'review_card_failed', params: { kind: failed ? 'failed' : 'recovered', error_name: first } });
+      }
+      if ('error' in got) { setState({ status: 'error' }); return; }
+      cache.current.set(ply, got.card);
+      setState({ status: 'ready', card: got.card });
     }, SETTLE_MS);
     return () => { ctl.abort(); window.clearTimeout(timer); };
   }, [enabled, ply, classified, fenAfter, moves]);

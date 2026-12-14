@@ -377,6 +377,17 @@ function generateSitemap() {
     urls.push(createUrlEntry(DOMAIN + '/news/world-rapid-blitz-2026-preview', rm.dateModified || rm.datePublished, 'weekly', '0.9'));
   }
 
+  // The World Rapid and Blitz hub and its five day pages (growth W3, owner 2026-12-14): read from route-meta.json, so
+  // each lastmod is its own dateModified (a day page's moves on the evening it becomes that day's report).
+  {
+    const routeMeta = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'config', 'route-meta.json'), 'utf-8'));
+    urls.push(createUrlEntry(DOMAIN + '/world-rapid-blitz-championship', routeMeta['world-rapid-blitz-championship'].dateModified, 'daily', '0.9'));
+    for (const [key, meta] of Object.entries(routeMeta)) {
+      if (!key.startsWith('news/world-rapid-blitz-2026/')) continue;
+      urls.push(createUrlEntry(DOMAIN + '/' + key, meta.dateModified || meta.datePublished, 'daily', '0.8'));
+    }
+  }
+
   // Title-match build-up series. Priority above the other news pages: the
   // Sindarov-Gukesh window is the highest-intent chess search period there is,
   // and a new page needs days to weeks to be indexed.

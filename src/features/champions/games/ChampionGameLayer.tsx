@@ -137,6 +137,9 @@ export function ChampionGameLayer({ slug, list, gameKey, position, previousKey, 
           }}
           goTo={goTo}
           initialPly={openAtPly ?? 'start'}
+          /* The result under the last move, as on the live and shared game pages (#529 wired those two only; owner,
+             14 Dec: "I remember we added that"). */
+          result={meta!.result === '1-0' || meta!.result === '0-1' || meta!.result === '1/2-1/2' ? meta!.result : undefined}
           review={{
             gameResult: meta!.result === '1-0' ? 'white' : meta!.result === '0-1' ? 'black' : 'draw',
             metadata: {

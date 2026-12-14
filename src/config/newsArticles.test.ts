@@ -10,6 +10,10 @@ import { describe, it, expect } from 'vitest';
 import { newsArticles } from './newsArticles';
 import routeMeta from './route-meta.json';
 
+/* Articles reached from their event hub only, never the news list or the News menu (owner, 2026-12-14): the World
+   Rapid and Blitz day pages are linked from /world-rapid-blitz-championship and the sitemap. */
+const HUB_ONLY = ['news/world-rapid-blitz-2026/'];
+
 const routes = (routeMeta as { routes?: Record<string, unknown> }).routes ?? (routeMeta as Record<string, unknown>);
 
 describe('newsArticles', () => {
@@ -22,7 +26,10 @@ describe('newsArticles', () => {
 
   it('covers every route-meta news article', () => {
     const metaArticles = Object.keys(routes).filter(
-      (k) => k.startsWith('news/') && (routes[k] as { articleType?: string }).articleType,
+      (k) =>
+        k.startsWith('news/') &&
+        !HUB_ONLY.some((prefix) => k.startsWith(prefix)) &&
+        (routes[k] as { articleType?: string }).articleType,
     );
     const listed = new Set(newsArticles.map((a) => a.href.replace(/^\//, '')));
     const missing = metaArticles.filter((k) => !listed.has(k));

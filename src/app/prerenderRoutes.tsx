@@ -71,6 +71,9 @@ export const CandidatesRound3Recap2026 = prerenderable(() => lazyRetry(() => imp
 export const CandidatesConclusion2026 = prerenderable(() => lazyRetry(() => import('@/pages/CandidatesConclusion2026')));
 export const SindarovGukeshHeadToHead = prerenderable(() => lazyRetry(() => import('@/pages/SindarovGukeshHeadToHead')));
 export const WorldRapidBlitz2026Preview = prerenderable(() => lazyRetry(() => import('@/pages/WorldRapidBlitz2026Preview')));
+// Growth W3 (owner, 2026-12-14): the event's hub and one page per day (a preview, then that day's report).
+export const WorldRapidBlitz2026Hub = prerenderable(() => lazyRetry(() => import('@/pages/WorldRapidBlitz2026Hub')));
+export const WorldRapidBlitz2026Day = prerenderable(() => lazyRetry(() => import('@/pages/WorldRapidBlitz2026Day')));
 export const WorldChampionship2026Conclusion = prerenderable(() => lazyRetry(() => import('@/pages/WorldChampionship2026Conclusion')));
 export const VaishaliJuWenjunTitleMatch = prerenderable(() => lazyRetry(() => import('@/pages/VaishaliJuWenjunTitleMatch')));
 export const WorldChampionship2026Announced = prerenderable(() => lazyRetry(() => import('@/pages/WorldChampionship2026Announced')));
@@ -141,6 +144,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/news/candidates-2026-conclusion', Component: CandidatesConclusion2026, source: 'src/pages/CandidatesConclusion2026.tsx' },
   { path: '/news/sindarov-gukesh-head-to-head', Component: SindarovGukeshHeadToHead, source: 'src/pages/SindarovGukeshHeadToHead.tsx' },
   { path: '/news/world-rapid-blitz-2026-preview', Component: WorldRapidBlitz2026Preview, source: 'src/pages/WorldRapidBlitz2026Preview.tsx' },
+  { path: '/news/world-rapid-blitz-2026/:slug', Component: WorldRapidBlitz2026Day, source: 'src/pages/WorldRapidBlitz2026Day.tsx' },
   { path: '/news/world-championship-2026-conclusion', Component: WorldChampionship2026Conclusion, source: 'src/pages/WorldChampionship2026Conclusion.tsx' },
   { path: '/news/vaishali-ju-wenjun-title-match', Component: VaishaliJuWenjunTitleMatch, source: 'src/pages/VaishaliJuWenjunTitleMatch.tsx' },
   { path: '/news/world-championship-2026-geneva', Component: WorldChampionship2026Announced, source: 'src/pages/WorldChampionship2026Announced.tsx' },
@@ -148,6 +152,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/candidates-2026', Component: Candidates2026Hub, source: 'src/pages/Candidates2026Hub.tsx' },
   { path: '/world-cup-2025', Component: WorldCup2025Hub, source: 'src/pages/WorldCup2025Hub.tsx' },
   { path: '/world-championship-2026', Component: WorldChampionship2026Hub, source: 'src/pages/WorldChampionship2026Hub.tsx' },
+  { path: '/world-rapid-blitz-championship', Component: WorldRapidBlitz2026Hub, source: 'src/pages/WorldRapidBlitz2026Hub.tsx' },
   { path: '/world-championship-cycle', Component: WorldChampionshipCycle, source: 'src/pages/WorldChampionshipCycle.tsx' },
   { path: '/contact', Component: Contact, source: 'src/pages/Contact.tsx' },
   { path: '/credits', Component: Credits, source: 'src/pages/Credits.tsx' },
