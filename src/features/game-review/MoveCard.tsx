@@ -89,8 +89,9 @@ export type ActiveReason = { list: 'played' | 'better'; index: number } | null;
 
 /**
  * THE HAND CUE (owner, 2026-12-13): the reasons can be pressed and each draws its marks on the board, but nothing said
- * so. The homepage's band, until the reader presses one: `show`; `fading` holds its space, invisible, for the rest of
- * the move it was pressed on, so the reasons under it do not jump up.
+ * so. The homepage's band, until the reader presses one: `show`; `fading` folds it away (CSS: the height shrinks to
+ * nothing over a quarter second) on
+ * the move it was pressed on, so the reasons slide up instead of jumping, and no space stays (owner, 2026-12-15).
  */
 export type ReasonCue = 'show' | 'fading' | null;
 

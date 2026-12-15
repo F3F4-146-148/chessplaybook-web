@@ -3263,7 +3263,12 @@ html[data-theme="light"] .review-panel .report-v2 { background: none; box-shadow
   background: linear-gradient(180deg, hsl(var(--gold-top)), hsl(var(--gold-bottom))); color: hsl(var(--primary-foreground));
   font-weight: 700; line-height: 1.25; }
 .move-card-cue svg { width: 1.35em; height: 1.35em; flex: none; }
-.move-card-cue[data-move-card-cue="fading"] { visibility: hidden; }
+/* After the first press the band folds away: its height shrinks to nothing a moment after the press, so the reasons
+   slide up gently instead of jumping under the finger, and no empty space stays (owner, 2026-12-15). */
+.move-card-cue { max-height: 5em; overflow: hidden;
+  transition: max-height 280ms ease 120ms, margin 280ms ease 120ms, padding 280ms ease 120ms, opacity 160ms ease, visibility 0s linear 400ms; }
+.move-card-cue[data-move-card-cue="fading"] { max-height: 0; margin-block: 0; padding-block: 0; opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .move-card-cue { transition: none; } }
 .move-card-note { margin: 0; color: hsl(var(--muted-foreground)); }
 .review-import { display: flex; flex-direction: column; gap: 10px; }
 /* The box's two ways in (#897): paste a game, or pick one of the player's last games by username. */
