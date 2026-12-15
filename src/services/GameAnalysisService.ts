@@ -93,32 +93,49 @@ const ACC_A = 103.1668100711649;
 const ACC_B = -0.04354415386753951;
 const ACC_C = -3.166924740191411;
 
-/** Move classification thresholds — dual: CP loss AND win% loss */
-const THRESHOLDS = {
-  excellent:      { cp: 15,  winPct: 2 },
-  inaccuracy:     { cp: 50,  winPct: 7 },
-  mistake:        { cp: 150, winPct: 18 },
-  blunder:        { cp: 350, winPct: 35 },
-};
-
-/** Escalation: if BOTH cp and win% exceed these, bump severity up */
-const ESCALATION = { cp: 150, winPct: 25 };
-
 /*
-  #815, THE OWNER'S RULE (2026-12-10), evaluations from the mover's side:
-  - DECIDED: 3 pawns or more for the same side before AND after the move. The game is won or lost either way, so
-    only the change in winning chances counts (-12 to -14 is no error; -3 to -6 an inaccuracy; +8 to +3 a mistake).
-  - BLUNDER: 2.5 pawns or more lost from a position that was not lost (above -1.5) to one that is no longer winning
-    (below +1.5): 0 to -2.5, +2 to -0.5, +3 to 0. A position thrown away, whatever the win% curve says.
-  - MATE: a move that lets the opponent force mate, when he could not before, is a blunder even in a lost position
-    (owner: avoiding mate keeps the game going, which is better than losing on the spot).
-  - Otherwise the dual thresholds above (+5 to +2.5 and -1.5 to -4 are mistakes).
-  Measured on 94,274 champion moves: blunders 5,495 to 983, mistakes 4,223 to 1,832; open positions as before
-  apart from the new blunder line. The critical-move rule reads the same classes (brilliantRule.ts).
+  MOVE CLASSES BY EXPECTED POINTS (#899, owner 2026-12-15, replacing #815's rule): chess.com's model ("Classification
+  V2", support.chess.com article 8572705), because most players compare our report with theirs. A move's class is
+  the expected points it loses for the mover (1 a win, 0.5 a draw, 0 a loss), on a curve that depends on the
+  player's rating: E(cp) = 1 / (1 + exp(-k * cp)), k from EXPECTED_POINTS_K. Bands are chess.com's: excellent
+  under 0.02, good under 0.05, inaccuracy under 0.10, mistake under 0.20, blunder from 0.20. The engine's best move
+  is best. Kept from #815: a move that lets the opponent force mate, when he could not before, is a blunder even
+  in a lost position. The owner chose chess.com's -3 to -6 as a mistake over #815's inaccuracy.
+
+  The curve (k per rating band) was fitted by log loss on 17.8M positions of 250,000 Lichess rated games of
+  November 2025 with Lichess's own evaluations (scripts/rating-estimate/fit_expected_points.py): expected points
+  of the side to move against its evaluation, per time class and the mover's rating. The rating is the one in
+  the game's header, used as it is; without one, DEFAULT_RATING. The time class is not known to the report, so
+  the rapid curve is used.
 */
-export const DECIDED_CP = 300;
-const THROWN = { cp: 250, notLostAbove: -150, notWinningBelow: 150 };
-/** A forced mate, as the report stores it (White's side, +-10000). */
+export const EXPECTED_POINTS_K: ReadonlyArray<{ below: number; k: number }> = [
+  { below: 1000, k: 0.00196 },
+  { below: 1200, k: 0.00228 },
+  { below: 1400, k: 0.00253 },
+  { below: 1600, k: 0.00285 },
+  { below: 1800, k: 0.00307 },
+  { below: 2000, k: 0.00329 },
+  { below: 2200, k: 0.00352 },
+  { below: 2400, k: 0.0039 },
+  { below: Infinity, k: 0.00421 },
+];
+/** The rating used when the game gives none: the middle band. */
+export const DEFAULT_RATING = 1500;
+export const EXPECTED_POINTS_BANDS = { excellent: 0.02, good: 0.05, inaccuracy: 0.1, mistake: 0.2 };
+
+/** The curve's slope for a player rating (a missing or unreadable rating takes DEFAULT_RATING). */
+export function expectedPointsK(rating?: number | null): number {
+  const r = rating != null && Number.isFinite(rating) && rating > 0 ? rating : DEFAULT_RATING;
+  return EXPECTED_POINTS_K.find((b) => r < b.below)!.k;
+}
+
+/** Expected points for the side whose evaluation this is (centipawns; a forced mate as +-10000). */
+export function expectedPoints(cp: number, k: number): number {
+  if (cp >= MATE_CP) return 1;
+  if (cp <= -MATE_CP) return 0;
+  return 1 / (1 + Math.exp(-k * cp));
+}
+
 const MATE_CP = 10000;
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -141,9 +158,11 @@ export function analyzeFullGame(
   moves: string[],
   result: 'white' | 'black' | 'draw',
   detection?: Detection | null,
+  /** The players' ratings from the game's header (#899): each side's moves are classed on its own curve. */
+  ratings?: PlayerRatings,
 ): FullGameAnalysis {
   // 1. Classify each move
-  const classifiedMoves = classifyAllMoves(evals, bestMoves, moves);
+  const classifiedMoves = classifyAllMoves(evals, bestMoves, moves, ratings);
 
   // 2. Brilliant moves (#379): only those a complete detection lists (brilliantDetection.ts, the owner's rule).
   //    A failed or absent detection marks none: a guess is never shown as brilliant. The LC0 policy path and the
@@ -211,8 +230,11 @@ function moveAccuracy(winPercentBefore: number, winPercentAfter: number): number
 // Move classification
 // ═══════════════════════════════════════════════════════════════════════════
 
+/** The players' ratings as the game gives them; a missing one is classed on DEFAULT_RATING's curve. */
+export interface PlayerRatings { white?: number | null; black?: number | null }
+
 function classifyAllMoves(
-  evals: number[], bestMoves: string[], moves: string[],
+  evals: number[], bestMoves: string[], moves: string[], ratings?: PlayerRatings,
 ): ClassifiedMove[] {
   const classified: ClassifiedMove[] = [];
 
@@ -236,6 +258,7 @@ function classifyAllMoves(
 
     let classification = classifyMove(
       isWhiteMove ? evalBefore : -evalBefore, isWhiteMove ? evalAfter : -evalAfter, isBestMove,
+      isWhiteMove ? ratings?.white : ratings?.black,
     );
 
     // Override with "best" if player played the engine's top move and it's classified as good/excellent
@@ -260,58 +283,27 @@ function classifyAllMoves(
 }
 
 /**
- * A move's class from the evaluation before and after it, both from the MOVER's side in centipawns (#815). The one
- * rule for the Game report and the critical-move rule.
+ * A move's class from the evaluation before and after it, both from the MOVER's side in centipawns, by the expected
+ * points it loses for a player of this rating (#899, chess.com's model). The one rule for the Game report and the
+ * critical-move rule.
  */
-export function classifyMove(before: number, after: number, isBestMove: boolean): MoveClassification {
+export function classifyMove(
+  before: number, after: number, isBestMove: boolean, rating?: number | null,
+): MoveClassification {
   if (isBestMove) return 'best';
-  const cpLoss = Math.max(0, before - after);
-  const winPctLoss = Math.max(0, cpToWinPercent(before) - cpToWinPercent(after));
-  if (after <= -MATE_CP && before > -MATE_CP) {
-    const m = classifySingleMove(cpLoss, winPctLoss);
-    return m === 'severe_blunder' ? m : 'blunder';
-  }
-  const decided = (before >= DECIDED_CP && after >= DECIDED_CP) || (before <= -DECIDED_CP && after <= -DECIDED_CP);
-  if (decided) return classifySingleMove(0, winPctLoss);
-  const thrown = cpLoss >= THROWN.cp && before > THROWN.notLostAbove && after < THROWN.notWinningBelow;
-  const c = classifySingleMove(cpLoss, winPctLoss);
-  if (thrown && c !== 'severe_blunder') return 'blunder';
-  return c;
+  if (after <= -MATE_CP && before > -MATE_CP) return 'blunder';
+  const k = expectedPointsK(rating);
+  const lost = Math.max(0, expectedPoints(before, k) - expectedPoints(after, k));
+  if (lost < EXPECTED_POINTS_BANDS.excellent) return 'excellent';
+  if (lost < EXPECTED_POINTS_BANDS.good) return 'good';
+  if (lost < EXPECTED_POINTS_BANDS.inaccuracy) return 'inaccuracy';
+  if (lost < EXPECTED_POINTS_BANDS.mistake) return 'mistake';
+  return 'blunder';
 }
 
 /** True for a mistake, a blunder or a severe blunder. */
 export function isErrorClass(c: MoveClassification): boolean {
   return c === 'mistake' || c === 'blunder' || c === 'severe_blunder';
-}
-
-function classifySingleMove(cpLoss: number, winPctLoss: number): MoveClassification {
-
-  // Check from worst to best
-  if (cpLoss >= THRESHOLDS.blunder.cp || winPctLoss >= THRESHOLDS.blunder.winPct) {
-    // Escalation check for severe blunder
-    if (cpLoss >= THRESHOLDS.blunder.cp && winPctLoss >= THRESHOLDS.blunder.winPct) {
-      return 'severe_blunder';
-    }
-    return 'blunder';
-  }
-
-  if (cpLoss >= THRESHOLDS.mistake.cp || winPctLoss >= THRESHOLDS.mistake.winPct) {
-    // Escalation: both thresholds exceeded → bump to blunder
-    if (cpLoss >= ESCALATION.cp && winPctLoss >= ESCALATION.winPct) {
-      return 'blunder';
-    }
-    return 'mistake';
-  }
-
-  if (cpLoss >= THRESHOLDS.inaccuracy.cp || winPctLoss >= THRESHOLDS.inaccuracy.winPct) {
-    return 'inaccuracy';
-  }
-
-  if (cpLoss >= THRESHOLDS.excellent.cp || winPctLoss >= THRESHOLDS.excellent.winPct) {
-    return 'good';
-  }
-
-  return 'excellent';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

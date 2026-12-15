@@ -66,7 +66,7 @@ export interface UseGameReviewOptions {
   rule changed has the old brilliant moves and button, so it is not restored; the report is run again (and is
   usually a server cache hit). Raise it with the server's SUMMARY_RULES_REVISION.
 */
-const REPORT_REVISION = 7;
+const REPORT_REVISION = 8;
 
 /** A short hash of every move (FNV-1a, 32 bits, twice with different seeds): two different games never share a key in practice. */
 function gameHash(moves: string[]): string {
@@ -87,6 +87,8 @@ export function useGameReview({
   // Game identity — used to invalidate cached analysis when game changes
   /* THE WHOLE GAME (#761, Fable and Codex): the key was the first 5 moves and the length, so two games with one
      opening and one length showed each other's report. */
+  /* Each player's rating from the game's header, for the move classes (#899, expected points on the player's curve). */
+  const reportRatings = { white: Number(metadata?.whiteElo) || null, black: Number(metadata?.blackElo) || null };
   const gameKey = moves.length > 0 ? `r${REPORT_REVISION}:` + moves.length + ':' + gameHash(moves) : '';
 
   // Game Analysis state — restore from sessionStorage only if same game
@@ -345,6 +347,7 @@ export function useGameReview({
           moves,
           gameResult,
           cached.detection,
+          reportRatings,
         );
         setReportComplete(cached.detection?.status === 'complete');
         setReportArrays({ evals: cached.evals, bestMoves: cached.bestMoves, mateIn: cached.mateIn });
@@ -381,6 +384,7 @@ export function useGameReview({
         moves,
         gameResult,
         null,
+        reportRatings,
       );
 
       // ── Step 4: brilliant moves and the critical move (#379) ─────────
@@ -392,7 +396,7 @@ export function useGameReview({
         bestMoves: batch.bestMoves,
         classified: preliminary.classifiedMoves,
       }).catch((): Detection => ({ status: 'failed', moves: [], critical: null, reason: 'detection threw' }));
-      const final = analyzeFullGame(batch.evals, batch.bestMoves, batch.mateIn, moves, gameResult, detection);
+      const final = analyzeFullGame(batch.evals, batch.bestMoves, batch.mateIn, moves, gameResult, detection, reportRatings);
 
       // ── Step 5: POST /api/game-summary ───────────────────────────────
       const summaryBody: Record<string, unknown> = {
@@ -467,7 +471,7 @@ export function useGameReview({
       // ── Step 6: render the bundle the server returned (or ours, if the request failed) ──
       policyDataRef.current = policyData;
       const bundle = served ?? { evals: batch.evals, bestMoves: batch.bestMoves, mateIn: batch.mateIn, detection };
-      const analysis = analyzeFullGame(bundle.evals, bundle.bestMoves, bundle.mateIn, moves, gameResult, bundle.detection);
+      const analysis = analyzeFullGame(bundle.evals, bundle.bestMoves, bundle.mateIn, moves, gameResult, bundle.detection, reportRatings);
       const complete = bundle.detection?.status === 'complete';
       setReportComplete(complete);
       if (!complete && summaryPayload) summaryPayload = { ...summaryPayload, criticalMoveIndex: null };
