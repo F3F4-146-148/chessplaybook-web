@@ -28,6 +28,13 @@ const RelayGameLayer = lazy(() => lazyRetry(() =>
 
 const ISTANBUL = '/assets/news/world-rapid-blitz-2026/istanbul-bosphorus.webp';
 
+const TITLES: { title: string; dates: string; control: string; rounds: string; holder: string; icon: typeof Timer }[] = [
+  { title: 'World Rapid, open', dates: '26-28 December', control: '15 min + 10 s', rounds: '13-round Swiss', holder: 'Magnus Carlsen', icon: Timer },
+  { title: 'World Rapid, women', dates: '26-28 December', control: '15 min + 10 s', rounds: '11-round Swiss', holder: 'Aleksandra Goryachkina', icon: Timer },
+  { title: 'World Blitz, open', dates: '29-30 December', control: '3 min + 2 s', rounds: '19-round Swiss, then a knockout of four', holder: 'Magnus Carlsen', icon: Zap },
+  { title: 'World Blitz, women', dates: '29-30 December', control: '3 min + 2 s', rounds: '15-round Swiss, then a knockout of four', holder: 'Bibisara Assaubayeva', icon: Zap },
+];
+
 const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'SportsEvent',
@@ -44,15 +51,12 @@ const JSON_LD = {
   },
   organizer: { '@type': 'Organization', name: 'FIDE', url: 'https://www.fide.com' },
   sport: 'Chess',
+  // Search Console asked for both (#975). The image is the hub's own photo in Google's three shapes; the performers
+  // are the defending champions, read from TITLES (each is entered again).
+  image: ['16x9', '4x3', '1x1'].map((shape) => `https://www.chessplaybook.com/assets/share/world-rapid-blitz-2026-${shape}.jpg`),
+  performer: [...new Set(TITLES.map((t) => t.holder))].map((name) => ({ '@type': 'Person', name })),
   url: `https://www.chessplaybook.com${HUB_PATH}`,
 };
-
-const TITLES: { title: string; dates: string; control: string; rounds: string; holder: string; icon: typeof Timer }[] = [
-  { title: 'World Rapid, open', dates: '26-28 December', control: '15 min + 10 s', rounds: '13-round Swiss', holder: 'Magnus Carlsen', icon: Timer },
-  { title: 'World Rapid, women', dates: '26-28 December', control: '15 min + 10 s', rounds: '11-round Swiss', holder: 'Aleksandra Goryachkina', icon: Timer },
-  { title: 'World Blitz, open', dates: '29-30 December', control: '3 min + 2 s', rounds: '19-round Swiss, then a knockout of four', holder: 'Magnus Carlsen', icon: Zap },
-  { title: 'World Blitz, women', dates: '29-30 December', control: '3 min + 2 s', rounds: '15-round Swiss, then a knockout of four', holder: 'Bibisara Assaubayeva', icon: Zap },
-];
 
 function H2({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-4 font-playfair text-2xl font-bold text-foreground sm:text-3xl">{children}</h2>;

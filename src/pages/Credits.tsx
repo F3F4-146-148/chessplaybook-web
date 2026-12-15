@@ -131,6 +131,27 @@ const Credits = () => {
                     </a>
                     ). We cropped and resized it.
                   </p>
+                  <p className="text-muted-foreground">
+                    The photo of the Bosphorus on the World Rapid and Blitz Championship 2026 page is by SegLig (
+                    <a
+                      href="https://commons.wikimedia.org/wiki/File:Istanbul_skyline_01.jpg"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-link hover:underline"
+                    >
+                      Wikimedia Commons
+                    </a>
+                    ,{' '}
+                    <a
+                      href="https://creativecommons.org/licenses/by/4.0/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-link hover:underline"
+                    >
+                      CC BY 4.0
+                    </a>
+                    ). We cropped and resized it.
+                  </p>
 
                   <div className="pt-2">
                     <a
