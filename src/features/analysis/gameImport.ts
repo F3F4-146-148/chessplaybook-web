@@ -17,6 +17,9 @@ export interface GameMetadata {
   result?: string;
   eco?: string;
   opening?: string;
+  /** #901: the players' ratings, when the PGN gives them (digits only). */
+  whiteElo?: string;
+  blackElo?: string;
 }
 
 /** Extract metadata from PGN headers */
@@ -36,6 +39,8 @@ export function extractMetadataFromPgn(pgn: string): GameMetadata {
     result: get('Result'),
     eco: get('ECO'),
     opening: get('Opening'),
+    whiteElo: /^\d{1,4}$/.test(get('WhiteElo') ?? '') ? get('WhiteElo') : undefined,
+    blackElo: /^\d{1,4}$/.test(get('BlackElo') ?? '') ? get('BlackElo') : undefined,
   };
 }
 

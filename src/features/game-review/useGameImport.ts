@@ -21,7 +21,8 @@ import {
 
 /* `lichess_user` and `chesscom_user`: picked from the player's last games by username (#897). */
 /* `saved`: reopened from the player's saved games (#898). */
-export type ImportSource = 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'lichess_user' | 'chesscom_user' | 'saved';
+/* `extension`: handed in by a link (#901), the browser extension's button. */
+export type ImportSource = 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'lichess_user' | 'chesscom_user' | 'saved' | 'extension';
 
 export interface ImportedGame {
   pgn: string;
@@ -33,13 +34,37 @@ export interface ImportedGame {
   startPly?: number;
 }
 
+const RESULTS = new Set(['1-0', '0-1', '1/2-1/2']);
+
+/**
+ * A game handed in by a link (#901, the browser extension): a legal game WITH A RESULT, or the reason it is refused.
+ * The result is the fair-play guard: a game still in play has none (`*`), and it is never reviewed (the extension
+ * checks it too; this is the second guard).
+ */
+export type HandedRefusal = 'unreadable' | 'no_result' | 'empty';
+
+export function readHandedGame(text: string): { game: ImportedGame } | { error: string; reason: HandedRefusal } {
+  const first = extractFirstGame(text.trim());
+  if (!first) return { error: 'The game did not arrive. Copy its PGN and paste it here.', reason: 'empty' };
+  const valid = validatePgn(first);
+  if (!valid.valid) return { error: 'We could not read that game. Copy its PGN and paste it here.', reason: 'unreadable' };
+  const metadata = extractMetadataFromPgn(first);
+  const ending = /(1-0|0-1|1\/2-1\/2|\*)\s*$/.exec(first)?.[1];
+  if (!RESULTS.has(metadata.result ?? '') && !RESULTS.has(ending ?? '')) {
+    return { error: 'That game has no result yet. A game is reviewed once it has finished.', reason: 'no_result' };
+  }
+  return { game: { pgn: first, metadata, source: 'extension' } };
+}
+
 /** A bare username (#897): what the paste box hands to My recent games instead of reading it as a game. */
 const USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 
-export function useGameImport(onGame: (game: ImportedGame) => void, onUsername?: (name: string) => void) {
+export function useGameImport(
+  onGame: (game: ImportedGame) => void, onUsername?: (name: string) => void, initialError?: string | null,
+) {
   const navigate = useNavigate();
   const [input, setInputState] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError ?? null);
   const [loading, setLoading] = useState(false);
 
   const setInput = (value: string) => { setInputState(value); setError(null); };

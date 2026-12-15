@@ -3013,6 +3013,8 @@ html[data-theme="light"]:has(.board-backdrop) :is(.workspace-card, .workspace-fo
 /* A long name (Google sign-ins carry real names) shortens with an ellipsis; the detail gives way first; the clock never does. */
 .play-line-name { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: hsl(var(--foreground)); }
 .play-line-detail { flex: 0 100 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; color: hsl(var(--muted-foreground)); }
+/* #901: the player's rating after the name, quieter than the name. */
+.play-line-rating { font-weight: 400; color: hsl(var(--muted-foreground)); }
 .play-line-status { margin-inline-start: auto; flex: none; font-weight: 600; color: hsl(var(--link)); }
 .play-line-status[data-muted] { font-weight: 400; color: hsl(var(--muted-foreground)); }
 .play-line-clock { margin-inline-start: auto; flex: none; }

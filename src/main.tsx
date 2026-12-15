@@ -7,6 +7,7 @@ import "./index.css";
 import { installTranslationGuard } from "@/app/translationGuard";
 import { captureInviteFromLocation, INVITE_EVENT } from "@/features/premium/invitation";
 import { captureSetPasswordToken } from "@/features/premium/setPasswordToken";
+import { captureIncomingGame } from "@/features/game-review/incomingGame";
 
 // Chrome's translation must not crash the page (#652): before React mounts. See src/app/translationGuard.ts.
 installTranslationGuard();
@@ -16,10 +17,17 @@ installTranslationGuard();
 captureInviteFromLocation();
 // The set-password link after a purchase without an account (`/set-password#token=`, #521 Phase F): the same.
 captureSetPasswordToken();
+// A game handed to the review by a link (`/game-review/game#pgn=`, #901, the browser extension): the same, so the
+// PGN never reaches a page_view. The extension opens a new tab; a link pasted into an open tab is caught below.
+captureIncomingGame();
 // The same link opened in a tab already showing the site changes only the fragment, without a reload (Codex): caught
 // here too, and the banner told to read it. `popstate` comes before `hashchange` on such a navigation and is what GA4's
 // history tracking listens to; registered here, before analytics loads, ours runs first.
-const onNavigate = () => { if (captureInviteFromLocation()) window.dispatchEvent(new Event(INVITE_EVENT)); };
+const onNavigate = () => {
+  if (captureInviteFromLocation()) window.dispatchEvent(new Event(INVITE_EVENT));
+  /* A handed game in a tab already open (#901): kept and the fragment removed, then the page loads it afresh. */
+  if (captureIncomingGame()) window.location.reload();
+};
 window.addEventListener('popstate', onNavigate);
 window.addEventListener('hashchange', onNavigate);
 

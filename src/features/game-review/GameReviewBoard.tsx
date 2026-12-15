@@ -39,13 +39,14 @@ import { SaveGameButton } from '@/features/saved-games/SaveGameButton';
 import { updateSavedGame, type SaveSource } from '@/features/saved-games/savedGamesApi';
 import { useGameReviewPanel } from './useGameReviewPanel';
 import { readReviewGame, saveReviewGame } from './reviewGameStore';
-import type { ImportedGame } from './useGameImport';
+import { type ImportedGame, readHandedGame } from './useGameImport';
+import { settleIncomingGame, takeIncomingGame } from './incomingGame';
 
-function ReviewPlayerLine({ name, detail, side }: { name: string; detail: string; side: 'top' | 'bottom' }) {
+function ReviewPlayerLine({ name, rating, detail, side }: { name: string; rating?: string; detail: string; side: 'top' | 'bottom' }) {
   return (
     <div className="play-line" data-player-line={side}>
       <span className="play-line-mark" aria-hidden>{name.charAt(0)}</span>
-      <span className="play-line-name">{name}</span>
+      <span className="play-line-name">{name}{rating ? <span className="play-line-rating"> {rating}</span> : null}</span>
       <span className="play-line-detail">{detail}</span>
     </div>
   );
@@ -145,7 +146,8 @@ function Review({ game, onAnother, importing, onCancelImport, onGame }: {
   const black = meta.black || 'Black';
   const top = orientation === 'white' ? 'black' : 'white';
   const lineFor = (side: 'white' | 'black', where: 'top' | 'bottom') => (
-    <ReviewPlayerLine side={where} name={side === 'white' ? white : black} detail={resultWord(side, meta.result)} />
+    <ReviewPlayerLine side={where} name={side === 'white' ? white : black}
+      rating={side === 'white' ? meta.whiteElo : meta.blackElo} detail={resultWord(side, meta.result)} />
   );
 
   return (
@@ -227,11 +229,28 @@ function Review({ game, onAnother, importing, onCancelImport, onGame }: {
 export default function GameReviewBoard() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [game, setGame] = useState<ImportedGame | null>(
-    () => (location.state as { game?: ImportedGame } | null)?.game ?? readReviewGame(),
-  );
+  /* #901: a game handed in by a link (`#pgn=`, captured in main.tsx) comes first: it is what the reader just asked for. */
+  const [handed] = useState(() => {
+    const raw = takeIncomingGame();
+    return raw === null ? null : readHandedGame(raw);
+  });
+  const [game, setGame] = useState<ImportedGame | null>(() => {
+    if (handed && 'game' in handed) {
+      saveReviewGame(handed.game);
+      return handed.game;
+    }
+    return handed ? null : (location.state as { game?: ImportedGame } | null)?.game ?? readReviewGame();
+  });
   const [importing, setImporting] = useState(false);
 
+  useEffect(() => {
+    if (!handed) return;
+    settleIncomingGame();
+    if ('game' in handed) logGA4Event({ name: 'game_review_submitted', params: { source: 'extension' } });
+    else logGA4Event({ name: 'game_review_handed_refused', params: { state: handed.reason } });
+  }, [handed]);
+
+  if (handed && 'error' in handed) return <Navigate to="/game-review" replace state={{ handedError: handed.error }} />;
   if (!game) return <Navigate to="/game-review" replace />;
 
   /* A new game replaces this history entry: Back always goes to the landing (Fable). */

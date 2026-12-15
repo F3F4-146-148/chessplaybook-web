@@ -174,7 +174,7 @@ const LASTMOD = {
   articleWch2026Geneva: '2026-11-11',
   articleSindarovGukesh: '2026-07-27',
   articleVaishaliJu: '2026-07-27',
-  legal: '2026-12-08', // Terms and the Contact FAQ: puzzles and the game report free (#766, #767)
+  legal: '2026-12-14', // Privacy: the browser extension (#901)
 };
 
 /*

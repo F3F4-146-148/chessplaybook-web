@@ -13,7 +13,7 @@
  * The free plan, said plainly: the review is free and unlimited (#767), its move explanations too (owner, 2026-12-13:
  * "it is completely free"; the limit of 3 explanations a day is /explain's, not the review's).
  */
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { BarChart3, CircleGauge, Crown, Puzzle, Lightbulb } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
@@ -45,6 +45,8 @@ const QUESTIONS = [
 
 export default function GameReview() {
   const navigate = useNavigate();
+  /* #901: a game handed in by a link and refused by the review page: said in the box, which opens on Paste a game. */
+  const handedError = (useLocation().state as { handedError?: string } | null)?.handedError ?? null;
   /* The game is kept for the review page (a reload keeps it) and opened there; Back returns here. */
   const openReview = (game: ImportedGame) => {
     saveReviewGame(game);
@@ -60,7 +62,7 @@ export default function GameReview() {
           <RouteHeading routeKey="game-review" className="game-review-heading" />
 
           <section className="home-glass game-review-import" aria-label="Your game">
-            <ImportBox onGame={openReview} />
+            <ImportBox onGame={openReview} initialError={handedError} />
           </section>
 
           <section aria-labelledby="game-review-what">

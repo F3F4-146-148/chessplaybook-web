@@ -158,6 +158,16 @@ const Privacy = () => {
                   the players' names. Only you can see these puzzles. If you create an account, they move to your account, and
                   they are deleted when you delete it.
                 </p>
+
+                <h3 className="text-xl font-semibold text-link mb-3">Our Browser Extension</h3>
+                <p className="text-muted-foreground mb-4">
+                  Our browser extension reads a page only when you press its button, and only the tab you are on. It looks
+                  for a finished game there and opens it on our game review page. The game is passed in the part of the
+                  link after the # sign, which your browser does not send to our server. If it finds no finished game, it
+                  tells us the site (for example chess.com), the kind of page with every number and name removed, the
+                  reason and its version, so we know which sites to fix. It sends nothing else, and it keeps nothing on
+                  your computer.
+                </p>
               </section>
 
               <section className="mb-8">

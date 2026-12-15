@@ -22,7 +22,7 @@ const rememberedWay = (): Way => {
 };
 
 export function ImportBox({
-  onGame, idPrefix = 'game-review', autoFocus = false, rows = 4, extra, rememberWay = false,
+  onGame, idPrefix = 'game-review', autoFocus = false, rows = 4, extra, rememberWay = false, initialError = null,
 }: {
   onGame: (game: ImportedGame) => void;
   idPrefix?: string;
@@ -32,8 +32,10 @@ export function ImportBox({
   extra?: React.ReactNode;
   /** Open on the way used last (the review's "Review another game"); else always My recent games. */
   rememberWay?: boolean;
+  /** #901: why a game handed in by a link was refused; the box opens on Paste a game with it, the reader's way on. */
+  initialError?: string | null;
 }) {
-  const [way, setWayState] = useState<Way>(() => (rememberWay ? rememberedWay() : 'mine'));
+  const [way, setWayState] = useState<Way>(() => (initialError ? 'paste' : rememberWay ? rememberedWay() : 'mine'));
   /* A username typed in the paste box: carried to My recent games (the picker is keyed on it, so it starts filled). */
   const [typedUsername, setTypedUsername] = useState<string | null>(null);
   /* The way is remembered when a game is OPENED by it, not when a tab is pressed (owner, 2026-12-13: a game picked
@@ -46,7 +48,7 @@ export function ImportBox({
   const { input, setInput, error, loading, submit, readFile, pick, openSaved } = useGameImport(opened, (name) => {
     setTypedUsername(name);
     setWay('mine');
-  });
+  }, initialError);
   const setWay = (w: Way) => setWayState(w);
   const fileRef = useRef<HTMLInputElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
