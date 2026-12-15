@@ -19,6 +19,7 @@ import type { ChessGame } from '@/types/chess';
 import { GameReviewActions } from './GameReviewActions';
 import { ViewerGameReview } from './ViewerGameReview';
 import type { GameReviewBoardView } from '@/features/game-review/useGameReviewPanel';
+import { ReviewEvalBar } from '@/features/game-review/ReviewEvalBar';
 import { GamePicker, type GamePickerConfig } from './GamePicker';
 import { GamePgnActions } from '@/features/games/GamePgnActions';
 import type { PgnExportMode, PgnExportSurface } from '@/services/analytics';
@@ -274,7 +275,7 @@ export function GameViewerWorkspace({
         focus={focusMode}
         onModeChange={setWorkspaceMode}
         board={
-          <div ref={attachWheel} data-skeleton-card="board" className="w-full" role="group" aria-label={boardLabel}>
+          <div ref={attachWheel} data-skeleton-card="board" className="relative w-full" role="group" aria-label={boardLabel}>
             <ChessBoard
               fen={reviewDraws?.fen ?? fen}
               orientation={orientation}
@@ -286,6 +287,7 @@ export function GameViewerWorkspace({
               brushes={reviewDraws?.brushes}
               squareClasses={reviewDraws?.squareClasses}
             />
+            {reviewDraws && <ReviewEvalBar evaluation={reviewDraws.evaluation} orientation={orientation} />}
           </div>
         }
         toolbar={

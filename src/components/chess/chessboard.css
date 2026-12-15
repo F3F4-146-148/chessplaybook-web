@@ -221,6 +221,21 @@
 /* A brilliant move's "!!" in a recap diagram (owner, 2026-11-28), in the teal readers know from move reviews. */
 .chess-board-wrapper .cg-custom-svgs .recap-badge { fill: hsl(178 73% 36%); stroke: #fff; }
 .chess-board-wrapper .cg-custom-svgs .recap-badge-text { fill: #fff; font-family: Inter, system-ui, sans-serif; }
+/* The review's move-class badge (owner, 2026-12-15, as chess.com's): MoveClassIcon's colours, the class's disc with the
+   mark in the page background colour (the pair contrast.test.ts holds at 4.5:1), ringed in the same colour. */
+.chess-board-wrapper .cg-custom-svgs .class-badge { stroke: hsl(var(--background)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge[data-k="brilliant"] { fill: hsl(var(--move-brilliant)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge[data-k="best"] { fill: hsl(var(--move-best)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge[data-k="excellent"] { fill: hsl(var(--move-excellent)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge[data-k="good"] { fill: hsl(var(--move-good)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge[data-k="inaccuracy"] { fill: hsl(var(--move-inaccuracy)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge[data-k="mistake"] { fill: hsl(var(--move-mistake)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge[data-k="blunder"] { fill: hsl(var(--move-blunder)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge[data-k="severe_blunder"] { fill: hsl(var(--move-severe-blunder)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge[data-k="book"] { fill: hsl(var(--muted-foreground)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge-mark { fill: hsl(var(--background)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge-stroke { stroke: hsl(var(--background)); }
+.chess-board-wrapper .cg-custom-svgs .class-badge-text { fill: hsl(var(--background)); font-family: Inter, system-ui, sans-serif; letter-spacing: -1px; }
 
 /* The squares a centralised knight now sees (owner, 2026-11-18): the same colour, light and without an edge. */
 .chess-board-wrapper cg-board square.reason-mark-soft-black { background-color: hsl(var(--board-mark) / 0.2); }

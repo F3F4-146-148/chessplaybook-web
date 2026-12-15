@@ -4,6 +4,7 @@
  * board. A mistake leads with what it allowed and never lists its own reasons (D3). Wordings: drafts for the owner.
  */
 import { Hand } from 'lucide-react';
+import { WorkspaceList } from '@/components/workspace/Workspace';
 import { ReasonList } from '@/features/openings/components/ReasonList';
 import { MoveClassIcon } from '@/components/game-analysis/MoveClassIcon';
 import type { ClassKey } from '@/components/game-analysis/reportView';
@@ -95,12 +96,14 @@ export type ActiveReason = { list: 'played' | 'better'; index: number } | null;
  */
 export type ReasonCue = 'show' | 'fading' | null;
 
-export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null, bestLine = null, active, onSelect, reportReady, cue = null }: {
+export function MoveCard({ label, ply, classKey, state, evalText = null, bestSan, bestMove = null, bestLine = null, active, onSelect, reportReady, cue = null }: {
   /** "30. f4", or null at the start position. */
   label: string | null;
   /** The move's index in the game, which picks the comment's wording. */
   ply: number;
   classKey: ClassKey | 'book' | null;
+  /** The evaluation after the move, White's side ("+0.15", "M3"), from the report. */
+  evalText?: string | null;
   state: MoveCardState;
   bestSan: string | null;
   /** The best move with its number ("23...Rxc4") when the move played was not it, from the report. */
@@ -129,9 +132,8 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
       {CARD_TEXT.cue}
     </p>
   );
-  /* SF'S LINE (owner, 2026-12-13): in the Better move panel when there is one, else in the verdict band, for every move
-     that was not the best. */
-  const betterPanel = state.status === 'ready' && !!state.card.better && !!bestSan;
+  /* SF'S LINE (owner, 2026-12-13): in the verdict band, for every move that was not the best (2026-12-15: it was in the
+     Better move panel when there was one). */
   const lineRow = bestLine && classKey && classKey !== 'best' && classKey !== 'brilliant' && classKey !== 'book'
     ? <p className="move-card-line" data-move-card-line><span className="move-card-line-label">Best line</span> {bestLine}</p>
     : null;
@@ -139,7 +141,6 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
     <div className="move-card-panel-head">
       <span className="move-card-label">{CARD_TEXT.better}</span>
       <span className="move-card-san">{san}</span>
-      <span className="move-card-sub">{CARD_TEXT.betterWhy(san)}</span>
     </div>
   );
   return (
@@ -147,6 +148,8 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
       <div className="move-card-verdict" data-class={classKey ?? undefined}>
         <div className="move-card-head">
           <span className="move-card-move">{label}</span>
+          {/* The evaluation beside the class (owner, 2026-12-15, as chess.com's "+0.15"): White's side, after the move. */}
+          {evalText && <span className="move-card-eval tabular-nums" data-move-card-eval>{evalText}</span>}
           {classKey && (
             <span className="move-card-class">
               {classKey !== 'book' && <MoveClassIcon classKey={classKey} size={16} />}
@@ -170,9 +173,14 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
           </p>
         )}
         {allowed && <p className="move-card-allowed" data-move-card-allowed>{allowed}</p>}
-        {lineRow && !betterPanel && lineRow}
+        {/* SF's line in the verdict always (owner, 2026-12-15): in the Better move panel it put that panel's reasons a
+            line lower than Why this move's. */}
+        {lineRow}
         </div>
       </div>
+      {/* ONLY THE EXPLANATION SCROLLS (owner, 2026-12-15): the verdict above stays put, the scrollbar starts at the panels. */}
+      <WorkspaceList label="Explanation">
+      <div className="move-card-explain">
       {!reportReady && <p className="move-card-note">{CARD_TEXT.waiting}</p>}
       {/* The panel and its heading hold their place while the move is explained, so nothing jumps as each move loads
           (owner); a mistake's heading is the better move's from the start (it has no reasons of its own). */}
@@ -197,7 +205,6 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
           {state.card.better && bestSan && (
             <section className="move-card-panel" aria-label={CARD_TEXT.betterWhy(bestSan)}>
               {betterHead(bestSan)}
-              {lineRow}
               {!state.card.played?.length && cueRow}
               {!(endgame && state.card.better.reasons.length === 0) && <ReasonList reasons={state.card.better.reasons} empty={CARD_TEXT.noReason}
                 active={active?.list === 'better' ? active.index : null}
@@ -206,6 +213,8 @@ export function MoveCard({ label, ply, classKey, state, bestSan, bestMove = null
           )}
         </>
       )}
+      </div>
+      </WorkspaceList>
     </div>
   );
 }

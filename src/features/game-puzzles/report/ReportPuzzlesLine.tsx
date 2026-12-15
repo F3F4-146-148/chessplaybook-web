@@ -3,7 +3,8 @@
  * them, with "Solve them" opening a run of this game's puzzles on /puzzles (R4: a replay).
  */
 import { Link } from 'react-router-dom';
-import { Loader2, Puzzle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { PuzzlePieceIcon } from '@/features/home/PuzzlePieceIcon';
 import { logGA4Event } from '@/services/analytics';
 import type { ReportPuzzlesState } from './useReportPuzzles';
 
@@ -41,7 +42,7 @@ export function ReportPuzzlesLine({ state, wanted, onWanted, onRetry, className 
     const n = state.ids.length;
     return (
       <p className={base} data-report-puzzles="saved" aria-live="polite">
-        <Puzzle className="h-4 w-4 shrink-0 text-link" aria-hidden />
+        <PuzzlePieceIcon className="v2-gold-icon h-[18px] w-[18px] shrink-0 text-link" aria-hidden />
         <span className="truncate">{n} {n === 1 ? 'puzzle' : 'puzzles'} from this game.</span>
         <Link
           to={`/puzzles#run=game&game=${state.hash}`}
@@ -56,7 +57,7 @@ export function ReportPuzzlesLine({ state, wanted, onWanted, onRetry, className 
   if (state.kind === 'none') {
     return (
       <p className={`${base} text-muted-foreground`} data-report-puzzles="none">
-        <Puzzle className="h-4 w-4 shrink-0" aria-hidden />
+        <PuzzlePieceIcon className="h-4 w-4 shrink-0" aria-hidden />
         <span className="truncate" title={state.text}>{state.text}</span>
       </p>
     );
@@ -64,7 +65,7 @@ export function ReportPuzzlesLine({ state, wanted, onWanted, onRetry, className 
   if (state.kind === 'limit') {
     return (
       <p className={`${base} text-muted-foreground`} data-report-puzzles="limit">
-        <Puzzle className="h-4 w-4 shrink-0" aria-hidden />
+        <PuzzlePieceIcon className="h-4 w-4 shrink-0" aria-hidden />
         <span className="truncate">No puzzles today: the free plan&apos;s limit is reached.</span>
         <Link to="/premium" className="shrink-0 font-medium text-link underline-offset-2 hover:underline">Premium</Link>
       </p>
@@ -72,7 +73,7 @@ export function ReportPuzzlesLine({ state, wanted, onWanted, onRetry, className 
   }
   return (
     <p className={`${base} text-muted-foreground`} data-report-puzzles="failed">
-      <Puzzle className="h-4 w-4 shrink-0" aria-hidden />
+      <PuzzlePieceIcon className="h-4 w-4 shrink-0" aria-hidden />
       <span className="truncate">The puzzles could not be made.</span>
       <button type="button" onClick={onRetry} className="shrink-0 font-medium text-link underline-offset-2 hover:underline">
         Try again

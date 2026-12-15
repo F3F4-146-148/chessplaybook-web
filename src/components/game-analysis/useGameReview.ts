@@ -291,6 +291,7 @@ export function useGameReview({
         bestMoves: string[];
         mateIn: (number | null)[];
         detection: Detection | null;
+        lines: string[][] | null;
       } | null = null;
       try {
         const cacheCheckUrl =
@@ -306,6 +307,7 @@ export function useGameReview({
             bestMoves: string[];
             mateIn: (number | null)[];
             detection?: Detection | null;
+            lines?: string[][];
           };
         }>(cacheCheckUrl, { identified: true });
         if (cacheResp.cached && cacheResp.result) {
@@ -321,6 +323,7 @@ export function useGameReview({
             bestMoves: r.bestMoves,
             mateIn: r.mateIn,
             detection: r.detection ?? null,
+            lines: Array.isArray(r.lines) ? r.lines : null,
           };
         }
       } catch (cacheErr) {
@@ -351,6 +354,8 @@ export function useGameReview({
         );
         setReportComplete(cached.detection?.status === 'complete');
         setReportArrays({ evals: cached.evals, bestMoves: cached.bestMoves, mateIn: cached.mateIn });
+        // The stored report's lines (2026-12-15): a repeat review shows the Best line as the first one did.
+        setBestLines(cached.lines);
         setGameAnalysis(analysis);
         setGameSummary({
           summary: cached.summary,
@@ -418,6 +423,8 @@ export function useGameReview({
         bestMoves: batch.bestMoves,
         mateIn: batch.mateIn,
         detection: { status: detection.status, moves: detection.moves, critical: detection.critical },
+        // Stored with the report so a repeat review has them (the server keeps 8 moves of each; the card shows 6).
+        lines: batch.lines.map(l => { const end = l.findIndex(m => !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)); return (end < 0 ? l : l.slice(0, end)).slice(0, 8); }),
       };
 
       let policyData: Array<{

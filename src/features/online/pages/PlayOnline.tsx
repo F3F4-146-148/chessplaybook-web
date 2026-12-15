@@ -16,6 +16,7 @@ import { GameMoveList } from '@/components/chess/GameMoveList';
 import { GameReviewActions } from '@/components/game-viewer/GameReviewActions';
 import { PlayGameReview } from '@/features/play/components/PlayGameReview';
 import type { GameReviewBoardView } from '@/features/game-review/useGameReviewPanel';
+import { ReviewEvalBar } from '@/features/game-review/ReviewEvalBar';
 import { parseGame } from '@/lib/game/gameModel';
 import type { ChessGame } from '@/types/chess';
 import { GuestBadge } from '@/components/GuestBadge';
@@ -881,6 +882,7 @@ export function PlayOnline() {
               dragDistance={7}
               autoDragDistance={false}
             />
+            {reviewDraws && <ReviewEvalBar evaluation={reviewDraws.evaluation} orientation={boardOrientation} />}
             {isGameOver && gameResult && !resultDismissed && (
               <div className="absolute inset-0 z-20 flex items-center justify-center rounded-sm bg-[hsl(var(--overlay)/0.6)]">
                 <div className="surface-card relative rounded-xl px-8 py-5 text-center shadow-2xl">

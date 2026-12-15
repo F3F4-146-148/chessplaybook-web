@@ -8,6 +8,7 @@ import { BarChart3, ChevronDown, ChevronRight, ChevronUp, Flag, Minimize2, Play,
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PlayGameReview } from '../components/PlayGameReview';
 import type { GameReviewBoardView } from '@/features/game-review/useGameReviewPanel';
+import { ReviewEvalBar } from '@/features/game-review/ReviewEvalBar';
 
 import { ChessBoard } from '@/components/chess/ChessBoard';
 import { BoardControls } from '@/components/chess/BoardControls';
@@ -1165,8 +1166,9 @@ export function PlayComputer() {
         stackedFit={oneLane && (isEnded || askOpen === 'start')}
         boardLines={boardLines}
         board={
-          <div data-skeleton-card="board" className="w-full" role="group" aria-label="Chess board, playing against the computer">
+          <div data-skeleton-card="board" className="relative w-full" role="group" aria-label="Chess board, playing against the computer">
             <ChessBoard fen={reviewDraws ? reviewDraws.fen : boardFen} orientation={boardOrientation} dests={canMove ? gameState.dests : canStartByMove ? idleStart!.dests : reviewDraws && !reviewDraws.showingMove ? undefined : reviewPosition?.position.dests} turnColor={reviewDraws ? (reviewDraws.fen.split(' ')[1] === 'b' ? 'black' : 'white') : canStartByMove ? idleStart!.turnColor : boardTurn} movableColor={canMove ? gameState.movableColor : canStartByMove ? selectedColor : reviewDraws && !reviewDraws.showingMove ? undefined : isEnded ? boardTurn : undefined} lastMove={reviewDraws && !reviewDraws.showingMove ? undefined : boardLastMove} check={boardCheck && !(reviewDraws && !reviewDraws.showingMove) ? boardTurn : undefined} onMove={canMove ? actions.onMove : canStartByMove ? startByMove : reviewMove} themeId={currentTheme.id} dragDistance={7} autoDragDistance={false} shapes={reviewDraws ? reviewDraws.shapes : guidedShapes} brushes={reviewDraws ? reviewDraws.brushes : guidedBrushes} squareClasses={reviewDraws ? reviewDraws.squareClasses : guidedSquares} />
+            {reviewDraws && <ReviewEvalBar evaluation={reviewDraws.evaluation} orientation={boardOrientation} />}
           </div>
         }
         toolbar={

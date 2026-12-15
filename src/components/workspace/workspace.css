@@ -290,6 +290,9 @@
   justify-self: center;
   overflow: clip;
 }
+/* The review's evaluation bar sits outside the board (ReviewEvalBar): the column lets it show. Nothing else in the
+   column reaches past it today (measured 15 Dec: 0px at 1536x746, 1100x900 and 390x844). */
+.workspace-centre:has([data-review-eval-bar]) { overflow: visible; }
 .workspace-board {
   inline-size: 100%;
   aspect-ratio: 1;

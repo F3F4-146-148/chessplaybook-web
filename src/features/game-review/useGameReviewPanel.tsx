@@ -35,6 +35,7 @@ import { makeSan } from 'chessops/san';
 import { parseUci } from 'chessops/util';
 import { MoveCard, type ActiveReason, type ReasonCue } from './MoveCard';
 import { useMoveCard } from './useMoveCard';
+import { classBadgeSvg, evalLabel, type ReviewEval } from './reviewBoardEval';
 
 const INITIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
 const isInitialPosition = (fen: string) => fen.trim().split(/\s+/).slice(0, 4).join(' ') === INITIAL;
@@ -107,6 +108,8 @@ export interface GameReviewBoardView {
   shapes: BoardMarks['shapes'];
   brushes: ReturnType<typeof reasonBrushes>;
   squareClasses: BoardMarks['squares'];
+  /** The evaluation of the position shown, White's side, from the report (null before it is ready): the eval bar. */
+  evaluation: ReviewEval | null;
 }
 
 export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNode; board: GameReviewBoardView } {
@@ -148,6 +151,12 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
   });
 
   const analysis = review.gameAnalysis;
+  /* The report's evaluation of a position (0 = the start), White's side; null before the report or past its end. */
+  const mates = review.reportArrays?.mateIn;
+  const positionEval = useCallback((position: number): ReviewEval | null => {
+    const cp = analysis?.evalGraph[position];
+    return cp === undefined ? null : { cp, mate: mates?.[position] ?? null };
+  }, [analysis, mates]);
   const view = useMemo(
     () => (analysis ? buildReportView({ analysis, summary: review.gameSummary, metadata, sans, gameResult }) : null),
     [analysis, review.gameSummary, metadata, sans, gameResult],
@@ -214,11 +223,13 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
   const [cueSeen, setCueSeen] = useState(false);
   const [cueFadingAt, setCueFadingAt] = useState<number | null>(null);
   const preselectedAt = useRef<number | null>(null);
+  /* ANY PRESS ON A REASON ANSWERS THE CUE (owner, 2026-12-15: it took two). The first reason starts selected, so the
+     first press on it unselects it (a is null); that press counted for nothing and the cue stayed for a second one. */
   const selectReason = (a: ActiveReason) => {
-    if (a && !cueSeen) {
+    if (!cueSeen) {
       setCueSeen(true);
       setCueFadingAt(ply);
-      logGA4Event({ name: 'game_review_reason_shown', params: { list: a.list } });
+      logGA4Event({ name: 'game_review_reason_shown', params: { list: (a ?? activeReason)?.list ?? 'played' } });
     }
     setActiveReason(a);
   };
@@ -366,12 +377,10 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
       )}
       {!movesOpen && !showStart && (
         <div className="review-moves" data-review-move-card>
-          <WorkspaceList label="Move">
-            <MoveCard label={ply >= 0 ? moveLabel(ply) : null} ply={ply}
+          <MoveCard label={ply >= 0 ? moveLabel(ply) : null} ply={ply}
               classKey={classified ? (classified.classification as ClassKey | 'book') : null}
-              state={card} bestSan={bestSan} bestMove={bestMoveLabel} bestLine={bestLineText} active={activeReason} onSelect={selectReason} cue={cue}
+              state={card} evalText={ply >= 0 ? (() => { const e = positionEval(ply + 1); return e ? evalLabel(e) : null; })() : null} bestSan={bestSan} bestMove={bestMoveLabel} bestLine={bestLineText} active={activeReason} onSelect={selectReason} cue={cue}
               reportReady={reportReady || !canReport} />
-          </WorkspaceList>
         </div>
       )}
       <div id="review-moves" className={movesOpen ? 'review-moves' : 'hidden'}>
@@ -393,13 +402,22 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
 
   /* One object per change of what the board draws, so a page can lift it into its own state without a loop. */
   const betterMove = showingBetter && card.status === 'ready' ? card.card.better?.move ?? null : null;
+  /* THE MOVE'S CLASS ON ITS SQUARE (owner, 2026-12-15, as chess.com's review): a badge on the square the move landed on,
+     while the move played is shown. */
+  const badgeTo = !showingBetter && classified && current ? (current.uci.slice(2, 4) as Key) : null;
+  const badgeKey = classified ? (classified.classification as ClassKey | 'book') : null;
   const board = useMemo<GameReviewBoardView>(() => ({
     fen: showingBetter ? fenBeforeMove : fen,
     showingMove: !showingBetter,
-    shapes: [...(betterMove ? [{ orig: betterMove.slice(0, 2) as Key, dest: betterMove.slice(2, 4) as Key, brush: 'move' }] : []), ...reasonMarksOnBoard.shapes],
+    shapes: [
+      ...(betterMove ? [{ orig: betterMove.slice(0, 2) as Key, dest: betterMove.slice(2, 4) as Key, brush: 'move' }] : []),
+      ...reasonMarksOnBoard.shapes,
+      ...(badgeTo && badgeKey ? [{ orig: badgeTo, brush: '', customSvg: { html: classBadgeSvg(badgeKey) } }] : []),
+    ],
     brushes,
     squareClasses: reasonMarksOnBoard.squares,
-  }), [showingBetter, fenBeforeMove, fen, betterMove, reasonMarksOnBoard, brushes]);
+    evaluation: showingBetter ? positionEval(ply) : positionEval(ply + 1),
+  }), [showingBetter, fenBeforeMove, fen, betterMove, reasonMarksOnBoard, brushes, badgeTo, badgeKey, positionEval, ply]);
 
   return { panel, board };
 }

@@ -38,6 +38,7 @@ import { ImportBox } from './ImportBox';
 import { SaveGameButton } from '@/features/saved-games/SaveGameButton';
 import { updateSavedGame, type SaveSource } from '@/features/saved-games/savedGamesApi';
 import { useGameReviewPanel } from './useGameReviewPanel';
+import { ReviewEvalBar } from './ReviewEvalBar';
 import { readReviewGame, saveReviewGame } from './reviewGameStore';
 import { type ImportedGame, readHandedGame } from './useGameImport';
 import { settleIncomingGame, takeIncomingGame } from './incomingGame';
@@ -160,7 +161,7 @@ function Review({ game, onAnother, importing, onCancelImport, onGame }: {
         lanes="one"
         boardLines={{ above: lineFor(top, 'top'), below: lineFor(top === 'white' ? 'black' : 'white', 'bottom') }}
         board={
-          <div ref={attachWheel} data-skeleton-card="board" className="w-full" role="group" aria-label={`Chess board, ${white} against ${black}`}>
+          <div ref={attachWheel} data-skeleton-card="board" className="relative w-full" role="group" aria-label={`Chess board, ${white} against ${black}`}>
             <ChessBoard
               fen={board.fen}
               orientation={orientation}
@@ -173,6 +174,7 @@ function Review({ game, onAnother, importing, onCancelImport, onGame }: {
               turnColor={board.fen.split(' ')[1] === 'b' ? 'black' : 'white'}
               themeId={currentTheme.id}
             />
+            <ReviewEvalBar evaluation={board.evaluation} orientation={orientation} />
           </div>
         }
         toolbar={
