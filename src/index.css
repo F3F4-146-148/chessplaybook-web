@@ -3071,6 +3071,16 @@ html[data-theme="light"] .game-review-input { background: hsl(var(--background))
 .game-review-h3 { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: hsl(var(--link)); }
 .game-review-text { margin-top: 4px; font-size: 15px; line-height: 1.5; color: hsl(var(--foreground) / 0.9); }
 .game-review .home-glass { padding: 16px; }
+/* #901: one outlined button per approved store, the report's Solve them look. */
+.game-review-stores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.game-review-store {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 7.2px; white-space: nowrap;
+  font-size: 15px; font-weight: 600; text-decoration: none; color: hsl(var(--foreground));
+  background: hsl(var(--muted) / 0.5); border: 1px solid hsl(var(--link) / 0.6);
+}
+.game-review-store:hover { background: hsl(var(--muted) / 0.8); }
+.game-review-store:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+html[data-theme="light"] .game-review-store { background: hsl(var(--tonal)); color: hsl(var(--tonal-foreground)); font-weight: 700; border-color: transparent; }
 .game-review-picture { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 16px; box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), 0 30px 80px -30px rgb(0 0 0 / 0.8); }
 /* THE GAME REPORT IN THE BOARD PAGES' LOOK (#761, the owner's mock design-lab/game-report-mock.html, 2026-12-08).
    The card is the board pages' glass (the .workspace-card values on a board page); labels in the accent (--link: gold
@@ -3119,6 +3129,8 @@ html[data-theme="light"] .report-v2 > button.absolute { background: #fff; }
 .report-puz-strip p, .report-puz-strip label { font-size: 1em; gap: 12px; }
 .report-puz-strip [data-report-puzzles="saved"] { color: hsl(var(--foreground)); font-weight: 600; }
 .report-puz-strip [data-report-puzzles="saved"] > span { flex: 1; }
+/* Why no puzzles: whole on two lines, never cut (owner, 2026-12-15). The strip is the report's foot, in its own scroll. */
+.report-puz-strip [data-report-puzzles="none"] > span { white-space: normal; overflow: visible; text-overflow: clip; }
 .report-puz-strip svg { width: 2em; height: 2em; padding: 0.45em; border-radius: 999px; background: hsl(var(--link) / 0.16); color: hsl(var(--link)); }
 .report-puz-strip [data-report-puzzles="saved"] a,
 .report-critical {

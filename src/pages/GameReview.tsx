@@ -21,6 +21,8 @@ import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
 import { ImportBox } from '@/features/game-review/ImportBox';
 import { saveReviewGame } from '@/features/game-review/reviewGameStore';
 import type { ImportedGame } from '@/features/game-review/useGameImport';
+import { liveExtensionStores } from '@/features/game-review/extensionStores';
+import { logGA4Event } from '@/services/analytics';
 
 const FEATURES = [
   { icon: BarChart3, title: 'Every move graded', text: 'Stockfish checks every move and marks it best, good, an inaccuracy, a mistake or a blunder.' },
@@ -46,7 +48,10 @@ const QUESTIONS = [
 export default function GameReview() {
   const navigate = useNavigate();
   /* #901: a game handed in by a link and refused by the review page: said in the box, which opens on Paste a game. */
-  const handedError = (useLocation().state as { handedError?: string } | null)?.handedError ?? null;
+  const location = useLocation();
+  const handedError = (location.state as { handedError?: string } | null)?.handedError ?? null;
+  /* #901: the extension's stores, each shown once it is approved (extensionStores.ts). None live: nothing shown. */
+  const stores = liveExtensionStores(location.search);
   /* The game is kept for the review page (a reload keeps it) and opened there; Back returns here. */
   const openReview = (game: ImportedGame) => {
     saveReviewGame(game);
@@ -90,6 +95,20 @@ export default function GameReview() {
           <section aria-labelledby="game-review-how">
             <h2 id="game-review-how" className="game-review-h2">How to get your game</h2>
             <div className="home-glass flex flex-col gap-4">
+              {stores.length > 0 && (
+                <div data-extension-stores>
+                  <h3 className="game-review-h3">With our browser extension</h3>
+                  <p className="game-review-text">On a computer, open your game on Chess.com or Lichess and press the extension&apos;s button. The review opens here.</p>
+                  <div className="game-review-stores">
+                    {stores.map((s) => (
+                      <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" className="game-review-store"
+                        onClick={() => logGA4Event({ name: 'extension_store_clicked', params: { to: s.id } })}>
+                        Add to {s.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
               {HOW_TO.map(({ title, text }) => (
                 <div key={title}>
                   <h3 className="game-review-h3">{title}</h3>
