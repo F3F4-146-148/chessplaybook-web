@@ -35,6 +35,8 @@ export interface ChessGame {
   round?: string;
   whiteElo?: string;
   blackElo?: string;
+  /** The PGN's TimeControl ("600+5"), for the game rating's time class (#900). */
+  timeControl?: string;
   /** Marks a curated "best game" ('1' when set); populated by future best-games ingestion. */
   bestGame?: string;
   /** The listed champion's colour in this game, from the player ids (#374). */

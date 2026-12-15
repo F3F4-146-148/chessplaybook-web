@@ -54,6 +54,8 @@ export interface GameHeaders {
   result?: string;
   eco?: string;
   opening?: string;
+  /** The PGN's TimeControl ("600+5"), for the game rating's time class (#900). */
+  timeControl?: string;
 }
 
 export interface GameModel {
@@ -178,6 +180,7 @@ export function parseGame(pgn: string): ParseGameResult {
     result: header(game.headers, 'Result'),
     eco: header(game.headers, 'ECO'),
     opening: header(game.headers, 'Opening'),
+    timeControl: header(game.headers, 'TimeControl'),
   };
 
   return { ok: true, game: { headers, startFen, plies, dropped, ...(illegalAt ? { illegalAt } : {}) } };

@@ -20,6 +20,8 @@ export interface GameMetadata {
   /** #901: the players' ratings, when the PGN gives them (digits only). */
   whiteElo?: string;
   blackElo?: string;
+  /** #900: the PGN's TimeControl ("600+5"), for the game rating's time class. */
+  timeControl?: string;
 }
 
 /** Extract metadata from PGN headers */
@@ -41,6 +43,7 @@ export function extractMetadataFromPgn(pgn: string): GameMetadata {
     opening: get('Opening'),
     whiteElo: /^\d{1,4}$/.test(get('WhiteElo') ?? '') ? get('WhiteElo') : undefined,
     blackElo: /^\d{1,4}$/.test(get('BlackElo') ?? '') ? get('BlackElo') : undefined,
+    timeControl: get('TimeControl'),
   };
 }
 

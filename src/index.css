@@ -3117,6 +3117,9 @@ html[data-theme="light"] .report-v2 > button.absolute { background: #fff; }
 .report-acc small { font-size: 0.45em; color: hsl(var(--muted-foreground)); font-weight: 500; margin-left: 1px; }
 @media (max-width: 639px) { .report-acc { font-size: 1.75em; } .report-who { font-size: 0.9em; } }
 .report-meta { font-size: 0.72em; letter-spacing: 0.1em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin-top: 3px; }
+/* The level of play under each player's accuracy (#900). */
+.report-level { margin-top: 8px; }
+.report-level-value { font-size: 1.35em; font-weight: 700; line-height: 1.1; color: hsl(var(--foreground)); }
 .report-rule { height: 1px; background: hsl(var(--border)); margin: 14px 0 12px; }
 /* The graph: the phases above it, and which side is better on its left. */
 .report-v2 [data-phase-caption] { font-size: 12px; letter-spacing: 0.12em; }
@@ -3200,6 +3203,10 @@ html[data-theme="light"] .report-more button { background: hsl(var(--tonal)); co
 }
 .review-another:hover { background: hsl(var(--link) / 0.1); }
 .review-panel > [data-workspace-list] { flex: 1 1 0%; min-height: 0; }
+/* The report's scrollbar sits in the card's right padding, so the content keeps the same gap from it as from the
+   card's left edge (owner, 15 Dec: the header and the graph ended against a Windows scrollbar; a hidden scrollbar,
+   Mac and phones, leaves both sides equal). */
+.review-panel > [data-workspace-list] { margin-inline-end: calc(-1 * var(--card-inset)); padding-inline-end: var(--card-inset); }
 .review-panel .report-v2 {
   font-size: 1em; background: none; border-radius: 0; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;

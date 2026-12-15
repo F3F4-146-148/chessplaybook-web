@@ -203,7 +203,10 @@ export function GameViewerWorkspace({
     if (live || !model || !result) return null;
     const h = model.headers;
     return {
-      metadata: { playerName: '', white: h.white, black: h.black, result, event: h.event ?? '', site: '', date: h.date ?? '', eco: h.eco, opening: h.opening } as ChessGame,
+      metadata: {
+        playerName: '', white: h.white, black: h.black, result, event: h.event ?? '', site: '', date: h.date ?? '', eco: h.eco, opening: h.opening,
+        whiteElo: h.whiteElo?.toString(), blackElo: h.blackElo?.toString(), timeControl: h.timeControl,
+      } as ChessGame,
       gameResult: (result === '1-0' ? 'white' : result === '0-1' ? 'black' : 'draw') as 'white' | 'black' | 'draw',
     };
   }, [review, live, model, result]);

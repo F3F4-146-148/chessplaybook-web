@@ -17,6 +17,8 @@
 @property --card-pad-y { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --card-unit { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --card-air { syntax: '<length>'; inherits: true; initial-value: 0px; }
+/* The card's side inset as a length, so a scroller deep inside the card can reach into it (the Game report, #900). */
+@property --card-inset { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --card-title-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --card-lead-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
@@ -466,7 +468,8 @@
 */
 .workspace-card,
 .workspace-foot {
-  padding-inline: 0.7em;
+  --card-inset: 0.7em;
+  padding-inline: var(--card-inset);
 }
 /*
   CARD TYPOGRAPHY (spec §5, layout redesign C3). The card's type comes from its

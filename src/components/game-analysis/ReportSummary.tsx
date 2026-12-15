@@ -83,7 +83,14 @@ export function ReportSummary({
   useLayoutEffect(() => {
     const el = textRef.current;
     if (!clamp || !el || open) return;
-    const measure = () => setCut(el.scrollHeight - el.clientHeight > 2);
+    /* Clamped only when more than a line and a half would be hidden (owner, 15 Dec: a summary one line over the limit
+       showed a More that opened half a sentence, and read as doing nothing). The hidden part is the full height less
+       the clamp's own limit (6.9em, index.css), so it reads the same whether the text is clamped now or not; the
+       line is leading-relaxed's 1.625em. */
+    const measure = () => {
+      const em = parseFloat(getComputedStyle(el).fontSize) || 16;
+      setCut(el.scrollHeight - 6.9 * em > 1.5 * 1.625 * em);
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(measure);
@@ -92,7 +99,7 @@ export function ReportSummary({
   }, [clamp, open, summary.summary]);
   return (
     <div className="report-summary flex flex-col gap-2.5 leading-relaxed" data-report-summary>
-      <div ref={textRef} className="flex flex-col gap-2.5" data-summary-text data-clamped={clamp && !open ? '' : undefined}>
+      <div ref={textRef} className="flex flex-col gap-2.5" data-summary-text data-clamped={clamp && cut && !open ? '' : undefined}>
         {paragraphs.map((p, i) => (
           <p key={i} className={`m-0 text-pretty ${i === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>{p}</p>
         ))}

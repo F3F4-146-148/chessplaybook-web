@@ -3,6 +3,8 @@
  * player's accuracy in large figures and the result, with the Game rating in a ring
  * between them. On a phone, the two players side by side, then the ring.
  */
+import type { GameRatings } from '@/lib/rating-estimate/gameRating';
+
 import type { Band, ReportPlayer, ReportView } from './reportView';
 
 const ARC: Record<Band, string> = {
@@ -13,7 +15,7 @@ const ARC: Record<Band, string> = {
   blunder: 'stroke-move-blunder',
 };
 
-function Player({ player, side }: { player: ReportPlayer; side: 'white' | 'black' }) {
+function Player({ player, side, level }: { player: ReportPlayer; side: 'white' | 'black'; level?: number }) {
   const right = side === 'black';
   const chip = (
     <span
@@ -36,6 +38,13 @@ function Player({ player, side }: { player: ReportPlayer; side: 'white' | 'black
       <div className="report-meta">
         <span className="sr-only">{side === 'white' ? 'White' : 'Black'}, {player.outcome.toLowerCase()}: </span>Accuracy
       </div>
+      {/* The level of play (#900): the rating these moves match, from the player's rating in the game. */}
+      {level !== undefined && (
+        <div className={`report-level flex flex-col ${right ? 'items-end' : ''}`} data-report-level>
+          <span className="report-level-value tabular-nums">{level}</span>
+          <span className="report-meta">Level of play</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -69,17 +78,17 @@ function Ring({ rating, size }: { rating: ReportView['rating']; size: number }) 
   );
 }
 
-export function ReportHeader({ view }: { view: ReportView }) {
+export function ReportHeader({ view, levels }: { view: ReportView; levels?: GameRatings | null }) {
   return (
     <div className="grid grid-cols-2 items-center gap-x-3 gap-y-3 sm:grid-cols-[1fr_auto_1fr]" data-report-header>
-      <Player player={view.white} side="white" />
+      <Player player={view.white} side="white" level={levels?.white} />
       <div className="col-span-2 row-start-2 flex justify-center sm:col-span-1 sm:col-start-2 sm:row-start-1">
         <div className="sm:hidden"><Ring rating={view.rating} size={84} /></div>
         <div className="hidden sm:block"><Ring rating={view.rating} size={92} /></div>
       </div>
       {/* min-w-0: this wrapper is the grid item, so without it a long Black name ("Chess Playbook Master (1400)") set
           the column's minimum and squeezed White's to 34px, White's figures under the ring (owner, 14 Dec). */}
-      <div className="col-start-2 row-start-1 min-w-0 sm:col-start-3"><Player player={view.black} side="black" /></div>
+      <div className="col-start-2 row-start-1 min-w-0 sm:col-start-3"><Player player={view.black} side="black" level={levels?.black} /></div>
     </div>
   );
 }

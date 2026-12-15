@@ -21,6 +21,7 @@ import type { GamePly } from '@/lib/game/gameModel';
 import { useGameReview } from '@/components/game-analysis/useGameReview';
 import { buildReportView, type ClassKey } from '@/components/game-analysis/reportView';
 import { ReportHeader } from '@/components/game-analysis/ReportHeader';
+import { gameRatings, timeClassOf } from '@/lib/rating-estimate/gameRating';
 import { ReportGraph } from '@/components/game-analysis/ReportGraph';
 import { ReportSummary } from '@/components/game-analysis/ReportSummary';
 import { MoveClassTable } from '@/components/game-analysis/MoveClassTable';
@@ -151,6 +152,15 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
     () => (analysis ? buildReportView({ analysis, summary: review.gameSummary, metadata, sans, gameResult }) : null),
     [analysis, review.gameSummary, metadata, sans, gameResult],
   );
+  /* Each side's level of play (#900): from both players' ratings in the game and their accuracies, by the time class's
+     function. A game without both ratings shows none (owner, option 1). */
+  const levels = useMemo(() => (analysis
+    ? gameRatings({
+      whiteRating: Number(metadata.whiteElo) || null, blackRating: Number(metadata.blackElo) || null,
+      whiteAccuracy: analysis.whiteAccuracy, blackAccuracy: analysis.blackAccuracy,
+      timeClass: timeClassOf(metadata.timeControl),
+    })
+    : null), [analysis, metadata.whiteElo, metadata.blackElo, metadata.timeControl]);
   const dots = useMemo(
     () => (analysis?.classifiedMoves ?? [])
       .filter(m => (GRAPH_DOTS as string[]).includes(m.classification))
@@ -303,8 +313,9 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
           )}
           {view && analysis && (
             <div className="report-v2 flex min-w-0 flex-col" data-game-report>
-              {!browsing && <ReportHeader view={view} />}
-              <div className={browsing ? '' : 'mt-3'}>
+              {!browsing && <ReportHeader view={view} levels={levels} />}
+              {!browsing && <div className="report-rule" aria-hidden />}
+              <div>
                 <ReportGraph evals={analysis.evalGraph} phases={view.phases} dots={dots} currentPosition={ply + 1}
                   onMoveClick={goPosition} sans={sans} height={88} spot={browsing} />
               </div>

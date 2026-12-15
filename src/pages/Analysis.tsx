@@ -497,6 +497,7 @@ const Analysis = () => {
             metadata: {
               playerName: '', white: reviewMeta.white || '', black: reviewMeta.black || '', result: reviewMeta.result || '',
               event: reviewMeta.event || '', site: '', date: reviewMeta.date || '', eco: reviewMeta.eco, opening: reviewMeta.opening,
+              whiteElo: reviewMeta.whiteElo, blackElo: reviewMeta.blackElo, timeControl: reviewMeta.timeControl,
             },
             autoReport: autoReportPgn !== null && autoReportPgn === pgn,
             onAutoReportStarted: () => setAutoReportPgn(null),

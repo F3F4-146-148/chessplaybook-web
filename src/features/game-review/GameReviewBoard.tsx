@@ -104,6 +104,7 @@ function Review({ game, onAnother, importing, onCancelImport, onGame }: {
   const metadata: ChessGame = useMemo(() => ({
     playerName: '', white: meta.white || '', black: meta.black || '', result: meta.result || '',
     event: meta.event || '', site: '', date: meta.date || '', eco: meta.eco, opening: meta.opening,
+    whiteElo: meta.whiteElo, blackElo: meta.blackElo, timeControl: meta.timeControl,
   }), [meta]);
   const onReportShown = useCallback(() => logGA4Event({ name: 'game_review_report_shown', params: { source: game.source } }), [game.source]);
   const { panel, board } = useGameReviewPanel({
