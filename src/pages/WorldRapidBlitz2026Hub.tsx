@@ -35,6 +35,18 @@ const TITLES: { title: string; dates: string; control: string; rounds: string; h
   { title: 'World Blitz, women', dates: '29-30 December', control: '3 min + 2 s', rounds: '15-round Swiss, then a knockout of four', holder: 'Bibisara Assaubayeva', icon: Zap },
 ];
 
+// 2025's second and third places in the four sections (chess-results final rankings, Doha), all on this year's entry
+// lists (chess-results, read 15 Dec). Women's rapid: Goryachkina won the playoff after the Swiss, Zhu Jiner second.
+const PODIUM_2025 = [
+  'Vladislav Artemiev', // rapid open, 2nd
+  'Arjun Erigaisi', // rapid open and blitz open, 3rd
+  'Nodirbek Abdusattorov', // blitz open, 2nd
+  'Zhu Jiner', // rapid women, 2nd
+  'Humpy Koneru', // rapid women, 3rd
+  'Anna Muzychuk', // blitz women, 2nd
+  'Eline Roebers', // blitz women, 3rd
+];
+
 const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'SportsEvent',
@@ -52,9 +64,9 @@ const JSON_LD = {
   organizer: { '@type': 'Organization', name: 'FIDE', url: 'https://www.fide.com' },
   sport: 'Chess',
   // Search Console asked for both (#975). The image is the hub's own photo in Google's three shapes; the performers
-  // are the defending champions, read from TITLES (each is entered again).
+  // are the defending champions (from TITLES) and the rest of 2025's podiums, each entered again.
   image: ['16x9', '4x3', '1x1'].map((shape) => `https://www.chessplaybook.com/assets/share/world-rapid-blitz-2026-${shape}.jpg`),
-  performer: [...new Set(TITLES.map((t) => t.holder))].map((name) => ({ '@type': 'Person', name })),
+  performer: [...new Set([...TITLES.map((t) => t.holder), ...PODIUM_2025])].map((name) => ({ '@type': 'Person', name })),
   url: `https://www.chessplaybook.com${HUB_PATH}`,
 };
 
