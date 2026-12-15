@@ -325,6 +325,13 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
                   <ReportSummary summary={review.gameSummary} critical={view.critical} onMoveClick={goPosition} clamp />
                 </>
               )}
+              {/* The puzzles just above the moves table (owner, 2026-12-15). */}
+              {!browsing && canReport && o.puzzles !== false && (
+                <div className="report-puz-strip mt-3">
+                  <ReportPuzzlesLine state={reportPuzzles.state} wanted={reportPuzzles.wanted}
+                    onWanted={reportPuzzles.setWanted} onRetry={() => void reportPuzzles.retry()} />
+                </div>
+              )}
               {/* THE ESTABLISHED TABLE (owner, 2026-12-08): White's count, the kind of move, Black's count, as the report
                   dialog and chess.com show it. A row with moves opens to them; each goes to its move. */}
               {!browsing && (
@@ -333,12 +340,6 @@ export function useGameReviewPanel(o: GameReviewPanelOptions): { panel: ReactNod
                   <span className="report-label">Moves</span>
                   <div className="mt-2"><MoveClassTable classes={view.classes} onMoveClick={goPosition} /></div>
                 </>
-              )}
-              {!browsing && canReport && o.puzzles !== false && (
-                <div className="report-puz-strip mt-3">
-                  <ReportPuzzlesLine state={reportPuzzles.state} wanted={reportPuzzles.wanted}
-                    onWanted={reportPuzzles.setWanted} onRetry={() => void reportPuzzles.retry()} />
-                </div>
               )}
             </div>
           )}

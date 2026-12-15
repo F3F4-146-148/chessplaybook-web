@@ -179,9 +179,10 @@ export function ReportGraph({
         </div>
       )}
       <div className="report-graph-sides relative">
-      <span className="report-graph-side top-0" aria-hidden>White better</span>
-      <span className="report-graph-side bottom-0" aria-hidden>Black better</span>
       <div ref={wrapRef} className="relative w-full" style={{ height }}>
+        {/* Inside the graph's corners, White's half above and Black's below (owner, 15 Dec: option 1). */}
+        <span className="report-graph-side top-1" aria-hidden>White better</span>
+        <span className="report-graph-side bottom-1" aria-hidden>Black better</span>
         {width > 0 && (
           <svg
             width={width}

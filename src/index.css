@@ -888,7 +888,8 @@
     of the BAR (0.38 of it), which is a different box with a different rule, and
     the board has no marks of ours in it.
   */
-  [data-skeleton-card]:not([data-skeleton-card='strip']):not([data-skeleton-card='board']):not([data-skeleton-card='theme-focus']):not([data-skeleton-card='analysis']) svg {
+  /* The Game report's puzzle badge sizes itself (.report-puz-strip svg). */
+  [data-skeleton-card]:not([data-skeleton-card='strip']):not([data-skeleton-card='board']):not([data-skeleton-card='theme-focus']):not([data-skeleton-card='analysis']) svg:not(.report-puz-strip svg) {
     width: calc(var(--card-type, 14px) * 1);
     height: calc(var(--card-type, 14px) * 1);
   }
@@ -3123,18 +3124,20 @@ html[data-theme="light"] .report-v2 > button.absolute { background: #fff; }
 .report-rule { height: 1px; background: hsl(var(--border)); margin: 14px 0 12px; }
 /* The graph: the phases above it, and which side is better on its left. */
 .report-v2 [data-phase-caption] { font-size: 12px; letter-spacing: 0.12em; }
-.report-graph-sides { padding: 16px 0; }
-.report-graph-side { position: absolute; left: 0; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.report-graph-sides { padding: 0; }
+.report-graph-side { position: absolute; left: 12px; z-index: 1; pointer-events: none; font-size: 11px; line-height: 1;
+  color: hsl(var(--muted-foreground)); text-shadow: 0 0 3px hsl(var(--card)), 0 0 3px hsl(var(--card)); }
 .report-graph-line { filter: drop-shadow(0 0 6px hsl(var(--link) / 0.65)); }
 /* The puzzles: a strip with a faint accent tint and the accent's edge on its left; Solve them as the outlined button. */
-.report-puz-strip { padding: 10px 12px; border-radius: 12px; background: hsl(var(--link) / 0.08);
-  box-shadow: inset 0 0 0 1px hsl(var(--link) / 0.25); border-left: 4px solid hsl(var(--link)); }
+.report-puz-strip { padding: 10px 12px; border-radius: 12px; background: hsl(var(--link) / 0.14);
+  box-shadow: inset 0 0 0 1px hsl(var(--link) / 0.45); border-left: 4px solid hsl(var(--link)); }
 .report-puz-strip p, .report-puz-strip label { font-size: 1em; gap: 12px; }
 .report-puz-strip [data-report-puzzles="saved"] { color: hsl(var(--foreground)); font-weight: 600; }
 .report-puz-strip [data-report-puzzles="saved"] > span { flex: 1; }
 /* Why no puzzles: whole on two lines, never cut (owner, 2026-12-15). The strip is the report's foot, in its own scroll. */
 .report-puz-strip [data-report-puzzles="none"] > span { white-space: normal; overflow: visible; text-overflow: clip; }
-.report-puz-strip svg { width: 2em; height: 2em; padding: 0.45em; border-radius: 999px; background: hsl(var(--link) / 0.16); color: hsl(var(--link)); }
+/* The puzzle piece on a solid accent badge, tilted a little (owner, 2026-12-15: "something more fun" than the dim circle). */
+.report-puz-strip svg { width: 2.25em; height: 2.25em; padding: 0.42em; border-radius: 999px; background: hsl(var(--link)); color: hsl(var(--background)); stroke-width: 2.4; transform: rotate(-12deg); flex-shrink: 0; }
 .report-puz-strip [data-report-puzzles="saved"] a,
 .report-critical {
   display: inline-flex; align-items: center; gap: 0.45em; min-height: 40px; padding: 0 14px; border-radius: 7.2px; white-space: nowrap;
