@@ -16,7 +16,7 @@ export interface ExtensionStore {
 }
 
 export const EXTENSION_STORES: readonly ExtensionStore[] = [
-  { id: 'chrome', label: 'Chrome', url: 'https://chromewebstore.google.com/detail/mkddhdaojfloddopkcmdlmjgfbjencla', live: false },
+  { id: 'chrome', label: 'Chrome', url: 'https://chromewebstore.google.com/detail/chess-playbook-free-game/mkddhdaojfloddopkcmdlmjgfbjencla', live: true }, // approved 16 Dec
   { id: 'edge', label: 'Edge', url: 'https://microsoftedge.microsoft.com/addons/search/chess%20playbook', live: false },
   { id: 'firefox', label: 'Firefox', url: 'https://addons.mozilla.org/firefox/addon/chessplaybook-game-review/', live: false },
   { id: 'safari', label: 'Safari', url: 'https://apps.apple.com/', live: false },
