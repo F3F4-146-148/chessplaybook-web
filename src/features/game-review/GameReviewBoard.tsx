@@ -159,6 +159,7 @@ function Review({ game, onAnother, importing, onCancelImport, onGame }: {
         focus={focusMode}
         onModeChange={setWorkspaceMode}
         lanes="one"
+        evalBar
         boardLines={{ above: lineFor(top, 'top'), below: lineFor(top === 'white' ? 'black' : 'white', 'bottom') }}
         board={
           <div ref={attachWheel} data-skeleton-card="board" className="relative w-full" role="group" aria-label={`Chess board, ${white} against ${black}`}>

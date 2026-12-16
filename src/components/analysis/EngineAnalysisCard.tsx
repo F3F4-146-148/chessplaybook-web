@@ -16,6 +16,7 @@
  * The engine state is `useEngineAnalysis`, the same copy `GameAnalysis` runs.
  */
 import { useEffect, useState } from 'react';
+import { engineBarEval, type ReviewEval } from '@/features/game-review/reviewBoardEval';
 import { Cpu } from 'lucide-react';
 import { useEngineAnalysis } from './useEngineAnalysis';
 import { GamePgnActions } from '@/features/games/GamePgnActions';
@@ -47,12 +48,23 @@ function useSlotsThatFit(block: HTMLElement | null) {
  * `exportPgn`: the board as a PGN, for Copy and Download at the foot (owner, 2026-12-02), in the depth row's empty
  * right side, so the card gains no row and keeps its engine lines.
  */
-export function EngineAnalysisCard({ fen, notice, exportPgn }: { fen: string; notice?: string | null; exportPgn?: () => string }) {
+/**
+ * `onEvaluation` (owner, 2026-12-16): the page's evaluation bar beside the live board, the review board's own. It gets
+ * undefined while the engine is off (no bar), null while there is no number yet.
+ */
+export function EngineAnalysisCard({ fen, notice, exportPgn, onEvaluation }: {
+  fen: string; notice?: string | null; exportPgn?: () => string;
+  onEvaluation?: (evaluation: ReviewEval | null | undefined) => void;
+}) {
   const {
     result, isEnabled, isAnalyzing, isWaiting, pvCount,
     evaluation, isHeldElsewhere, isError, isPositive, isMate, isTerminal, gameResult, setPvCount,
   } = useEngineAnalysis(fen, { singleLineOnNarrowWindows: false });
   const [block, setBlock] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!onEvaluation) return;
+    onEvaluation(!isEnabled ? undefined : isError || isWaiting ? null : engineBarEval(evaluation, gameResult));
+  }, [onEvaluation, isEnabled, isError, isWaiting, evaluation, gameResult]);
   const fit = useSlotsThatFit(block);
   const shown = Math.min(pvCount, fit);
 

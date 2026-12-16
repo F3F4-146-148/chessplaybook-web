@@ -86,6 +86,8 @@ export interface WorkspaceProps {
   stackedReserve?: number;
   /** Pixels added to `stackedReserve`: that card's `stackPx`. */
   stackedReservePx?: number;
+  /** Keep room left of the board for the evaluation bar (ReviewEvalBar), so it always stands upright (workspace.css). */
+  evalBar?: boolean;
 }
 
 /**
@@ -314,7 +316,7 @@ function Lane({ role, lane, focus }: { role: 'activity' | 'context'; lane?: Work
   );
 }
 
-export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit, lanes = 'two', boardLines, stackedReserve, stackedReservePx }: WorkspaceProps) {
+export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit, lanes = 'two', boardLines, stackedReserve, stackedReservePx, evalBar }: WorkspaceProps) {
   if (lanes === 'one' && context) {
     throw new Error('Workspace: a one-lane page passes no context lane; its panel is the activity lane (board pages plan A1).');
   }
@@ -328,7 +330,7 @@ export function Workspace({ board, toolbar, activity, context, focus, onModeChan
   return (
     <div className="workspace-viewport" ref={viewportRef}>
       <div className="workspace-canvas" ref={canvasRef} data-focus={isFocus || undefined} data-stacked-fit={stackedFit || undefined}
-        data-lanes={lanes === 'one' ? 'one' : undefined} data-board-lines={boardLines ? '' : undefined}
+        data-lanes={lanes === 'one' ? 'one' : undefined} data-board-lines={boardLines ? '' : undefined} data-eval-bar={evalBar ? '' : undefined}
         data-stacked-reserve={stackedFit && stackedReserve ? '' : undefined}
         style={stackedFit && stackedReserve ? {
           ['--stacked-reserve-em' as string]: stackedReserve,

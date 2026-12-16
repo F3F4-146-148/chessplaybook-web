@@ -107,6 +107,8 @@
   --lane-act: clamp(var(--lane-act-min), calc(var(--lane-act-share) * 1cqw), var(--lane-act-max));
   /* 1 while the context lane takes a track, 0 in focus mode. */
   --context-on: 1;
+  /* Width the board gives up for the evaluation bar beside it (`evalBar`, below): none unless a page asks. */
+  --bar-room-w: 0px;
 
   /* Stacked (spec §3, Stacked mode). The height term is required here too: a
      phone held sideways stacks, and without it the board would be taller
@@ -116,7 +118,7 @@
   --centre-lines: 0px;
   --board: max(0px, min(
     var(--board-max),
-    calc(100cqw - var(--pad-l) - var(--pad-r)),
+    calc(100cqw - var(--pad-l) - var(--pad-r) - var(--bar-room-w)),
     calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar) - var(--centre-lines))
   ));
 
@@ -169,7 +171,7 @@
     --board: max(0px, min(
       var(--board-max),
       calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar) - var(--centre-lines)),
-      calc(100cqw - var(--pad-l) - var(--pad-r) - var(--lane-act) - var(--gap-col) - var(--context-on) * (var(--lane-ctx) + var(--gap-col)))
+      calc(100cqw - var(--pad-l) - var(--pad-r) - var(--lane-act) - var(--gap-col) - var(--context-on) * (var(--lane-ctx) + var(--gap-col)) - var(--bar-room-w))
     ));
     grid-template-columns: var(--lane-ctx) var(--board) var(--lane-act);
     grid-template-rows: calc(var(--board) + var(--gap-toolbar) + var(--toolbar) + var(--centre-lines));
@@ -250,7 +252,7 @@
   .workspace-canvas[data-stacked-reserve] {
     --board-plain: max(0px, min(
       var(--board-max),
-      calc(100cqw - var(--pad-l) - var(--pad-r)),
+      calc(100cqw - var(--pad-l) - var(--pad-r) - var(--bar-room-w)),
       calc(100cqh - var(--pad-t) - var(--pad-b) - var(--toolbar) - var(--gap-toolbar) - var(--centre-lines))
     ));
     --board: min(
@@ -289,6 +291,35 @@
   inline-size: var(--board);
   justify-self: center;
   overflow: clip;
+}
+/*
+  ROOM FOR THE EVALUATION BAR (`evalBar`, owner, 2026-12-16: "the board and the right panel stay as they are, the left
+  panel moves to the left and we squeeze the eval bar between the left panel and the board"). The bar (ReviewEvalBar)
+  stands left of the board, 14-36px wide and 6px off it, so 46px is kept free there in every mode:
+  - three columns: a track of its own between the context lane and the board; the grid starts that much further left,
+    so the board and the activity lane keep their places, and where the window has no spare width on the left the
+    context lane is that much narrower instead (the board never gives it up);
+  - one lane or focus (no context lane): the board gives up twice the room only where the window is too narrow to
+    leave it on the left anyway;
+  - stacked: the board gives up the room and moves right by it.
+*/
+.workspace-canvas[data-eval-bar] { --bar-room: 46px; --bar-room-w: var(--bar-room); }
+.workspace-canvas[data-eval-bar] > .workspace-centre { margin-inline-start: var(--bar-room); }
+@container workspace (min-width: theme('workspace.columnsMinInline')) and (min-height: theme('workspace.columnsMinBlock')) and (min-aspect-ratio: theme('workspace.columnsMinAspect')) {
+  .workspace-canvas[data-eval-bar] > .workspace-centre { margin-inline-start: 0; }
+  .workspace-canvas[data-eval-bar][data-focus],
+  .workspace-canvas[data-eval-bar][data-lanes="one"] { --bar-room-w: calc(2 * var(--bar-room)); }
+  .workspace-canvas[data-eval-bar]:not([data-focus]):not([data-lanes="one"]) {
+    /* The board is never smaller for the bar here: the space left of the grid first, then the context lane's width. */
+    --bar-room-w: 0px;
+    --bar-spare: max(0px, (100cqw - var(--pad-l) - var(--pad-r) - var(--lane-ctx) - var(--board) - var(--lane-act) - 2 * var(--gap-col)) / 2);
+    --bar-shift: min(var(--bar-room), var(--bar-spare));
+    grid-template-columns: calc(var(--lane-ctx) - var(--bar-room) + var(--bar-shift)) calc(var(--bar-room) - var(--gap-col)) var(--board) var(--lane-act);
+    justify-content: start;
+    padding-inline-start: calc(var(--pad-l) + var(--bar-spare) - var(--bar-shift));
+  }
+  .workspace-canvas[data-eval-bar]:not([data-focus]):not([data-lanes="one"]) > .workspace-centre { grid-column: 3; }
+  .workspace-canvas[data-eval-bar]:not([data-focus]):not([data-lanes="one"]) > .workspace-lane[data-lane="activity"] { grid-column: 4; }
 }
 /* The review's evaluation bar sits outside the board (ReviewEvalBar): the column lets it show. Nothing else in the
    column reaches past it today (measured 15 Dec: 0px at 1536x746, 1100x900 and 390x844). */

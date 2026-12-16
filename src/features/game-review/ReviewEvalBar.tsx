@@ -15,8 +15,31 @@ import { evalBarLabel, whiteLeads, whiteShare, type ReviewEval } from './reviewB
 const barWidth = (board: number) => Math.round(Math.min(36, Math.max(14, board * 0.05)));
 const GAP = 6;
 
-export function ReviewEvalBar({ evaluation, orientation }: { evaluation: ReviewEval | null; orientation: 'white' | 'black' }) {
+/** How much of the bar a live evaluation must move before the bar follows (`steady`): 1.5%, about 10px on a 650px bar. */
+const STEADY = 0.015;
+
+export function ReviewEvalBar({ evaluation: next, orientation, steady = false }: {
+  evaluation: ReviewEval | null;
+  orientation: 'white' | 'black';
+  /**
+   * A live engine's evaluation (/analysis), which refines at every depth: the bar follows only a real change. Sampled
+   * on /analysis, each step moved it 5-8 times by 0.2-1% for about a second, each a new 0.3 s slide, which the owner
+   * felt as the moves not being fluent (2026-12-16). The review board's numbers are final: it shows each exactly.
+   */
+  steady?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
+  /* While the engine has no number yet for a new position (stepping through the moves on /analysis), the bar keeps the
+     last one: drawn as level it fell to the middle and climbed back on every move (owner, 2026-12-16), a swing the
+     game never had. */
+  const lastRef = useRef<ReviewEval | null>(null);
+  if (next) {
+    const last = lastRef.current;
+    const moved = !last || !steady || Math.abs(whiteShare(next) - whiteShare(last)) >= STEADY
+      || (next.mate !== null) !== (last.mate !== null) || evalBarLabel(next) === '1-0' || evalBarLabel(next) === '0-1';
+    if (moved) lastRef.current = next;
+  }
+  const evaluation = next && !steady ? next : lastRef.current;
   const [fit, setFit] = useState<{ vertical: boolean; width: number } | null>(null);
 
   /* Room to the left of the board: up to the context lane when the page has one showing, else the page's own edge. */

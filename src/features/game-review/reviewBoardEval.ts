@@ -38,6 +38,18 @@ export function whiteShare(e: ReviewEval): number {
 export const whiteLeads = (e: ReviewEval): boolean =>
   e.mate !== null && e.mate !== 0 ? e.mate > 0 : e.cp >= 0;
 
+/**
+ * An engine card's evaluation string as the bar reads it (White's side): "+0.35" is 35, "M3" and "M-3" a mate, a
+ * finished position its result. Null while there is no number to show (waiting, an error).
+ */
+export function engineBarEval(evaluation: string, gameResult: string | null): ReviewEval | null {
+  if (evaluation === 'TERMINAL') return { cp: gameResult === '1-0' ? 10000 : gameResult === '0-1' ? -10000 : 0, mate: null };
+  const mate = evaluation.match(/^M(-?\d+)$/);
+  if (mate) return { cp: 0, mate: Number(mate[1]) };
+  const n = Number(evaluation);
+  return Number.isFinite(n) && /^[+-]?\d/.test(evaluation) ? { cp: Math.round(n * 100), mate: null } : null;
+}
+
 const MARK: Partial<Record<ClassKey, string>> = {
   brilliant: '!!', excellent: '!', inaccuracy: '?!', mistake: '?', blunder: '??', severe_blunder: '???',
 };

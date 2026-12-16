@@ -14,6 +14,8 @@
 import { useState, useCallback, useRef, useEffect, type ReactNode } from 'react';
 import { Chess } from 'chess.js';
 import { ChessBoard } from '@/components/chess/ChessBoard';
+import { ReviewEvalBar } from '@/features/game-review/ReviewEvalBar';
+import type { ReviewEval } from '@/features/game-review/reviewBoardEval';
 import { useBoardStepInput } from '@/components/chess/useBoardStepInput';
 import { BoardControls } from '@/components/chess/BoardControls';
 import type { Key } from '@lichess-org/chessground/types';
@@ -25,6 +27,8 @@ interface LiveAnalysisBoardOptions {
   initialFen?: string;
   initialOrientation?: 'white' | 'black';
   onPositionChange?: (fen: string) => void;
+  /** The evaluation bar beside the board (the review board's): undefined draws none. */
+  barEvaluation?: ReviewEval | null;
 }
 
 export function useLiveAnalysisBoard({
@@ -32,6 +36,7 @@ export function useLiveAnalysisBoard({
   initialFen = START_FEN,
   initialOrientation = 'white',
   onPositionChange,
+  barEvaluation,
 }: LiveAnalysisBoardOptions): { board: ReactNode; toolbar: ReactNode; pgn: () => string } {
   /*
     ONE SOURCE OF TRUTH (#732): the line of moves played (SAN) and how many of
@@ -163,6 +168,7 @@ export function useLiveAnalysisBoard({
         viewOnly={disabled}
         onMove={handleMove}
       />
+      {barEvaluation !== undefined && <ReviewEvalBar evaluation={barEvaluation} orientation={orientation} steady />}
       {disabled && (
         <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] flex items-center justify-center rounded-sm">
           <div className="bg-card border border-border rounded-lg px-4 py-3 text-center shadow-lg">

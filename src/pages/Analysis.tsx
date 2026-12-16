@@ -12,6 +12,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import type { ReviewEval } from '@/features/game-review/reviewBoardEval';
 import { GameViewerWorkspace, sideResult } from '@/components/game-viewer/GameViewerWorkspace';
 import { useLiveAnalysisBoard } from '@/components/analysis/useLiveAnalysisBoard';
 import { EngineAnalysisCard } from '@/components/analysis/EngineAnalysisCard';
@@ -438,7 +439,10 @@ const Analysis = () => {
     }
   }
 
+  /* The Engine card's evaluation, drawn as the review board's bar beside the live board (owner, 2026-12-16). */
+  const [barEvaluation, setBarEvaluation] = useState<ReviewEval | null | undefined>(undefined);
   const liveBoard = useLiveAnalysisBoard({
+    barEvaluation,
     disabled: hasActiveGame,
     initialFen: linkedPosition.value?.fen,
     initialOrientation: linkedPosition.value?.orientation,
@@ -524,6 +528,7 @@ const Analysis = () => {
           <Workspace
             focus={focusMode}
             onModeChange={setWorkspaceMode}
+            evalBar
             board={
               <div data-skeleton-card="board" className="w-full" role="group" aria-label="Analysis board">
                 {liveBoard.board}
@@ -536,7 +541,7 @@ const Analysis = () => {
                 /* The engine card, kept in focus mode. A linked position that
                    could not be read is said here, beside what it affects. */
                 slot('analysis-engine', 'analysisEngine', (
-                  <EngineAnalysisCard fen={liveFen} notice={linkedPosition.error} exportPgn={liveBoard.pgn} />
+                  <EngineAnalysisCard fen={liveFen} notice={linkedPosition.error} exportPgn={liveBoard.pgn} onEvaluation={setBarEvaluation} />
                 ), 1, true),
               ],
             }}

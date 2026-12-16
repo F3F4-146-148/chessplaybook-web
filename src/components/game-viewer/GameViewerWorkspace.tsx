@@ -20,6 +20,7 @@ import { GameReviewActions } from './GameReviewActions';
 import { ViewerGameReview } from './ViewerGameReview';
 import type { GameReviewBoardView } from '@/features/game-review/useGameReviewPanel';
 import { ReviewEvalBar } from '@/features/game-review/ReviewEvalBar';
+import type { ReviewEval } from '@/features/game-review/reviewBoardEval';
 import { GamePicker, type GamePickerConfig } from './GamePicker';
 import { GamePgnActions } from '@/features/games/GamePgnActions';
 import type { PgnExportMode, PgnExportSurface } from '@/services/analytics';
@@ -223,6 +224,8 @@ export function GameViewerWorkspace({
   const [reviewBoard, setReviewBoard] = useState<GameReviewBoardView | null>(null);
   const showReview = reviewing && canReview && !!model && !!reviewInfo;
   const reviewDraws = showReview && reviewBoard ? reviewBoard : null;
+  /* /analysis (owner, 2026-12-16): the analysis band's evaluation as the review's bar, before a review is opened. */
+  const [bandEvaluation, setBandEvaluation] = useState<ReviewEval | null>(null);
 
   /* The clocks at the viewed move (E3): still when stepping back, running live. */
   const clocks = model ? viewerClocks(model, ply, { live }) : {};
@@ -274,6 +277,7 @@ export function GameViewerWorkspace({
       <Workspace
         focus={focusMode}
         onModeChange={setWorkspaceMode}
+        evalBar={analyticsSurface === 'analysis'}
         board={
           <div ref={attachWheel} data-skeleton-card="board" className="relative w-full" role="group" aria-label={boardLabel}>
             <ChessBoard
@@ -287,7 +291,9 @@ export function GameViewerWorkspace({
               brushes={reviewDraws?.brushes}
               squareClasses={reviewDraws?.squareClasses}
             />
-            {reviewDraws && <ReviewEvalBar evaluation={reviewDraws.evaluation} orientation={orientation} />}
+            {reviewDraws
+              ? <ReviewEvalBar evaluation={reviewDraws.evaluation} orientation={orientation} />
+              : analyticsSurface === 'analysis' && fen && <ReviewEvalBar evaluation={bandEvaluation} orientation={orientation} steady />}
           </div>
         }
         toolbar={
@@ -355,7 +361,8 @@ export function GameViewerWorkspace({
             ), 1, true),
           ],
           foot: footSlot('analysis', (
-            <PuzzleAnalysisCard enabled={!!fen} fen={fen} orientation={orientation} surface={analyticsSurface} />
+            <PuzzleAnalysisCard enabled={!!fen} fen={fen} orientation={orientation} surface={analyticsSurface}
+              onEvaluation={analyticsSurface === 'analysis' ? setBandEvaluation : undefined} />
           )),
         }}
         context={{

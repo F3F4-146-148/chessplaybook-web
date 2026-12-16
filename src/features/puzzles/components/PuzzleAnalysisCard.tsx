@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
+import { engineBarEval, type ReviewEval } from '@/features/game-review/reviewBoardEval';
 import { ExternalLink, Fish } from 'lucide-react';
 
 import { buildPositionHref } from '@/lib/positionDeepLink';
@@ -107,6 +108,11 @@ export interface PuzzleAnalysisCardProps {
    */
   linkFen?: string;
   orientation: 'white' | 'black';
+  /**
+   * The band's evaluation, for the page's evaluation bar (owner, 2026-12-16, /analysis): White's side, null while there
+   * is no number (thinking, off, an error).
+   */
+  onEvaluation?: (evaluation: ReviewEval | null) => void;
   /** Feature semantics for inactive copy, accessibility text, and analytics. */
   surface?: 'puzzles' | 'play_online' | 'play_computer' | 'champion_game' | 'live_game' | 'analysis' | 'opening_trainer' | 'shared_game';
 }
@@ -196,6 +202,7 @@ export function PuzzleAnalysisCard({
   linkFen,
   orientation,
   surface = 'puzzles',
+  onEvaluation,
 }: PuzzleAnalysisCardProps) {
   const href = buildPositionHref('/analysis', linkFen ?? fen, orientation);
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -212,6 +219,12 @@ export function PuzzleAnalysisCard({
     §0.3b's "appears as soon as possible", and why the box must be fixed.
   */
   useEffect(() => analysisService.subscribeCompact(setResult), []);
+  useEffect(() => {
+    if (!onEvaluation) return;
+    const pv = result?.principalVariation ?? '';
+    onEvaluation(!enabled || !result ? null
+      : engineBarEval(result.evaluation, /White wins/.test(pv) ? '1-0' : /Black wins/.test(pv) ? '0-1' : '½-½'));
+  }, [onEvaluation, enabled, result]);
 
   /*
     THE GATE AND THE POSITION, IN ONE EFFECT.
