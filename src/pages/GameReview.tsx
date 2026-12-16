@@ -69,6 +69,18 @@ export default function GameReview() {
           <section className="home-glass game-review-import" aria-label="Your game">
             <ImportBox onGame={openReview} initialError={handedError} />
           </section>
+          {/* #901: the extension at the top, on a computer only (a phone cannot install one). The how-to below keeps the full line. */}
+          {stores.length > 0 && (
+            <p className="game-review-extension-line" data-extension-line>
+              <span>Or review your games straight from Chess.com or Lichess:</span>
+              {stores.map((s) => (
+                <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" className="game-review-store"
+                  onClick={() => logGA4Event({ name: 'extension_store_clicked', params: { to: s.id, source: 'top' } })}>
+                  Add to {s.label}
+                </a>
+              ))}
+            </p>
+          )}
 
           <section aria-labelledby="game-review-what">
             <h2 id="game-review-what" className="game-review-h2">What you get</h2>
@@ -102,7 +114,7 @@ export default function GameReview() {
                   <div className="game-review-stores">
                     {stores.map((s) => (
                       <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" className="game-review-store"
-                        onClick={() => logGA4Event({ name: 'extension_store_clicked', params: { to: s.id } })}>
+                        onClick={() => logGA4Event({ name: 'extension_store_clicked', params: { to: s.id, source: 'how_to' } })}>
                         Add to {s.label}
                       </a>
                     ))}

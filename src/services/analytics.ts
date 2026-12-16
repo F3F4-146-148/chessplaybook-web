@@ -515,7 +515,7 @@ type GA4Event =
   /* #901: a game handed in by a link (the browser extension) that was refused, and why. `state` is registered. */
   | { name: 'game_review_handed_refused'; params: { state: 'unreadable' | 'no_result' | 'empty' } }
   /* #901: a store's button for the extension on /game-review. `to` is registered (nav_link_clicked); no new dimension. */
-  | { name: 'extension_store_clicked'; params: { to: 'chrome' | 'edge' | 'firefox' | 'safari' } }
+  | { name: 'extension_store_clicked'; params: { to: 'chrome' | 'edge' | 'firefox' | 'safari'; source: 'top' | 'how_to' } }
   /* #897: a player's last games asked for by username, and what came back. `state`, not `step`: the property's 50
      event-scoped dimensions are all used, and `state` is already registered (2026-12-13). */
   | { name: 'game_import_list'; params: { site: 'lichess' | 'chesscom'; state: 'shown' | 'empty' | 'failed' } }
