@@ -3291,6 +3291,13 @@ html[data-theme="light"] .review-panel .report-v2 { background: none; box-shadow
 .move-card-eval { margin-left: auto; padding: 0.15em 0.5em; border-radius: 6px; background: hsl(var(--foreground) / 0.08);
   font-size: 0.85em; font-weight: 700; color: hsl(var(--foreground)); white-space: nowrap; }
 .move-card-eval + .move-card-class { margin-left: 0; }
+/* The Theme / Focus card shows its two icons only when the card is too narrow for their words (owner, 2026-12-16:
+   "Foc" at 1024 and 800 wide on /analysis, where the left panel gives the evaluation bar its room). The words need
+   about 11em of the card's own type: measured 29-39px short at 8.4-9.4em, flush at 11.1em. The names stay in the
+   buttons' aria-label and tooltip. */
+.appearance-card { container: appearance / inline-size; }
+@container appearance (max-width: 11em) { .appearance-label { display: none; } }
+
 /* The review's evaluation bar (ReviewEvalBar): Black's dark, White's light, as chess.com's; the number in the leading
    side's end, in the other colour. */
 .review-eval-bar { position: absolute; top: 0; bottom: 0; overflow: hidden; border-radius: 4px; background: #403d39; pointer-events: none; }

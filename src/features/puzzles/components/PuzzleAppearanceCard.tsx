@@ -182,7 +182,7 @@ export function PuzzleAppearanceCard({
         eye reads a 4px break in it immediately, even though nothing about the
         card's own box is wrong.
       */
-      className="surface-card relative z-30 flex h-full w-full items-center overflow-visible rounded-lg px-2.5 py-1.5"
+      className="appearance-card surface-card relative z-30 flex h-full w-full items-center overflow-visible rounded-lg px-2.5 py-1.5"
       aria-label="Board appearance"
     >
       {/*
@@ -251,7 +251,7 @@ export function PuzzleAppearanceCard({
             second line. The full phrase stays in the tooltip and the
             screen-reader name, where there is no space constraint.
           */}
-          <span className={`whitespace-nowrap${iconsOnly ? ' hidden' : ''}`}>Theme</span>
+          <span className={`appearance-label whitespace-nowrap${iconsOnly ? ' hidden' : ''}`}>Theme</span>
         </button>
 
         {open && anchor && createPortal(
@@ -351,7 +351,7 @@ export function PuzzleAppearanceCard({
             own. Its position then does not move if the other label ever
             changes length.
           */}
-          <span className={`whitespace-nowrap${iconsOnly ? ' hidden' : ''}`}>Focus</span>
+          <span className={`appearance-label whitespace-nowrap${iconsOnly ? ' hidden' : ''}`}>Focus</span>
         </button>
       )}
     </section>
