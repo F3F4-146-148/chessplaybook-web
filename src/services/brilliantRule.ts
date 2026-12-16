@@ -9,7 +9,7 @@
  * Win percentages are always from the mover's side (0 to 100).
  */
 import { Chess, type Square } from 'chess.js';
-import { classifyMove, cpToWinPercent, isErrorClass, type PlayerRatings } from './GameAnalysisService';
+import { classifyMove, cpToWinPercent, expectedPoints, expectedPointsK, isErrorClass, type PlayerRatings } from './GameAnalysisService';
 
 /** The brilliant rule (analysis §6). */
 export const RULE = { minPly: 10, maxLoss: 3, minGive: 2, maiaP: 0.12, gap: 3, decisiveCp: 200, floor: 30 } as const;
@@ -87,12 +87,12 @@ export interface BoardFacts {
  * Facts from the moves alone, from the starting position. `gives` (the expensive part) is computed only where
  * `wanted(i)` says the cheap gates passed.
  */
-export function boardFacts(moves: string[], wanted: (i: number) => boolean): BoardFacts[] {
-  return [...boardFactsSteps(moves, wanted)];
+export function boardFacts(moves: string[], wanted: (i: number) => boolean, outOfCheck = false): BoardFacts[] {
+  return [...boardFactsSteps(moves, wanted, outOfCheck)];
 }
 
 /** The same, one move at a time, so a caller can give the page a turn between moves. */
-export function* boardFactsSteps(moves: string[], wanted: (i: number) => boolean): Generator<BoardFacts> {
+export function* boardFactsSteps(moves: string[], wanted: (i: number) => boolean, outOfCheck = false): Generator<BoardFacts> {
   const board = new Chess();
   for (let i = 0; i < moves.length; i++) {
     const u = moves[i];
@@ -100,7 +100,8 @@ export function* boardFactsSteps(moves: string[], wanted: (i: number) => boolean
     const to = u.slice(2, 4) as Square;
     const mover = board.turn();
     const inCheck = board.inCheck();
-    const look = wanted(i) && !inCheck;
+    // Out of check counts too (owner, 2026-12-16: a move out of check can be brilliant); `outOfCheck` asks for it.
+    const look = wanted(i) && (!inCheck || outOfCheck);
     const promotion = u.length > 4 ? u[4] : undefined;
     const played = board.move({ from, to, promotion });
     const net = (played.captured ? V[played.captured] : 0) - seeGain(board, to); // en passant included
@@ -176,6 +177,24 @@ export function decide(f: BoardFacts, n: MoveNumbers): 1 | 2 | null {
   return n.winAfter >= RULE.floor ? 2 : null;
 }
 
+// ── Chess.com's rule (owner, 2026-12-16) ────────────────────────────────────
+/*
+  CHESS.COM'S BRILLIANT MOVE, from the report's own numbers and the board alone (no Maia, no search): the best move or
+  nearly (it loses under the report's "excellent" margin of expected points, on the mover's rating curve, so it is
+  more lenient for lower ratings), it gives material (the moved piece, or a knight or bigger piece the move newly leaves
+  to be won: not necessarily the piece that moves, owner), the mover is not in a bad position after it and was not
+  already completely winning before it. Out of check counts (owner).
+*/
+export const CHESSCOM = { minPly: 10, minGive: 2, maxLoss: 0.02, floorAfter: 0.3, winningBefore: 0.9 } as const;
+
+/** Expected points of the mover before and after the move, on the mover's rating curve. */
+export interface ExpectedNumbers { i: number; epBefore: number; epAfter: number }
+
+export function chesscomBrilliant(f: BoardFacts, n: ExpectedNumbers, c: { maxLoss: number; floorAfter: number; winningBefore: number } = CHESSCOM): boolean {
+  return n.i >= CHESSCOM.minPly && !f.promotion && !f.mates && f.gives >= CHESSCOM.minGive
+    && n.epBefore - n.epAfter < c.maxLoss && n.epAfter >= c.floorAfter && n.epBefore < c.winningBefore;
+}
+
 // ── The critical move ───────────────────────────────────────────────────────
 export interface CriticalNumbers {
   i: number;
@@ -218,6 +237,9 @@ export interface GameInput {
   classified: Array<{ cpLoss: number; winPercentLoss: number }>;
   /** The players' ratings, so the opponent's mistake is judged as the report classes it (#899). */
   ratings?: PlayerRatings;
+  /** The batch's best move per position (UCI). The critical move must be it (owner, 2026-12-16: no Maia, no extra
+   *  search). */
+  bestMoves?: string[];
 }
 
 /**
@@ -285,6 +307,49 @@ function prepared(input: GameInput, facts: BoardFacts[]): Prepared {
     if (brilliantCandidate(f, n) || crit) needMaia.push(i);
   });
   return { input, facts, needMaia };
+}
+
+/** The mover's expected points before and after move `i`, on the mover's rating curve. */
+function expectedFor(g: GameInput, i: number): ExpectedNumbers {
+  const k = expectedPointsK(i % 2 === 0 ? g.ratings?.white : g.ratings?.black);
+  const s = i % 2 === 0 ? 1 : -1;
+  return { i, epBefore: expectedPoints(s * g.evals[i], k), epAfter: expectedPoints(s * g.evals[i + 1], k) };
+}
+
+/**
+ * The whole game by chess.com's rules (owner, 2026-12-16): no Maia and no extra search, only the board and the
+ * report's own numbers. Brilliant: `chesscomBrilliant`. Critical: the critical move's own tests (`criticalGates`)
+ * and the report's best move; the button goes to the one after the largest drop. Type 1 (cashing in) when the
+ * opponent's last move was an error and the mover was decisively better before and after, else 2.
+ */
+export function detectChesscom(g: GameInput, facts?: BoardFacts[]): GameResult {
+  const f = facts ?? boardFacts(g.moves, wantChesscom(g), true);
+  const D = cpToWinPercent(RULE.decisiveCp);
+  const brilliant: GameResult['brilliant'] = [];
+  const critical: Array<{ i: number; prevDrop: number }> = [];
+  for (let i = 0; i < g.moves.length && i + 1 < g.evals.length; i++) {
+    const n = numbers(g, i);
+    if (chesscomBrilliant(f[i], expectedFor(g, i))) {
+      const prevError = i > 0 && prevWasError(g, i);
+      const winPrevBefore = i > 0 ? winFor(i, g.evals[i - 1]) : null;
+      const cashing = prevError && winPrevBefore != null && winPrevBefore < D && n.winBefore >= D && n.winAfter >= D;
+      brilliant.push({ moveIndex: i, type: cashing ? 1 : 2 });
+    }
+    const d = prevDrop(g, i);
+    if (g.bestMoves?.[i] === g.moves[i] && criticalGates(f[i], { ...n, prevDrop: d, maiaP: null, second: null })) {
+      critical.push({ i, prevDrop: d! });
+    }
+  }
+  return { brilliant, criticalMoves: critical.map((x) => x.i), critical: pickCritical(critical) };
+}
+
+/** The board facts' expensive part only where chess.com's rule could pass on the numbers. */
+export function wantChesscom(g: GameInput) {
+  return (i: number) => {
+    if (i < CHESSCOM.minPly || i + 1 >= g.evals.length) return false;
+    const n = expectedFor(g, i);
+    return n.epBefore - n.epAfter < CHESSCOM.maxLoss && n.epAfter >= CHESSCOM.floorAfter && n.epBefore < CHESSCOM.winningBefore;
+  };
 }
 
 /** Whether position `i` needs the two-line search, once Maia has answered (both rules share Maia's bar). */

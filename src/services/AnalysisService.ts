@@ -1599,7 +1599,7 @@ export class AnalysisService {
     onProgress?: (progress: { current: number; total: number; latestEval: number }) => void,
     /** Stops the pass between positions (#761: a new game, or the page left). It rejects with an AbortError. */
     signal?: AbortSignal,
-  ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[]; lines: string[][]; searched: boolean[] }> {
+  ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[]; lines: string[][] }> {
     // Ensure the worker is spun up. Initialize (not setEnabled) — we
     // don't want to flip the user-visible panel toggle from here.
     if (!this.isInitialized) {
@@ -1622,7 +1622,7 @@ export class AnalysisService {
     moves: string[],
     onProgress?: (progress: { current: number; total: number; latestEval: number }) => void,
     signal?: AbortSignal,
-  ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[]; lines: string[][]; searched: boolean[] }> {
+  ): Promise<{ evals: number[]; bestMoves: string[]; mateIn: (number | null)[]; lines: string[][] }> {
     // Force MultiPV 1 for batch (fastest, cleanest output).
     this.sendCommand('setoption name MultiPV value 1');
     // A fresh hash (#379): depth-16 results depend on what the engine searched before, so without
@@ -1646,9 +1646,6 @@ export class AnalysisService {
     const mateInArr: (number | null)[] = [];
     /* SF's line from each position (owner, 2026-12-13: show the line of the move we recommend), its first moves. */
     const lines: string[][] = [];
-    /* Whether each position was searched (true) or kept the last line's value (false): the brilliant-move rule
-       searches a kept position again where the game leaves the line there (#899), as its loss needs a real value. */
-    const searched: boolean[] = [];
 
     /*
       THE SKIP RULE (#899, chess.com's method, seen in its reviews 15 Dec): a position is searched only when the game
@@ -1676,7 +1673,6 @@ export class AnalysisService {
         /* A mate along the line (White's side, in the mating side's moves) is nearer by the mating side's moves played. */
         mateInArr.push(lineMate === null ? null : Math.sign(lineMate) * Math.max(1, Math.abs(lineMate) - matingMovesPlayed(lineMate, lineFrom, onLineAt)));
         lines.push(line.slice(onLineAt, onLineAt + 8));
-        searched.push(false);
         onProgress?.({ current: i + 1, total: fens.length, latestEval: lineEval });
         continue;
       }
@@ -1700,7 +1696,6 @@ export class AnalysisService {
       bestMoves.push(result.bestMove);
       mateInArr.push(result.mateIn);
       lines.push(result.pv);
-      searched.push(true);
       line = result.line;
       onLineAt = 0;
       lineEval = result.evalCp;
@@ -1717,7 +1712,7 @@ export class AnalysisService {
     // with the user's preference.
     this.sendCommand(`setoption name MultiPV value ${this.multiPvCount}`);
 
-    return { evals, bestMoves, mateIn: mateInArr, lines, searched };
+    return { evals, bestMoves, mateIn: mateInArr, lines };
   }
 
   /**
