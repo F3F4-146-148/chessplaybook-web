@@ -69,6 +69,37 @@ describe('detectBrilliantMoves', () => {
   });
 });
 
+describe('a position the batch did not search (#899, the skip rule)', () => {
+  it('is searched again where the game leaves the line, so a stale kept value cannot hide a brilliant move', async () => {
+    const g = (title as unknown as FixtureGame[]).find((x) => x.expected.some((e) => e.i >= 10))!;
+    const b = g.expected.find((e) => e.i >= 10)!.i;
+    const flip = b % 2 === 0 ? 1 : -1;
+    // The kept value: the mover looks 4 pawns better before the move than the search says, so the move "loses" 4.
+    const stale = [...g.evals]; stale[b] = g.evals[b] + 400 * flip;
+    const bestMoves = [...g.bestMoves]; bestMoves[b] = 'a1a1';
+    const base = { ...inputOf(g), evals: stale, bestMoves };
+    const posB = `startpos moves ${g.moves.slice(0, b).join(' ')}`;
+    const real = fixtureDeps(g);
+    let first = true;
+    const deps: DetectionDeps = {
+      ...real,
+      async search(position) {
+        if (position === posB && first) {
+          first = false;
+          return [`info depth 16 seldepth 20 multipv 1 score cp ${g.evals[b] * flip} nodes 1 pv ${g.moves[b]}`, `bestmove ${g.moves[b]}`];
+        }
+        return real.search(position);
+      },
+    };
+    const without = await detectBrilliantMoves(base, fixtureDeps(g), 60_000);
+    expect(without.moves.map((m) => m.moveIndex)).not.toContain(b);
+    const searched = g.moves.map((_, i) => i !== b).concat(true);
+    const withIt = await detectBrilliantMoves({ ...base, searched }, deps, 60_000);
+    expect(withIt.moves.map((m) => m.moveIndex)).toContain(b);
+    expect(first).toBe(false);
+  }, 60_000);
+});
+
 describe('a failed detection, never a guess', () => {
   const g = (title as unknown as FixtureGame[]).find((x) => x.critical != null)!;
 

@@ -20,5 +20,6 @@ export const SINDAROV_PHOTO_CREDITS: PortraitCredit[] = [
   { champion: 'Against Gukesh, Geneva 2026, game 6 (against other champions)', year: 2026, author: 'FIDE / Y.E. Nisenbaum', licence: PRESS, licenceUrl: null, source: FIDE_ALBUMS },
   { champion: 'Against Gukesh, Geneva 2026, game 12 (the match)', year: 2026, author: 'FIDE / Michal Walusza', licence: PRESS, licenceUrl: null, source: FIDE_ALBUMS },
   { champion: 'Geneva, 11 December 2026 (chapter 7)', year: 2026, author: 'FIDE / Michal Walusza', licence: PRESS, licenceUrl: null, source: `${FLICKR}55703205189` },
-  { champion: 'Geneva, 11 December 2026, beside the trophy (the page head and its link preview)', year: 2026, author: 'FIDE / Michal Walusza', licence: PRESS, licenceUrl: null, source: `${FLICKR}55703129548` },
+  { champion: 'Geneva, 11 December 2026, with the trophy in a library (the page head and the homepage card, #998)', year: 2026, author: 'FIDE / Michal Walusza', licence: PRESS, licenceUrl: null, source: `${FLICKR}55705109618` },
+  { champion: 'Geneva, 11 December 2026, beside the trophy (the link preview)', year: 2026, author: 'FIDE / Michal Walusza', licence: PRESS, licenceUrl: null, source: `${FLICKR}55703129548` },
 ];

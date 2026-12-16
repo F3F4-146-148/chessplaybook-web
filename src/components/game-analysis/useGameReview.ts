@@ -399,7 +399,9 @@ export function useGameReview({
         moves,
         evals: batch.evals,
         bestMoves: batch.bestMoves,
+        searched: batch.searched,
         classified: preliminary.classifiedMoves,
+        ratings: reportRatings,
       }).catch((): Detection => ({ status: 'failed', moves: [], critical: null, reason: 'detection threw' }));
       const final = analyzeFullGame(batch.evals, batch.bestMoves, batch.mateIn, moves, gameResult, detection, reportRatings);
 

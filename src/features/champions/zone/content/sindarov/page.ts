@@ -17,8 +17,8 @@ export const SINDAROV_PAGE: ChampionZoneContent = {
   fullName: 'Javokhir Sindarov',
   art: {
     folder: 'sindarov-v1',
-    // Geneva, 11 December 2026, beside the trophy; game 12 of the match; Cyprus 2026; game 6 of the match.
-    hero: ['hero-960', 'hero-1600'],
+    // Geneva, 11 December 2026, with the trophy in a library (#998); game 12 of the match; Cyprus 2026; game 6 of the match.
+    hero: ['hero-v2-960', 'hero-v2-1600'],
     match: ['match-800', 'match-1400'],
     games: ['games-800', 'games-1600'],
     versus: ['versus-800', 'versus-1400'],

@@ -130,8 +130,8 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   {
     path: '/champions/sindarov', Component: SindarovChampionPage, source: 'src/features/champions/zone/SindarovChampionPage.tsx',
     preloadImages: [
-      { href: '/assets/images/champions/sindarov-v1/hero-960.webp', media: '(max-width: 1023px)' },
-      { href: '/assets/images/champions/sindarov-v1/hero-1600.webp', media: '(min-width: 1024px)' },
+      { href: '/assets/images/champions/sindarov-v1/hero-v2-960.webp', media: '(max-width: 1023px)' },
+      { href: '/assets/images/champions/sindarov-v1/hero-v2-1600.webp', media: '(min-width: 1024px)' },
     ],
   },
   { path: '/champions/:name/games', Component: ChampionGames, source: 'src/pages/GameList.tsx' },

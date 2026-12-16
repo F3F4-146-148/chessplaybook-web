@@ -9,7 +9,7 @@
  * Win percentages are always from the mover's side (0 to 100).
  */
 import { Chess, type Square } from 'chess.js';
-import { classifyMove, cpToWinPercent, isErrorClass } from './GameAnalysisService';
+import { classifyMove, cpToWinPercent, isErrorClass, type PlayerRatings } from './GameAnalysisService';
 
 /** The brilliant rule (analysis §6). */
 export const RULE = { minPly: 10, maxLoss: 3, minGive: 2, maiaP: 0.12, gap: 3, decisiveCp: 200, floor: 30 } as const;
@@ -216,6 +216,8 @@ export interface GameInput {
   evals: number[];
   /** The report's own classification, for the opponent's mistake (`cpLoss`, `winPercentLoss` per move). */
   classified: Array<{ cpLoss: number; winPercentLoss: number }>;
+  /** The players' ratings, so the opponent's mistake is judged as the report classes it (#899). */
+  ratings?: PlayerRatings;
 }
 
 /**
@@ -225,7 +227,8 @@ export interface GameInput {
  */
 function prevWasError(g: GameInput, i: number): boolean {
   const s = (i - 1) % 2 === 0 ? 1 : -1;
-  return isErrorClass(classifyMove(s * g.evals[i - 1], s * g.evals[i], false));
+  const rating = (i - 1) % 2 === 0 ? g.ratings?.white : g.ratings?.black;
+  return isErrorClass(classifyMove(s * g.evals[i - 1], s * g.evals[i], false, rating));
 }
 
 export interface Prepared {

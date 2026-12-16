@@ -11,7 +11,7 @@
  * and the site's Stockfish worker (`analysisService.runEngineSession`).
  */
 import { analysisService } from './AnalysisService';
-import { conclude, needsSearch, prepareAsync, secondLine, winFor, type GameInput, type SecondLine } from './brilliantRule';
+import { conclude, needsSearch, prepareAsync, RULE, secondLine, winFor, type GameInput, type SecondLine } from './brilliantRule';
 
 export type Detection =
   | {
@@ -25,6 +25,13 @@ export type Detection =
 export interface DetectionInput extends GameInput {
   /** The batch's best move per position; an empty one marks a search that timed out. */
   bestMoves: string[];
+  /**
+   * Whether the batch searched each position (#899). A position it did not search keeps the value of the line the game
+   * was following; where the game leaves that line, the move's loss would be read against that kept value (30...Bc4 of
+   * the owner's c03 game: -576 kept against -517 searched, so the move missed the 3 win% gate). Those positions are
+   * searched again before the rule runs. Absent: every position was searched.
+   */
+  searched?: boolean[];
 }
 
 export interface DetectionDeps {
@@ -103,7 +110,7 @@ async function run(input: DetectionInput, deps: DetectionDeps, state: { over: bo
   const step = () => {
     if (state.over) throw new DetectionFailure('over budget');
   };
-  const p = await prepareAsync(input);
+  const p = await prepareAsync(await withSearchedValues(input, deps, step));
   const maiaP = new Map<number, number>();
   const second = new Map<number, SecondLine | null>();
   if (p.needMaia.length) {
@@ -122,6 +129,23 @@ async function run(input: DetectionInput, deps: DetectionDeps, state: { over: bo
   }
   const r = conclude(p, (i) => maiaP.get(i) ?? null, (i) => second.get(i) ?? null);
   return { status: 'complete', moves: r.brilliant, critical: r.critical };
+}
+
+/**
+ * The batch's values with every kept position the game leaves the line from searched again (depth 16, the first of
+ * the two lines), from one ply before the rule's first move so the opponent's mistake is judged on real values too.
+ */
+async function withSearchedValues(input: DetectionInput, deps: DetectionDeps, step: () => void): Promise<DetectionInput> {
+  if (!input.searched) return input;
+  const evals = [...input.evals];
+  for (let i = Math.max(0, RULE.minPly - 1); i < input.moves.length; i++) {
+    if (input.searched[i] !== false || input.moves[i] === input.bestMoves[i]) continue;
+    step();
+    const position = i === 0 ? 'startpos' : `startpos moves ${input.moves.slice(0, i).join(' ')}`;
+    const [first] = readTwoLines(await deps.search(position), i % 2 === 0);
+    evals[i] = first.cp;
+  }
+  return { ...input, evals };
 }
 
 /** The real Maia and the site's engine. Maia's worker is started only when a position needs it, and closed after. */

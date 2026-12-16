@@ -14,6 +14,9 @@ export interface ChampionStory {
   pic1600: string;
   /** Where the picture sits vertically on the homepage's wide card from 768px (default 30%). */
   homePicY?: string;
+  /** The homepage card's own picture, when the page's hero does not suit the card (#998: his face in the card's right part). */
+  homePic960?: string;
+  homePic1600?: string;
 }
 
 /**
@@ -51,7 +54,10 @@ export const CHAMPION_STORIES: ChampionStory[] = [
     to: '/champions/sindarov',
     reign: 'World Champion since 2026',
     line: 'A grandmaster at twelve, the youngest World Cup winner and world champion at twenty-one. His life, his greatest games, and puzzles from them.',
-    pic960: '/assets/images/champions/sindarov-v1/hero-960.webp',
-    pic1600: '/assets/images/champions/sindarov-v1/hero-1600.webp',
+    pic960: '/assets/images/champions/sindarov-v1/hero-v2-960.webp',
+    pic1600: '/assets/images/champions/sindarov-v1/hero-v2-1600.webp',
+    // #998: the card's own: the same photo, its shelves extended to the card's width (FIDE / Michal Walusza)
+    homePic960: '/assets/images/champions/sindarov-v1/home-960.webp',
+    homePic1600: '/assets/images/champions/sindarov-v1/home-1600.webp',
   },
 ];

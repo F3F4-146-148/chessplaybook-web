@@ -12,7 +12,9 @@ import { usePauseHandlers, useTicker } from './homeMotion';
  * or under reduced motion, where the first story (the newest) stays. All the stories' words are laid out on top of
  * each other and only the current one is visible, so the card is as tall as the longest and nothing below it moves
  * when it changes. Only the current picture and the one it replaces are in the page, so a phone downloads one.
- * The pictures are each page's own hero. Styles: `.home-story` in index.css.
+ * The picture being replaced fades out under the new one and leaves the page when the fade ends: in light mode
+ * the new picture is see-through on its left (the mask), and the old one showed through it for the whole turn.
+ * The pictures are each page's own hero, or the card's own (`homePic960`, `homePic1600`). Styles: `.home-story` in index.css.
  */
 const ROTATE_MS = 8000;
 
@@ -35,14 +37,15 @@ export function FeaturedChampionStory() {
     <Link to={story.to} className="home-story" onClick={() => logHomeSection('champion_story', story.to, current)} {...handlers}>
       {previous !== null && previous !== current && (
         <picture key={`p-${previous}`}>
-          <source media="(min-width: 1024px)" srcSet={CHAMPION_STORIES[previous].pic1600} />
-          <img src={CHAMPION_STORIES[previous].pic960} alt="" decoding="async" width={960} height={640} className="home-story-pic home-story-pic-prev" style={picY(CHAMPION_STORIES[previous].homePicY)} />
+          <source media="(min-width: 1024px)" srcSet={CHAMPION_STORIES[previous].homePic1600 ?? CHAMPION_STORIES[previous].pic1600} />
+          <img src={CHAMPION_STORIES[previous].homePic960 ?? CHAMPION_STORIES[previous].pic960} alt="" decoding="async" width={960} height={640} className="home-story-pic home-story-pic-prev" style={picY(CHAMPION_STORIES[previous].homePicY)} />
         </picture>
       )}
       <picture key={`c-${current}`}>
-        <source media="(min-width: 1024px)" srcSet={story.pic1600} />
-        <img src={story.pic960} alt="" loading={previous === null ? 'lazy' : undefined} decoding="async" width={960} height={640}
-          className={`home-story-pic${previous === null ? '' : ' v2-fade-in'}`} style={picY(story.homePicY)} />
+        <source media="(min-width: 1024px)" srcSet={story.homePic1600 ?? story.pic1600} />
+        <img src={story.homePic960 ?? story.pic960} alt="" loading={previous === null ? 'lazy' : undefined} decoding="async" width={960} height={640}
+          className={`home-story-pic${previous === null ? '' : ' v2-fade-in'}`} style={picY(story.homePicY)}
+          onAnimationEnd={() => setPrevious(null)} />
       </picture>
       <div className="home-story-bodies">
         {CHAMPION_STORIES.map((s, i) => (

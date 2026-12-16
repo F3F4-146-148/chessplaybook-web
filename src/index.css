@@ -2713,6 +2713,8 @@ html[data-theme="light"] .home-bubble { background: hsl(42 78% 95%); color: hsl(
 .home-story-bodies { position: relative; z-index: 1; display: grid; }
 .home-story-bodies > .home-story-body { grid-area: 1 / 1; }
 .home-story-pic-prev { position: absolute; top: 0; left: 0; }
+.home-story-pic-prev { animation: home-story-fade-out 900ms ease-out both; }
+@keyframes home-story-fade-out { from { opacity: 1; } to { opacity: 0; } }
 .home-story-eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--link)); }
 .home-story-title { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 26px; line-height: 1.1; margin-top: 6px; }
 .home-story-line { font-size: 15px; margin-top: 8px; color: hsl(var(--muted-foreground)); }
