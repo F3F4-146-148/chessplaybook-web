@@ -22,6 +22,7 @@ import { ChampionIntro, ChampionDetails, ChampionNotFound, ChampionPortrait, get
 import { championRouteMeta } from '@/config/championRouteMeta';
 import { CHAMPION_PAGES } from '@/features/champions/championPages';
 import { BookOpen } from 'lucide-react';
+import { GameReviewInvite } from '@/features/game-review/GameReviewInvite';
 
 const GameList = () => {
   const { name } = useParams<{ name: string }>();
@@ -484,6 +485,7 @@ const GameList = () => {
             )}
           </CardContent>
         </Card>
+        <GameReviewInvite className="mt-4 text-center" />
         <ChampionDetails
           slug={name}
           gameHref={id => {

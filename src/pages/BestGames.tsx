@@ -19,6 +19,7 @@ import { GamesTableHead, GamesTablePlaceholder } from '@/components/game-list';
 import { BestGamesIntro, BestGamesDetails, ChampionNotFound, ChampionPortrait, getChampionContent } from '@/components/champion/ChampionProfile';
 import { championRouteMeta } from '@/config/championRouteMeta';
 import { CHAMPION_PAGES } from '@/features/champions/championPages';
+import { GameReviewInvite } from '@/features/game-review/GameReviewInvite';
 import { useChampionGameLayer } from '@/features/champions/games/useChampionGameLayer';
 
 const BestGames = () => {
@@ -367,6 +368,7 @@ const BestGames = () => {
             )}
           </CardContent>
         </Card>
+        <GameReviewInvite className="mt-4 text-center" />
         {!ecoFilter && <BestGamesDetails slug={name} />}
         </div>
       </div>

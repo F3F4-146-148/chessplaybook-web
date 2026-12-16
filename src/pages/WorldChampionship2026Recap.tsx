@@ -12,6 +12,7 @@
  */
 
 import { Link, useParams } from 'react-router-dom';
+import { GameReviewInvite } from '@/features/game-review/GameReviewInvite';
 import { DraftRecapHead } from '@/features/world-championship/recaps/DraftRecapHead';
 import SeoHead, { type RouteMetaKey } from '@/components/SeoHead';
 import { ArticleGameViewer } from '@/components/game-viewer/ArticleGameViewer';
@@ -246,6 +247,8 @@ function RecapBody({ recap }: { recap: GameRecap }) {
               );
             })}
           </p>
+
+          <GameReviewInvite className="-mt-6 mb-10" />
 
           {/* Sources: one short line (owner, 2026-11-24); the photo credit is under each photo */}
           {recap.sources.length > 0 && (
