@@ -425,18 +425,18 @@ export const lightTheme: ColorTheme = {
       as surfaces at all. 93% is the palette's own `surface` step (unused), about
       1.15:1 against a card, near dark's 1.30:1; the cards also gain an edge.
     */
-    background: '40 16% 93%',
+    background: '41 66% 90%',
     foreground: '218 40% 12%',
 
-    surface: '40 16% 93%',
+    surface: '41 66% 90%',
     'surface-foreground': '218 40% 12%',
-    'surface-elevated': '0 0% 100%',
+    'surface-elevated': '42 70% 97%',
     'surface-elevated-foreground': '218 40% 12%',
 
-    card: '0 0% 100%',
+    card: '42 70% 97%',
     'card-foreground': '218 40% 12%',
 
-    popover: '0 0% 100%',
+    popover: '42 70% 97%',
     'popover-foreground': '218 40% 12%',
     // the cookie banner: a cool tint between the page and the white cards (owner, 2026-12-08)
     banner: '218 40% 85%',
@@ -452,7 +452,7 @@ export const lightTheme: ColorTheme = {
     */
     input: '218 10% 54%',
 
-    muted: '40 14% 91%',
+    muted: '41 55% 90%',
     /*
       #673 (owner, 2026-12-03, from mockups): A GREY AREA THAT HOLDS NO TEXT. Muted at 91% is
       2% from the page, so the champion cards' portrait area, running to the card's edge,
@@ -460,7 +460,7 @@ export const lightTheme: ColorTheme = {
       it fall under 4.5:1 (measured). `well` holds no text, so it can: 1.17:1 against the
       page, 1.36:1 against the card.
     */
-    well: '40 12% 86%',
+    well: '41 40% 82%',
     /*
       21%, NOT 36% (owner, F1, 2026-10-12: "the text contrast was weak"). 36% is
       7.06:1 at its darkest pixel, but a thin regular stroke anti-aliases toward
@@ -475,7 +475,7 @@ export const lightTheme: ColorTheme = {
     border: '218 14% 86%',
     /* 56/57 until F1 darkened the page to 93%; 54/55 keep both over 3:1 on it. */
     'border-strong': '218 10% 54%',
-    'border-quiet': '218 10% 55%',
+    'border-quiet': '218 10% 53%',
 
     /*
       #673 (owner, 2026-12-03, after mockups of each option): IN LIGHT, ONE BLUE
