@@ -33,6 +33,10 @@ export interface PlayerGame {
 
 const STORE_KEY = 'cp_import_player';
 const SITE_NAME: Record<PlayerSite, string> = { lichess: 'Lichess', chesscom: 'Chess.com' };
+/** A first visit to /game-review opens on a player to try it with, one press away (owner, 2026-12-18). */
+export const EXAMPLE_PLAYER: { site: PlayerSite; username: string } = { site: 'chesscom', username: 'Javokhir_Sindarov05' };
+const isExamplePlayer = (site: PlayerSite, username: string) =>
+  site === EXAMPLE_PLAYER.site && username.trim().toLowerCase() === EXAMPLE_PLAYER.username.toLowerCase();
 const VALID_USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
 
 export function rememberedPlayer(): { site: PlayerSite; username: string } | null {
@@ -73,7 +77,7 @@ export function fromPlayerSide(g: PlayerGame, username: string) {
 const capital = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 export function PlayerGamesPicker({
-  idPrefix, onPick, autoShow, autoFocus, initialUsername, surface,
+  idPrefix, onPick, autoShow, autoFocus, initialUsername, example, surface,
 }: {
   idPrefix: string;
   onPick: (game: PlayerGame) => void;
@@ -83,12 +87,20 @@ export function PlayerGamesPicker({
   autoFocus?: boolean;
   /** A username typed in the paste box, carried over. */
   initialUsername?: string | null;
+  /** With nobody remembered, start with the example player filled in. */
+  example?: boolean;
   /** Where the list is, for GA4's pick event. */
   surface: 'game_review' | 'analysis';
 }) {
   const remembered = useRef(rememberedPlayer()).current;
-  const [site, setSite] = useState<PlayerSite>(remembered?.site ?? 'lichess');
-  const [username, setUsername] = useState(initialUsername ?? remembered?.username ?? '');
+  const start = remembered ?? (example && !initialUsername ? EXAMPLE_PLAYER : null);
+  const [site, setSite] = useState<PlayerSite>(start?.site ?? 'lichess');
+  const [username, setUsername] = useState(initialUsername ?? start?.username ?? '');
+  /* The example is nobody's own name: a press in the field selects it, so typing replaces it, and it is not carried to
+     the other site. */
+  const isExample = isExamplePlayer(site, username);
+  const startedOnExample = useRef(isExample).current;
+  const selectExample = () => { if (isExample) nameRef.current?.select(); };
   const nameRef = useRef<HTMLInputElement>(null);
   /* After the frame, as the paste box does: the panel around it takes focus first. */
   useEffect(() => {
@@ -153,7 +165,7 @@ export function PlayerGamesPicker({
     setShownFor(name);
     if (list.length) landOnList();
     try { localStorage.setItem(STORE_KEY, JSON.stringify({ site: s, username: name })); } catch { /* private mode */ }
-    logGA4Event({ name: 'game_import_list', params: { site: s, state: list.length ? 'shown' : 'empty' } });
+    logGA4Event({ name: 'game_import_list', params: { site: s, state: !list.length ? 'empty' : isExamplePlayer(s, name) ? 'example' : 'shown' } });
   };
 
   useEffect(() => {
@@ -165,11 +177,15 @@ export function PlayerGamesPicker({
   const pickSite = (s: PlayerSite) => {
     if (s === site) return;
     asked.current++;
+    if (isExample) setUsername('');
     setSite(s);
     setGames(null);
     setError(null);
     setLoading(false);
   };
+
+  /* Kept while a name is typed over the example, so the box does not shrink under the reader's finger. */
+  const showHint = startedOnExample && site === EXAMPLE_PLAYER.site && !error && !games;
 
   return (
     <div className="player-games">
@@ -186,6 +202,7 @@ export function PlayerGamesPicker({
         <input
           ref={nameRef} id={`${idPrefix}-username`} value={username} autoComplete="off" spellCheck={false} maxLength={30}
           onChange={(e) => { setUsername(e.target.value); setError(null); }}
+          onFocus={selectExample} onClick={selectExample}
           placeholder="Any player's username" className="game-review-input player-games-username"
           aria-describedby={error ? `${idPrefix}-games-error` : undefined}
         />
@@ -196,7 +213,8 @@ export function PlayerGamesPicker({
           {loading ? 'Finding the games' : listIsCurrent && games!.length ? 'The games are below' : 'Show games'}
         </button>
       </form>
-      <p id={`${idPrefix}-games-error`} role="alert" className="game-review-error">{error ?? ''}</p>
+      {showHint && <p className="game-review-text">Try it with world champion Javokhir Sindarov's games, or type your own username.</p>}
+      <p id={`${idPrefix}-games-error`} role="alert" className={showHint ? 'sr-only' : 'game-review-error'}>{error ?? ''}</p>
       {games && !loading && (
         games.length === 0 ? (
           <p className="game-review-text">No finished games found for {shownFor} on {SITE_NAME[site]}.</p>

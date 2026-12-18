@@ -39,6 +39,8 @@ export function shouldHydrate(search, routeKey, storage, hash) {
     // effect, after the first render, so it changes nothing here.
     play: ['cp_guided_on', 'cp_guided_moves_open', 'chessplaybook_sounds_enabled', 'cp_master_voice', 'cp_master_volume',
       'cp_guided_limit', 'cp_master_lines', 'chessplaybook_board_theme', 'boardTheme'],
+    // /game-review (2026-12-18): the site and username of the player whose games were last shown (PlayerGamesPicker).
+    'game-review': ['cp_import_player'],
     // The two round recaps hold a game viewer: its board theme (E0). Its analysis card left on 2026-11-30 (owner: the
     // viewer is for stepping through; analysis opens the game on /analysis), and its saved settings with it.
     'news/candidates-2026-round-1': ['chessplaybook_board_theme', 'boardTheme'],

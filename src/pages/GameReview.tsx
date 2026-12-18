@@ -14,7 +14,7 @@
  * "it is completely free"; the limit of 3 explanations a day is /explain's, not the review's).
  */
 import { useLocation, useNavigate } from 'react-router-dom';
-import { BarChart3, CircleGauge, Crown, Puzzle, Lightbulb } from 'lucide-react';
+import { BarChart3, CircleGauge, Crown, Puzzle, Lightbulb, MousePointerClick } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
 import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
@@ -67,20 +67,23 @@ export default function GameReview() {
           <RouteHeading routeKey="game-review" className="game-review-heading" />
 
           <section className="home-glass game-review-import" aria-label="Your game">
+            {/* #901: the extension, on a computer only (a phone cannot install one). At the card's top: below it, the
+                list "Show games" opens pushed it out of sight (owner, 2026-12-18). The how-to below says more. */}
+            {stores.length > 0 && (
+              <div className="game-review-extension-line" data-extension-line>
+                <h2 className="game-review-h3"><MousePointerClick className="h-5 w-5 shrink-0" aria-hidden />Review a game in one press: free browser extension</h2>
+                <div className="game-review-stores">
+                  {stores.map((s) => (
+                    <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" className="game-review-store"
+                      onClick={() => logGA4Event({ name: 'extension_store_clicked', params: { to: s.id, source: 'top' } })}>
+                      Add to {s.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
             <ImportBox onGame={openReview} initialError={handedError} />
           </section>
-          {/* #901: the extension at the top, on a computer only (a phone cannot install one). The how-to below keeps the full line. */}
-          {stores.length > 0 && (
-            <p className="game-review-extension-line" data-extension-line>
-              <span>Or review your games straight from Chess.com or Lichess:</span>
-              {stores.map((s) => (
-                <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" className="game-review-store"
-                  onClick={() => logGA4Event({ name: 'extension_store_clicked', params: { to: s.id, source: 'top' } })}>
-                  Add to {s.label}
-                </a>
-              ))}
-            </p>
-          )}
 
           <section aria-labelledby="game-review-what">
             <h2 id="game-review-what" className="game-review-h2">What you get</h2>

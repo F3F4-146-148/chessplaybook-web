@@ -94,7 +94,7 @@ export function ImportBox({
         {tabs}
         <div id={`${idPrefix}-panel`} role="tabpanel" aria-labelledby={`${idPrefix}-tab-mine`}>
           <PlayerGamesPicker key={typedUsername ?? ''} idPrefix={idPrefix} surface="game_review" autoShow={rememberWay && !typedUsername}
-            autoFocus={autoFocus || !!typedUsername} initialUsername={typedUsername} onPick={(g) => pick(g.pgn, g.site)} />
+            autoFocus={autoFocus || !!typedUsername} initialUsername={typedUsername} example={!rememberWay} onPick={(g) => pick(g.pgn, g.site)} />
         </div>
         {extra && <div className="game-review-actions">{extra}</div>}
       </>

@@ -3086,11 +3086,14 @@ html[data-theme="light"] .game-review-input { background: hsl(var(--background))
 .game-review-store:hover { background: hsl(var(--muted) / 0.8); }
 .game-review-store:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 html[data-theme="light"] .game-review-store { background: hsl(var(--tonal)); color: hsl(var(--tonal-foreground)); font-weight: 700; border-color: transparent; }
-/* #901: the extension line under the import box, on a computer only. */
+/* #901: the extension's line at the top of the import card, on a computer only (owner, 2026-12-18). */
 .game-review-extension-line { display: none; }
 @media (min-width: 1024px) {
-  .game-review-extension-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: -16px; font-size: 15px; color: hsl(var(--foreground)); }
-  .game-review-extension-line .game-review-store { margin: 0; }
+  .game-review-extension-line {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px;
+    padding-bottom: 12px; border-bottom: 1px solid hsl(var(--gold-top) / 0.25);
+  }
+  .game-review-extension-line .game-review-stores { margin-top: 0; }
 }
 .game-review-picture { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 16px; box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), 0 30px 80px -30px rgb(0 0 0 / 0.8); }
 /* THE GAME REPORT IN THE BOARD PAGES' LOOK (#761, the owner's mock design-lab/game-report-mock.html, 2026-12-08).

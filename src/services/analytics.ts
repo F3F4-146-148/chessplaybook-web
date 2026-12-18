@@ -519,7 +519,7 @@ type GA4Event =
   | { name: 'extension_store_clicked'; params: { to: 'chrome' | 'edge' | 'firefox' | 'safari'; source: 'top' | 'how_to' } }
   /* #897: a player's last games asked for by username, and what came back. `state`, not `step`: the property's 50
      event-scoped dimensions are all used, and `state` is already registered (2026-12-13). */
-  | { name: 'game_import_list'; params: { site: 'lichess' | 'chesscom'; state: 'shown' | 'empty' | 'failed' } }
+  | { name: 'game_import_list'; params: { site: 'lichess' | 'chesscom'; state: 'shown' | 'example' | 'empty' | 'failed' } }
   /* #897: one of those games picked, on /game-review or /analysis. */
   | { name: 'game_import_picked'; params: { site: 'lichess' | 'chesscom'; surface: 'game_review' | 'analysis' } }
   /* #898: a game saved (a new one), a save refused at the free plan's 20, a saved game reopened. `surface` only: the
