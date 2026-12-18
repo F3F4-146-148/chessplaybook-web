@@ -1,6 +1,7 @@
 import ReactGA from 'react-ga4';
 
 import env from '@/config/env';
+import type { InpReport } from '@/services/inpWatch';
 
 declare global {
   interface Window {
@@ -621,6 +622,8 @@ type GA4Event =
   /* Any link pressed in the nav (owner, 2026-11-29): `to` the path it goes to, `from` the page it was pressed on.
      For the improver campaign: a visitor who lands on `/` and chooses from the nav, not a chooser card, is counted. */
   | { name: 'nav_link_clicked'; params: { to: string; from: string } }
+  /* #762: the slowest tap, click or key press of a page load (inpWatch.ts): which page, which item, how slow. */
+  | { name: 'inp'; params: InpReport }
   /* #510: puzzles made from a Game report, and how many; side_known false means both colours (R3). */
   | { name: 'report_puzzles_made'; params: { puzzles: number; side_known: boolean } }
   | { name: 'report_puzzles_solve_clicked'; params: { puzzles: number } }

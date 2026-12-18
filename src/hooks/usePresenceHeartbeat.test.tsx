@@ -126,7 +126,6 @@ describe('usePresenceHeartbeat — prerendering', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    // @ts-expect-error — removing the test-only property
     delete document.prerendering;
   });
 

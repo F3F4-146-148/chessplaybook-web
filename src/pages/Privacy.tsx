@@ -49,6 +49,7 @@ const Privacy = () => {
                   <li>Pages visited and time spent on each page</li>
                   <li>Geographic location (city/country level)</li>
                   <li>Browser type and device information</li>
+                  <li>How quickly pages respond to your taps and clicks</li>
                   <li>Referral sources (how you found our site)</li>
                   <li>IP address (anonymized)</li>
                 </ul>

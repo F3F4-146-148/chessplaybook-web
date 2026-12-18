@@ -41,6 +41,10 @@ const App = () => {
         void import('./services/translationWatch').then(t => {
           t.watchTranslation(r => m.logGA4Event({ name: 'page_translated', params: { ...r } }));
         });
+        // #762: the visit's slowest tap, for Google's INP. Earlier taps are still read: the browser keeps them.
+        void import('./services/inpWatch').then(t => {
+          t.watchInp(r => m.logGA4Event({ name: 'inp', params: { ...r } }));
+        });
       });
       // The Meta Pixel was removed on 2026-12-01 (owner: no Meta campaign; it was ~200 ms of a phone's blocking
       // time on every page). Consent still starts from the banner and AppTree.
