@@ -3095,6 +3095,10 @@ html[data-theme="light"] .game-review-store { background: hsl(var(--tonal)); col
   }
   .game-review-extension-line .game-review-stores { margin-top: 0; }
 }
+/* The extension's video in the how-to, on a computer only (ExtensionVideo.tsx). */
+.game-review-video { display: none; }
+.game-review-video-box { position: relative; width: 100%; max-width: 560px; aspect-ratio: 16 / 9; margin-top: 8px; overflow: hidden; border-radius: 12px; background: hsl(var(--muted)); }
+@media (min-width: 1024px) { .game-review-video { display: block; margin-top: 14px; } }
 .game-review-picture { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 16px; box-shadow: inset 0 0 0 1px hsl(var(--hairline-warm)), 0 30px 80px -30px rgb(0 0 0 / 0.8); }
 /* THE GAME REPORT IN THE BOARD PAGES' LOOK (#761, the owner's mock design-lab/game-report-mock.html, 2026-12-08).
    The card is the board pages' glass (the .workspace-card values on a board page); labels in the accent (--link: gold

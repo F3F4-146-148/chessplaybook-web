@@ -18,6 +18,7 @@ import { BarChart3, CircleGauge, Crown, Puzzle, Lightbulb, MousePointerClick } f
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
 import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
+import { ExtensionVideo } from '@/features/game-review/ExtensionVideo';
 import { ImportBox } from '@/features/game-review/ImportBox';
 import { saveReviewGame } from '@/features/game-review/reviewGameStore';
 import type { ImportedGame } from '@/features/game-review/useGameImport';
@@ -122,6 +123,7 @@ export default function GameReview() {
                       </a>
                     ))}
                   </div>
+                  <ExtensionVideo />
                 </div>
               )}
               {HOW_TO.map(({ title, text }) => (
