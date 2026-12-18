@@ -1,5 +1,5 @@
 /**
- * The player's last 10 Lichess or Chess.com games over the lane of the card that opened it (#897 on /analysis,
+ * The player's last 20 Lichess or Chess.com games over the lane of the card that opened it (#897 on /analysis,
  * owner 2026-12-13). The Import card has a fixed size and no room for a list of ten, so the list takes the lane's
  * overlay, as an explanation does on the game viewers: the board stays in sight, and the overlay may scroll.
  */

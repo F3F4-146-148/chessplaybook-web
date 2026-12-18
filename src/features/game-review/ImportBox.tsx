@@ -3,7 +3,7 @@
  * One component, so the two never drift (Fable, 2026-12-08). `idPrefix` keeps the ids unique when the landing's
  * probe and the review's are on screen in turn.
  *
- * Two ways in (#897): pick one of the player's last 10 games by username, or paste or upload a game. My recent games
+ * Two ways in (#897): pick one of the player's last 20 games by username, or paste or upload a game. My recent games
  * comes first and is the default (owner, 2026-12-13: he typed his username in the paste box and nothing happened);
  * a bare username typed in the paste box moves to it, filled in. /game-review always opens on My recent games (the
  * page is built into its HTML, so its first look cannot depend on this browser's storage); "Review another game"
@@ -68,7 +68,7 @@ export function ImportBox({
 
   const tabs = (
     <div className="import-tabs" role="tablist" aria-label="How to bring your game">
-      {([['mine', 'My recent games'], ['saved', 'Saved games'], ['paste', 'Paste a game']] as const).map(([w, label]) => (
+      {([['mine', 'Recent games'], ['saved', 'Saved games'], ['paste', 'Paste a game']] as const).map(([w, label]) => (
         <button key={w} type="button" role="tab" id={`${idPrefix}-tab-${w}`} aria-selected={way === w} className={`import-tab${way === w ? ' is-on' : ''}`} onClick={() => setWay(w)}>
           {label}
         </button>

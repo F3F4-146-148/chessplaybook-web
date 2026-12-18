@@ -1,0 +1,32 @@
+# Chess Playbook
+
+> Chess Playbook (chessplaybook.com) is a chess training site. Its Game Review is free and unlimited: review any chess game from Chess.com or Lichess, see every mistake, each player's accuracy, every move explained in plain English, and puzzles made from the game's mistakes. A free browser extension for Chrome and Edge opens the review from a finished Chess.com or Lichess game with one press.
+
+## Game Review (free, unlimited)
+
+- [Free Chess Game Review](https://www.chessplaybook.com/game-review): type any player's Chess.com or Lichess username and pick one of their last 20 games, or paste a game link or a PGN. No account needed.
+- What a review shows: each player's accuracy, a graph of the whole game, every move graded from best to blunder, the critical moment, every move explained in plain English as you step through, the opening named with a World Champion's games in it for White and for Black, and puzzles made from the game's mistakes.
+- Saved games: up to 20 games saved free in collections, reopened at the move you left. Premium keeps all of them.
+- [Chrome extension](https://chromewebstore.google.com/detail/chess-playbook-free-game/mkddhdaojfloddopkcmdlmjgfbjencla): on a finished Chess.com or Lichess game, one press opens the review. During a game it tells you so and opens nothing.
+- [Edge extension](https://microsoftedge.microsoft.com/addons/detail/ejcicbnhcoaocdbkjjlmkjcbkdjgmpgn): the same extension for Microsoft Edge.
+
+## Training
+
+- [Free Chess Puzzles](https://www.chessplaybook.com/puzzles): free, unlimited puzzles that adapt to your level, for tactics, middlegames and endgames.
+- [Chess Opening Trainer](https://www.chessplaybook.com/openings): learn the London, Colle, French, Caro-Kann, Slav or Najdorf move by move, with the reason for each move, then train each line.
+- [Champion Challenge](https://www.chessplaybook.com/champion-challenge): real positions from World Champion games; choose your move, then see what the champion played and why.
+- [Explain any position](https://www.chessplaybook.com/explain): a plain-English explanation of a chess position.
+
+## Play
+
+- [Play vs Computer](https://www.chessplaybook.com/play): the Master, who plays like a person from 1100 to 1900 and can guide you through a game, or Stockfish up to grandmaster.
+- [Play Online](https://www.chessplaybook.com/play-online): real-time games against other players, no account required.
+- [Analysis board](https://www.chessplaybook.com/analysis): a free board with Stockfish for any position or game.
+
+## World Champions
+
+- [All 19 World Chess Champions](https://www.chessplaybook.com/champions/list): every champion from Steinitz (1886) to Javokhir Sindarov (2026), with their games.
+
+## Premium
+
+- [Premium](https://www.chessplaybook.com/premium): removes the daily limits on guided games, opening training, explanations and Champion Challenge. The Game Review and puzzles are free and unlimited without it.

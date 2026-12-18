@@ -1,9 +1,9 @@
 /**
- * A player's last 10 games from Lichess or Chess.com, by username, to pick ONE to review (#897, owner 2026-12-13).
+ * A player's last 20 games from Lichess or Chess.com, by username, to pick ONE to review (#897, owner 2026-12-13).
  *
- * The owner's design: the list shows the last ten finished games; the player picks one; its PGN goes into the review
+ * The owner's design: the list shows the last twenty finished games (ten until 2026-12-18); the player picks one; its PGN goes into the review
  * exactly as a pasted game does; "Review another game" brings the box back to pick again. Free players see only these
- * ten; going further back is for Premium, later. The server asks the two sites (backend services/import/playerGames.ts,
+ * twenty; going further back is for Premium, later. The server asks the two sites (backend services/import/playerGames.ts,
  * its rules from #896); the browser never talks to them.
  *
  * The site and username are remembered in this browser only, so the list comes back without typing.
@@ -123,7 +123,7 @@ export function PlayerGamesPicker({
 
   const show = async (s: PlayerSite = site, name: string = username.trim()) => {
     if (!VALID_USERNAME.test(name)) {
-      setError(name ? 'That is not a username. Check it and try again.' : `Type your ${SITE_NAME[s]} username first.`);
+      setError(name ? 'That is not a username. Check it and try again.' : `Type a ${SITE_NAME[s]} username first.`);
       return;
     }
     const key = `${s}:${name.toLowerCase()}`;
@@ -173,7 +173,7 @@ export function PlayerGamesPicker({
 
   return (
     <div className="player-games">
-      <div className="player-games-sites" role="radiogroup" aria-label="Where you play">
+      <div className="player-games-sites" role="radiogroup" aria-label="Site">
         {(['lichess', 'chesscom'] as const).map((s) => (
           <button key={s} type="button" role="radio" aria-checked={site === s}
             className={`player-games-site${site === s ? ' is-on' : ''}`} onClick={() => pickSite(s)}>
@@ -182,18 +182,18 @@ export function PlayerGamesPicker({
         ))}
       </div>
       <form className="player-games-ask" onSubmit={(e) => { e.preventDefault(); if (listIsCurrent && games!.length) landOnList(); else void show(); }}>
-        <label htmlFor={`${idPrefix}-username`} className="sr-only">Your {SITE_NAME[site]} username</label>
+        <label htmlFor={`${idPrefix}-username`} className="sr-only">Any player's {SITE_NAME[site]} username</label>
         <input
           ref={nameRef} id={`${idPrefix}-username`} value={username} autoComplete="off" spellCheck={false} maxLength={30}
           onChange={(e) => { setUsername(e.target.value); setError(null); }}
-          placeholder={`Your ${SITE_NAME[site]} username`} className="game-review-input player-games-username"
+          placeholder="Any player's username" className="game-review-input player-games-username"
           aria-describedby={error ? `${idPrefix}-games-error` : undefined}
         />
         <button type="submit" className="home-btn home-btn-gold" disabled={loading}>
           {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
             : listIsCurrent && games!.length ? <ArrowDown key={shownTimes} className="h-4 w-4 player-games-arrow" aria-hidden />
             : <Search className="h-4 w-4" aria-hidden />}
-          {loading ? 'Finding your games' : listIsCurrent && games!.length ? 'Your games are below' : 'Show my games'}
+          {loading ? 'Finding the games' : listIsCurrent && games!.length ? 'The games are below' : 'Show games'}
         </button>
       </form>
       <p id={`${idPrefix}-games-error`} role="alert" className="game-review-error">{error ?? ''}</p>
@@ -202,7 +202,7 @@ export function PlayerGamesPicker({
           <p className="game-review-text">No finished games found for {shownFor} on {SITE_NAME[site]}.</p>
         ) : (
           <div ref={listRef} key={shownTimes} className="player-games-shown">
-            <p className="game-review-text">Your last {games.length} games. Pick one to review.</p>
+            <p className="game-review-text">{shownFor}'s last {games.length} games. Pick one to review.</p>
             <ul className="player-games-list">
               {games.map((g) => {
                 const side = fromPlayerSide(g, shownFor);
