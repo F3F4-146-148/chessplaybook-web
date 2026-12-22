@@ -68,6 +68,8 @@ export interface TournamentConfig {
   // Basic info
   id: string;                // URL-safe ID (e.g., "world-cup-2025")
   name: string;              // Full name (e.g., "FIDE World Cup 2025")
+  /** The page's headline when it differs from the name (headline round, owner 22 Dec 2026). */
+  heading?: string;
   shortName: string;         // Short name (e.g., "World Cup 2025")
   location: string;          // Location (e.g., "Goa, India")
   startDate: Date;           // Tournament start date

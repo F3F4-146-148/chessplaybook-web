@@ -15,7 +15,7 @@ interface TournamentHeaderProps {
 export function TournamentHeader({ config }: TournamentHeaderProps) {
   return (
     <div className="mb-8">
-      <h1 className="text-4xl font-bold mb-4">{config.name}</h1>
+      <h1 className="text-4xl font-bold mb-4">{config.heading ?? config.name}</h1>
       <div className="flex flex-wrap gap-4 text-muted-foreground">
         <div className="flex items-center">
           <MapPin className="mr-2 h-5 w-5 text-muted-foreground" />

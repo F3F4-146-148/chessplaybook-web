@@ -29,7 +29,7 @@ const News = () => {
           <div className="max-w-4xl mx-auto">
             <header className="mb-10">
               <h1 className="text-3xl sm:text-4xl font-playfair font-bold text-foreground mb-2">
-                News & Articles
+                Chess News and Articles
               </h1>
               <p className="text-muted-foreground">
                 Tournament previews, game analysis, and chess insights.

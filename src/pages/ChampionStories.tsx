@@ -19,7 +19,7 @@ export default function ChampionStories() {
       <div className="flex flex-col bg-background">
         <main className="flex-grow px-2 pb-8 pt-2 sm:px-4">
           <div className="mx-auto max-w-5xl">
-            <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Champion Stories</h1>
+            <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">World Chess Champion Stories</h1>
             <p className="mb-5 max-w-3xl text-sm leading-6 text-muted-foreground">
               The lives of the World Chess Champions, told in episodes, with their famous games move by move and puzzles from the games they won.
             </p>

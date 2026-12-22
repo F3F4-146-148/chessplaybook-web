@@ -5,8 +5,8 @@
     "ogTitle": "Chess Playbook: Play, Solve and Understand Chess",
     "ogDescription": "Learn openings, solve puzzles, play, challenge a World Champion's position, and understand any position in plain English. No account required.",
     "keywords": "chess, chess openings, opening trainer, play chess online, chess puzzles, chess position explained, chess analysis, chess training, world chess champions, learn chess",
-    "heading": "Play, Solve and Understand Chess",
-    "headingAccentWords": 2,
+    "heading": "Chess Training and Puzzles",
+    "headingAccentWords": 1,
     "body": "Pick where to start: learn an opening, solve a puzzle, play a game, explain a position, or study the champions."
   },
   "game-review": {
@@ -34,7 +34,7 @@
     "ogTitle": "Chess Analysis Board",
     "ogDescription": "A free chess analysis board with Stockfish. Set up any position or load a game and see the engine's best lines.",
     "keywords": "chess analysis board, stockfish analysis board, free chess analysis",
-    "heading": "Chess Analysis Board",
+    "heading": "Chess Analysis Board with Stockfish",
     "body": "A free chess analysis board with Stockfish. Set up any position or load a game, play moves and see the engine's best lines."
   },
   "candidates-2026": {
@@ -53,7 +53,7 @@
     "ogDescription": "The final score and every game of the 2026 World Championship match in Geneva, with the recaps.",
     "ogImage": "https://www.chessplaybook.com/assets/share/geneva-jet-deau.jpg",
     "keywords": "world chess championship 2026, Gukesh vs Sindarov, Sindarov world champion, Gukesh Sindarov score, world championship 2026 games",
-    "heading": "Gukesh vs Sindarov",
+    "heading": "World Chess Championship 2026",
     "body": "The 2026 World Chess Championship in Geneva: Javokhir Sindarov beat Gukesh Dommaraju 7½-5½ and became world champion. The thirteenth game, on 10 December, was the last. Every game on a board, the recaps and the final score."
   },
   "champion-challenge": {
@@ -62,7 +62,7 @@
     "ogTitle": "Champion Challenge: Play Like a World Champion",
     "ogDescription": "Play real positions from World Champion games. Choose your move, then see what the champion played and why.",
     "keywords": "chess training, champion challenge, play like a world champion, chess positions",
-    "heading": "Champion Challenge",
+    "heading": "Guess the Move Chess Challenge",
     "body": "Play real positions from World Champion games. Choose your move, then see what the champion played and why."
   },
   "champions/fischer": {
@@ -102,7 +102,7 @@
     "ogDescription": "The lives of the World Chess Champions told in episodes, with their famous games move by move and puzzles from their wins.",
     "ogImage": "https://www.chessplaybook.com/assets/share/champion-carlsen.jpg",
     "keywords": "world chess champions, chess champion biography, Magnus Carlsen, Bobby Fischer, famous chess games",
-    "heading": "Champion Stories",
+    "heading": "World Chess Champion Stories",
     "body": "The lives of the World Chess Champions, told in episodes, with their famous games move by move and puzzles from the games they won. Magnus Carlsen, Bobby Fischer and Javokhir Sindarov so far, and the other champions to come."
   },
   "champions/list": {
@@ -111,7 +111,7 @@
     "ogTitle": "All World Chess Champions, Complete List by Year",
     "ogDescription": "Javokhir Sindarov became the 19th World Chess Champion in December 2026. Every champion since Steinitz in 1886, with reign years, photos and their games.",
     "keywords": "chess champions list, world chess champion history, chess champions chronology",
-    "heading": "World Chess Champions List",
+    "heading": "Chess World Champions List",
     "body": "Complete chronological list of World Chess Champions from Wilhelm Steinitz (1886) to Javokhir Sindarov (2026)."
   },
   "champions/rapid": {
@@ -201,7 +201,7 @@
     "ogTitle": "Leaderboard - Chess Playbook",
     "ogDescription": "Top chess players on Chess Playbook ranked by rating.",
     "keywords": "chess leaderboard, chess ratings, online chess rankings",
-    "heading": "Leaderboard",
+    "heading": "Chess Leaderboard",
     "body": "Top chess players on Chess Playbook ranked by rating across bullet, blitz, rapid, classical, and puzzle categories."
   },
   "live-events": {
@@ -210,7 +210,7 @@
     "ogTitle": "Live Chess Coverage - Tournaments & Events",
     "ogDescription": "Live boards, round-by-round coverage and game replays from major chess tournaments.",
     "keywords": "live chess, chess tournament coverage, live chess boards, chess events",
-    "heading": "Live Chess Coverage",
+    "heading": "Live Chess Tournaments",
     "body": "Follow major chess tournaments with live boards, round-by-round coverage and game replays."
   },
   "news": {
@@ -219,7 +219,7 @@
     "ogTitle": "News & Articles | Chess Playbook",
     "ogDescription": "Latest chess news, tournament previews, game analysis, and training articles from Chess Playbook.",
     "keywords": "chess news, chess articles, chess tournaments, world chess championship",
-    "heading": "Chess News & Articles",
+    "heading": "Chess News and Articles",
     "body": "Latest chess news, tournament previews, game analysis, and training articles from Chess Playbook."
   },
   "news/candidates-2026": {
@@ -489,7 +489,7 @@
     "ogDescription": "Four world titles in five days in Istanbul, 26-30 December. Every day's schedule and our report on each day.",
     "ogImage": "https://www.chessplaybook.com/assets/share/champion-carlsen.jpg",
     "keywords": "world rapid and blitz championship 2026, world rapid chess championship 2026, world blitz chess championship 2026, schedule, results, Istanbul",
-    "heading": "World Rapid and Blitz Championship 2026",
+    "heading": "World Rapid and Blitz Chess Championship 2026",
     "body": "The FIDE World Rapid and Blitz Championships 2026 in Istanbul, 26-30 December: the four titles, the format, the defending champions and every day's schedule, with our report on each day.",
     "dateModified": "2026-12-14"
   },
@@ -603,7 +603,7 @@
     "ogTitle": "Play vs Computer - Chess Playbook",
     "ogDescription": "Play the Master, who plays like a person and can guide you through a game, or Stockfish up to grandmaster.",
     "keywords": "play chess vs computer, chess against stockfish, free chess game",
-    "heading": "Play vs Computer",
+    "heading": "Play Chess Against the Computer",
     "body": "Play chess against the Master, who plays like a person from 1100 to 1900, or against Stockfish from beginner to grandmaster."
   },
   "play-online": {
@@ -630,7 +630,7 @@
     "ogTitle": "Free Chess Puzzles, Unlimited and Adaptive",
     "ogDescription": "Puzzles matched to your level, a plan built around the time you have, and a record of where you stand.",
     "keywords": "free chess puzzles, unlimited chess puzzles, adaptive chess puzzles, chess puzzles, chess tactics trainer, daily chess puzzle",
-    "heading": "Chess Puzzle Trainer",
+    "heading": "Free Chess Puzzles",
     "body": "Solve puzzles matched to your level, run a bounded training session, or follow a plan built around the time you actually have, and track how you are doing in tactics, middlegames and endgames."
   },
   "puzzles/progress": {
@@ -693,7 +693,7 @@
     "ogTitle": "How the World Chess Championship Works",
     "ogDescription": "The four paths to the Candidates 2028, the match format, and who starts ahead after Sindarov's title.",
     "keywords": "world chess championship cycle, how often is the world chess championship, candidates 2028 qualification, FIDE cycle",
-    "heading": "World Chess Championship Cycle",
+    "heading": "How the World Chess Championship Works",
     "body": "How a player becomes world champion, the four paths to the Candidates 2028, the match format, and who starts ahead."
   },
   "world-cup-2025": {
@@ -703,7 +703,7 @@
     "ogDescription": "Results, decisive games and qualifiers from the FIDE World Cup 2025 in Goa.",
     "ogImage": "https://www.chessplaybook.com/assets/share/world-cup-2025.jpg",
     "keywords": "FIDE World Cup 2025, chess world cup results, Goa chess tournament",
-    "heading": "FIDE World Cup 2025",
+    "heading": "FIDE Chess World Cup 2025",
     "body": "Results and coverage of the FIDE World Cup 2025 in Goa, India: the knockout that fed the 2026 Candidates."
   },
   "openings": {

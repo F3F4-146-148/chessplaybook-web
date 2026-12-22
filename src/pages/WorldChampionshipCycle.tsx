@@ -159,7 +159,7 @@ const WorldChampionshipCycle = () => {
         <main className="flex-grow px-2 pb-8 pt-2 sm:px-4">
           <div className="mx-auto max-w-5xl">
             <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              World Chess Championship Cycle
+              How the World Chess Championship Works
             </h1>
 
             <Block id="cycle-answers" label="Quick answers" icon={<HelpCircle className={icon} aria-hidden="true" />} className="">

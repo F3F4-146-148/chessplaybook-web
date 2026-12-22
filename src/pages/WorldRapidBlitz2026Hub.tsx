@@ -93,7 +93,7 @@ const WorldRapidBlitz2026Hub = () => {
         <div className="mx-auto max-w-4xl px-4 py-10 text-center sm:px-6 sm:py-14 lg:px-8">
           <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-editorial">FIDE &middot; Istanbul, 26-30 December 2026</p>
           <h1 className="mb-4 font-playfair text-4xl font-bold leading-tight text-foreground sm:text-5xl">
-            World Rapid and Blitz Championship 2026
+            World Rapid and Blitz Chess Championship 2026
           </h1>
           <p className="mx-auto max-w-3xl text-lg leading-8 text-muted-foreground">
             Four world titles in five days in Istanbul. The rapid is from 26 to 28 December and the blitz on 29 and 30

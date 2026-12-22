@@ -187,7 +187,7 @@ export default function WorldChampionship2026Hub() {
             FIDE World Championship 2026
           </p>
           <h1 className="text-4xl sm:text-5xl font-playfair font-bold text-foreground mb-3 text-center">
-            Gukesh vs Sindarov
+            World Chess Championship 2026
           </h1>
           <p className="text-muted-foreground text-center mb-8">
             Geneva, 24 November to 11 December. Fourteen games, and the first to 7&frac12; points wins.

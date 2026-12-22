@@ -64,7 +64,7 @@ describe('ChampionChallenge page shell', () => {
   it('keeps one semantic H1 and both structured-data blocks in the compact shell', () => {
     const { container } = renderPicker();
 
-    const heading = screen.getByRole('heading', { level: 1, name: 'Champion Challenge' });
+    const heading = screen.getByRole('heading', { level: 1, name: 'Guess the Move Chess Challenge' });
     expect(heading.closest('.sr-only')).not.toBeNull();
     expect(screen.getByTestId('navigation')).toBeInTheDocument();
     expect(container.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(2);

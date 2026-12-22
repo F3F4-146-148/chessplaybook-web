@@ -13,6 +13,7 @@ export const WORLD_CUP_2025_CONFIG: TournamentConfig = {
   // Basic info
   id: 'world-cup-2025',
   name: 'FIDE World Cup 2025',
+  heading: 'FIDE Chess World Cup 2025',
   shortName: 'World Cup 2025',
   location: 'Goa, India',
   startDate: new Date('2025-10-31'),

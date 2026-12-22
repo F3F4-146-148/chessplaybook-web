@@ -285,7 +285,7 @@ export default function Explain() {
                       The Position Explainer
                     </span>
                     <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.25rem] leading-[1.02] text-foreground mt-3">
-                      See <span className="text-link">why</span> the position works.
+                      Explain <span className="text-link">Any</span> Chess Position
                     </h1>
                     <p className="text-base sm:text-lg text-muted-foreground mt-4 max-w-md mx-auto lg:mx-0">
                       Engine numbers say <span className="italic">who&rsquo;s</span> better. We say why:

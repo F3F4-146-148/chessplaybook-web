@@ -118,7 +118,7 @@ const ChampionsList = () => {
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto max-w-5xl">
               <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                World Chess Champions List
+                Chess World Champions List
               </h1>
 
               <WorkspaceCard title="Championship chronology" icon={<History className="h-3.5 w-3.5 text-link" aria-hidden="true" />} className="mb-3" testId="champions-list-intro">

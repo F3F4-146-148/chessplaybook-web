@@ -89,7 +89,7 @@ export default function LiveEventsHub() {
                 <Radio className="w-8 h-8 text-link" />
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-playfair font-bold text-foreground mb-3">
-                Live Chess Events
+                Live Chess Tournaments
               </h1>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
                 Follow the major chess events: every board live, the standings and our report on each day,
