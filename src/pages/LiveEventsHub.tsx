@@ -4,9 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Trophy, Calendar, ChevronRight, Clock, MapPin, Users, Radio, ArrowRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import SeoHead from '@/components/SeoHead';
-import { MATCH_LAST_DAY, MATCH_PATH, SCHEDULED_GAMES, calendarState, genevaDate } from '@/features/world-championship/match';
-import { stripState } from '@/features/home/HomeLiveStrip';
-import { endLiveWithResult } from '@/features/world-championship/finishedGames';
+import { MATCH_PATH } from '@/features/world-championship/match';
+import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-rapid-blitz/days';
 
 interface EventStatus {
   isLive: boolean;
@@ -16,65 +15,50 @@ interface EventStatus {
   countdown?: string;
 }
 
-/** The featured event is the 2026 World Championship match (features/world-championship/match.ts). */
-function getMatchStatus(): EventStatus {
-  const now = new Date();
-  const { duringMatch, todaysGame, liveNow } = calendarState(now);
-  const first = SCHEDULED_GAMES[0].startsAt;
+/** Istanbul's date (UTC+3 all year), "2026-12-26". */
+function istanbulDate(now: Date): string {
+  return new Date(now.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+}
 
-  if (liveNow && todaysGame) {
-    return { isLive: true, isUpcoming: false, isFinished: false, statusText: `Game ${todaysGame.game} in progress` };
-  }
-  if (genevaDate(now) > MATCH_LAST_DAY) {
-    return { isLive: false, isUpcoming: false, isFinished: true, statusText: 'Match concluded' };
-  }
-  if (now < first) {
-    const diff = first.getTime() - now.getTime();
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const countdown = days > 0 ? `Game 1 in ${days}d ${hours}h` : `Game 1 in ${hours}h`;
-    return { isLive: false, isUpcoming: true, isFinished: false, statusText: 'Starting soon', countdown };
-  }
+const FIRST_ROUND = new Date('2026-12-26T11:00:00Z');
+const LAST_DAY = EVENT_DAYS[EVENT_DAYS.length - 1].date;
+
+/**
+ * THE FEATURED EVENT IS THE WORLD RAPID AND BLITZ 2026 (owner, 2026-12-21): the page led with the finished title
+ * match for eleven days after it ended ("Gukesh defends his title"). The days and times are features/world-rapid-blitz/days.ts.
+ */
+function getEventStatus(now: Date): EventStatus {
+  const today = istanbulDate(now);
+  const day = EVENT_DAYS.find((d) => d.date === today);
+  if (day) return { isLive: true, isUpcoming: false, isFinished: false, statusText: `Today: ${day.label}` };
+  if (today > LAST_DAY) return { isLive: false, isUpcoming: false, isFinished: true, statusText: 'Completed' };
+  const diff = FIRST_ROUND.getTime() - now.getTime();
+  const days = Math.floor(diff / 86_400_000);
+  const hours = Math.floor((diff % 86_400_000) / 3_600_000);
   return {
-    isLive: false, isUpcoming: false, isFinished: false,
-    statusText: duringMatch && !todaysGame ? 'Rest day' : 'Next game soon',
+    isLive: false, isUpcoming: true, isFinished: false, statusText: 'Starting soon',
+    countdown: days > 0 ? `Starts in ${days}d ${hours}h` : `Starts in ${hours}h`,
   };
 }
 
-/**
- * THE LIVE GAME, FIRST (SEO audit 2026-11-30, owner): /live-events used to redirect in the browser to the day's game
- * page, which is noindex, so on every game day Google read this sitemapped URL as noindex. It is always this page
- * now, and the day's game is its first link, in the homepage strip's words (one source: `stripState`).
- */
-function TodayInTheMatch() {
-  // Worked out on the first render (the page is not built into HTML, so nothing to match): appearing after it pushed
-  // the page down by ~90 px on every match day (Fable, 2026-11-30).
-  const [state, setState] = useState<ReturnType<typeof stripState>>(() => stripState(new Date()));
-  useEffect(() => {
-    const tick = () => {
-      const next = stripState(new Date());
-      setState(next);
-      endLiveWithResult(next?.live ?? false, tick);
-    };
-    tick();
-    const id = setInterval(tick, 60_000);
-    return () => clearInterval(id);
-  }, []);
-  if (!state) return null;
+/** The day's page, first, on each of the five days (the hub's words: day label, first round in Istanbul and UTC). */
+function TodayAtTheEvent({ now }: { now: Date }) {
+  const day = EVENT_DAYS.find((d) => d.date === istanbulDate(now));
+  if (!day) return null;
   return (
     <Link
-      to={state.to}
-      className={`mb-8 flex items-center gap-4 rounded-lg border-2 px-5 py-4 transition-colors hover:bg-card ${
-        state.live ? 'border-live/50' : 'border-primary/40'
-      }`}
+      to={dayPath(day.slug)}
+      className="mb-8 flex items-center gap-4 rounded-lg border-2 border-live/50 px-5 py-4 transition-colors hover:bg-card"
     >
       <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
-        {state.live && <span className="absolute inline-flex h-full w-full rounded-full bg-live opacity-75 animate-ping" />}
-        <span className={`relative inline-flex h-3 w-3 rounded-full ${state.live ? 'bg-live' : 'bg-muted-foreground'}`} />
+        <span className="absolute inline-flex h-full w-full rounded-full bg-live opacity-75 animate-ping" />
+        <span className="relative inline-flex h-3 w-3 rounded-full bg-live" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs uppercase tracking-wider text-muted-foreground">World Championship 2026</span>
-        <span className="block text-lg sm:text-xl font-semibold text-foreground">{state.text}</span>
+        <span className="block text-xs uppercase tracking-wider text-muted-foreground">World Rapid and Blitz 2026</span>
+        <span className="block text-lg sm:text-xl font-semibold text-foreground">
+          Today: {day.label}. First round {day.firstRound.local} Istanbul ({day.firstRound.utc} UTC)
+        </span>
       </span>
       <ArrowRight className="h-5 w-5 shrink-0 text-link" aria-hidden />
     </Link>
@@ -82,46 +66,18 @@ function TodayInTheMatch() {
 }
 
 export default function LiveEventsHub() {
-  const [status, setStatus] = useState<EventStatus>(getMatchStatus);
+  const [now, setNow] = useState(() => new Date());
+  const status = getEventStatus(now);
 
   useEffect(() => {
-    const update = () => {
-      const next = getMatchStatus();
-      setStatus(next);
-      endLiveWithResult(next.isLive, update);
-    };
-    update();
-    const interval = setInterval(update, 60000);
+    const interval = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(interval);
   }, []);
 
   return (
     <>
-      <SeoHead routeKey="live-events">
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "SportsEvent",
-          "name": "FIDE World Championship Match 2026",
-          "description": "Gukesh Dommaraju defends the World Chess Championship against Javokhir Sindarov over fourteen classical games in Geneva.",
-          "image": "https://www.chessplaybook.com/assets/share/geneva-jet-deau.jpg",
-          "startDate": "2026-11-24T15:00:00+01:00",
-          "endDate": "2026-12-12",
-          "eventStatus": "https://schema.org/EventScheduled",
-          "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-          "location": { "@type": "Place", "name": "Fondation Martin Bodmer", "address": { "@type": "PostalAddress", "addressLocality": "Cologny", "addressRegion": "Geneva", "addressCountry": "CH" } },
-          "organizer": { "@type": "Organization", "name": "FIDE", "url": "https://www.fide.com" },
-          "competitor": [
-            { "@type": "Person", "name": "Gukesh Dommaraju" },
-            { "@type": "Person", "name": "Javokhir Sindarov" }
-          ],
-          "performer": [
-            { "@type": "Person", "name": "Gukesh Dommaraju" },
-            { "@type": "Person", "name": "Javokhir Sindarov" }
-          ],
-          "url": "https://www.chessplaybook.com/world-championship-2026",
-          "sport": "Chess"
-        })}</script>
-      </SeoHead>
+      {/* No event JSON-LD here: each event page carries its own (the stale 2026 match block went 2026-12-21). */}
+      <SeoHead routeKey="live-events" />
 
       <div className="bg-background flex flex-col">
 
@@ -136,14 +92,14 @@ export default function LiveEventsHub() {
                 Live Chess Events
               </h1>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                Watch major tournaments in the World Championship cycle.
-                Follow the journey from qualifier to World Champion.
+                Follow the major chess events: every board live, the standings and our report on each day,
+                then every game to replay.
               </p>
             </div>
 
-            <TodayInTheMatch />
+            <TodayAtTheEvent now={now} />
 
-            {/* Featured Event: the 2026 World Championship match */}
+            {/* Featured event: the World Rapid and Blitz 2026 */}
             <Card className={`mb-8 overflow-hidden border-2 ${
               status.isLive ? 'border-live/50' :
               status.isUpcoming ? 'border-primary/50' :
@@ -170,7 +126,7 @@ export default function LiveEventsHub() {
                       {status.isLive ? (
                         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-live/20 border border-live/30 text-live text-sm font-medium">
                           <div className="w-2.5 h-2.5 bg-live rounded-full animate-pulse" />
-                          LIVE NOW
+                          {status.statusText}
                         </div>
                       ) : status.isUpcoming ? (
                         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-link text-sm font-medium">
@@ -191,54 +147,50 @@ export default function LiveEventsHub() {
                     </div>
 
                     <h2 className="text-2xl sm:text-3xl font-playfair font-bold text-foreground mb-4">
-                      World Championship 2026: Gukesh vs Sindarov
+                      World Rapid and Blitz Championship 2026
                     </h2>
 
                     <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-6">
                       <span className="flex items-center gap-1.5">
                         <MapPin className="w-4 h-4 text-link" />
-                        Geneva, Switzerland
+                        Istanbul, Turkey
                       </span>
                       <span className="flex items-center gap-1.5">
                         <Calendar className="w-4 h-4 text-link" />
-                        24 November - 11 December 2026
+                        26 - 30 December 2026
                       </span>
                       <span className="flex items-center gap-1.5">
                         <Users className="w-4 h-4 text-link" />
-                        14 games, first to 7&frac12;
+                        Four titles: rapid and blitz, open and women
                       </span>
                     </div>
 
                     <p className="text-muted-foreground leading-relaxed mb-6 max-w-2xl">
-                      World Champion Gukesh Dommaraju defends his title against Javokhir Sindarov, who won the
-                      Candidates in Cyprus without losing a game.
+                      Magnus Carlsen defends both titles he won in 2025. The rapid is from 26 to 28 December and the
+                      blitz on 29 and 30 December. Follow every board live with the standings, and read our report on
+                      each day.
                     </p>
 
                     <div className="flex flex-wrap gap-3">
                       <Button className="gap-2 group" asChild>
-                        <Link to={MATCH_PATH}>
-                          {status.isLive ? (
-                            <>
-                              <Radio className="w-4 h-4" />
-                              Watch the game live
-                            </>
-                          ) : status.isFinished ? (
+                        <Link to={HUB_PATH}>
+                          {status.isFinished ? (
                             <>
                               <Trophy className="w-4 h-4" />
-                              See the match
+                              Results and games
                             </>
                           ) : (
                             <>
-                              <Calendar className="w-4 h-4" />
-                              Score and schedule
+                              <Radio className="w-4 h-4" />
+                              Live boards and standings
                             </>
                           )}
                           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </Link>
                       </Button>
                       <Button variant="outline" className="gap-2" asChild>
-                        <Link to="/news/world-championship-2026-geneva">
-                          Schedule and rules
+                        <Link to={PREVIEW_PATH}>
+                          Preview and format
                         </Link>
                       </Button>
                     </div>
@@ -256,6 +208,32 @@ export default function LiveEventsHub() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <h3 className="text-lg font-semibold text-foreground mb-1">
+                      World Chess Championship 2026
+                    </h3>
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
+                      <span className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5" />
+                        Geneva, Switzerland
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5" />
+                        Nov 24 - Dec 10, 2026
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Javokhir Sindarov beat Gukesh Dommaraju 7&frac12;-5&frac12; and became the 19th World Champion.
+                    </p>
+                  </div>
+                  <Button variant="outline" size="sm" className="gap-1 shrink-0" asChild>
+                    <Link to={MATCH_PATH}>
+                      View Results
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  </Button>
+                </div>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
                     <h3 className="text-lg font-semibold text-foreground mb-1">

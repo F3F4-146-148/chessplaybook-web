@@ -2,6 +2,27 @@
   "_comment": "Title and description of the champion game pages, the ONE source for both the prerendered HTML (scripts/generate-route-html.cjs) and the rendered page (GameList, BestGames). {name} is the champion's full name. Before 2026-11-11 the two were written separately and differed, so Google saw two titles and two descriptions per page.",
   "games": {
     "title": "{name} Chess Games Database | Chess Playbook",
+    "titleBySlug": {
+      "steinitz": "Wilhelm Steinitz Chess Games: The First World Champion",
+      "lasker": "{name} Chess Games: World Champion 1894-1921",
+      "capablanca": "{name} Chess Games: World Champion 1921-1927",
+      "alekhine": "{name} Chess Games: World Champion 1927-1946",
+      "euwe": "{name} Chess Games: World Champion 1935-1937",
+      "botvinnik": "{name} Chess Games: World Champion 1948-1963",
+      "smyslov": "{name} Chess Games: World Champion 1957-1958",
+      "tal": "{name} Chess Games: World Champion 1960-1961",
+      "petrosian": "{name} Chess Games: World Champion 1963-1969",
+      "spassky": "{name} Chess Games: World Champion 1969-1972",
+      "fischer": "Bobby Fischer Chess Games: Win-Loss Record and Last Game",
+      "karpov": "{name} Chess Games: World Champion 1975-1985",
+      "kasparov": "{name} Chess Games: World Champion 1985-2000",
+      "kramnik": "{name} Chess Games: World Champion 2000-2007",
+      "anand": "Viswanathan Anand Chess Games and World Championship Matches",
+      "carlsen": "Magnus Carlsen Chess Games: Latest Games, Matches, Record",
+      "ding": "Ding Liren Chess Games: Recent Games and Title Matches",
+      "gukesh": "Gukesh Chess Games: Recent Games, Matches and Record",
+      "sindarov": "Javokhir Sindarov Chess Games: Recent Games and Record"
+    },
     "description": "The games database of World Chess Champion {name}. Filter by opening, opponent and result, and replay every move on an interactive board.",
     "ogTitle": "{name} Chess Games Database",
     "ogDescription": "Browse and replay the chess games of {name}, World Chess Champion.",
@@ -9,7 +30,7 @@
     "heading": "{name} - Chess Games Database"
   },
   "bestGames": {
-    "title": "{name} Best Chess Games | Chess Playbook",
+    "title": "{name} Best Chess Games: Top 100 by Accuracy",
     "description": "The highest-quality games of {name}, World Chess Champion, ranked by engine-measured accuracy. Replay each one move by move with analysis.",
     "ogTitle": "{name} Best Chess Games",
     "ogDescription": "The highest-quality games of {name}, World Chess Champion, ranked by engine-measured accuracy.",

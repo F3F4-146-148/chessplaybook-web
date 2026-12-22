@@ -102,13 +102,13 @@ function Photo({
 }
 
 /**
- * All seven meetings.
+ * All twenty meetings: seven before the match, then the 13 games of the 2026 title match (2026-12-21).
  *
  * `classical: false` marks the rapid/blitz/online games. They are shown because
  * omitting them would be cherry-picking, but they are excluded from the headline
  * record, which is the classical one.
  */
-const MEETINGS = [
+const MEETINGS: { date: string; event: string; white: string; black: string; result: string; classical: boolean; note: string; href?: string }[] = [
   { date: '4 Feb 2018', event: '14th Moscow Open A', white: 'Gukesh', black: 'Sindarov', result: '0–1', classical: true, note: 'Gukesh rated 2354' },
   { date: '22 May 2022', event: '5th Sharjah Masters', white: 'Sindarov', black: 'Gukesh', result: '1–0', classical: true, note: 'Gukesh rated 2659' },
   { date: '25 Mar 2025', event: 'Titled Tuesday', white: 'Sindarov', black: 'Gukesh', result: '½–½', classical: false, note: 'Online blitz' },
@@ -116,6 +116,20 @@ const MEETINGS = [
   { date: '6 May 2026', event: 'GCT Super Rapid, Poland', white: 'Sindarov', black: 'Gukesh', result: '0–1', classical: false, note: 'Rapid' },
   { date: '8 May 2026', event: 'GCT Super Blitz, Poland', white: 'Sindarov', black: 'Gukesh', result: '1–0', classical: false, note: 'Blitz' },
   { date: '9 May 2026', event: 'GCT Super Blitz, Poland', white: 'Gukesh', black: 'Sindarov', result: '0–1', classical: false, note: 'Blitz' },
+  /* The 2026 World Championship match (added 2026-12-21, results from the recaps; odd games Sindarov White). */
+  { date: '24 Nov 2026', event: 'World Championship, Geneva', white: 'Sindarov', black: 'Gukesh', result: '½–½', classical: true, note: 'Game 1', href: '/news/world-championship-2026/game-1' },
+  { date: '25 Nov 2026', event: 'World Championship, Geneva', white: 'Gukesh', black: 'Sindarov', result: '½–½', classical: true, note: 'Game 2', href: '/news/world-championship-2026/game-2' },
+  { date: '26 Nov 2026', event: 'World Championship, Geneva', white: 'Sindarov', black: 'Gukesh', result: '½–½', classical: true, note: 'Game 3', href: '/news/world-championship-2026/game-3' },
+  { date: '28 Nov 2026', event: 'World Championship, Geneva', white: 'Gukesh', black: 'Sindarov', result: '½–½', classical: true, note: 'Game 4', href: '/news/world-championship-2026/game-4' },
+  { date: '29 Nov 2026', event: 'World Championship, Geneva', white: 'Sindarov', black: 'Gukesh', result: '1–0', classical: true, note: 'Game 5', href: '/news/world-championship-2026/game-5' },
+  { date: '30 Nov 2026', event: 'World Championship, Geneva', white: 'Gukesh', black: 'Sindarov', result: '0–1', classical: true, note: 'Game 6', href: '/news/world-championship-2026/game-6' },
+  { date: '2 Dec 2026', event: 'World Championship, Geneva', white: 'Sindarov', black: 'Gukesh', result: '½–½', classical: true, note: 'Game 7', href: '/news/world-championship-2026/game-7' },
+  { date: '3 Dec 2026', event: 'World Championship, Geneva', white: 'Gukesh', black: 'Sindarov', result: '½–½', classical: true, note: 'Game 8', href: '/news/world-championship-2026/game-8' },
+  { date: '4 Dec 2026', event: 'World Championship, Geneva', white: 'Sindarov', black: 'Gukesh', result: '½–½', classical: true, note: 'Game 9', href: '/news/world-championship-2026/game-9' },
+  { date: '6 Dec 2026', event: 'World Championship, Geneva', white: 'Gukesh', black: 'Sindarov', result: '½–½', classical: true, note: 'Game 10', href: '/news/world-championship-2026/game-10' },
+  { date: '7 Dec 2026', event: 'World Championship, Geneva', white: 'Sindarov', black: 'Gukesh', result: '0–1', classical: true, note: 'Game 11', href: '/news/world-championship-2026/game-11' },
+  { date: '8 Dec 2026', event: 'World Championship, Geneva', white: 'Gukesh', black: 'Sindarov', result: '0–1', classical: true, note: 'Game 12', href: '/news/world-championship-2026/game-12' },
+  { date: '10 Dec 2026', event: 'World Championship, Geneva', white: 'Sindarov', black: 'Gukesh', result: '½–½', classical: true, note: 'Game 13', href: '/news/world-championship-2026/game-13' },
 ];
 
 /** FIDE July 2026 open list. Abridged — the ranks that matter to the argument. */
@@ -194,11 +208,11 @@ const SindarovGukeshHeadToHead = () => {
             </span>
             <span className="hidden sm:inline text-border">|</span>
             <span className="flex items-center gap-1.5">
-              <span className="text-link">&#9656;</span> 7 Meetings
+              <span className="text-link">&#9656;</span> 20 Meetings
             </span>
             <span className="hidden sm:inline text-border">|</span>
             <span className="flex items-center gap-1.5">
-              <span className="text-editorial">&#9656;</span> Gukesh has never won a classical one
+              <span className="text-editorial">&#9656;</span> Sindarov won the title 7&frac12;-5&frac12;
             </span>
           </div>
 
@@ -206,13 +220,29 @@ const SindarovGukeshHeadToHead = () => {
             A challenger normally has to prove he belongs at the same table as the champion. This time
             the rating list has it the other way round, by twenty-two places.
           </p>
-          <p className="text-muted-foreground text-sm">Published 27 July 2026</p>
+          <p className="text-muted-foreground text-sm">Published 27 July 2026, updated 21 December 2026</p>
         </div>
       </div>
 
       {/* -- Article Body -------------------------------------------------- */}
       <article className="article-flow py-8 px-4 sm:px-6 lg:px-8 flex-grow">
         <div className="max-w-4xl mx-auto">
+          {/* After the match (owner, 2026-12-21): the July piece stays as written, the record is brought up to date. */}
+          <section className="mb-12 rounded-lg border border-primary/40 bg-primary/5 p-5 sm:p-6">
+            <h2 className="text-lg font-semibold text-foreground mb-2">Update, 21 December 2026: after the match</h2>
+            <p className="text-muted-foreground leading-relaxed mb-3">
+              Since we wrote this in July, they played the World Championship match in Geneva.{' '}
+              <Link to="/world-championship-2026" className="underline hover:text-link">Sindarov won it 7&frac12;-5&frac12;</Link>,
+              with three wins (games 5, 6 and 12), one loss (game 11) and nine draws, and became World Champion.
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              With the match, their classical record is <strong className="text-foreground">Sindarov five wins, Gukesh
+              one, with ten draws</strong>. All 13 match games are in{' '}
+              <a href="#all-seven-games" className="underline hover:text-link">the table of every game</a>, each with
+              our recap. The rest of this article is as we wrote it before the match.
+            </p>
+          </section>
+
           {/*
             Paired lead images, equal weight. An earlier draft illustrated a piece
             critical of Gukesh with photographs of his opponent only, which was
@@ -268,6 +298,7 @@ const SindarovGukeshHeadToHead = () => {
             <h2 className="text-sm font-semibold text-muted-foreground mb-4 uppercase tracking-wider text-center">
               The matchup at a glance
             </h2>
+            <p className="text-xs text-muted-foreground mb-3 text-center">Age, rank and rating as of July 2026. The head-to-head includes the title match.</p>
             <div className="grid grid-cols-[1fr_auto_1fr] gap-2 sm:gap-4 items-end pb-1">
               <span className="text-base sm:text-lg font-playfair font-bold text-foreground text-right">
                 Sindarov
@@ -280,10 +311,10 @@ const SindarovGukeshHeadToHead = () => {
             <GlanceRow label="Age" left="20" right="20" />
             <GlanceRow label="World rank" left="4th" right="26th" />
             <GlanceRow label="Rating" left="2777" right="2703" />
-            <GlanceRow label="Classical wins, head to head" left="2" right="0" />
-            <GlanceRow label="All formats" left="4 wins" right="1 win" />
+            <GlanceRow label="Classical wins, head to head" left="5" right="1" />
+            <GlanceRow label="All formats" left="7 wins" right="2 wins" />
             <p className="text-xs text-muted-foreground mt-4 text-center">
-              One draw in classical, two in all formats, seven meetings in total.{' '}
+              Ten draws in classical, eleven in all formats, twenty meetings in total.{' '}
               <a href="#all-seven-games" className="underline hover:text-link">
                 Jump to every game they have played
               </a>
@@ -376,14 +407,15 @@ const SindarovGukeshHeadToHead = () => {
               Every Game They Have Played
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-6">
-              Seven meetings since 2018. Three were classical; the other four were rapid, blitz or online,
-              and are included so that nothing is quietly left out.
+              Twenty meetings since 2018, thirteen of them in the 2026 World Championship match. Sixteen were
+              classical. The other four were rapid, blitz or online, and are included so that nothing is quietly
+              left out. Each match game links to our recap.
             </p>
 
             <div className="bg-card border border-border rounded-lg overflow-x-auto mb-6">
               <table className="w-full border-collapse min-w-[560px]">
                 <caption className="sr-only">
-                  All seven Sindarov versus Gukesh games, 2018 to 2026
+                  All twenty Sindarov versus Gukesh games, 2018 to 2026, the title match included
                 </caption>
                 <thead>
                   <tr className="border-b border-border">
@@ -404,7 +436,7 @@ const SindarovGukeshHeadToHead = () => {
                         {g.date}
                       </th>
                       <td className="text-sm text-foreground px-4 py-3">
-                        {g.event}
+                        {g.href ? <Link to={g.href} className="underline hover:text-link">{g.event}</Link> : g.event}
                         <span className="block text-xs text-muted-foreground">
                           {g.classical ? `Classical · ${g.note}` : g.note}
                         </span>
@@ -421,9 +453,9 @@ const SindarovGukeshHeadToHead = () => {
             </div>
 
             <p className="text-muted-foreground leading-relaxed mb-4">
-              <strong className="text-foreground">In classical chess: Sindarov two, Gukesh nil, one draw.
-              Gukesh has never beaten Javokhir Sindarov in a classical game.</strong> Across all formats it
-              is Sindarov four, Gukesh one, two draws.
+              <strong className="text-foreground">Before the match, in classical chess: Sindarov two, Gukesh nil,
+              one draw. Gukesh had never beaten Javokhir Sindarov in a classical game.</strong> Across all formats it
+              was Sindarov four, Gukesh one, two draws.
             </p>
             <p className="text-muted-foreground leading-relaxed mb-4">
               And now the context a fair reading requires, because the raw record flatters Sindarov. Both
@@ -439,6 +471,12 @@ const SindarovGukeshHeadToHead = () => {
               mostly tells you is that a schoolboy lost to an older schoolboy. The useful question is
               not where these two have finished against each other in the past. It is which direction
               each of them has been travelling since.
+            </p>
+            <p className="text-muted-foreground leading-relaxed mt-4">
+              <strong className="text-foreground">The match changed the record.</strong> Gukesh beat Sindarov in a
+              classical game for the first time in game 11, but Sindarov won three games and the title. In classical
+              chess it is now Sindarov five, Gukesh one, ten draws. Across all formats it is Sindarov seven, Gukesh two,
+              eleven draws.
             </p>
           </section>
 

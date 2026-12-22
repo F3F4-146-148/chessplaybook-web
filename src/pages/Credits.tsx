@@ -4,6 +4,7 @@ import SeoHead from '@/components/SeoHead';
 import { HOME_PORTRAIT_OVERRIDES, PLAYER_PORTRAIT_CREDITS, PORTRAIT_CREDITS } from '@/config/championPortraits';
 import { CARLSEN_PHOTO_CREDITS } from '@/features/champions/zone/content/carlsen/photoCredits';
 import { SINDAROV_PHOTO_CREDITS } from '@/features/champions/zone/content/sindarov/photoCredits';
+import { TATA_STEEL_PHOTO_CREDITS } from '@/features/tata-steel/photoCredits';
 import { HOME_V2_LIVE } from '@/design/designFlags';
 
 const Credits = () => {
@@ -393,6 +394,40 @@ const Credits = () => {
                   </p>
                   <ul className="space-y-2 text-sm">
                     {CARLSEN_PHOTO_CREDITS.map((credit) => (
+                      <li key={credit.champion} className="flex flex-wrap gap-x-2 gap-y-0.5 text-muted-foreground">
+                        <span className="font-semibold text-foreground">{credit.champion}</span>
+                        <span>Photo: {credit.author}</span>
+                        <span>
+                          {credit.licenceUrl ? (
+                            <a href={credit.licenceUrl} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">
+                              {credit.licence}
+                            </a>
+                          ) : credit.licence}
+                        </span>
+                        <a href={credit.source} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">
+                          Source
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+
+              {/* The Tata Steel history page (#991): archive photos from Commons and the tournament's press photos. */}
+              <Card id="tata-steel-photos">
+                <CardHeader>
+                  <CardTitle as="h2">The Tata Steel History Page</CardTitle>
+                  <CardDescription>
+                    Photos from Wikimedia Commons and the Tata Steel Chess Tournament
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-muted-foreground">
+                    We resized these photos. The archive photos are mostly from the Dutch National Archive (Anefo). The tournament's own photos are its press photos, used with the photographer's credit as the tournament asks.
+                  </p>
+                  <ul className="space-y-2 text-sm">
+                    {TATA_STEEL_PHOTO_CREDITS.map((credit) => (
                       <li key={credit.champion} className="flex flex-wrap gap-x-2 gap-y-0.5 text-muted-foreground">
                         <span className="font-semibold text-foreground">{credit.champion}</span>
                         <span>Photo: {credit.author}</span>

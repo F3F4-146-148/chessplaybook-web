@@ -1,6 +1,6 @@
 {
   "": {
-    "title": "Chess Playbook: Play, Solve and Understand Chess",
+    "title": "Chess Playbook: Chess Training, Puzzles and Guided Games",
     "description": "Learn chess openings move by move, train on puzzles matched to your level, play online or the computer, and understand any position in plain English.",
     "ogTitle": "Chess Playbook: Play, Solve and Understand Chess",
     "ogDescription": "Learn openings, solve puzzles, play, challenge a World Champion's position, and understand any position in plain English. No account required.",
@@ -10,7 +10,7 @@
     "body": "Pick where to start: learn an opening, solve a puzzle, play a game, explain a position, or study the champions."
   },
   "game-review": {
-    "title": "Free Chess Game Review, Unlimited | Chess Playbook",
+    "title": "Free Chess Game Review for Chess.com and Lichess, Unlimited",
     "description": "Review your chess games for free, as often as you like. Paste a game or a Chess.com or Lichess link to see every mistake, your accuracy and puzzles from it.",
     "ogTitle": "Free Chess Game Review",
     "ogImage": "https://www.chessplaybook.com/assets/share/game-review.jpg",
@@ -29,7 +29,7 @@
     "body": "The review of the game you brought to Chess Playbook."
   },
   "analysis": {
-    "title": "Chess Analysis Board with Stockfish, Free | Chess Playbook",
+    "title": "Free Chess Analysis Board: Stockfish Best Move, PGN and FEN",
     "description": "A free chess analysis board with Stockfish. Set up any position or load a game, play moves and see the engine's best lines.",
     "ogTitle": "Chess Analysis Board",
     "ogDescription": "A free chess analysis board with Stockfish. Set up any position or load a game and see the engine's best lines.",
@@ -38,7 +38,7 @@
     "body": "A free chess analysis board with Stockfish. Set up any position or load a game, play moves and see the engine's best lines."
   },
   "candidates-2026": {
-    "title": "FIDE Candidates 2026: Results and Coverage | Chess Playbook",
+    "title": "Chess Candidates Tournament 2026 Results and Standings",
     "description": "The FIDE Candidates Tournament 2026 in Paphos, Cyprus: results, games and the road to the World Championship title match.",
     "ogTitle": "FIDE Candidates Tournament 2026 - Results and Coverage",
     "ogDescription": "Results and games from the FIDE Candidates Tournament 2026 in Paphos, Cyprus.",
@@ -47,7 +47,7 @@
     "body": "Coverage of the FIDE Candidates Tournament 2026 in Paphos, Cyprus, won by Javokhir Sindarov."
   },
   "world-championship-2026": {
-    "title": "World Chess Championship 2026: Sindarov Beats Gukesh 7½-5½",
+    "title": "World Chess Championship 2026 Results: Gukesh vs Sindarov",
     "description": "Javokhir Sindarov beat Gukesh 7½-5½ in Geneva to become world champion. Every game of the 2026 World Championship on a board, with the recaps.",
     "ogTitle": "Sindarov beats Gukesh: the World Championship 2026",
     "ogDescription": "The final score and every game of the 2026 World Championship match in Geneva, with the recaps.",
@@ -57,7 +57,7 @@
     "body": "The 2026 World Chess Championship in Geneva: Javokhir Sindarov beat Gukesh Dommaraju 7½-5½ and became world champion. The thirteenth game, on 10 December, was the last. Every game on a board, the recaps and the final score."
   },
   "champion-challenge": {
-    "title": "Champion Challenge: Play Like a World Champion",
+    "title": "Guess the Move: Chess Positions from World Champions' Games",
     "description": "Play real positions from World Champion games, not tactics puzzles. Choose your move, then see what the champion played and why.",
     "ogTitle": "Champion Challenge: Play Like a World Champion",
     "ogDescription": "Play real positions from World Champion games. Choose your move, then see what the champion played and why.",
@@ -66,7 +66,7 @@
     "body": "Play real positions from World Champion games. Choose your move, then see what the champion played and why."
   },
   "champions/fischer": {
-    "title": "Bobby Fischer: His Life, Games and Puzzles | Chess Playbook",
+    "title": "Bobby Fischer: Biography, Life Story and Famous Games",
     "description": "Bobby Fischer, the 11th World Chess Champion: his life from Brooklyn to Reykjavik 1972, his famous games told move by move, and puzzles from his wins.",
     "ogTitle": "Bobby Fischer: His Life, Games and Puzzles",
     "ogDescription": "The 11th World Chess Champion, from Brooklyn to Reykjavik 1972: his story, his famous games told move by move, and puzzles from his wins.",
@@ -76,7 +76,7 @@
     "body": "Bobby Fischer, the 11th World Chess Champion. He taught himself, beat the Soviet school on his own and won the World Championship in Reykjavik in 1972. His life in episodes, his famous games told move by move, puzzles from games he won, his record and every tournament he played."
   },
   "champions/carlsen": {
-    "title": "Magnus Carlsen: His Life, Games and Puzzles | Chess Playbook",
+    "title": "Magnus Carlsen: Biography, World Titles and Famous Games",
     "description": "Magnus Carlsen, the 16th World Chess Champion: his life from Lommedalen to five title matches, his famous games told move by move, and puzzles from his wins.",
     "ogTitle": "Magnus Carlsen: His Life, Games and Puzzles",
     "ogDescription": "The 16th World Chess Champion, a grandmaster at thirteen and number one since 2011: his story, his famous games told move by move, and puzzles from his wins.",
@@ -86,7 +86,7 @@
     "body": "Magnus Carlsen, the 16th World Chess Champion. A grandmaster at thirteen, world champion from 2013 to 2023 and number one in the world since July 2011. His life in episodes, his famous games told move by move, puzzles from games he won, his record and every tournament he played."
   },
   "champions/sindarov": {
-    "title": "Javokhir Sindarov: His Life, Games and Puzzles | Chess Playbook",
+    "title": "Javokhir Sindarov Biography: The 19th World Chess Champion",
     "description": "Javokhir Sindarov, the 19th World Chess Champion: his life from Tashkent to the title in Geneva, his famous games told move by move, and puzzles from his wins.",
     "ogTitle": "Javokhir Sindarov: His Life, Games and Puzzles",
     "ogDescription": "The 19th World Chess Champion, a grandmaster at twelve and World Cup winner at nineteen: his story, his famous games told move by move, and puzzles from his wins.",
@@ -96,7 +96,7 @@
     "body": "Javokhir Sindarov, the 19th World Chess Champion. A grandmaster at twelve, the youngest World Cup winner at nineteen, and world champion at twenty-one after beating Gukesh in Geneva in 2026. His life in episodes, his famous games told move by move, puzzles from games he won, his record and every tournament he played."
   },
   "champions/stories": {
-    "title": "Champion Stories: The Lives of the World Chess Champions",
+    "title": "Chess Champion Stories: Biographies of the World Champions",
     "description": "The lives of the World Chess Champions told in episodes, with their famous games move by move and puzzles from their wins. Carlsen, Fischer and Sindarov.",
     "ogTitle": "Champion Stories",
     "ogDescription": "The lives of the World Chess Champions told in episodes, with their famous games move by move and puzzles from their wins.",
@@ -106,16 +106,16 @@
     "body": "The lives of the World Chess Champions, told in episodes, with their famous games move by move and puzzles from the games they won. Magnus Carlsen, Bobby Fischer and Javokhir Sindarov so far, and the other champions to come."
   },
   "champions/list": {
-    "title": "All 19 World Chess Champions: List by Year, 1886-2026",
+    "title": "All World Chess Champions, Complete List by Year",
     "description": "Javokhir Sindarov became the 19th World Chess Champion in December 2026. Every champion since Steinitz in 1886, with reign years, photos and their games.",
-    "ogTitle": "All 19 World Chess Champions: List by Year, 1886-2026",
+    "ogTitle": "All World Chess Champions, Complete List by Year",
     "ogDescription": "Javokhir Sindarov became the 19th World Chess Champion in December 2026. Every champion since Steinitz in 1886, with reign years, photos and their games.",
     "keywords": "chess champions list, world chess champion history, chess champions chronology",
     "heading": "World Chess Champions List",
     "body": "Complete chronological list of World Chess Champions from Wilhelm Steinitz (1886) to Javokhir Sindarov (2026)."
   },
   "champions/rapid": {
-    "title": "World Rapid Chess Champions: Every Winner Since 2012",
+    "title": "World Rapid Chess Champions: List of Winners by Year",
     "description": "Every World Rapid Chess Champion, open and women's, from 2012 to Magnus Carlsen and Aleksandra Goryachkina in 2025, with host cities and most titles.",
     "ogTitle": "World Rapid Chess Champions: Every Winner Since 2012",
     "ogDescription": "Every World Rapid Chess Champion, open and women's, from 2012 to Magnus Carlsen and Aleksandra Goryachkina in 2025, with host cities and most titles.",
@@ -124,7 +124,7 @@
     "body": "Every FIDE World Rapid Chess Champion, open and women's, since 2012."
   },
   "champions/blitz": {
-    "title": "World Blitz Chess Champions: Every Winner Since 2012",
+    "title": "World Blitz Chess Champions: List of Winners by Year",
     "description": "Every World Blitz Chess Champion, open and women's, from 2012 to Magnus Carlsen and Bibisara Assaubayeva in 2025, with host cities and most titles.",
     "ogTitle": "World Blitz Chess Champions: Every Winner Since 2012",
     "ogDescription": "Every World Blitz Chess Champion, open and women's, from 2012 to Magnus Carlsen and Bibisara Assaubayeva in 2025, with host cities and most titles.",
@@ -178,7 +178,7 @@
     "body": "Stop or change the reminder emails Chess Playbook sends you."
   },
   "credits": {
-    "title": "Credits & Attribution - Chess Playbook",
+    "title": "Credits and Attribution | Chess Playbook",
     "description": "Credits and attributions for technologies, data sources, and organizations that power Chess Playbook.",
     "ogTitle": "Credits & Attribution - Chess Playbook",
     "ogDescription": "Credits and attributions for technologies and data sources powering Chess Playbook.",
@@ -187,7 +187,7 @@
     "body": "Credits and attributions for the technologies, data sources, and organizations that power Chess Playbook."
   },
   "explain": {
-    "title": "Explain Any Chess Position | Chess Playbook",
+    "title": "Explain a Chess Position: Why Is This Move Best?",
     "description": "Stop staring at engine numbers. Get a real explanation of any chess position: what is happening, why it matters and what to play next.",
     "ogTitle": "Explain Any Chess Position",
     "ogDescription": "Get a real explanation of any chess position: what is happening, why it matters and what to play next.",
@@ -196,7 +196,7 @@
     "body": "Paste any chess position and get a plain-English explanation: what is happening, why it matters, and what to play next."
   },
   "leaderboard": {
-    "title": "Leaderboard - Chess Playbook",
+    "title": "Leaderboard: Top Puzzle and Online Ratings | Chess Playbook",
     "description": "Top chess players on Chess Playbook ranked by rating across bullet, blitz, rapid, classical, and puzzle categories.",
     "ogTitle": "Leaderboard - Chess Playbook",
     "ogDescription": "Top chess players on Chess Playbook ranked by rating.",
@@ -205,8 +205,8 @@
     "body": "Top chess players on Chess Playbook ranked by rating across bullet, blitz, rapid, classical, and puzzle categories."
   },
   "live-events": {
-    "title": "Live Chess Coverage - Tournaments & Events | Chess Playbook",
-    "description": "Follow major chess tournaments with live boards, round-by-round coverage and game replays from the World Cup, Candidates and world title matches.",
+    "title": "Live Chess Tournaments and Events: Games and Results",
+    "description": "Follow major chess events live: every board, the standings and daily reports, from the World Rapid and Blitz to world title matches.",
     "ogTitle": "Live Chess Coverage - Tournaments & Events",
     "ogDescription": "Live boards, round-by-round coverage and game replays from major chess tournaments.",
     "keywords": "live chess, chess tournament coverage, live chess boards, chess events",
@@ -214,7 +214,7 @@
     "body": "Follow major chess tournaments with live boards, round-by-round coverage and game replays."
   },
   "news": {
-    "title": "News & Articles | Chess Playbook",
+    "title": "Chess News: Tournament Reports, Previews and Analysis",
     "description": "Latest chess news, tournament previews, game analysis, and training articles from Chess Playbook.",
     "ogTitle": "News & Articles | Chess Playbook",
     "ogDescription": "Latest chess news, tournament previews, game analysis, and training articles from Chess Playbook.",
@@ -224,7 +224,7 @@
   },
   "news/candidates-2026": {
     "ogImage": "https://www.chessplaybook.com/assets/og-candidates-2026.jpg",
-    "title": "FIDE Candidates 2026: The Road to the Crown",
+    "title": "Candidates 2026 Preview: Players, Format and Pairings",
     "description": "Preview of the 2026 FIDE Candidates in Paphos, Cyprus: eight elite grandmasters compete for the right to challenge World Champion Gukesh.",
     "ogTitle": "FIDE Candidates Tournament 2026: The Road to the Crown",
     "ogDescription": "Eight elite grandmasters, fourteen rounds, one dream: to challenge for the World Chess Championship.",
@@ -236,7 +236,7 @@
     "dateModified": "2026-03-25"
   },
   "news/candidates-2026-conclusion": {
-    "title": "Candidates 2026: Sindarov’s Record, Vaishali’s Upset",
+    "title": "Candidates 2026 Winners: Sindarov’s Record, Vaishali’s Upset",
     "description": "How the 2026 Candidates was won: Sindarov’s record 10/14 unbeaten run, Vaishali’s win as the lowest-rated player, and the tournaments that got away.",
     "ogTitle": "Candidates 2026 Conclusions: Sindarov's Record, Vaishali's Upset",
     "ogDescription": "A record score, an unbeaten champion, and the lowest-rated player in the women’s field taking the whole thing. The full story of Paphos.",
@@ -250,7 +250,7 @@
   },
   "news/candidates-2026-round-1": {
     "ogImage": "https://www.chessplaybook.com/assets/share/caruana-nakamura.jpg",
-    "title": "Candidates 2026 Round 1: Three Decisive Games",
+    "title": "Candidates 2026 Round 1: Results and Decisive Games",
     "description": "Caruana stuns Nakamura in an 83-move epic, Praggnanandhaa dismantles Giri, and Sindarov’s tactics down Esipenko. A sensational Round 1 in Paphos.",
     "ogTitle": "Candidates 2026 Round 1: Three Decisive Games Ignite the Race",
     "ogDescription": "Caruana stuns Nakamura in an 83-move epic, Praggnanandhaa dismantles Giri, and Sindarov downs Esipenko. A sensational Round 1 in Paphos.",
@@ -263,7 +263,7 @@
   },
   "news/candidates-2026-round-3": {
     "ogImage": "https://www.chessplaybook.com/assets/share/sindarov-r3.jpg",
-    "title": "Candidates 2026 Round 3: A Star Is Born | Chess Playbook",
+    "title": "Candidates 2026 Round 3: Sindarov Beats Praggnanandhaa",
     "description": "Sindarov demolishes Praggnanandhaa with a sacrifice in the QGD and Caruana crushes Wei Yi in 19 moves. The two co-leaders surge clear in Paphos.",
     "ogTitle": "Candidates 2026 Round 3: A Star Is Born",
     "ogDescription": "Sindarov demolishes Praggnanandhaa with a masterpiece sacrifice, Caruana crushes Wei Yi in 19 moves. The co-leaders surge clear in Paphos.",
@@ -276,7 +276,7 @@
   },
   "news/candidates-2026-women": {
     "ogImage": "https://www.chessplaybook.com/assets/og-candidates-2026-women.jpg",
-    "title": "Women’s Candidates 2026: Eight Queens, One Crown",
+    "title": "Women’s Candidates Tournament 2026: Players and Format",
     "description": "Preview of the 2026 FIDE Women’s Candidates in Paphos, Cyprus: eight grandmasters compete to challenge Women’s World Champion Ju Wenjun.",
     "ogTitle": "Women's Candidates 2026: Eight Queens, One Crown",
     "ogDescription": "Eight elite grandmasters, fourteen rounds, one dream: to challenge for the Women’s World Chess Championship.",
@@ -288,7 +288,7 @@
     "dateModified": "2026-03-29"
   },
   "news/world-championship-2026/game-1": {
-    "title": "World Championship Game 1: Gukesh Stands Firm vs Sindarov",
+    "title": "World Chess Championship 2026 Game 1: Gukesh Holds Sindarov",
     "description": "Gukesh held Sindarov to a 38-move draw in game 1 of the 2026 World Chess Championship, finding the only move with under six minutes left on his clock.",
     "ogTitle": "World Championship Game 1: Gukesh Stands Firm vs Sindarov",
     "ogDescription": "Sindarov chose an older Berlin line and put Gukesh under pressure on the clock. Gukesh answered boldly, found the one move that held, and drew in 38 moves.",
@@ -301,7 +301,7 @@
     "dateModified": "2026-11-29"
   },
   "news/world-championship-2026/game-2": {
-    "title": "World Championship Game 2: Sindarov Neutralises Gukesh",
+    "title": "World Chess Championship 2026 Game 2: 20-Move London Draw",
     "description": "Gukesh chose the London System with White in game 2 of the 2026 World Chess Championship. Sindarov met it with ease and the game was drawn in 20 moves.",
     "ogTitle": "World Championship Game 2: Sindarov Neutralises Gukesh",
     "ogDescription": "Gukesh opened with the London System. Sindarov answered almost at once, used under 40 minutes, and drew by repetition after 20 moves.",
@@ -314,7 +314,7 @@
     "dateModified": "2026-11-29"
   },
   "news/world-championship-2026/game-3": {
-    "title": "World Championship Game 3: Gukesh's Berlin Surprise",
+    "title": "World Chess Championship 2026 Game 3: Gukesh's Berlin Draw",
     "description": "Gukesh met Sindarov's 1.e4 with an older Berlin line in game 3 of the 2026 World Chess Championship, stayed in control all game, and it ended in a draw.",
     "ogTitle": "World Championship Game 3: Gukesh's Berlin Surprise",
     "ogDescription": "Gukesh asked the questions with Black, Sindarov stirred up the endgame, and Gukesh answered every try. A draw in 60 moves.",
@@ -327,7 +327,7 @@
     "dateModified": "2026-11-29"
   },
   "news/world-championship-2026/game-4": {
-    "title": "World Championship Game 4: Gukesh's Wicked Qb1 Trap",
+    "title": "World Chess Championship 2026 Game 4: Gukesh's Qb1 Trap",
     "description": "Gukesh played the silliest-looking move of the match, 9.Qb1, and it hid a trap. Sindarov saw it, and game 4 of the 2026 World Chess Championship was drawn.",
     "ogTitle": "World Championship Game 4: Gukesh's Wicked Qb1 Trap",
     "ogDescription": "9.Qb1 looked silly. Castling would have lost a pawn to 10.Nxd5. Sindarov saw it, and the game ended in a draw by repetition.",
@@ -340,7 +340,7 @@
     "dateModified": "2026-11-29"
   },
   "news/world-championship-2026/game-5": {
-    "title": "World Championship Game 5: Gukesh's Gift to Sindarov",
+    "title": "World Chess Championship 2026 Game 5: Sindarov Beats Gukesh",
     "description": "Level for hours, Gukesh offered a queen trade nothing forced. Sindarov found the only winning move and won game 5 of the 2026 World Chess Championship.",
     "ogTitle": "World Championship Game 5: Gukesh's Gift to Sindarov",
     "ogDescription": "The engine showed 0.00 for eleven moves. Then Gukesh offered the queens, and the rook ending was lost. Sindarov leads 3-2.",
@@ -353,7 +353,7 @@
     "dateModified": "2026-11-30"
   },
   "news/world-championship-2026/game-6": {
-    "title": "World Championship Game 6: Sindarov's Dragon Attack",
+    "title": "World Chess Championship 2026 Game 6: Sindarov's Dragon Wins",
     "description": "Sindarov won game 6 of the 2026 World Chess Championship with a Hyperaccelerated Dragon and an exchange sacrifice on move 13. He leads Gukesh 4-2.",
     "ogTitle": "World Championship Game 6: The Dragon accelerates, Sindarov leads 4-2",
     "ogDescription": "One day after losing game 5, Gukesh pressed for a win. Sindarov answered with 13...Rxf3 and won in 25 moves.",
@@ -366,7 +366,7 @@
     "dateModified": "2026-11-30"
   },
   "news/world-championship-2026/game-7": {
-    "title": "World Championship Game 7: Gukesh's French, a Draw",
+    "title": "World Chess Championship 2026 Game 7: Sindarov Holds Gukesh",
     "description": "Game 7 of the 2026 World Chess Championship was drawn in 48 moves. Gukesh played the French, won a bishop for two pawns, and Sindarov leads 4.5-2.5.",
     "ogTitle": "World Championship Game 7: Gukesh's French resistance, and Sindarov holds",
     "ogDescription": "Gukesh's first French of the match, better use of his clock and a bishop won for two pawns. Sindarov played solid and was never in danger.",
@@ -379,7 +379,7 @@
     "dateModified": "2026-12-02"
   },
   "news/world-championship-2026/game-8": {
-    "title": "World Championship Game 8: Gukesh's White Comes to Nothing",
+    "title": "World Chess Championship 2026 Game 8: Gukesh, Sindarov Draw",
     "description": "Game 8 of the 2026 World Chess Championship was drawn in 41 moves. Gukesh's 1.c4 gave him no chances, and Sindarov leads 5-3 with six games left.",
     "ogTitle": "World Championship Game 8: Gukesh's White comes to nothing, and Sindarov stays two ahead",
     "ogDescription": "Gukesh's 1.c4 and 2.b3 left White nothing to play for by move 13. Sindarov had a chance on move 20 and no reason to take it.",
@@ -392,7 +392,7 @@
     "dateModified": "2026-12-03"
   },
   "news/world-championship-2026/game-9": {
-    "title": "World Championship Game 9: The Wildest Game of the Match",
+    "title": "World Chess Championship 2026 Game 9: Gukesh Escapes, a Draw",
     "description": "Game 9 of the 2026 World Chess Championship was drawn in 41 moves after a real fight. Sindarov missed his best chance on move 32 and leads 5½-3½.",
     "ogTitle": "World Championship Game 9: The wildest game of the match, and Sindarov's missed chance",
     "ogDescription": "Gukesh's Modern Defence met Sindarov's pawn storm. Both players got short of time, and Sindarov missed 32.Qc4 with under four minutes left.",
@@ -405,7 +405,7 @@
     "dateModified": "2026-12-04"
   },
   "news/world-championship-2026/game-10": {
-    "title": "World Championship Game 10: Gukesh's Own Exchange Sacrifice",
+    "title": "World Chess Championship 2026 Game 10: Gukesh Forces a Draw",
     "description": "Game 10 of the 2026 World Chess Championship was drawn in 43 moves. Gukesh sacrificed the exchange and reached his best position of the match, but Sindarov leads 6-4.",
     "ogTitle": "World Championship Game 10: Gukesh's own exchange sacrifice, and still only a draw",
     "ogDescription": "Gukesh's exchange sacrifice against the Petrov gave him his best position of the match. Short of time, he saved the game with the only move, 39.f6.",
@@ -418,7 +418,7 @@
     "dateModified": "2026-12-06"
   },
   "news/world-championship-2026/game-11": {
-    "title": "World Championship Game 11: Gukesh Wins, Sindarov Leads 6-5",
+    "title": "World Chess Championship 2026 Game 11: Gukesh Beats Sindarov",
     "description": "Gukesh won game 11 of the 2026 World Chess Championship. At 6-4 Sindarov took a risk he did not need, then lost a rook ending he could hold with 54.Rc4.",
     "ogTitle": "World Championship Game 11: Sindarov's unnecessary risk, and Gukesh wins",
     "ogDescription": "At 6-4 Sindarov chose a fight he did not need. Gukesh missed his chances again, but Sindarov lost a holdable rook ending, and the match is 6-5.",
@@ -431,7 +431,7 @@
     "dateModified": "2026-12-07"
   },
   "news/world-championship-2026/game-12": {
-    "title": "World Championship Game 12: Sindarov's Masterpiece, Leads 7-5",
+    "title": "World Championship 2026 Game 12: Sindarov's Queen Sacrifice",
     "description": "Sindarov won game 12 of the 2026 World Chess Championship without a mistake and with a stunning queen sacrifice. He leads 7-5 and needs one draw.",
     "ogTitle": "World Championship Game 12: Sindarov's masterpiece, finished with a stunning queen sacrifice",
     "ogDescription": "Thirty-three moves, not one mistake, and 33...Qe2+!! to finish. Sindarov leads 7-5 and is one draw from the crown.",
@@ -444,7 +444,7 @@
     "dateModified": "2026-12-08"
   },
   "news/world-championship-2026/game-13": {
-    "title": "World Championship Game 13: Sindarov Is World Champion",
+    "title": "World Chess Championship 2026 Game 13: Sindarov Is Champion",
     "description": "Sindarov drew game 13 of the 2026 World Chess Championship after a long defence and beat Gukesh 7½-5½. He is the new world champion.",
     "ogTitle": "World Championship Game 13: defence wins championships, and Sindarov is world champion",
     "ogDescription": "Gukesh built an edge and queened a pawn. Sindarov defended, drew in 69 moves and won the match 7½-5½.",
@@ -457,7 +457,7 @@
     "dateModified": "2026-12-10"
   },
   "news/world-championship-2026-conclusion": {
-    "title": "World Chess Championship 2026: How Sindarov Beat Gukesh",
+    "title": "How Sindarov Beat Gukesh: World Championship 2026 Analysis",
     "description": "The youngest title match in history, the pressure, three great moments from Sindarov and what Gukesh must fix. Our conclusions on Geneva 2026.",
     "ogTitle": "Sindarov's Match: Pressure, Youth and a Champion Who Wants More",
     "ogDescription": "Sindarov beat Gukesh 7½-5½ in the youngest title match in history. What decided it, and what comes next for both.",
@@ -470,7 +470,7 @@
     "dateModified": "2026-12-12"
   },
   "news/world-rapid-blitz-2026-preview": {
-    "title": "World Rapid and Blitz Championship 2026: Preview and Format",
+    "title": "World Rapid and Blitz 2026 Preview: Is Magnus Playing?",
     "description": "Four world titles in five days in Istanbul, 26-30 December. The format, the schedule, the favourites and Magnus Carlsen's 14 titles since 2012.",
     "ogTitle": "World Rapid and Blitz 2026: Four Titles, and Carlsen Defends Both",
     "ogDescription": "Four world titles in five days in Istanbul, 26-30 December. The format, the schedule, the favourites and Magnus Carlsen's 14 titles since 2012.",
@@ -483,7 +483,7 @@
     "dateModified": "2026-12-12"
   },
   "world-rapid-blitz-championship": {
-    "title": "World Rapid and Blitz Championship 2026: Schedule and Reports",
+    "title": "World Rapid and Blitz Championship 2026: Live and Standings",
     "description": "Istanbul, 26-30 December: the four world titles, every day's schedule in Istanbul time and UTC, the defending champions, and our report on each day.",
     "ogTitle": "World Rapid and Blitz Championship 2026, Istanbul",
     "ogDescription": "Four world titles in five days in Istanbul, 26-30 December. Every day's schedule and our report on each day.",
@@ -494,7 +494,7 @@
     "dateModified": "2026-12-14"
   },
   "news/world-rapid-blitz-2026/rapid-day-1": {
-    "title": "World Rapid 2026, Day 1: Schedule and Report",
+    "title": "World Rapid Championship 2026 Day 1: Results and Standings",
     "description": "World Rapid 2026, day 1 in Istanbul, 26 December: rounds 1-5 (open) and 1-4 (women), start times in Istanbul time and UTC, and our report that evening.",
     "ogTitle": "World Rapid 2026, Day 1: Five Rounds to Start",
     "ogDescription": "World Rapid 2026, day 1 in Istanbul, 26 December: rounds 1-5 (open) and 1-4 (women), start times in Istanbul time and UTC, and our report that evening.",
@@ -507,7 +507,7 @@
     "dateModified": "2026-12-14"
   },
   "news/world-rapid-blitz-2026/rapid-day-2": {
-    "title": "World Rapid 2026, Day 2: Schedule and Report",
+    "title": "World Rapid Championship 2026 Day 2: Results and Standings",
     "description": "World Rapid 2026, day 2 in Istanbul, 27 December: rounds 6-9 (open) and 5-8 (women), start times in Istanbul time and UTC, and our report that evening.",
     "ogTitle": "World Rapid 2026, Day 2: The Middle of the Race",
     "ogDescription": "World Rapid 2026, day 2 in Istanbul, 27 December: rounds 6-9 (open) and 5-8 (women), start times in Istanbul time and UTC, and our report that evening.",
@@ -520,7 +520,7 @@
     "dateModified": "2026-12-14"
   },
   "news/world-rapid-blitz-2026/rapid-day-3": {
-    "title": "World Rapid 2026, Day 3: Both Rapid Titles Decided",
+    "title": "Who Won the World Rapid 2026? Day 3 Results, Final Standings",
     "description": "World Rapid 2026, final day, 28 December: the last rounds, a playoff if first place is shared, start times in Istanbul time and UTC, and our report.",
     "ogTitle": "World Rapid 2026, Day 3: Both Rapid Titles Are Decided",
     "ogDescription": "World Rapid 2026, final day, 28 December: the last rounds, a playoff if first place is shared, start times in Istanbul time and UTC, and our report.",
@@ -533,7 +533,7 @@
     "dateModified": "2026-12-14"
   },
   "news/world-rapid-blitz-2026/blitz-day-1": {
-    "title": "World Blitz 2026, Day 1: Schedule and Report",
+    "title": "World Blitz Championship 2026 Day 1: Results and Standings",
     "description": "World Blitz 2026, day 1 in Istanbul, 29 December: 13 rounds (open) and 10 (women), a round every half hour, start times in Istanbul time and UTC.",
     "ogTitle": "World Blitz 2026, Day 1: Thirteen Rounds in Six Hours",
     "ogDescription": "World Blitz 2026, day 1 in Istanbul, 29 December: 13 rounds (open) and 10 (women), a round every half hour, start times in Istanbul time and UTC.",
@@ -546,7 +546,7 @@
     "dateModified": "2026-12-14"
   },
   "news/world-rapid-blitz-2026/blitz-day-2": {
-    "title": "World Blitz 2026, Day 2: Knockout and Both Titles",
+    "title": "Who Won the World Blitz 2026? Day 2 Knockout and Results",
     "description": "World Blitz 2026, final day, 30 December: the last Swiss rounds, semifinals and finals in both sections, start times in Istanbul time and UTC, and our report.",
     "ogTitle": "World Blitz 2026, Day 2: The Knockout and Both Blitz Titles",
     "ogDescription": "World Blitz 2026, final day, 30 December: the last Swiss rounds, semifinals and finals in both sections, start times in Istanbul time and UTC, and our report.",
@@ -559,20 +559,20 @@
     "dateModified": "2026-12-14"
   },
   "news/sindarov-gukesh-head-to-head": {
-    "title": "Sindarov vs Gukesh: The Champion Is Ranked 26th",
-    "description": "Sindarov is the world number 4. Gukesh, the champion he must beat, is ranked 26th and 91 points below his peak. Their head-to-head record, and what it hides.",
+    "title": "Gukesh vs Sindarov Head to Head: Full Record and All Games",
+    "description": "Every game Sindarov and Gukesh have played, the 13 of the 2026 title match included. Classical record: Sindarov 5 wins, Gukesh 1, 10 draws.",
     "ogTitle": "Sindarov vs Gukesh: The Champion Is Ranked 26th",
     "ogDescription": "The challenger is ranked 4th. The champion is ranked 26th and just finished last, winless, at home. Every game they have played, and what the numbers actually say.",
     "ogImage": "https://www.chessplaybook.com/assets/share/gukesh-tata-steel.jpg",
     "keywords": "Sindarov vs Gukesh, head to head, world chess championship 2026, Gukesh rating, Sindarov challenger",
     "heading": "Sindarov vs Gukesh: The Champion Is Ranked 26th",
-    "body": "Javokhir Sindarov, world number 4, challenges World Champion Gukesh Dommaraju, ranked 26th. Both are twenty years old. In classical chess Sindarov leads two wins to none with one draw. The full head-to-head record and both players’ trajectories, examined.",
+    "body": "Javokhir Sindarov, world number 4, challenges World Champion Gukesh Dommaraju, ranked 26th. Both are twenty years old. Before the match, Sindarov led two classical wins to none with one draw. After the 2026 title match, which Sindarov won 7½-5½, the classical record is Sindarov five wins, Gukesh one, ten draws. Every game they have played, and both players’ trajectories.",
     "articleType": "NewsArticle",
     "datePublished": "2026-07-27",
-    "dateModified": "2026-07-27"
+    "dateModified": "2026-12-21"
   },
   "news/vaishali-ju-wenjun-title-match": {
-    "title": "Vaishali vs Ju Wenjun: The Reign and the Underdog",
+    "title": "Ju Wenjun vs Vaishali: Head to Head Record and Past Games",
     "description": "Ju Wenjun has not lost a Women’s World Championship match in eight years. Vaishali has never beaten her in classical, and won the Candidates as the lowest seed.",
     "ogTitle": "Vaishali vs Ju Wenjun: The Reign and the Underdog",
     "ogDescription": "Eight years, five titles, and a challenger who has never beaten her in classical. The women’s title match is the exact mirror of the men’s.",
@@ -585,7 +585,7 @@
     "dateModified": "2026-07-27"
   },
   "news/world-championship-2026-geneva": {
-    "title": "World Chess Championship 2026: Schedule, 24 Nov – 11 Dec",
+    "title": "Where Was the World Chess Championship 2026? Geneva, Dates",
     "description": "Gukesh vs Sindarov in Geneva: game 1 on 24 November at 15:00 CET, game 14 on 11 December. The schedule, venue, time control, tiebreaks and prize fund.",
     "ogTitle": "Geneva, 24 November: The World Championship Schedule",
     "ogDescription": "Gukesh vs Sindarov, 14 classical games in Geneva from 24 November to 11 December. The youngest title match ever played.",
@@ -598,7 +598,7 @@
     "dateModified": "2026-11-11"
   },
   "play": {
-    "title": "Play vs Computer - Chess Playbook",
+    "title": "Play Chess vs Computer Free: Stockfish and Champion Bots",
     "description": "Play the Master, who plays like a person from 1100 to 1900 and can guide you through a game, or Stockfish up to grandmaster.",
     "ogTitle": "Play vs Computer - Chess Playbook",
     "ogDescription": "Play the Master, who plays like a person and can guide you through a game, or Stockfish up to grandmaster.",
@@ -607,7 +607,7 @@
     "body": "Play chess against the Master, who plays like a person from 1100 to 1900, or against Stockfish from beginner to grandmaster."
   },
   "play-online": {
-    "title": "Play Online - Chess Playbook",
+    "title": "Play Chess Online Free with Friends, No Account Needed",
     "description": "Play chess online against other players in real time. Bullet, blitz, rapid and classical time controls, no account required.",
     "ogTitle": "Play Online - Chess Playbook",
     "ogDescription": "Play chess online in real time. Bullet, blitz, rapid and classical, no account required.",
@@ -625,7 +625,7 @@
     "body": "Privacy Policy for Chess Playbook: how we collect and use data."
   },
   "puzzles": {
-    "title": "Free Chess Puzzles, Unlimited and Adaptive | Chess Playbook",
+    "title": "Free Chess Puzzles Online: Unlimited, Daily, at Your Level",
     "description": "Solve free, unlimited chess puzzles that adapt to your level: each one you solve makes the next harder. Train tactics, middlegames and endgames.",
     "ogTitle": "Free Chess Puzzles, Unlimited and Adaptive",
     "ogDescription": "Puzzles matched to your level, a plan built around the time you have, and a record of where you stand.",
@@ -679,7 +679,7 @@
     "body": "A full refund of any Premium payment within 30 days, for any reason."
   },
   "premium": {
-    "title": "Chess Playbook Premium: Train With No Daily Limits",
+    "title": "Chess Playbook Premium: Plans, Prices and What You Get",
     "description": "Premium removes the daily limits on guided games, opening training, explanations and Champion Challenge. Full refund within 30 days.",
     "ogTitle": "Chess Playbook Premium",
     "ogDescription": "Train as much as you want, every day. No daily limits on guided games, opening training, explanations and Champion Challenge.",
@@ -688,7 +688,7 @@
     "body": "Train as much as you want, every day. Premium removes the free plan's daily limits on guided games with the Master, opening training, position explanations and Champion Challenge."
   },
   "world-championship-cycle": {
-    "title": "How the World Chess Championship Works: 2026-2028 Cycle",
+    "title": "How Often Is the World Chess Championship? Next Match",
     "description": "The title match is usually every two years. Eight players qualify for the Candidates, and its winner plays the champion over up to 14 games.",
     "ogTitle": "How the World Chess Championship Works",
     "ogDescription": "The four paths to the Candidates 2028, the match format, and who starts ahead after Sindarov's title.",
@@ -697,7 +697,7 @@
     "body": "How a player becomes world champion, the four paths to the Candidates 2028, the match format, and who starts ahead."
   },
   "world-cup-2025": {
-    "title": "FIDE World Cup 2025 - Results and Coverage | Chess Playbook",
+    "title": "FIDE Chess World Cup 2025: Results, Winner and All Games",
     "description": "The FIDE World Cup 2025 in Goa, India: results, decisive games and qualifiers from the knockout that shaped the 2026 Candidates.",
     "ogTitle": "FIDE World Cup 2025 - Results and Coverage",
     "ogDescription": "Results, decisive games and qualifiers from the FIDE World Cup 2025 in Goa.",
@@ -707,12 +707,25 @@
     "body": "Results and coverage of the FIDE World Cup 2025 in Goa, India: the knockout that fed the 2026 Candidates."
   },
   "openings": {
-    "title": "Chess Opening Trainer | Chess Playbook",
+    "title": "Chess Opening Trainer: Learn the London, Caro-Kann and More",
     "description": "Learn the London, Colle, French, Caro-Kann, Slav or Najdorf move by move, with each move's reason. Then train each line until you play it right first time.",
     "ogTitle": "Chess Opening Trainer",
     "ogDescription": "Learn the London, Colle, French, Caro-Kann, Slav or Najdorf move by move, with the reason for each move.",
     "keywords": "chess opening trainer, chess repertoire, london system, colle system, french defense, caro-kann defense, slav defense, najdorf sicilian, learn chess openings",
     "heading": "Chess Opening Trainer",
     "body": "Learn the London, Colle, French, Caro-Kann, Slav or Najdorf move by move, then train each line until you play it right first time."
+  },
+  "tata-steel-chess-tournament/history": {
+    "title": "Tata Steel Chess Tournament History: The Wimbledon of Chess",
+    "description": "The story of the Tata Steel Chess Tournament in Wijk aan Zee, from a steelworks weekend in 1938 to the 89th edition in 2027, with every winner.",
+    "ogTitle": "The Wimbledon of Chess: a story of Wijk aan Zee",
+    "ogDescription": "How a weekend tournament for the chess players of a steelworks became the one every great player has wanted to win. Eleven chapters and every winner since 1938.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/tata-steel-history.jpg",
+    "keywords": "Tata Steel Chess Tournament, Tata Steel chess history, Wijk aan Zee chess, Hoogovens chess tournament, Tata Steel chess winners",
+    "heading": "The Wimbledon of Chess",
+    "body": "The history of the Tata Steel Chess Tournament in Wijk aan Zee in eleven chapters, from the Hoogovens steelworkers' weekend of 1938 to the 89th edition in January 2027, and every winner of the main group since 1938.",
+    "articleType": "Article",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22"
   }
 }

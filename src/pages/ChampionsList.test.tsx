@@ -108,11 +108,11 @@ describe('ChampionsList visual, data and SEO contract', () => {
     const tal = itemList.itemListElement.find((x: { item: { name: string } }) => x.item.name === 'Mikhail Tal');
     expect(tal.item.url).toBe('https://www.chessplaybook.com/champions/tal/games');
   });
-  it('answers the six questions on the page and in FAQPage data, from one list', () => {
+  it('answers the seven questions on the page and in FAQPage data, from one list', () => {
     renderPage();
     const faq = JSON.parse(screen.getByTestId('seo-head').querySelectorAll('script')[2].textContent ?? '{}');
     expect(faq['@type']).toBe('FAQPage');
-    expect(faq.mainEntity).toHaveLength(6);
+    expect(faq.mainEntity).toHaveLength(7); // the split title, 2026-12-21
     for (const qa of faq.mainEntity) {
       expect(screen.getByText(qa.name)).toBeVisible();
       expect(screen.getByText(qa.acceptedAnswer.text)).toBeVisible();

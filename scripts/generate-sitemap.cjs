@@ -64,7 +64,7 @@ const LASTMOD = {
   /*
     Core pages: bump when the content of a page still sharing this key changes.
 
-    What is left on `core` after 2026-08-20: /explain, /live-events,
+    What is left on `core` after 2026-08-20: /explain,
     /champion-challenge (/world-championship-cycle has its own key since 2026-12-12; /champions redirects and
     /champions/list has its own key since 2026-12-09). Everything that moved on its own cadence has been
     split out below, because a shared key can only ever be right for one of its
@@ -86,6 +86,8 @@ const LASTMOD = {
     just means the crawl never gets prompted.
   */
   core: '2026-07-27',
+  // /live-events has its own date since 2026-12-21: it leads with the Rapid and Blitz, the 2026 match under Completed (#1102).
+  liveEvents: '2026-12-21',
   /*
     THE HOMEPAGE HAS ITS OWN DATE, and it has to (Codex review, 2026-08-06).
 
@@ -130,7 +132,7 @@ const LASTMOD = {
   */
   play: '2026-12-04', // /play in one panel with the guided ask (#719, 4 Dec); audit 2026-12-06
   playOnline: '2026-11-27', // split from play (audit 2026-12-06): /play-online did not change on 4 Dec
-  premium: '2026-12-08', // the redesigned /premium (#663, 2 Dec); puzzles and game reports free (#766, #767, 8 Dec)
+  premium: '2026-12-21', // the redesigned /premium (#663, 2 Dec); puzzles and game reports free (#766, #767, 8 Dec); reports out of "What Premium unlocks" (#1104, 21 Dec)
   /*
     /analysis, 2026-08-09 (42584789): the board is sized to the window instead of
     a constant 600px, the move list below the board was removed, and the wheel
@@ -150,7 +152,7 @@ const LASTMOD = {
   // games left the lists and every date was repaired (CHAMPION_PAGES_CONTENT_ANALYSIS).
   champions: '2026-12-10',
   // /champions/list since the merge (#805, 9 Dec): the table, the 18 gallery cards from /champions and six questions.
-  championsList: '2026-12-10',
+  championsList: '2026-12-21', // the split title of 1993-2006 explained (#1105)
   // Bobby Fischer's page (#654): its own date, so a change to it says nothing about the 36 list pages.
   championFischer: '2026-12-09',
   // The World Rapid and World Blitz champions (growth W3): bump after each December edition.
@@ -158,6 +160,7 @@ const LASTMOD = {
   championCarlsen: '2026-12-10',
   championSindarov: '2026-12-12',
   championStories: '2026-12-10',
+  tataSteelHistory: '2026-12-22',
   // Event hubs: the events are over; these are archival end dates.
   worldCup2025: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
   candidates2026: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
@@ -172,7 +175,7 @@ const LASTMOD = {
   articleRound3: '2026-03-31',
   articleConclusion: '2026-07-25',
   articleWch2026Geneva: '2026-11-11',
-  articleSindarovGukesh: '2026-07-27',
+  articleSindarovGukesh: '2026-12-21', // the 2026 match added: update, 13 games, record (#1106)
   articleVaishaliJu: '2026-07-27',
   legal: '2026-12-18', // Privacy: how quickly pages respond (#762)
 };
@@ -272,6 +275,14 @@ function generateSitemap() {
     PRIORITIES.champions
   ));
 
+  // The Tata Steel Chess Tournament's history as a story (#991, plan A5).
+  urls.push(createUrlEntry(
+    DOMAIN + '/tata-steel-chess-tournament/history',
+    LASTMOD.tataSteelHistory,
+    CHANGEFREQ.champions,
+    PRIORITIES.champions
+  ));
+
   // Magnus Carlsen's page (#654), the second champion page.
   urls.push(createUrlEntry(
     DOMAIN + '/champions/carlsen',
@@ -291,7 +302,7 @@ function generateSitemap() {
   // Live Events hub page
   urls.push(createUrlEntry(
     DOMAIN + '/live-events',
-    currentDate,
+    LASTMOD.liveEvents,
     CHANGEFREQ.liveEvents,
     PRIORITIES.liveEvents
   ));

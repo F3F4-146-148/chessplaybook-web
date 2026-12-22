@@ -41,6 +41,10 @@ export const CHAMPIONS_FAQ: { q: string; a: string }[] = [
     a: 'Gukesh Dommaraju. He was 18 years and 195 days old when he won the title in 2024, the youngest undisputed champion ever.' },
   { q: 'Who has the highest chess rating ever?',
     a: 'Magnus Carlsen, with a classical rating of 2882 on the May 2014 list, the highest official FIDE rating ever.' },
+  /* The split title (owner, 2026-12-21). Facts: research/karpov.md, kramnik.md, anand.md, and Wikipedia's FIDE World
+     Chess Championship 1999, 2000, 2002, 2004, 2005 and World Chess Championship 2006 pages (read 2026-12-21). */
+  { q: 'Why are some FIDE champions from 1993 to 2006 not on the list?',
+    a: 'From 1993 to 2006 there were two world titles. Garry Kasparov and Nigel Short left FIDE in 1993 and played their match under a new body, the PCA, so FIDE stripped Kasparov of its title and held its own championship. The classical title passed from Kasparov to Vladimir Kramnik in 2000. The FIDE title went to Anatoly Karpov (1993), Alexander Khalifman (1999), Viswanathan Anand (2000), Ruslan Ponomariov (2002), Rustam Kasimdzhanov (2004) and Veselin Topalov (2005). Kramnik beat Topalov in Elista in 2006, and the title was one again. Our list follows the classical line, so the FIDE champions of those years are not numbered in it. Karpov and Anand are on it for their other reigns, and the 2000-2002 in Anand\'s reign is his FIDE title.' },
 ];
 
 /** A champion's own page where he has one (#654), else his games. */

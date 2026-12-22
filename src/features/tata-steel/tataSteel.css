@@ -1,0 +1,22 @@
+/* THE TATA STEEL HISTORY PAGE (#991): the champion pages' look (championZone.css), with a photo, not a painting, across
+   the whole first screen. The champion hero keeps its right third for the puzzle panel; this page has no panel. */
+@media (min-width: 1024px) {
+  .tsh-hero .cz-hero-art,
+  html[data-theme="light"] .tsh-hero .cz-hero-art {
+    background-size: cover; background-position: center 70%;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .tsh-hero .cz-hero-shade {
+    background:
+      linear-gradient(90deg, hsl(var(--home-bg) / 0.92) 0, hsl(var(--home-bg) / 0.55) 40%, transparent 70%),
+      linear-gradient(0deg, hsl(var(--home-bg)) 0, transparent 22%);
+  }
+}
+/* The winners table on a phone: "Hoogovenstoernooi" is one long word, so the tournament column may break it. */
+.tsh-winners td { overflow-wrap: anywhere; }
+/* NO CROPPED STRIP OVER A CHAPTER (owner, 22 Dec 2026: a portrait photo cut to the 16:5 strip showed only a torso).
+   The champion pages' strip suits their wide paintings; here each chapter's photo is the first picture in its text,
+   shown whole, and the strip is not drawn. The photo stays the chapter's thumbnail in the list. */
+.tsh-page .cz-episode-art { display: none; }
+/* This year's tournament, one press from the first screen (owner, 22 Dec 2026). */
+.tsh-now { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 700; padding: 10px 18px; }

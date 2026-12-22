@@ -475,7 +475,7 @@ function buildRoutes(playersData) {
       const m = CHAMPION_ROUTE_META[kind];
       routes.push({
         key: `champions/${slug}/${segment}`,
-        title: fill(m.title),
+        title: fill((m.titleBySlug && m.titleBySlug[slug]) || m.title),
         description: fill(m.description),
         ogTitle: fill(m.ogTitle),
         ogDescription: fill(m.ogDescription),

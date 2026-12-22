@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { viewLink } from '@/app/viewState';
 import { useAddressParams } from '@/app/useViewState';
-import { BarChart3, Check, ChevronDown, Crown, GraduationCap, Lightbulb, Loader2, ShieldCheck, Sparkles, Swords } from 'lucide-react';
+import { Check, ChevronDown, Crown, GraduationCap, Lightbulb, Loader2, ShieldCheck, Sparkles, Swords } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
 import { useAuth } from '@/features/auth/AuthContext';
 import { GoldGradientDefs } from '@/features/home/GoldGradientDefs';
@@ -78,13 +78,8 @@ const BENEFITS = [
     ],
     free: `Free: ${A.opening_variation} new variation and ${A.opening_session} training session a day.`,
   },
-  {
-    /* report-v4 (owner, 2026-11-27): a real report on production with its puzzles (Anderssen-Dufresne, 1852;
-       scripts/guided/capture-premium-report.cjs). The hero keeps report-v3. */
-    icon: BarChart3, title: 'Game reports and their puzzles', img: 'report-v4', line: 'See your accuracy and the moves that changed the game, then solve puzzles made from it.',
-    points: ['Accuracy for both players, and every move rated from Brilliant to Blunder.', 'Puzzles from the moments where you or your opponent missed something, ready to solve.', 'A link to the critical moment of the game.', "When World Champions played your opening, links to their games in it, with White and with Black."],
-    free: 'Free: every game report, with its puzzles.',
-  },
+  /* Game reports left this list 2026-12-21 (owner): they are free and unlimited since #766, so they are in ALWAYS_FREE
+     only, not under "What Premium unlocks". */
   {
     icon: Lightbulb, title: 'Explain a Position', img: 'explain', line: 'Get any position explained in plain English, not engine numbers.',
     points: ['What matters now, in one sentence.', 'Threats, king safety, pieces and pawns, each in its own section.', 'Any position: paste a FEN, or load a game from another site and explain any move.'],

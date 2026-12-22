@@ -19,8 +19,10 @@ export interface ChampionRouteMeta {
 export function championRouteMeta(kind: ChampionPageKind, name: string, slug: string): ChampionRouteMeta {
   const fill = (t: string) => t.replace(/\{name\}/g, name).replace(/\{slug\}/g, slug);
   const m = meta[kind];
+  // A per-champion title (titleBySlug) wins over the template (2026-12-21 title round).
+  const bySlug = (m as { titleBySlug?: Record<string, string> }).titleBySlug;
   return {
-    title: fill(m.title),
+    title: fill(bySlug?.[slug] ?? m.title),
     description: fill(m.description),
     ogTitle: fill(m.ogTitle),
     ogDescription: fill(m.ogDescription),

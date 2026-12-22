@@ -35,6 +35,18 @@ describe('champion page meta', () => {
     }
   });
 
+  it('every champion page title is filled in and fits Google (60 characters or fewer)', () => {
+    for (const key of Object.keys(players)) {
+      const slug = key.toLowerCase();
+      const name = players[key].fullName || key;
+      for (const kind of ['games', 'bestGames'] as const) {
+        const { title } = championRouteMeta(kind, name, slug);
+        expect(title, `${slug} ${kind}`).not.toMatch(/[{}]/);
+        expect(title.length, `${slug} ${kind}: ${title}`).toBeLessThanOrEqual(60);
+      }
+    }
+  });
+
   it('a champion with written content is prerendered with its intro', () => {
     for (const slug of Object.keys(content).filter(k => !k.startsWith('_'))) {
       const route = routes.find(r => r.key === `champions/${slug}/games`);
