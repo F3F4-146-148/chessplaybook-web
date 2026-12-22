@@ -62,6 +62,7 @@ export function liveItems(iconClass: string, matchTo: string): NavMenuItem[] {
   return [
     // The next event first (growth W3, owner 2026-12-14), then the finished ones, newest first.
     { id: 'rapid_blitz', to: '/world-rapid-blitz-championship', label: 'Rapid & Blitz 2026', description: 'Istanbul, 26-30 December', icon: <Timer className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+    { id: 'tata_steel', to: '/tata-steel-chess-tournament', label: 'Tata Steel 2027', description: 'Wijk aan Zee, 16-31 January', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
     { id: 'match', to: matchTo, label: 'World Championship 2026', description: 'Sindarov won in Geneva', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
     { id: 'candidates', to: '/candidates-2026', label: 'Candidates 2026', description: 'Sindarov won in Cyprus', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
     { id: 'world_cup', to: '/world-cup-2025', label: 'World Cup 2025', description: 'Goa, India', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },

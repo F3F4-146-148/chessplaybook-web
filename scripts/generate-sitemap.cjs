@@ -161,6 +161,7 @@ const LASTMOD = {
   championSindarov: '2026-12-12',
   championStories: '2026-12-10',
   tataSteelHistory: '2026-12-22',
+  tataSteelHub: '2026-12-22',
   // Event hubs: the events are over; these are archival end dates.
   worldCup2025: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
   candidates2026: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
@@ -274,6 +275,9 @@ function generateSitemap() {
     CHANGEFREQ.champions,
     PRIORITIES.champions
   ));
+
+  // The Tata Steel Chess Tournament's hub (#991, plan A3): one address for every year, daily during the event.
+  urls.push(createUrlEntry(DOMAIN + '/tata-steel-chess-tournament', LASTMOD.tataSteelHub, 'daily', '0.9'));
 
   // The Tata Steel Chess Tournament's history as a story (#991, plan A5).
   urls.push(createUrlEntry(

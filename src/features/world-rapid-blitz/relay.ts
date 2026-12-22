@@ -18,7 +18,8 @@ export interface RelayBoard { board: number; roundId: string; gameId: string; wh
 export interface RelayRoundBoards { section: string; n: number; name: string; ongoing: boolean; boards: RelayBoard[]; stale: boolean }
 export interface RelayStanding { rank: number | null; name: string; title: string | null; fed: string | null; rating: number | null; played: number; score: number; performance: number | null; tiebreaks: { code: string; points: number }[] }
 
-const BASE = `${env.apiBaseUrl}/api/relay/${RELAY_EVENT}`;
+/** An event's address on our relay; every hub passes its own event key (Rapid and Blitz, Tata Steel...). */
+const base = (event: string) => `${env.apiBaseUrl}/api/relay/${encodeURIComponent(event)}`;
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -58,9 +59,9 @@ export function usePolled<T>(url: string | null, everyMs: number | null) {
   return { data, failed };
 }
 
-export const overviewUrl = () => BASE;
-export const roundUrl = (section: string, n: number) => `${BASE}/${encodeURIComponent(section)}/rounds/${n}`;
-export const standingsUrl = (section: string) => `${BASE}/${encodeURIComponent(section)}/standings`;
+export const overviewUrl = (event = RELAY_EVENT) => base(event);
+export const roundUrl = (section: string, n: number, event = RELAY_EVENT) => `${base(event)}/${encodeURIComponent(section)}/rounds/${n}`;
+export const standingsUrl = (section: string, event = RELAY_EVENT) => `${base(event)}/${encodeURIComponent(section)}/standings`;
 
 /** The round to show first: the one in play, else the latest started, else the first. */
 export function defaultRound(section: RelaySection | undefined, now = Date.now()): number | null {

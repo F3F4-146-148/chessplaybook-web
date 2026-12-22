@@ -130,7 +130,7 @@ function Boards({ data, onOpen }: { data: RelayRoundBoards; onOpen: (b: RelayBoa
   );
 }
 
-function Standings({ players }: { players: RelayStanding[] }) {
+function Standings({ players, findExample }: { players: RelayStanding[]; findExample: string }) {
   const [query, setQuery] = useState('');
   const [all, setAll] = useState(false);
   const q = query.trim().toLowerCase();
@@ -146,7 +146,7 @@ function Standings({ players }: { players: RelayStanding[] }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Carlsen, IND..."
+          placeholder={findExample}
           className="rounded-md border border-border bg-background px-3 py-2 text-foreground"
         />
       </label>
@@ -191,8 +191,28 @@ function Standings({ players }: { players: RelayStanding[] }) {
   );
 }
 
-export function RelayLive({ onOpenGame }: { onOpenGame: (roundId: string, gameId: string) => void }) {
-  const overview = usePolled<RelayOverview>(overviewUrl(), 60_000);
+export interface RelayLiveProps {
+  onOpenGame: (roundId: string, gameId: string) => void;
+  /** The relay's event key (backend relayEvents.ts); the World Rapid and Blitz by default. */
+  event?: string;
+  /** What the section says before the event has any rounds. */
+  before?: string;
+  /** The organiser's own results, whose order counts. */
+  official?: { href: string; owner: string; label: string; site: string };
+  /** The standings search box's example. */
+  findExample?: string;
+}
+
+const RAPID_BLITZ_OFFICIAL = { href: 'https://worldrapidandblitz.fide.com/', owner: 'FIDE\u2019s', label: 'official standings', site: 'FIDE\u2019s event site' };
+
+export function RelayLive({
+  onOpenGame,
+  event,
+  before = 'Every board and the standings appear here, close to live, from the first round on Saturday 26 December at 14:00 in Istanbul (11:00 UTC).',
+  official = RAPID_BLITZ_OFFICIAL,
+  findExample = 'Carlsen, IND...',
+}: RelayLiveProps) {
+  const overview = usePolled<RelayOverview>(overviewUrl(event), 60_000);
   const sections = useMemo(() => overview.data?.sections.filter((s) => s.rounds.length > 0) ?? [], [overview.data]);
   const [sectionKey, setSectionKey] = useState<string | null>(null);
   const [roundN, setRoundN] = useState<number | null>(null);
@@ -205,11 +225,11 @@ export function RelayLive({ onOpenGame }: { onOpenGame: (roundId: string, gameId
 
   const anyLive = !!section?.rounds.some((r) => r.ongoing);
   const boards = usePolled<RelayRoundBoards>(
-    view === 'boards' && section && round ? roundUrl(section.key, round.n) : null,
+    view === 'boards' && section && round ? roundUrl(section.key, round.n, event) : null,
     round?.ongoing ? 15_000 : null,
   );
   const standings = usePolled<{ players: RelayStanding[] }>(
-    view === 'standings' && section && section.kind === 'swiss' ? standingsUrl(section.key) : null,
+    view === 'standings' && section && section.kind === 'swiss' ? standingsUrl(section.key, event) : null,
     anyLive ? 60_000 : null,
   );
 
@@ -217,8 +237,8 @@ export function RelayLive({ onOpenGame }: { onOpenGame: (roundId: string, gameId
     return (
       <Note>
         {overview.failed
-          ? 'The live boards cannot be read right now. Every game is also on FIDE’s event site.'
-          : 'Every board and the standings appear here, close to live, from the first round on Saturday 26 December at 14:00 in Istanbul (11:00 UTC).'}
+          ? `The live boards cannot be read right now. Every game is also on ${official.site}.`
+          : before}
       </Note>
     );
   }
@@ -260,14 +280,14 @@ export function RelayLive({ onOpenGame }: { onOpenGame: (roundId: string, gameId
         boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
           : <Note>{boards.failed ? 'This round cannot be read right now. It will try again.' : 'Loading the boards...'}</Note>
       ) : (
-        standings.data ? <Standings key={section?.key} players={standings.data.players} />
+        standings.data ? <Standings key={section?.key} players={standings.data.players} findExample={findExample} />
           : <Note>{standings.failed ? 'The standings cannot be read right now.' : 'Loading the standings...'}</Note>
       )}
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
-        Games from Lichess&rsquo;s broadcast of the event. FIDE&rsquo;s{' '}
-        <a href="https://worldrapidandblitz.fide.com/" className="inline-flex items-center gap-0.5 underline hover:text-link" target="_blank" rel="noopener noreferrer">
-          official standings<ExternalLink className="h-3 w-3" aria-hidden />
+        Games from Lichess&rsquo;s broadcast of the event. {official.owner}{' '}
+        <a href={official.href} className="inline-flex items-center gap-0.5 underline hover:text-link" target="_blank" rel="noopener noreferrer">
+          {official.label}<ExternalLink className="h-3 w-3" aria-hidden />
         </a>{' '}
         are the ones that count.
       </p>

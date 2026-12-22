@@ -63,11 +63,11 @@ export default function TataSteelHistoryPage() {
                 </div>
               ))}
             </div>
-            {/* THIS YEAR'S TOURNAMENT FROM THE FIRST SCREEN (owner, 22 Dec 2026): visitors who come for 2027 open the
-                last chapter directly; its address opens and scrolls to it (Episodes reads the hash). */}
-            <a href="#the-89th" className="home-btn home-btn-gold tsh-now">
-              The 2027 tournament: field and dates <ChevronRight className="h-5 w-5" aria-hidden />
-            </a>
+            {/* THIS YEAR'S TOURNAMENT FROM THE FIRST SCREEN (owner, 22 Dec 2026): visitors who come for 2027 go to its
+                hub, the boards, players and schedule. */}
+            <Link to="/tata-steel-chess-tournament" className="home-btn home-btn-gold tsh-now">
+              The 2027 tournament: boards, players and schedule <ChevronRight className="h-5 w-5" aria-hidden />
+            </Link>
           </div>
         </div>
         <a href="#story" className="home-btn home-btn-gold-line cz-more"><span>Read the story</span><ChevronDown className="h-5 w-5" aria-hidden /></a>

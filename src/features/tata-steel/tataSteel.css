@@ -20,3 +20,46 @@
 .tsh-page .cz-episode-art { display: none; }
 /* This year's tournament, one press from the first screen (owner, 22 Dec 2026). */
 .tsh-now { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 700; padding: 10px 18px; }
+
+/* THE HUB, /tata-steel-chess-tournament (#991, plan A3): the history page's look; tables and cards on the champion
+   pages' glass and hairlines. */
+.tsh-h3 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+.tsh-live { margin-top: 14px; }
+.tsh-out { display: inline-flex; align-items: center; gap: 3px; color: hsl(var(--link)); text-decoration: underline; text-underline-offset: 2px; }
+.tsh-prose { max-width: 72ch; font-size: 16px; line-height: 1.6; }
+.tsh-rest td { color: hsl(var(--muted-foreground)); font-style: italic; }
+.tsh-player-note { display: block; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.tsh-fields { display: grid; gap: 28px; margin-top: 14px; }
+.tsh-field { display: flex; flex-direction: column; gap: 8px; }
+.tsh-field .cz-events-wrap { margin-top: 0; }
+@media (min-width: 1024px) { .tsh-fields { grid-template-columns: 1fr 1fr; } }
+.tsh-cards { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .tsh-cards { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .tsh-cards { grid-template-columns: 1fr 1fr 1fr; } }
+.tsh-card {
+  display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px 18px; border-radius: 14px;
+  border: 1px solid hsl(var(--hairline-warm) / 0.5); background: hsl(var(--home-glass) / 0.55); text-decoration: none;
+  transition: border-color 0.15s;
+}
+.tsh-card:hover { border-color: hsl(var(--link) / 0.7); }
+.tsh-card-when { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: hsl(var(--link)); }
+.tsh-card-what { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 17px; color: hsl(var(--foreground)); }
+.tsh-card-text { font-size: 15px; line-height: 1.55; color: hsl(var(--muted-foreground)); }
+.tsh-story {
+  display: grid; gap: 0; margin-top: 16px; overflow: hidden; border-radius: 14px; text-decoration: none;
+  border: 1px solid hsl(var(--hairline-warm) / 0.5); background: hsl(var(--home-glass) / 0.55); transition: border-color 0.15s;
+}
+.tsh-story:hover { border-color: hsl(var(--link) / 0.7); }
+.tsh-story-img { width: 100%; height: auto; display: block; }
+.tsh-story-text { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18px 20px; }
+/* The photo whole, never cut to fill the card (owner, 22 Dec 2026). */
+@media (min-width: 768px) { .tsh-story { grid-template-columns: minmax(0, 420px) 1fr; align-items: center; } }
+.tsh-sources ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: hsl(var(--muted-foreground)); }
+.tsh-sources a { color: hsl(var(--link)); text-decoration: underline; }
+/* The hub's head on a phone: the crowd in the hall is busy behind the small gold line, so the shade is darker
+   where the text starts. */
+@media (max-width: 1023px) {
+  .tsh-hub-hero .cz-hero-shade {
+    background: linear-gradient(180deg, hsl(var(--home-bg) / 0.2) 0, hsl(var(--home-bg) / 0.78) 40%, hsl(var(--home-bg)) 100%);
+  }
+}

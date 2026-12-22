@@ -45,6 +45,7 @@ export const Footer = () => {
         { label: "Live Events", to: "/live-events" },
         { label: "Candidates 2026", to: "/candidates-2026" },
         { label: "World Cup 2025", to: "/world-cup-2025" },
+        { label: "Tata Steel 2027", to: "/tata-steel-chess-tournament" },
         { label: "Tata Steel History", to: "/tata-steel-chess-tournament/history" },
       ],
     },
