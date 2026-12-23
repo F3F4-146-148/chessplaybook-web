@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Youtube } from 'lucide-react';
 import { COMPANY } from '@/config/company';
 import { YOUTUBE_CHANNEL_URL } from '@/config/social';
+import { androidAppUrl, PLAY_BADGE } from '@/config/androidApp';
 import { logGA4Event } from '@/services/analytics';
 
 /**
@@ -131,6 +132,16 @@ export const Footer = () => {
               <Youtube className="h-4 w-4" aria-hidden />
               Watch us on YouTube
             </a>
+            {/* The Android app (2026-12-23). Google's own badge, unchanged, with the clear space it asks for. */}
+            <a
+              href={androidAppUrl('footer')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => logGA4Event({ name: 'android_app_clicked', params: { from: 'footer' } })}
+              className="mt-3 block w-fit rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <img src={PLAY_BADGE.src} alt="Get it on Google Play" width={PLAY_BADGE.width} height={PLAY_BADGE.height} loading="lazy" decoding="async" className="h-11 w-auto" />
+            </a>
           </div>
 
           {/* Link columns */}
@@ -166,7 +177,8 @@ export const Footer = () => {
         {/* Bottom bar */}
         <div className="pt-8 border-t border-border/50 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-muted-foreground text-sm">
-            &copy; {currentYear} {COMPANY.legalName}. All rights reserved.
+            &copy; {currentYear} {COMPANY.legalName.replace(/\.$/, '')}. All rights reserved.
+            <span className="mt-1 block text-xs">Google Play and the Google Play logo are trademarks of Google LLC.</span>
           </p>
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <button type="button" onClick={openConsentSettings} className="hover:text-link transition-colors">Cookie settings</button>

@@ -32,6 +32,7 @@ import SeoHead from '@/components/SeoHead';
 import routeMeta from '@/config/route-meta.json';
 import { HOME_V2_LIVE } from '@/design/designFlags';
 import { GoldGradientDefs } from '@/features/home/GoldGradientDefs';
+import { AndroidAppLine } from '@/features/home/AndroidAppLine';
 import { HomeCards } from '@/features/home/HomeCards';
 import { HOME_WRAP, HomeHero } from '@/features/home/HomeHero';
 import { YOUTUBE_CHANNEL_URL } from '@/config/social';
@@ -88,6 +89,7 @@ const Index = () => {
         <main className="home-page text-foreground">
           <GoldGradientDefs />
           <HomeHero />
+          <AndroidAppLine className={`${HOME_WRAP} relative -mt-2 mb-5`} />
           <HomeCards className={`${HOME_WRAP} relative -mt-2 lg:mt-3`} />
           {/* Reserves roughly its height while it loads, so the footer does not jump up and back. */}
           <Suspense fallback={<div className="min-h-[900px]" aria-hidden />}>

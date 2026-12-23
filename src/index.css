@@ -2668,6 +2668,10 @@ html[data-theme="light"] .home-bubble { background: hsl(42 78% 95%); color: hsl(
 .home-card-icon { grid-row: span 3; width: 36px; height: 36px; }
 .home-card-plan { margin-top: 8px; padding-top: 8px; border-top: 1px solid hsl(var(--gold-top) / 0.12); font-size: 12.5px; color: hsl(var(--muted-foreground)); }
 .home-card-plan .pm { color: hsl(var(--link)); margin-top: 2px; }
+/* The homepage's "Get the Android app" line: Android phones only, marked before the first paint (index.html). Written
+   with :is(), so the critical CSS step keeps the rule although the built page has no mark. */
+.android-app-line:not(:is(html[data-android] *)) { display: none; }
+@media (min-width: 768px) { .android-app-line { display: none; } }
 /* PHONES: ONE CARD PER ROW, THE ICON BESIDE THE TITLE, THE PLAN LINES AT 16PX (owner, 2026-12-02, pick "B, icon beside
    title": in two columns the lines were 12px and grey, unreadable on a phone). No description, as before. */
 @media (max-width: 767px) {

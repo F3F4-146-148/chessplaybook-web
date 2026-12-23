@@ -548,6 +548,8 @@ type GA4Event =
   | { name: 'puzzle_ask_offer'; params: { to: 'guided_game' | 'opening_session' | 'champions' } }
   /** A link to one of our own accounts elsewhere (2026-11-25: the YouTube channel, from the footer). */
   | { name: 'social_link_clicked'; params: { network: 'youtube'; from: 'footer' } }
+  /** Our Android app's page on Google Play opened (2026-12-23): the footer's badge or the phone home page's line. */
+  | { name: 'android_app_clicked'; params: { from: 'footer' | 'home' } }
   /** A footer link pressed (2026-12-12, FOOTER_UPDATE_ANALYSIS): which of the sitewide links are used. */
   | { name: 'footer_link_clicked'; params: { to: string } }
   /* /membership seen (#467 plan B6): the first block the visitor got (status, plans, signIn, couldNotCheck...). */

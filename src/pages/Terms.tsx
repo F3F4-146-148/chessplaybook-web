@@ -39,7 +39,8 @@ const Terms = () => {
                 <h2 className={H2}>Agreement to Terms</h2>
                 <p className={P}>
                   By using Chess Playbook ("the Website"), you agree to these Terms of Service. If you do not
-                  agree, please do not use the Website.
+                  agree, please do not use the Website. These terms cover our Android app too, which shows the Website
+                  full screen.
                 </p>
               </section>
 
