@@ -13,7 +13,7 @@ import {
   // Phase E: the articles, hubs and fixed-text pages.
   News, CandidatesArticle2026, CandidatesArticleWomen2026, CandidatesRound1Recap2026, CandidatesRound3Recap2026,
   CandidatesConclusion2026, SindarovGukeshHeadToHead, WorldRapidBlitz2026Preview, WorldChampionship2026Conclusion, VaishaliJuWenjunTitleMatch, WorldChampionship2026Announced,
-  Candidates2026Hub, WorldCup2025Hub, WorldChampionship2026Hub, WorldChampionshipCycle, Contact, Credits,
+  Candidates2026Hub, LiveEventsHub, WorldCup2025Hub, WorldChampionship2026Hub, WorldChampionshipCycle, Contact, Credits,
   WorldChampionship2026Recap, WorldRapidBlitz2026Hub, WorldRapidBlitz2026Day, TataSteelHistory, TataSteelHub,
   // Phase F: the homepage, Premium and Explain.
   Home, Premium, Explain,
@@ -29,7 +29,6 @@ import NotFound from "@/pages/NotFound";
 
 
 // Lazy-loaded pages (with automatic retry on chunk load failure)
-const LiveEventsHub = lazy(() => lazyRetry(() => import("@/pages/LiveEventsHub")));
 const Reminders = lazy(() => lazyRetry(() => import("@/pages/Reminders")));
 const CoursesAndBooks = lazy(() => lazyRetry(() => import("@/pages/CoursesAndBooks")));
 const SetPassword = lazy(() => lazyRetry(() => import("@/pages/SetPassword")));

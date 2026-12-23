@@ -63,8 +63,9 @@ export const ChampionsBlitz = prerenderable(() => lazyRetry(() => import('@/page
 export const CarlsenChampionPage = prerenderable(() => lazyRetry(() => import('@/features/champions/zone/CarlsenChampionPage')));
 export const SindarovChampionPage = prerenderable(() => lazyRetry(() => import('@/features/champions/zone/SindarovChampionPage')));
 export const ChampionBestGames = prerenderable(() => lazyRetry(() => import('@/pages/BestGames')));
-// Phase E, the articles, hubs and fixed-text pages (2026-11-20): their written content. `/live-events` is not built:
-// it no longer redirects (2026-11-30), but its featured card and live link follow today's date.
+// Phase E, the articles, hubs and fixed-text pages (2026-11-20): their written content. `/live-events` since
+// 2026-12-23: its featured card follows the date, so its first render reads the build's clock (buildClock.ts).
+export const LiveEventsHub = prerenderable(() => lazyRetry(() => import('@/pages/LiveEventsHub')));
 export const News = prerenderable(() => lazyRetry(() => import('@/pages/News')));
 export const CandidatesArticle2026 = prerenderable(() => lazyRetry(() => import('@/pages/CandidatesArticle2026')));
 export const CandidatesArticleWomen2026 = prerenderable(() => lazyRetry(() => import('@/pages/CandidatesArticleWomen2026')));
@@ -154,6 +155,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/news/world-championship-2026-geneva', Component: WorldChampionship2026Announced, source: 'src/pages/WorldChampionship2026Announced.tsx' },
   { path: '/news/world-championship-2026/:slug', Component: WorldChampionship2026Recap, source: 'src/pages/WorldChampionship2026Recap.tsx' },
   { path: '/candidates-2026', Component: Candidates2026Hub, source: 'src/pages/Candidates2026Hub.tsx' },
+  { path: '/live-events', Component: LiveEventsHub, source: 'src/pages/LiveEventsHub.tsx' },
   { path: '/world-cup-2025', Component: WorldCup2025Hub, source: 'src/pages/WorldCup2025Hub.tsx' },
   { path: '/world-championship-2026', Component: WorldChampionship2026Hub, source: 'src/pages/WorldChampionship2026Hub.tsx' },
   { path: '/world-rapid-blitz-championship', Component: WorldRapidBlitz2026Hub, source: 'src/pages/WorldRapidBlitz2026Hub.tsx' },

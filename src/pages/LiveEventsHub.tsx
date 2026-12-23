@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import SeoHead from '@/components/SeoHead';
 import { MATCH_PATH } from '@/features/world-championship/match';
 import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-rapid-blitz/days';
+import { renderNow } from '@/app/buildClock';
 
 interface EventStatus {
   isLive: boolean;
@@ -66,10 +67,13 @@ function TodayAtTheEvent({ now }: { now: Date }) {
 }
 
 export default function LiveEventsHub() {
-  const [now, setNow] = useState(() => new Date());
+  // Built into its HTML since 2026-12-23 (SEO audit 10): the first render reads the build's time, as the built page did,
+  // and the effect moves it to the real time at once, then every minute.
+  const [now, setNow] = useState(renderNow);
   const status = getEventStatus(now);
 
   useEffect(() => {
+    setNow(new Date());
     const interval = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(interval);
   }, []);

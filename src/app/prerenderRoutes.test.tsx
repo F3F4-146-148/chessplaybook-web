@@ -50,11 +50,10 @@ describe('prerenderable (prerender plan A5)', () => {
 describe('the registry', () => {
   it('knows the legal pages, the two flagships, the champion pages, the articles, hubs and fixed-text pages, nothing else yet', () => {
     for (const p of ['/news', '/candidates-2026', '/world-cup-2025', '/world-championship-2026', '/world-championship-cycle',
-      '/contact', '/credits', '/news/candidates-2026-round-1']) {
+      '/live-events', '/contact', '/credits', '/news/candidates-2026-round-1']) {
       expect(prerenderRouteFor(p)?.path).toBe(p);
     }
-    // /live-events redirects from today's date; the game days and match games are the API's
-    expect(prerenderRouteFor('/live-events')).toBeUndefined();
+    // the game days and match games are the API's
     expect(prerenderRouteFor('/candidates-2026/round-1')).toBeUndefined();
     expect(prerenderRouteFor('/world-championship-2026/game-1')).toBeUndefined();
     expect(prerenderRouteFor('/terms')?.path).toBe('/terms');
