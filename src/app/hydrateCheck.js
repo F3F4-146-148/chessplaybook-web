@@ -18,6 +18,10 @@ export function shouldHydrate(search, routeKey, storage, hash) {
   // no `=`) does not. `#invite=` is read and removed by main.tsx before this runs.
   var h = (hash || '').replace(/^#/, '');
   if (h.indexOf('=') !== -1) return false;
+  // In the Android app (appMode.ts; the mark is set earlier in the <head>) "/" is the app's own screens and /premium says
+  // it is not sold there: built from scratch. Every other page renders the same first and is taken over as usual.
+  if ((routeKey === '' || routeKey === 'premium') && typeof document !== 'undefined'
+    && document.documentElement.hasAttribute('data-app')) return false;
   // A query string the page could read changes its first render; the tracking ones are read by nothing on the page.
   var params = (search || '').replace(/^\?/, '').split('&');
   for (var i = 0; i < params.length; i++) {

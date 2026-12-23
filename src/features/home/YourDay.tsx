@@ -5,6 +5,7 @@ import { AuthContext } from '@/features/auth/authContextValue';
 import { plansForCountry } from '@/features/premium/premiumPlans';
 import { useVisitorCountry } from '@/features/premium/useVisitorCountry';
 import { logGA4Event } from '@/services/analytics';
+import { isAppMode } from '@/app/appMode';
 import { composeYourDay, loadYourDay } from './yourDayData';
 import './yourDay.css';
 
@@ -80,7 +81,7 @@ function Tile({ tile }: { tile: DayTile }) {
           ),
         )}
       </div>
-      {used && (
+      {used && !isAppMode() && (
         <Link to="/premium#from=home_tile" className="yd-tile-offer" onClick={() => logDayClick('tile_offer', '/premium', tile.title)}>
           Unlimited with Premium
         </Link>
@@ -144,11 +145,11 @@ export function YourDay({ data, member = false }: { data: YourDayData; member?: 
               </div>
             </>
           )}
-          <Link to="/premium#from=home_tile" className="yd-premium" onClick={() => logDayClick('premium', '/premium')}>
+          {!isAppMode() && <Link to="/premium#from=home_tile" className="yd-premium" onClick={() => logDayClick('premium', '/premium')}>
             <Crown className="yd-premium-crown" aria-hidden />
             <span><b>Premium</b> · every guided game, opening and review, as often as you like{data.premiumPrice ? ` · ${data.premiumPrice} a year` : ''}</span>
             <span aria-hidden>→</span>
-          </Link>
+          </Link>}
         </>
       )}
       </div>}

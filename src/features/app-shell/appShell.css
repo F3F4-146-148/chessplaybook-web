@@ -1,0 +1,49 @@
+/* The Android app's bars and screens (AppBars.tsx, AppScreens.tsx). The room they take (--app-top, --app-bottom) and
+   what of the site is hidden are in frame.css, before the first paint. */
+/* !important: a page with a picture behind it makes every <nav> see-through (index.css), which mixed the page's text
+   into the tabs. */
+.app-top, .app-tabs { position: fixed; left: 0; right: 0; background: hsl(var(--background) / 0.96) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.app-top {
+  top: 0; z-index: 50; height: var(--app-top); padding: 0 10px 0 16px; display: flex; align-items: center; gap: 4px;
+  border-bottom: 1px solid hsl(var(--border) / 0.6);
+}
+.app-back { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -14px; color: hsl(var(--foreground)); }
+.app-back svg { width: 26px; height: 26px; }
+.app-title { flex: 1 1 0; min-width: 0; font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-account { flex: none; display: flex; align-items: center; white-space: nowrap; }
+.app-tabs {
+  bottom: 0; z-index: 45; height: var(--app-bottom); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid hsl(var(--border) / 0.6);
+}
+.app-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: hsl(var(--muted-foreground)); -webkit-tap-highlight-color: transparent; }
+.app-tabs svg { width: 24px; height: 24px; }
+.app-tabs a[aria-current] { color: hsl(var(--link)); }
+.app-tabs a[aria-current] svg { stroke-width: 2.5; }
+.app-tabs a:focus-visible, .app-back:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -3px; }
+
+.app-screen { flex: 1 0 auto; width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 12px 20px; display: flex; flex-direction: column; gap: 14px; }
+.app-heading { margin: 6px 4px -4px; font-size: 18px; font-weight: 700; }
+.app-rows { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: hsl(var(--card)); box-shadow: inset 0 0 0 1px hsl(var(--border)); }
+.app-rows li + li { border-top: 1px solid hsl(var(--border) / 0.7); }
+.app-row { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 12px 10px 14px; }
+.app-row:active, .app-row:hover { background: hsl(var(--foreground) / 0.05); }
+.app-row:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; }
+.app-row-icon { flex: none; display: grid; place-items: center; }
+.app-icon { width: 26px; height: 26px; }
+.app-row-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.app-row-label { font-size: 16px; font-weight: 600; }
+.app-row-sub { font-size: 14px; line-height: 1.35; color: hsl(var(--muted-foreground)); }
+.app-row-arrow { flex: none; width: 20px; height: 20px; color: hsl(var(--muted-foreground)); }
+/* Play and Review: three choices each, so each is a card of its own. */
+.app-rows[data-large] { gap: 12px; background: none; box-shadow: none; overflow: visible; }
+.app-rows[data-large] li { border: 0; }
+.app-rows[data-large] .app-row { min-height: 96px; padding: 16px; border-radius: 14px; background: hsl(var(--card)); box-shadow: inset 0 0 0 1px hsl(var(--border)); }
+.app-rows[data-large] .app-icon { width: 40px; height: 40px; }
+.app-rows[data-large] .app-row-label { font-size: 18px; font-weight: 700; }
+.app-card, .app-feature { border-radius: 14px; background: hsl(var(--card)); box-shadow: inset 0 0 0 1px hsl(var(--border)); }
+.app-feature { display: flex; flex-direction: column; gap: 14px; padding: 16px; box-shadow: inset 0 0 0 1px hsl(var(--gold-top) / 0.6); }
+.app-feature-head { display: flex; align-items: center; gap: 14px; }
+.app-feature .app-icon { width: 40px; height: 40px; }
+.app-feature-title { font-size: 20px; font-weight: 700; }
+.app-feature .home-btn { min-height: 48px; font-size: 16px; }
+.app-feature-more { align-self: center; padding: 6px 12px; font-size: 15px; color: hsl(var(--link)); }

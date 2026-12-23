@@ -50,9 +50,9 @@ describe('prerender size limit', () => {
 
   it('is applied by the generator to every built page and the homepage, never as a warning', () => {
     expect(generator).toContain("require('./lib/prerenderSize.cjs')");
-    expect(generator).toMatch(/builtSizes\.push\(\{ key: route\.key, size: gzipSize\(built\) \}\)/);
+    expect(generator).toMatch(/builtSizes\.push\(\{ key: route\.key, size: gzipSize\(strip\(built\)\) \}\)/);
     expect(generator).toMatch(/assertPrerenderSizes\(builtSizes\)/);
-    expect(generator).toMatch(/assertPrerenderSizes\(\[\{ key: '', size: gzipSize\(homePage\) \}\]\)/);
+    expect(generator).toMatch(/assertPrerenderSizes\(\[\{ key: '', size: gzipSize\(strip\(homePage\)\) \}\]\)/);
     // The old behaviour: a warning, and the page written without its body.
     expect(generator).not.toMatch(/not prerendered, over/);
     expect(generator).not.toMatch(/PRERENDER_MAX_GZIP\s*=/);

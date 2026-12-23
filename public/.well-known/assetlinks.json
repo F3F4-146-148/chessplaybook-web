@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.chessplaybook.app",
+      "sha256_cert_fingerprints": [
+        "F3:42:2C:B9:52:D5:FC:18:F3:86:73:07:23:65:95:33:49:56:C8:4A:DE:9C:9D:8A:87:5A:E1:44:A7:E9:8F:DB"
+      ]
+    }
+  }
+]

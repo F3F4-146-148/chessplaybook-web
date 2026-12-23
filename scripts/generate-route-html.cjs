@@ -369,6 +369,8 @@ function hydrateHeadScript(routeKey) {
  */
 /** A built page over this, compressed and with its critical CSS, fails the build (plan §2, row G3): lib/prerenderSize.cjs. */
 const { gzipSize, assertPrerenderSizes } = require('./lib/prerenderSize.cjs');
+// Measured as it ships: strip-html-comments.cjs removes the developers' notes after this step (2026-12-23).
+const { strip } = require('./strip-html-comments.cjs');
 const SSR_ENTRY = path.join(__dirname, '../dist-ssr/entry-prerender.js');
 
 /**
@@ -619,7 +621,7 @@ async function generate() {
       built = await criticalize(built);
       if (preload) built = built.replace('</head>', `    ${preload}\n  </head>`);
       built = built.replace('</head>', `    ${hydrateHeadScript(route.key)}\n  </head>`);
-      builtSizes.push({ key: route.key, size: gzipSize(built) });
+      builtSizes.push({ key: route.key, size: gzipSize(strip(built)) });
     }
     if (built) {
       html = built;
@@ -760,7 +762,7 @@ async function generate() {
       // No first paint before the stage has arrived (HomeStage.tsx's marker): its photo is sized from the whole section.
       // Only here: in the shared shell the marker never comes, and every page would wait for its whole document.
       homePage = homePage.replace('</head>', `    <link rel="expect" href="#home-stage-end" blocking="render">\n  </head>`);
-      assertPrerenderSizes([{ key: '', size: gzipSize(homePage) }]);
+      assertPrerenderSizes([{ key: '', size: gzipSize(strip(homePage)) }]);
       rendered.push('');
     }
     if (!homePage) homePage = injectNoscript(home, `<h1>${text(homeMeta.heading)}</h1><p>${text(homeMeta.body)}</p>`);

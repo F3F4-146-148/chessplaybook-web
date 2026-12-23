@@ -6,6 +6,7 @@
  * in one tap; TODAY is one line that opens the training record. How the board behaves sits on the board's bar (Focus,
  * How it works, the gear); history and the rankings have their own pages.
  */
+import { isAppMode } from '@/app/appMode';
 import { CalendarDays, ChevronRight, Crown, Play, Settings, Info, Maximize2, Minimize2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -133,11 +134,11 @@ export function PanelFreeCount({ left, limit, onPremium }: { left: number; limit
         {Array.from({ length: limit }, (_, i) => <i key={i} className={i < shown ? '' : 'off'} />)}
       </span>
       <span className="flex-1" />
-      <Link to="/premium" onClick={onPremium} className="panel-prem">
+      {!isAppMode() && <Link to="/premium" onClick={onPremium} className="panel-prem">
         <Crown className="w-[0.95em] h-[0.95em] shrink-0" aria-hidden />
         <span className="panel-prem-long">Unlimited with Premium</span>
         <span className="panel-prem-short">Get unlimited</span>
-      </Link>
+      </Link>}
     </div>
   );
 }

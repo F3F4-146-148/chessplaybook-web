@@ -121,7 +121,7 @@ export function ConsentBanner() {
       role="region"
       aria-label="Cookies on Chess Playbook"
       data-consent-banner
-      className="fixed inset-x-0 bottom-0 z-[60] pointer-events-none"
+      className="fixed inset-x-0 bottom-[var(--app-bottom,0px)] z-[60] pointer-events-none"
     >
       <div className="surface-card surface-banner pointer-events-auto w-full rounded-none border-x-0 border-b-0 px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 md:flex-row md:items-center md:gap-6">

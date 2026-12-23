@@ -23,7 +23,8 @@
  * the <title> and the ad copy cannot disagree. The switch rolls back on its
  * own, separately from the design tokens' switch.
  */
-import { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
+import { isAppMode } from '@/app/appMode';
 import { lazyRetry, prerenderable } from '@/app/prerenderable';
 import { Features } from "@/components/Features";
 import { RouteHeading } from "@/components/RouteHeading";
@@ -40,7 +41,18 @@ import { YOUTUBE_CHANNEL_URL } from '@/config/social';
 // renders directly instead of suspending (a suspended part was rebuilt by React: error 422).
 export const HomeSections = prerenderable(() => lazyRetry(() => import('@/features/home/HomeSections')));
 
+/* The Android app's own screens instead of the homepage (appMode.ts): their code is fetched only there. */
+const AppScreens = lazy(() => lazyRetry(() => import('@/features/app-shell/AppScreens')));
+
 const Index = () => {
+  if (isAppMode()) {
+    return (
+      <Suspense fallback={null}>
+        <SeoHead routeKey="" />
+        <AppScreens />
+      </Suspense>
+    );
+  }
   return (
     <>
       <SeoHead routeKey="">

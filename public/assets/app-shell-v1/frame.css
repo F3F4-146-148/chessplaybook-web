@@ -1,0 +1,5 @@
+/* The Android app's frame, before the first paint (index.html, src/app/appMode.ts). Immutable: change = new folder. */
+html[data-app]{--app-top:50px;--app-bottom:60px;--nav-block:50px!important;scrollbar-gutter:auto}
+html[data-app] [data-shell]{box-sizing:border-box;padding-block:var(--app-top) var(--app-bottom);grid-template-rows:minmax(0,1fr)}
+html[data-app][data-app-bare]{--app-top:0px;--app-bottom:0px}
+html[data-app] [data-shell]>nav,html[data-app] [data-site-footer]{display:none!important}

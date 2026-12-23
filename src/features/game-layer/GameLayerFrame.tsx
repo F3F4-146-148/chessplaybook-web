@@ -39,7 +39,7 @@ export function GameLayerFrame({ label, onClose, children }: { label: string; on
       aria-modal="true"
       aria-label={label}
       tabIndex={-1}
-      className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-background outline-none"
+      className="fixed inset-x-0 bottom-[var(--app-bottom,0px)] z-40 flex flex-col overflow-y-auto overscroll-contain bg-background outline-none"
       style={{ top: 'var(--nav-block)' }}
     >
       <h2 className="sr-only">{label}</h2>

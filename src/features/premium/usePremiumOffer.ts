@@ -10,6 +10,7 @@
  * is not signed in (#521 Phase F, `guestCheckout`): the account is then made after the payment (guestPurchase.ts).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isAppMode } from '@/app/appMode';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ACCOUNT_PREMIUM_RETRIES_MS, useAccountPremium } from './AccountPremium';
 import {
@@ -120,6 +121,9 @@ export function usePremiumOffer({ prices = true }: { prices?: boolean } = {}): P
 
   useEffect(() => {
     let cancelled = false;
+    /* In the Android app nobody sells (appMode.ts, Google Play's payments policy): the same state as before launch, so
+       every button, price and plan that depends on a seller stays away, and buy() refuses. */
+    if (isAppMode()) { setChecked(true); return; }
     (async () => {
       const found = await fetchCheckoutSettings();
       if (cancelled) return;

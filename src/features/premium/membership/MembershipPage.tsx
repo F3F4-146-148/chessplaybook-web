@@ -12,6 +12,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { viewLink } from '@/app/viewState';
+import { isAppMode } from '@/app/appMode';
 import { Check } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
 import { logGA4Event } from '@/services/analytics';
@@ -136,8 +137,12 @@ export function MembershipPage() {
           </section>
         )}
 
+        {isAppMode() && user && account.known && !show('status') && (
+          <p className="text-[15px]" data-membership="app-free">You have the free plan.</p>
+        )}
+
         <p className="text-[15px]" data-membership="compare">
-          <Link to="/premium#premium-compare" className="text-link hover:underline">Compare Free and Premium</Link>
+          <Link to="/premium#premium-compare" className="text-link hover:underline">{isAppMode() ? 'What Premium includes' : 'Compare Free and Premium'}</Link>
         </p>
       </div>
     </div>

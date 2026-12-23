@@ -27,6 +27,8 @@
       set no meta of their own still get these values back after the swap.
       Keep the two lists in sync.
     -->
+    <!-- Inside the Android app: src/app/appMode.ts. -->
+    <script>try{if(/[?&]utm_source=android_app(&|$)/.test(location.search)||document.referrer.indexOf('android-app://com.chessplaybook.app')===0||sessionStorage.getItem('cp_app')){document.documentElement.setAttribute('data-app','android');document.write('<link rel="stylesheet" href="/assets/app-shell-v1/frame.css">');sessionStorage.setItem('cp_app','1')}}catch(e){}</script>
     <title>Chess Playbook - Master Your Game</title>
     <!-- data-rh so Helmet replaces it per-route after hydration. On the raw
          fallback (unknown paths, routes without static HTML) this tells

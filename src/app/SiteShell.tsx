@@ -1,10 +1,14 @@
-import { useContext, useLayoutEffect, useMemo, useState, type ReactNode, useRef } from 'react';
+import { lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode, useRef } from 'react';
 import { ChromeContext, type Chrome } from './chromeContext';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { DailyLimitDialog } from '@/features/premium/DailyLimitDialog';
 import { ConsentBanner } from '@/components/ConsentBanner';
 import { Navigation } from '@/components/Navigation';
 import { useReminderClick } from '@/features/reminders/useReminderClick';
+import { isAppMode } from './appMode';
+
+/** The Android app's bars (appMode.ts): their code is fetched only inside the app. */
+const AppBars = lazy(() => import('@/features/app-shell/AppBars'));
 
 /**
  * WHAT THIS IS FOR.
@@ -74,6 +78,13 @@ export function SiteShell({ children }: { children?: ReactNode }) {
   // A reminder email's link lands on more than one page, so the shell reports it.
   useReminderClick();
   useNewPageAtTop();
+  // After the first render: a built page is taken over with the site's own first render (appMode.ts).
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => { setInApp(isAppMode()); }, []);
+  // Focus mode hides the app's bars too, and gives their room back (frame.css).
+  useLayoutEffect(() => {
+    if (isAppMode()) document.documentElement.toggleAttribute('data-app-bare', chromeHidden);
+  }, [chromeHidden]);
 
   return (
     <ChromeContext.Provider value={value}>
@@ -102,6 +113,7 @@ export function SiteShell({ children }: { children?: ReactNode }) {
         <Navigation hidden={chromeHidden} />
         {children ?? <Outlet />}
       </div>
+      {inApp && !chromeHidden && <Suspense fallback={null}><AppBars /></Suspense>}
       {/* Outside the two-child grid: the dialog portals to the body and renders nothing until a limit is met. */}
       <DailyLimitDialog />
       {/* #564: over the foot of the window, outside the grid; nothing until the visitor's country is known. */}

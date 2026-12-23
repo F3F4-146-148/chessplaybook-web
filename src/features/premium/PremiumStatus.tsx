@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import env from '@/config/env';
 import { getAuthHeader } from '@/features/auth/utils/getAuthToken';
+import { isAppMode } from '@/app/appMode';
 import { useAuth } from '@/features/auth/AuthContext';
 import { canAddPassYear, formatMinor, grantBlocksPurchase, hasPremium, premiumGrant } from './paddleCheckout';
 import { grantLineText } from './GrantLine';
@@ -99,6 +100,12 @@ export function PremiumStatus({ plansHref = '/premium' }: { plansHref?: string }
   /* A given Premium that ends, and nothing paid or pending: the line offers the plans (row 5 of the owner's wording). */
   const offerPlans = granted && !state?.premium && !state?.purchasePending && !grantBlocksPurchase(state);
 
+  /* The subscription page takes payments, so the Android app does not open it (appMode.ts). */
+  const inApp = isAppMode();
+  const manageButton = inApp
+    ? <p className="text-muted-foreground">You can manage your subscription on our website.</p>
+    : <Button variant="outline" onClick={manage} disabled={busy}>Manage your subscription</Button>;
+
   return (
     <Card data-testid="premium-status">
       {/* The account's plan as the title (owner, 2026-11-24: "Premium" above a free account's card was misleading).
@@ -112,7 +119,7 @@ export function PremiumStatus({ plansHref = '/premium' }: { plansHref?: string }
         {granted && (
           <p data-premium="grant">
             {grantLineText(state, offerPlans)}
-            {offerPlans && <>{' '}<Link to={plansHref} className="text-link hover:underline">See the plans</Link></>}
+            {!inApp && offerPlans && <>{' '}<Link to={plansHref} className="text-link hover:underline">See the plans</Link></>}
           </p>
         )}
         {state?.premium ? (
@@ -124,7 +131,7 @@ export function PremiumStatus({ plansHref = '/premium' }: { plansHref?: string }
                 <p>
                   You have Premium until {ends ?? 'the end of your year'}. It does not renew.
                   {/* Only where /premium would sell it (Fable, #467): else the link led to a page with nothing to buy. */}
-                  {canAddPassYear(state) && <>{' '}<Link to="/premium" className="text-link hover:underline">Add another year</Link></>}
+                  {!inApp && canAddPassYear(state) && <>{' '}<Link to="/premium" className="text-link hover:underline">Add another year</Link></>}
                 </p>
               )
             ) : (
@@ -132,7 +139,7 @@ export function PremiumStatus({ plansHref = '/premium' }: { plansHref?: string }
                 <p>{state.status === 'past_due' ? PAST_DUE_LINE
                   : granted ? <>{ends ? (cancelling ? `Your subscription ends on ${ends}.` : `Your subscription renews on ${ends}.`) : 'You also have a subscription.'}</>
                   : <>You have Premium.{ends && (cancelling ? ` It ends on ${ends}.` : ` It renews on ${ends}.`)}</>}</p>
-                <Button variant="outline" onClick={manage} disabled={busy}>Manage your subscription</Button>
+                {manageButton}
               </>
             )}
             {state.refund?.pending && (
@@ -173,7 +180,7 @@ export function PremiumStatus({ plansHref = '/premium' }: { plansHref?: string }
              about to cancel it): /premium sends the visitor here, so here is where it is managed (Fable, Codex). */
           <>
             <p>{granted ? "Your subscription's payment has not gone through yet." : "Your payment has not gone through yet, so you don't have Premium."}</p>
-            <Button variant="outline" onClick={manage} disabled={busy}>Manage your subscription</Button>
+            {manageButton}
           </>
         ) : stateKnown && !granted ? (
           /* Known to have no Premium (a failed lookup is not "no Premium": the hook says so instead). */

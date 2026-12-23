@@ -2980,7 +2980,7 @@ html[data-theme="light"]:has(.board-backdrop) :is(.workspace-card, .workspace-fo
 .openings-hints li { font-size: 1.05em; line-height: 1.35; }
 .openings-recap { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.35em; border-left: 3px solid hsl(var(--gold-top)); padding: 0.4em 0.6em; border-radius: 0.4em; background: hsl(var(--foreground) / 0.05); }
 .openings-pinned-actions {
-  position: fixed; left: 0; right: 0; bottom: var(--consent-banner-h, 0px); z-index: 40;
+  position: fixed; left: 0; right: 0; bottom: calc(var(--consent-banner-h, 0px) + var(--app-bottom, 0px)); z-index: 40;
   padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
   background: hsl(var(--card) / 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 -1px 0 hsl(var(--border)), 0 -6px 18px rgb(0 0 0 / 0.18);
