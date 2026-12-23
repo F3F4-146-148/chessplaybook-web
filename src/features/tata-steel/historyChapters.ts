@@ -180,10 +180,10 @@ export const TATA_STEEL_CHAPTERS: Array<Chapter & { artAlt?: string }> = [
       },
       {
         "kind": "photo",
-        "src": "/assets/images/tata-steel-v1/newspaper-1942-1600.webp",
-        "srcSet": "/assets/images/tata-steel-v1/newspaper-1942-800.webp 800w, /assets/images/tata-steel-v1/newspaper-1942-1600.webp 1598w",
-        "width": 1598,
-        "height": 823,
+        "src": "/assets/images/tata-steel-v1/newspaper-1942-article-1240-b.webp",
+        "srcSet": "/assets/images/tata-steel-v1/newspaper-1942-article-800.webp 800w, /assets/images/tata-steel-v1/newspaper-1942-article-1240-b.webp 1240w",
+        "width": 1240,
+        "height": 891,
         "alt": "A newspaper column from January 1942 headed Hoogtij van het Kennemer schaakleven",
         "caption": "A newspaper report of the tournament, January 1942.",
         "credit": "Newspaper clipping, 1942. Wikimedia Commons, public domain."

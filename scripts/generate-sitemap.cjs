@@ -178,7 +178,7 @@ const LASTMOD = {
   articleWch2026Geneva: '2026-11-11',
   articleSindarovGukesh: '2026-12-21', // the 2026 match added: update, 13 games, record (#1106)
   articleVaishaliJu: '2026-07-27',
-  legal: '2026-12-18', // Privacy: how quickly pages respond (#762)
+  legal: '2026-12-23', // Privacy: the Android app
 };
 
 /*

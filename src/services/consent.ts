@@ -11,9 +11,14 @@
  *   other measurement keys and the presence heartbeat wait for Measurement.
  * - D4: Accept all / Reject all / Choose, with two switches (Measurement, Advertising).
  *
+ * - In the Android app advertising is always off (owner, 2026-12-23), whatever the country or the stored answer. The app
+ *   shares its storage with Chrome, so an answer given in the app keeps the website's own advertising answer, and a first
+ *   answer there stores a no.
+ *
  * The visitor's answer is kept in `cp_consent` (strictly necessary: it is the answer). A stored
  * answer is honoured whatever the country, so anyone who opens the settings gets their choice.
  */
+import { isAppMode } from '@/app/appMode';
 import { readGeoCountry } from './geoCountry';
 
 export interface ConsentChoice {
@@ -95,7 +100,7 @@ export function measurementAllowed(): boolean {
   return allows(state, 'measurement');
 }
 export function advertisingAllowed(): boolean {
-  return allows(state, 'advertising');
+  return !isAppMode() && allows(state, 'advertising');
 }
 
 /** Resolves once the state is known (at once when it already is). */
@@ -109,7 +114,8 @@ export function whenConsentResolved(): Promise<ConsentState> {
 }
 
 type Gtag = (...args: unknown[]) => void;
-function gtagConsent(measurement: boolean, advertising: boolean): void {
+function gtagConsent(measurement: boolean, wantsAdvertising: boolean): void {
+  const advertising = wantsAdvertising && !isAppMode();
   const gtag = (window as unknown as { gtag?: Gtag }).gtag;
   if (typeof gtag !== 'function') return;
   gtag('consent', 'update', {
@@ -165,7 +171,9 @@ export async function startConsent(): Promise<ConsentState> {
 }
 
 /** Record the visitor's answer, apply it, and close the settings. */
-export function saveConsent(measurement: boolean, advertising: boolean, now = new Date()): void {
+export function saveConsent(measurement: boolean, wantsAdvertising: boolean, now = new Date()): void {
+  // The app does not ask about advertising, so its answer never changes the website's.
+  const advertising = isAppMode() ? (readStoredChoice()?.advertising ?? false) : wantsAdvertising;
   const choice: ConsentChoice = { v: CONSENT_VERSION, measurement, advertising, at: now.toISOString() };
   try { localStorage.setItem(CONSENT_KEY, JSON.stringify(choice)); } catch { /* private mode: asked again next visit */ }
   const required = state.status === 'resolved' ? state.required : true;

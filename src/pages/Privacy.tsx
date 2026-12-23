@@ -160,6 +160,12 @@ const Privacy = () => {
                   they are deleted when you delete it.
                 </p>
 
+                <h3 className="text-xl font-semibold text-link mb-3">Our Android App</h3>
+                <p className="text-muted-foreground mb-4">
+                  Our Android app shows this website full screen, so this policy covers the app too. Advertising cookies are
+                  always off in the app.
+                </p>
+
                 <h3 className="text-xl font-semibold text-link mb-3">Our Browser Extension</h3>
                 <p className="text-muted-foreground mb-4">
                   Our browser extension reads a page only when you press its button, and only the tab you are on. It looks
@@ -185,7 +191,7 @@ const Privacy = () => {
                 <p className="text-muted-foreground mb-4">
                   If you are in the UK, the European Economic Area or Switzerland, analytics and advertising cookies stay off
                   until you choose. Google Analytics then still receives a visit without cookies (Google Consent Mode).
-                  Visitors elsewhere have both on. You can change your choice at
+                  Visitors elsewhere have both on, except that advertising cookies are always off in our Android app. You can change your choice at
                   any time:{' '}
                   <button type="button" onClick={openConsentSettings} className="text-link hover:underline">Cookie settings</button>.
                 </p>

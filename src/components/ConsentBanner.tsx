@@ -12,6 +12,7 @@
  *
  * Accept all and Reject all have the same size and the same look, on the first layer: refusing must
  * be as easy as accepting. Choose shows the two purposes, both off until the visitor turns one on.
+ * In the Android app advertising cookies are always off, so the banner there asks about analytics only.
  * Renders nothing until the state is known, so the built (prerendered) HTML never contains it.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -19,6 +20,7 @@ import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { isAppMode } from '@/app/appMode';
 import {
   closeConsentSettings, getConsentState, isSettingsOpen, saveConsent, startConsent, subscribeConsent,
 } from '@/services/consent';
@@ -96,6 +98,9 @@ export function ConsentBanner() {
 
   if (!view.show || answered) return null;
 
+  // Safe to read here: nothing is drawn before the state is known, so the built page never reaches this line.
+  const inApp = isAppMode();
+
   const answer = (m: boolean, a: boolean, how: 'accept_all' | 'reject_all' | 'choose') => {
     setAnswered(true);
     afterNextPaint(() => {
@@ -105,7 +110,7 @@ export function ConsentBanner() {
       // After the update, so an accept is counted normally and a refusal as Consent Mode's cookieless ping.
       // Lazily: analytics.ts carries react-ga4, which the first load must not.
       void import('@/services/analytics').then(({ logGA4Event }) =>
-        logGA4Event({ name: 'consent_choice', params: { choice: how, measurement: m, advertising: a } }));
+        logGA4Event({ name: 'consent_choice', params: { choice: how, measurement: m, advertising: a && !inApp } }));
     });
   };
 
@@ -128,8 +133,9 @@ export function ConsentBanner() {
           <div className="min-w-0 flex-1 text-[13px] leading-snug sm:text-sm">
             <p>
               <span className="font-semibold">Cookies on <span translate="no">Chess Playbook</span>.</span>{' '}
-              We use some essential cookies to make this site work. We'd also like to use analytics and advertising
-              cookies to understand how you use the site and to measure our ads.{' '}
+              {inApp
+                ? "We use some essential cookies to make this app work. We'd also like to use analytics cookies to understand how you use it."
+                : "We use some essential cookies to make this site work. We'd also like to use analytics and advertising cookies to understand how you use the site and to measure our ads."}{' '}
               <Link to="/privacy" className="font-semibold text-banner-foreground underline underline-offset-2">View cookies</Link>
             </p>
 
@@ -149,13 +155,13 @@ export function ConsentBanner() {
                   </span>
                   <Switch checked={measurement} onCheckedChange={setMeasurement} aria-label="Analytics cookies" />
                 </label>
-                <label className="flex items-center justify-between gap-4">
+                {!inApp && <label className="flex items-center justify-between gap-4">
                   <span>
                     <span className="font-medium">Advertising cookies</span>
                     <span className="block text-muted-foreground">Used by Google to measure our ads and show you relevant ads on other sites.</span>
                   </span>
                   <Switch checked={advertising} onCheckedChange={setAdvertising} aria-label="Advertising cookies" />
-                </label>
+                </label>}
               </div>
             )}
           </div>

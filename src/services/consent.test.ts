@@ -3,10 +3,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  CONSENT_COUNTRIES, CONSENT_KEY, CONSENT_VERSION, MEASUREMENT_KEYS, allows, countryRequiresConsent,
+  CONSENT_COUNTRIES, CONSENT_KEY, CONSENT_VERSION, MEASUREMENT_KEYS, advertisingAllowed, allows, countryRequiresConsent,
   getConsentState, openConsentSettings, isSettingsOpen, parseChoice, resetConsentForTests, saveConsent, startConsent,
 } from './consent';
 
@@ -81,6 +81,39 @@ describe('startConsent', () => {
     window.history.replaceState(null, '', '/?country=gb');
     expect(await startConsent()).toMatchObject({ status: 'resolved', required: true, choice: null });
     expect(gtag).toHaveBeenCalledWith('consent', 'update', expect.objectContaining({ analytics_storage: 'denied', ad_user_data: 'denied' }));
+  });
+});
+
+describe('in the Android app', () => {
+  const ads = () => gtag.mock.calls.map((c) => c[2] as Record<string, string>);
+  beforeEach(() => document.documentElement.setAttribute('data-app', 'android'));
+  afterEach(() => document.documentElement.removeAttribute('data-app'));
+
+  it('never grants advertising, even where nobody is asked', async () => {
+    await startConsent();
+    expect(getConsentState()).toMatchObject({ status: 'resolved', required: false });
+    expect(ads().at(-1)).toEqual({ analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    expect(advertisingAllowed()).toBe(false);
+  });
+  it('Accept all allows analytics only, and does not say yes to advertising for the website', () => {
+    saveConsent(true, true);
+    expect(ads().at(-1)).toMatchObject({ analytics_storage: 'granted', ad_storage: 'denied' });
+    expect(parseChoice(localStorage.getItem(CONSENT_KEY))).toMatchObject({ measurement: true, advertising: false });
+  });
+  it("keeps the website's own advertising answer", () => {
+    localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: CONSENT_VERSION, measurement: true, advertising: true, at: '' }));
+    saveConsent(false, false);
+    expect(ads().at(-1)).toMatchObject({ analytics_storage: 'denied', ad_storage: 'denied' });
+    expect(parseChoice(localStorage.getItem(CONSENT_KEY))).toMatchObject({ measurement: false, advertising: true });
+  });
+  it('index.html starts with advertising denied in the app and granted outside it', () => {
+    const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
+    const script = html.match(/\(function\(\)\{var d='denied'[\s\S]*?\}\)\(\);/)![0];
+    localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: CONSENT_VERSION, measurement: true, advertising: true, at: '' }));
+    const run = () => { gtag.mockReset(); new Function('gtag', script)(gtag); return ads().slice(1).map((a) => [a.ad_storage, a.ad_user_data, a.ad_personalization, a.analytics_storage]); };
+    expect(run()).toEqual([['denied', 'denied', 'denied', 'granted'], ['denied', 'denied', 'denied', 'granted']]);
+    document.documentElement.removeAttribute('data-app');
+    expect(run()).toEqual([['granted', 'granted', 'granted', 'granted'], ['granted', 'granted', 'granted', 'granted']]);
   });
 });
 

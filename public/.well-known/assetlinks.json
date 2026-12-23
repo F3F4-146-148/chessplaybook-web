@@ -7,7 +7,9 @@
       "namespace": "android_app",
       "package_name": "com.chessplaybook.app",
       "sha256_cert_fingerprints": [
-        "F3:42:2C:B9:52:D5:FC:18:F3:86:73:07:23:65:95:33:49:56:C8:4A:DE:9C:9D:8A:87:5A:E1:44:A7:E9:8F:DB"
+        "C8:B0:51:97:06:35:87:65:FA:69:30:D6:54:A4:D1:05:E4:1C:5D:0D:F5:CE:C6:FF:9C:E6:67:71:C1:80:99:21",
+        "55:12:80:FE:A3:6A:78:96:7A:06:63:C7:86:82:62:C3:12:4E:7A:66:90:F7:5C:AC:87:50:95:3E:B2:78:70:7A",
+        "58:B3:87:BB:4A:34:56:1A:A4:23:FB:DE:86:E8:D3:F9:D7:8E:18:C6:FD:D4:4E:19:BD:67:C9:34:B4:6F:03:E8"
       ]
     }
   }
