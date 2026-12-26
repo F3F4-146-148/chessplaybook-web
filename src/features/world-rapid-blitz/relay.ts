@@ -98,24 +98,37 @@ export function defaultSection(sections: RelaySection[], now = Date.now()): stri
   return (best ?? sections.find((s) => s.rounds.length > 0) ?? null)?.key ?? null;
 }
 
-/** What to say about when play starts (owner, 2026-12-26): the round shown if it is still to come, else the section's next
-    one; a round whose clocks run but whose moves have not reached us yet is "started". Lichess dates its rounds a few
-    minutes after the real start (its delay on the moves), so `delayMin` takes that off. */
-export function startLine(section: RelaySection, shownN: number, delayMin = 0, now = Date.now()): string | null {
+/** What to say about when play starts (owner, 2026-12-26): the round shown if it is still to come, else the first round
+    that has not been played. Rounds run late, so a passed start time is "was due", never a reason to skip to the round
+    after it. `moving`: the shown round's boards have moves (undefined while unknown); our data calls a round "ongoing" from
+    its planned time on. Lichess dates its rounds a few minutes after the real start (its delay on the moves), so
+    `delayMin` takes that off. */
+export function startLine(section: RelaySection, shownN: number, delayMin = 0, now = Date.now(), moving?: boolean): string | null {
+  const { rounds } = section;
   const start = (r: RelayRound) => (r.startsAt === null ? null : r.startsAt - delayMin * 60_000);
-  const upcoming = section.rounds.filter((r) => (start(r) ?? 0) > now);
-  const next = upcoming.find((r) => r.n === shownN) ?? upcoming[0];
-  const shown = section.rounds.find((r) => r.n === shownN);
-  const began = shown ? start(shown) : null;
-  if (shown && began !== null && began <= now && now < began + delayMin * 60_000) return `${shown.name} has started. The first moves appear here in a few minutes.`;
+  const shown = rounds.find((r) => r.n === shownN);
+  const playing = rounds.find((r) => r.ongoing);
+  const waiting = playing?.n === shownN && moving === false;
+  const lastDone = rounds.reduce((n, r) => (r.finished ? r.n : n), 0);
+  const next = shown && !shown.finished && !moving && (start(shown) ?? 0) > now ? shown
+    : waiting ? playing : rounds.find((r) => !r.finished && r.n > (playing?.n ?? lastDone));
   const at = next && start(next);
-  return at ? `${next.name} starts ${whenLabel(at, now)}.` : null;
+  if (!next || !at) return null;
+  if (at > now) return `${next.name} starts ${whenLabel(at, now)}.`;
+  if (now - at > DUE_FOR_MS) return null;
+  const due = `${next.name} was due ${timeLabel(at)}.`;
+  return playing && playing !== next ? `${due} It starts after ${playing.name.toLowerCase()}.` : `${due} The first moves appear here a few minutes after it starts.`;
 }
+
+/** After this long, a round still "due" says more about our data than about the event. */
+const DUE_FOR_MS = 3 * 3_600_000;
+
+const timeLabel = (at: number) => `at ${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} your time`;
 
 /** "in 1 h 40 min, at 13:00 your time"; from the next day on, "tomorrow at 13:00 your time" or "on Monday at...". */
 export function whenLabel(at: number, now: number): string {
   const day = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
-  const time = `at ${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} your time`;
+  const time = timeLabel(at);
   const days = Math.round((day(at) - day(now)) / 86_400_000);
   const min = Math.ceil((at - now) / 60_000);
   if (days === 0 || min < 360) return `in ${min >= 60 ? `${Math.floor(min / 60)} h ` : ''}${min >= 60 && min % 60 === 0 ? '' : `${min % 60} min`}`.trimEnd() + `, ${time}`;

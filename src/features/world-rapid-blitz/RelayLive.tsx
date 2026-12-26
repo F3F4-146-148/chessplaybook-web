@@ -33,10 +33,10 @@ function Note({ children }: { children: React.ReactNode }) {
 }
 
 /** When play starts, in the visitor's own time (owner, 2026-12-26). */
-function StartLine({ section, n, delayMin }: { section: RelaySection; n: number; delayMin: number }) {
+function StartLine({ section, n, delayMin, moving }: { section: RelaySection; n: number; delayMin: number; moving?: boolean }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 10_000); return () => clearInterval(id); }, []);
-  const line = startLine(section, n, delayMin, now);
+  const line = startLine(section, n, delayMin, now, moving);
   if (!line) return null;
   return (
     <p className="mb-5 flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-base font-medium leading-6 text-foreground" data-start-line>
@@ -296,7 +296,7 @@ export function RelayLive({
         )}
       </div>
 
-      {section && round && <StartLine section={section} n={round.n} delayMin={delayMin(section.key)} />}
+      {section && round && <StartLine section={section} n={round.n} delayMin={delayMin(section.key)} moving={boards.data?.boards.some((b) => b.lastMove)} />}
 
       {view === 'boards' ? (
         boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
