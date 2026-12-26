@@ -510,7 +510,7 @@ type GA4Event =
   | { name: 'plan_calendar_exported'; params: { format: 'ics'; plan_items: number; has_times: boolean } }
   /* The World Championship match in a visitor's calendar: one game to Google, or every game as .ics. */
   | { name: 'match_calendar_added'; params: { method: 'google' | 'ics'; game: number | 'all'; surface: 'hub' | 'game' | 'article' } }
-  | { name: 'match_video_played'; params: { surface: 'hub' | 'game' | 'recap'; video: 'trailer' | 'upcoming' | 'live' | 'replay' | 'short'; game: number } }
+  | { name: 'match_video_played'; params: { surface: 'hub' | 'game' | 'recap' | 'event_day'; video: 'trailer' | 'upcoming' | 'live' | 'replay' | 'short'; game?: number } }
   /* /game-review (#761): a game sent on to its report, and how it came in. */
   | { name: 'game_review_submitted'; params: { source: 'pgn' | 'lichess' | 'chesscom' | 'file' | 'fen' | 'lichess_user' | 'chesscom_user' | 'saved' | 'extension' } }
   /* #901: a game handed in by a link (the browser extension) that was refused, and why. `state` is registered. */

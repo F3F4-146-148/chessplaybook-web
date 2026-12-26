@@ -157,7 +157,7 @@ const WorldRapidBlitz2026Preview = () => (
         <p>
           Our view is that Carlsen is the favourite in both, more so in blitz, where his rating is 79 points above anyone
           else&rsquo;s. The rapid has been less certain. Since his first title in 2014, others have won it five times. To us,
-          Volodar Murzin&rsquo;s win in 2024 hinted at a changing of the guard. Murzin is not entered this year.
+          Volodar Murzin&rsquo;s win in 2024 hinted at a changing of the guard. Murzin is playing again this year.
         </p>
         <p>
           As of 12 December, the new World Champion, Javokhir Sindarov, is not entered either. Neither is Gukesh, the

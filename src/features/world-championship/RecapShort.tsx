@@ -48,19 +48,14 @@ export function videoObjectFor(short: GameShort) {
   };
 }
 
-export function RecapShort({ game, className = 'mb-10' }: { game: number; className?: string }) {
-  const short = GAME_SHORTS[game];
+/** The Short itself: our poster, YouTube's player after a press, a line to the channel, its VideoObject in the head. */
+export function ShortPlayer({ short, playLabel, onPlay }: { short: GameShort; playLabel: string; onPlay: () => void }) {
   const [playing, setPlaying] = useState(false);
-  if (!short) return null;
-  const videoObject = videoObjectFor(short);
   return (
-    <section className={className} aria-labelledby={`short-${game}`}>
+    <>
       <Helmet>
-        <script type="application/ld+json">{JSON.stringify(videoObject)}</script>
+        <script type="application/ld+json">{JSON.stringify(videoObjectFor(short))}</script>
       </Helmet>
-      <h2 id={`short-${game}`} className="text-2xl font-playfair font-bold text-foreground mb-4 border-b border-primary/30 pb-2">
-        Game {game} in under a minute
-      </h2>
       <div className="relative mx-auto w-full max-w-[300px] overflow-hidden rounded-lg bg-muted" style={{ aspectRatio: '9 / 16' }}>
         {playing ? (
           <iframe
@@ -76,9 +71,9 @@ export function RecapShort({ game, className = 'mb-10' }: { game: number; classN
             type="button"
             onClick={() => {
               setPlaying(true);
-              logGA4Event({ name: 'match_video_played', params: { surface: 'recap', video: 'short', game } });
+              onPlay();
             }}
-            aria-label={`Play the game ${game} Short`}
+            aria-label={playLabel}
             className="group absolute inset-0 h-full w-full"
           >
             <img src={short.poster} width={540} height={960} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
@@ -96,6 +91,23 @@ export function RecapShort({ game, className = 'mb-10' }: { game: number; classN
           YouTube channel
         </a>
       </p>
+    </>
+  );
+}
+
+export function RecapShort({ game, className = 'mb-10' }: { game: number; className?: string }) {
+  const short = GAME_SHORTS[game];
+  if (!short) return null;
+  return (
+    <section className={className} aria-labelledby={`short-${game}`}>
+      <h2 id={`short-${game}`} className="text-2xl font-playfair font-bold text-foreground mb-4 border-b border-primary/30 pb-2">
+        Game {game} in under a minute
+      </h2>
+      <ShortPlayer
+        short={short}
+        playLabel={`Play the game ${game} Short`}
+        onPlay={() => logGA4Event({ name: 'match_video_played', params: { surface: 'recap', video: 'short', game } })}
+      />
     </section>
   );
 }

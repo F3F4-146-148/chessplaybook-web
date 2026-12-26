@@ -4,6 +4,7 @@ import { ChevronRight, ExternalLink, FileText, Timer, Trophy, Zap } from 'lucide
 import SeoHead from '@/components/SeoHead';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-rapid-blitz/days';
+import { DAY_REPORTS } from '@/features/world-rapid-blitz/dayReports';
 import { RelayLive } from '@/features/world-rapid-blitz/RelayLive';
 import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLayerAddress';
 import { parseTournamentGame, tournamentGameKey } from '@/components/tournament-template/tournamentLayerKeys';
@@ -115,7 +116,8 @@ const WorldRapidBlitz2026Hub = () => {
         <section className="mt-12">
           <H2>The five days</H2>
           <p className="mb-4 text-base leading-7 text-muted-foreground">
-            Every day starts at 14:00 in Istanbul, which is 11:00 UTC. Open a day for its full programme.
+            Every day starts at 14:00 in Istanbul, which is 11:00 UTC. Open a day for its programme, or for our report once it
+            is played.
           </p>
           <ol className="grid gap-3 sm:grid-cols-2">
             {EVENT_DAYS.map((d) => (
@@ -128,6 +130,7 @@ const WorldRapidBlitz2026Hub = () => {
                     <p className="text-xs font-semibold uppercase tracking-wide text-editorial">{d.label}</p>
                     <p className="mt-1 font-semibold text-foreground">{d.dateLabel}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{d.roundsLabel}</p>
+                    {DAY_REPORTS[d.slug] && <p className="mt-2 text-sm font-medium text-link">Report: {DAY_REPORTS[d.slug]?.standfirst}</p>}
                     {d.titleDay && (
                       <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-link">
                         <Trophy className="h-4 w-4" aria-hidden />
