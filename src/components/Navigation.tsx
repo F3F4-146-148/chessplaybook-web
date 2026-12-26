@@ -7,8 +7,8 @@ import { contactHref } from '@/components/support/ReportProblemLink';
 import { logGA4Event } from '@/services/analytics';
 import { reportNavClick } from '@/components/nav/navClick';
 import { MATCH_DAY_ATTRIBUTE } from '@/features/world-championship/matchDayPrePaint';
-import { MATCH_LAST_DAY, MATCH_PATH, calendarState, gamePath, genevaDate } from '@/features/world-championship/match';
-import { endLiveWithResult } from '@/features/world-championship/finishedGames';
+import { MATCH_PATH } from '@/features/world-championship/match';
+import { liveEventAt } from '@/features/live-events/liveCalendar';
 import { startTransition, Suspense, useState, useEffect, useRef, type CSSProperties } from 'react';
 import { preloadWithEveryBuiltPage, prerenderable } from '@/app/prerenderRoutes';
 import { PlayMenu, PlayMenuGroup, isPlayPath } from '@/components/nav/PlayMenu';
@@ -89,39 +89,28 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
   const devSkeleton = useMatch('/dev/puzzles-layout/*');
   const activePath = devSkeleton ? '/puzzles' : location.pathname;
   const [isEventLive, setIsEventLive] = useState(false);
-  const [isTournamentDay, setIsTournamentDay] = useState(false);
   const [liveTarget, setLiveTarget] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   /*
-   * The Live link follows the 2026 World Championship (features/world-championship/
-   * match.ts, the one copy of its schedule; this file kept a second copy of the
-   * Candidates schedule until 2026-11-11). From now until the closing day it leads
-   * to the match: today's game page while one is on, the hub otherwise, so every
-   * page links to the hub while it is being indexed. After the match, /live-events.
+   * The Live link follows whichever event is on (features/live-events/liveCalendar.ts): it leads to the event's page,
+   * and to /live-events when nothing is on.
    */
-  const checkTournamentStatus = () => {
-    const now = new Date();
-    const { duringMatch, todaysGame, liveNow } = calendarState(now);
-    const beforeOrDuring = genevaDate(now) <= MATCH_LAST_DAY;
-    // A transition: never urgent, and held while React is still taking over a built page (prerender plan A16).
+  const checkLiveEvent = () => {
+    const event = liveEventAt(Date.now());
     // The phone's Live line follows the mark the pre-paint script set (#662 A5): kept current here, across midnight
-    // and when the match ends. Outside React state on purpose, so the line is never added after the first paint.
-    document.documentElement.toggleAttribute(MATCH_DAY_ATTRIBUTE, duringMatch);
+    // and when the event ends. Outside React state on purpose, so the line is never added after the first paint.
+    document.documentElement.toggleAttribute(MATCH_DAY_ATTRIBUTE, event !== null);
+    // A transition: never urgent, and held while React is still taking over a built page (prerender plan A16).
     startTransition(() => {
-      setIsEventLive(liveNow);
-      setIsTournamentDay(duringMatch);
-      setLiveTarget(
-        todaysGame ? gamePath(todaysGame.game) : beforeOrDuring ? MATCH_PATH : null,
-      );
+      setIsEventLive(event?.playing ?? false);
+      setLiveTarget(event?.path ?? null);
     });
-    // "Live now" ends with the result, not seven hours after the start (game 8, 2026-12-03).
-    endLiveWithResult(liveNow, checkTournamentStatus);
   };
 
   useEffect(() => {
-    checkTournamentStatus();
-    const interval = setInterval(checkTournamentStatus, 60000);
+    checkLiveEvent();
+    const interval = setInterval(checkLiveEvent, 60000);
     return () => clearInterval(interval);
   }, []);
 
@@ -138,9 +127,9 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
     spaced row (the owner's equal gaps, 2026-08-23).
   */
   const liveTo = liveTarget ?? '/live-events';
-  const liveOn = isTournamentDay || isEventLive;
+  const liveOn = liveTarget !== null;
   const isNewsActive = activePath.startsWith('/news');
-  const isLiveActive = activePath.startsWith('/live') || activePath.startsWith('/world-championship');
+  const isLiveActive = activePath.startsWith('/live') || activePath.startsWith('/world-championship') || (liveTarget !== null && activePath.startsWith(liveTarget));
 
   /*
    * True only *below* /champions — on a champion's games or best-games page,
@@ -307,7 +296,7 @@ export const Navigation = ({ hidden = false }: { hidden?: boolean }) => {
               menuId="live"
               to={liveTo}
               label="Live"
-              items={liveItems('nav-play-item-icon', liveTarget ?? MATCH_PATH)}
+              items={liveItems('nav-play-item-icon', MATCH_PATH)}
               groupLabel="Live events"
               isActive={isLiveActive}
               resetsOn={() => false}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { calendarState } from './match';
+import { liveEventAt } from '../live-events/liveCalendar';
 import { MATCH_DAY_ATTRIBUTE, matchDayPrePaintScript } from './matchDayPrePaint';
 
 const run = (iso: string) => {
@@ -15,15 +15,15 @@ const run = (iso: string) => {
 afterEach(() => { vi.useRealTimers(); });
 
 describe('match-day pre-paint script', () => {
-  // Each instant is checked against the app's own answer, so the script cannot drift from calendarState.
+  // Each instant is checked against the nav's own answer, so the script cannot drift from the live calendar.
   it.each([
-    '2026-11-21T22:59:00Z', // 23:59 in Geneva the day before the opening ceremony
-    '2026-11-21T23:00:00Z', // midnight in Geneva: the opening ceremony's day
-    '2026-12-02T14:30:00Z', // game 7, live
-    '2026-12-12T22:59:00Z', // the last minute of the closing day
-    '2026-12-12T23:00:00Z', // the day after
+    '2026-12-25T23:59:00Z', // the minute before the Rapid and Blitz
+    '2026-12-26T00:00:00Z',
+    '2026-12-30T23:59:00Z',
+    '2026-12-31T00:00:00Z',
+    '2027-01-21T12:00:00Z', // Tata Steel, a rest day
     '2027-03-01T12:00:00Z',
-  ])('marks <html> exactly when calendarState says the match is on: %s', (iso) => {
-    expect(run(iso)).toBe(calendarState(new Date(iso)).duringMatch);
+  ])('marks <html> exactly when an event is on: %s', (iso) => {
+    expect(run(iso)).toBe(liveEventAt(Date.parse(iso)) !== null);
   });
 });

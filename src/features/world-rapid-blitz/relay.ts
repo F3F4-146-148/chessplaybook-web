@@ -72,6 +72,20 @@ export function defaultRound(section: RelaySection | undefined, now = Date.now()
   return (started.at(-1) ?? section.rounds[0]).n;
 }
 
+/** Not finished, and starting within the hour or already due. */
+export function startsSoon(r: RelayRound, now = Date.now()): boolean {
+  return !r.finished && r.startsAt !== null && r.startsAt - now <= 3_600_000;
+}
+
+/** Between two rounds: the round that starts within the hour, whose pairings are shown as soon as Lichess has them (owner,
+    2026-12-26). Overnight the finished round and its results stay. */
+export function roundSoon(section: RelaySection | undefined, now = Date.now()): RelayRound | null {
+  const shown = section?.rounds.find((r) => r.n === defaultRound(section, now));
+  if (!section || !shown?.finished) return null;
+  const next = section.rounds.find((r) => r.n === shown.n + 1);
+  return next && startsSoon(next, now) ? next : null;
+}
+
 /** The section to show first: one with a round in play, else the Swiss section whose latest round started most recently
     (the earlier listed on a tie, so rapid before blitz, open before women), else the first with rounds. A knockout is
     shown first only while it is in play: it has no standings and few boards. */

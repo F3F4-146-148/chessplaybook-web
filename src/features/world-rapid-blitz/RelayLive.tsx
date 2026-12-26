@@ -12,7 +12,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Clock, ExternalLink, Radio } from 'lucide-react';
 import type { Key } from '@lichess-org/chessground/types';
 import {
-  clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, overviewUrl, resultLabel, roundUrl, standingsUrl, startLine, usePolled,
+  clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, overviewUrl, resultLabel, roundUrl, roundSoon, standingsUrl, startLine, startsSoon, usePolled,
   type RelayBoard, type RelayOverview, type RelayRoundBoards, type RelaySection, type RelayStanding,
 } from './relay';
 
@@ -235,14 +235,18 @@ export function RelayLive({
   const [view, setView] = useState<'boards' | 'standings'>('boards');
 
   const section = sections.find((s) => s.key === sectionKey) ?? sections.find((s) => s.key === defaultSection(sections));
-  const round = section?.rounds.find((r) => r.n === roundN) ?? section?.rounds.find((r) => r.n === defaultRound(section));
+  // Between rounds: ask for the next one's pairings, and show it once they are there (unless the visitor chose a round).
+  const soon = roundSoon(section);
+  const pairings = usePolled<RelayRoundBoards>(section && soon && roundN === null ? roundUrl(section.key, soon.n, event) : null, 30_000);
+  const paired = pairings.data?.boards.length ? soon : null;
+  const round = section?.rounds.find((r) => r.n === roundN) ?? paired ?? section?.rounds.find((r) => r.n === defaultRound(section));
   // A new section starts on its own default round.
   useEffect(() => { setRoundN(null); }, [sectionKey]);
 
   const anyLive = !!section?.rounds.some((r) => r.ongoing);
   const boards = usePolled<RelayRoundBoards>(
     view === 'boards' && section && round ? roundUrl(section.key, round.n, event) : null,
-    round?.ongoing ? 15_000 : null,
+    round && (round.ongoing || startsSoon(round)) ? 15_000 : null,
   );
   const standings = usePolled<{ players: RelayStanding[] }>(
     view === 'standings' && section && section.kind === 'swiss' ? standingsUrl(section.key, event) : null,

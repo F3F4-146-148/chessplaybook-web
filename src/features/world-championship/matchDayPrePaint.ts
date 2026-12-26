@@ -7,11 +7,11 @@
  * staging, over the plan's 0.02 limit.
  *
  * Now the line is always in the HTML, hidden by CSS unless `<html data-match-day>` is set (index.css). This script,
- * generated at build time by the `match-day-prepaint` Vite plugin from the same days and time zone as
- * `calendarState`, sets it before the first paint. `Navigation` keeps it current afterwards (across midnight, or
+ * generated at build time by the `match-day-prepaint` Vite plugin from the same event dates as the nav
+ * (features/live-events/liveCalendar.ts), sets it before the first paint. `Navigation` keeps it current afterwards (across midnight, or
  * when the match ends).
  */
-import { GENEVA_TZ, MATCH_FIRST_DAY, MATCH_LAST_DAY } from './matchDays';
+import { LIVE_EVENTS } from '../live-events/liveCalendar';
 
 /** The marker in `index.html` the plugin replaces. The build fails if it is missing. */
 export const MATCH_DAY_PREPAINT_MARKER = '<!-- match-day-prepaint -->';
@@ -20,9 +20,7 @@ export const MATCH_DAY_PREPAINT_MARKER = '<!-- match-day-prepaint -->';
 export const MATCH_DAY_ATTRIBUTE = 'data-match-day';
 
 export function matchDayPrePaintScript(): string {
-  const tz = JSON.stringify(GENEVA_TZ);
-  const first = JSON.stringify(MATCH_FIRST_DAY);
-  const last = JSON.stringify(MATCH_LAST_DAY);
+  const spans = JSON.stringify(LIVE_EVENTS.map((e) => [Date.parse(e.from), Date.parse(e.to)]));
   const attr = JSON.stringify(MATCH_DAY_ATTRIBUTE);
-  return `<script>try{var d=new Date().toLocaleDateString('en-CA',{timeZone:${tz}});if(d>=${first}&&d<=${last})document.documentElement.setAttribute(${attr},'')}catch(e){}</script>`;
+  return `<script>try{var n=Date.now();if(${spans}.some(function(s){return n>=s[0]&&n<s[1]}))document.documentElement.setAttribute(${attr},'')}catch(e){}</script>`;
 }

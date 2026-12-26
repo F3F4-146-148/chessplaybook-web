@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockLabel, defaultRound, defaultSection, displayName, resultLabel, scoreLabel, startLine, surname, type RelaySection } from './relay';
+import { clockLabel, defaultRound, defaultSection, displayName, resultLabel, roundSoon, scoreLabel, startLine, surname, type RelaySection } from './relay';
 
 const round = (n: number, startsAt: number | null, finished: boolean, ongoing = false) => ({ n, name: `Round ${n}`, startsAt, finished, ongoing, roundIds: [`r${n}`] });
 const section = (key: string, kind: 'swiss' | 'knockout', rounds: ReturnType<typeof round>[]): RelaySection => ({ key, label: key, kind, rounds });
@@ -17,6 +17,18 @@ describe('relay helpers', () => {
     expect(displayName('Carlsen, Magnus')).toBe('Magnus Carlsen');
     expect(displayName('Erigaisi Arjun')).toBe('Erigaisi Arjun');
     expect(surname('Carlsen, Magnus')).toBe('Carlsen');
+  });
+
+  it('looks for the next round\'s pairings between rounds, not overnight and not while one is in play', () => {
+    const min = 60_000;
+    const s = section('rapid-open', 'swiss', [round(1, 0, true), round(2, 80 * min, false), round(3, 1000 * min, false)]);
+    expect(roundSoon(s, 70 * min)?.n).toBe(2);
+    expect(roundSoon(s, 10 * min)).toBeNull();
+    const playing = section('rapid-open', 'swiss', [round(1, 0, false, true), round(2, 80 * min, false)]);
+    expect(roundSoon(playing, 70 * min)).toBeNull();
+    const evening = section('rapid-open', 'swiss', [round(1, 0, true), round(2, 80 * min, true), round(3, 1000 * min, false)]);
+    expect(roundSoon(evening, 160 * min)).toBeNull();
+    expect(roundSoon(undefined)).toBeNull();
   });
 
   it('says when play starts, in the visitor\'s time', () => {
