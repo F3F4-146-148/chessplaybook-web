@@ -9,11 +9,11 @@
  * so nothing moves before the event.
  */
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { ExternalLink, Radio } from 'lucide-react';
+import { Clock, ExternalLink, Radio } from 'lucide-react';
 import type { Key } from '@lichess-org/chessground/types';
 import {
-  clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, overviewUrl, resultLabel, roundUrl, standingsUrl, usePolled,
-  type RelayBoard, type RelayOverview, type RelayRoundBoards, type RelayStanding,
+  clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, overviewUrl, resultLabel, roundUrl, standingsUrl, startLine, usePolled,
+  type RelayBoard, type RelayOverview, type RelayRoundBoards, type RelaySection, type RelayStanding,
 } from './relay';
 
 const ChessBoard = lazy(() => import('@/components/chess/ChessBoard').then((m) => ({ default: m.ChessBoard })));
@@ -30,6 +30,19 @@ const TAB_OFF = `${TAB} border-border text-muted-foreground hover:text-foregroun
 
 function Note({ children }: { children: React.ReactNode }) {
   return <p className="rounded-lg border border-border bg-card px-4 py-3 text-base leading-7 text-muted-foreground">{children}</p>;
+}
+
+/** When play starts, in the visitor's own time (owner, 2026-12-26). */
+function StartLine({ section, n, delayMin }: { section: RelaySection; n: number; delayMin: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 10_000); return () => clearInterval(id); }, []);
+  const line = startLine(section, n, delayMin, now);
+  if (!line) return null;
+  return (
+    <p className="mb-5 flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-base font-medium leading-6 text-foreground" data-start-line>
+      <Clock className="h-4 w-4 shrink-0 text-link" aria-hidden />{line}
+    </p>
+  );
 }
 
 function PlayerLine({ p, toMove }: { p: RelayBoard['white']; toMove: boolean }) {
@@ -199,6 +212,8 @@ export interface RelayLiveProps {
   before?: string;
   /** The organiser's own results, whose order counts. */
   official?: { href: string; owner: string; label: string; site: string };
+  /** How many minutes after the real start Lichess dates a section's rounds. */
+  delayMin?: (sectionKey: string) => number;
   /** The standings search box's example. */
   findExample?: string;
 }
@@ -211,6 +226,7 @@ export function RelayLive({
   before = 'Every board and the standings appear here, close to live, from the first round on Saturday 26 December at 14:00 in Istanbul (11:00 UTC).',
   official = RAPID_BLITZ_OFFICIAL,
   findExample = 'Carlsen, IND...',
+  delayMin = () => 0,
 }: RelayLiveProps) {
   const overview = usePolled<RelayOverview>(overviewUrl(event), 60_000);
   const sections = useMemo(() => overview.data?.sections.filter((s) => s.rounds.length > 0) ?? [], [overview.data]);
@@ -275,6 +291,8 @@ export function RelayLive({
           </label>
         )}
       </div>
+
+      {section && round && <StartLine section={section} n={round.n} delayMin={delayMin(section.key)} />}
 
       {view === 'boards' ? (
         boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />

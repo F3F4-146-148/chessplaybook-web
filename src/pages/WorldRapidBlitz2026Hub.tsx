@@ -13,6 +13,9 @@ import { lazyRetry } from '@/app/prerenderable';
 const RelayGameLayer = lazy(() => lazyRetry(() =>
   import('@/features/world-rapid-blitz/RelayGameLayer').then((m) => ({ default: m.RelayGameLayer }))));
 
+/* FIDE's rapid rounds start 5 minutes before Lichess's dates for them, the blitz 2 (days.ts against the relay, 26 Dec). */
+const broadcastDelay = (section: string) => (section.startsWith('rapid') ? 5 : 2);
+
 /**
  * THE WORLD RAPID AND BLITZ 2026 HUB, /world-rapid-blitz-championship (growth W3 B2, brought forward by the owner on
  * 2026-12-14 so the address is indexed before the event). One permanent address for the event (analysis 7.4): this
@@ -106,7 +109,7 @@ const WorldRapidBlitz2026Hub = () => {
       <div className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
         <section className="mt-10" id="live">
           <H2>Every board and the standings</H2>
-          <RelayLive onOpenGame={openGame} />
+          <RelayLive onOpenGame={openGame} delayMin={broadcastDelay} />
         </section>
 
         <section className="mt-12">

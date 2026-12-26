@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockLabel, defaultRound, defaultSection, displayName, resultLabel, scoreLabel, surname, type RelaySection } from './relay';
+import { clockLabel, defaultRound, defaultSection, displayName, resultLabel, scoreLabel, startLine, surname, type RelaySection } from './relay';
 
 const round = (n: number, startsAt: number | null, finished: boolean, ongoing = false) => ({ n, name: `Round ${n}`, startsAt, finished, ongoing, roundIds: [`r${n}`] });
 const section = (key: string, kind: 'swiss' | 'knockout', rounds: ReturnType<typeof round>[]): RelaySection => ({ key, label: key, kind, rounds });
@@ -17,6 +17,19 @@ describe('relay helpers', () => {
     expect(displayName('Carlsen, Magnus')).toBe('Magnus Carlsen');
     expect(displayName('Erigaisi Arjun')).toBe('Erigaisi Arjun');
     expect(surname('Carlsen, Magnus')).toBe('Carlsen');
+  });
+
+  it('says when play starts, in the visitor\'s time', () => {
+    const at = (d: number, h: number, m: number) => new Date(2026, 11, d, h, m).getTime();
+    const s = section('rapid-open', 'swiss', [round(1, at(26, 13, 5), false, true), round(2, at(26, 14, 25), false), round(3, at(27, 13, 5), false), round(4, at(28, 13, 5), false)]);
+    expect(startLine(s, 1, 5, at(26, 11, 20))).toMatch(/^Round 1 starts in 1 h 40 min, at .*00.* your time\.$/);
+    expect(startLine(s, 1, 5, at(26, 12, 0))).toMatch(/^Round 1 starts in 1 h, at /);
+    expect(startLine(s, 1, 5, at(26, 12, 59))).toMatch(/^Round 1 starts in 1 min, at /);
+    expect(startLine(s, 1, 5, at(26, 13, 2))).toBe('Round 1 has started. The first moves appear here in a few minutes.');
+    expect(startLine(s, 1, 5, at(26, 13, 30))).toMatch(/^Round 2 starts in 50 min, at /);
+    expect(startLine(s, 3, 5, at(26, 13, 30))).toMatch(/^Round 3 starts tomorrow at /);
+    expect(startLine(s, 4, 5, at(26, 13, 30))).toMatch(/^Round 4 starts on Monday at /);
+    expect(startLine(s, 4, 5, at(28, 14, 0))).toBeNull();
   });
 
   it('opens on the round in play, else the latest started', () => {
