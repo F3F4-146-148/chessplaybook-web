@@ -235,11 +235,16 @@ export function RelayLive({
   const [view, setView] = useState<'boards' | 'standings'>('boards');
 
   const section = sections.find((s) => s.key === sectionKey) ?? sections.find((s) => s.key === defaultSection(sections));
-  // Between rounds: ask for the next one's pairings, and show it once they are there (unless the visitor chose a round).
-  const soon = roundSoon(section);
-  const pairings = usePolled<RelayRoundBoards>(section && soon && roundN === null ? roundUrl(section.key, soon.n, event) : null, 30_000);
-  const paired = pairings.data?.boards.length ? soon : null;
-  const round = section?.rounds.find((r) => r.n === roundN) ?? paired ?? section?.rounds.find((r) => r.n === defaultRound(section));
+  // Between rounds: the finished round stays until the next one has its pairings (unless the visitor chose a round). Our
+  // data calls a round "ongoing" from its planned time, and Lichess can have no games for it long after that (owner,
+  // 2026-12-26: round 3 was empty 25 minutes after its time), so a round read as empty is remembered in `emptyRound`.
+  const [emptyRound, setEmptyRound] = useState<string | null>(null);
+  const current = section?.rounds.find((r) => r.n === defaultRound(section));
+  const awaited = roundSoon(section) ?? (section && current && emptyRound === `${section.key}-${current.n}` ? current : null);
+  const pairings = usePolled<RelayRoundBoards>(section && awaited ? roundUrl(section.key, awaited.n, event) : null, 30_000);
+  const paired = !!pairings.data?.boards.length && pairings.data.section === section?.key && pairings.data.n === awaited?.n;
+  const lastPlayed = awaited && !paired ? section?.rounds.find((r) => r.n === awaited.n - 1 && r.finished) : undefined;
+  const round = section?.rounds.find((r) => r.n === roundN) ?? (paired ? awaited : lastPlayed) ?? current;
   // A new section starts on its own default round.
   useEffect(() => { setRoundN(null); }, [sectionKey]);
 
@@ -248,6 +253,16 @@ export function RelayLive({
     view === 'boards' && section && round ? roundUrl(section.key, round.n, event) : null,
     round && (round.ongoing || startsSoon(round)) ? 15_000 : null,
   );
+  useEffect(() => {
+    for (const read of [boards.data, pairings.data]) {
+      if (!read) continue;
+      const key = `${read.section}-${read.n}`;
+      setEmptyRound((was) => (read.boards.length === 0 ? key : was === key ? null : was));
+    }
+  }, [boards.data, pairings.data]);
+  // The round the line speaks of: the one without pairings yet, unless the visitor looks at a later one.
+  const lineRound = awaited && !paired && round && round.n < awaited.n ? awaited : round;
+
   const standings = usePolled<{ players: RelayStanding[] }>(
     view === 'standings' && section && section.kind === 'swiss' ? standingsUrl(section.key, event) : null,
     anyLive ? 60_000 : null,
@@ -289,14 +304,16 @@ export function RelayLive({
               className="rounded-md border border-border bg-background px-2 py-1.5 text-foreground"
             >
               {section.rounds.map((r) => (
-                <option key={r.n} value={r.n}>{r.name}{r.ongoing ? ' (in play)' : ''}</option>
+                <option key={r.n} value={r.n}>{r.name}{r.ongoing && emptyRound !== `${section.key}-${r.n}` ? ' (in play)' : ''}</option>
               ))}
             </select>
           </label>
         )}
       </div>
 
-      {section && round && <StartLine section={section} n={round.n} delayMin={delayMin(section.key)} moving={boards.data?.boards.some((b) => b.lastMove)} />}
+      {section && round && lineRound && (
+        <StartLine section={section} n={lineRound.n} delayMin={delayMin(section.key)} moving={lineRound === round ? boards.data?.boards.some((b) => b.lastMove) : false} />
+      )}
 
       {view === 'boards' ? (
         boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />

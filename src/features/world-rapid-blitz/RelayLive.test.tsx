@@ -1,0 +1,55 @@
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { RelayLive } from './RelayLive';
+
+vi.mock('@/components/chess/ChessBoard', () => ({ ChessBoard: () => null }));
+
+/** Between two rounds, as on 26 December 2026: round 2 is over, round 3's time has passed and Lichess has no games for it. */
+const MIN = 60_000;
+const T0 = new Date(2026, 11, 26, 16, 2).getTime();
+const player = (name: string) => ({ name, title: 'GM', rating: 2700, fed: 'NOR', clock: null });
+const game = (n: number, lastMove: string | null, result: string) => ({ board: 1, roundId: `r${n}`, gameId: `g${n}`, white: player(`White${n}, A`), black: player(`Black${n}, B`), fen: '8/8/8/8/8/8/8/8 w - - 0 1', lastMove, result });
+
+let round3: ReturnType<typeof game>[];
+beforeEach(() => {
+  round3 = [];
+  vi.useFakeTimers({ now: T0 });
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    const n = Number(/rounds\/(\d+)$/.exec(url)?.[1] ?? 0);
+    const round = (k: number, startsAt: number, finished: boolean, ongoing: boolean) => ({ n: k, name: `Round ${k}`, startsAt, finished, ongoing, roundIds: [`r${k}`] });
+    const body = n
+      ? { section: 'rapid-open', n, name: `Round ${n}`, ongoing: n === 3 && round3.length > 0, stale: false, boards: n === 3 ? round3 : [game(n, 'e2e4', '1-0')] }
+      : { event: 'e', name: 'E', stale: false, sections: [{ key: 'rapid-open', label: 'Rapid, open', kind: 'swiss', rounds: [
+        round(1, T0 - 180 * MIN, true, false), round(2, T0 - 97 * MIN, true, false), round(3, T0 - 17 * MIN, false, true), round(4, T0 + 63 * MIN, false, false)] }] };
+    return { ok: true, json: async () => body };
+  }));
+});
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+const line = () => document.querySelector('[data-start-line]')?.textContent;
+const select = () => screen.getByRole<HTMLSelectElement>('combobox');
+
+it('keeps the finished round until the next one has pairings, then moves to it', async () => {
+  render(<RelayLive onOpenGame={() => {}} delayMin={() => 5} />);
+  await pass(100);
+  expect(select().value).toBe('2');
+  expect(screen.getAllByText('A White2').length).toBeGreaterThan(0);
+  expect(screen.queryByText(/No games in this round/)).toBeNull();
+  expect(select().textContent).not.toContain('in play');
+  expect(line()).toMatch(/^Round 3 was due at .* The first moves appear here/);
+
+  await pass(2 * MIN);
+  expect(select().value).toBe('2');
+
+  round3 = [game(3, null, '*')];
+  await pass(35_000);
+  expect(select().value).toBe('3');
+  expect(screen.getAllByText('A White3').length).toBeGreaterThan(0);
+  expect(line()).toMatch(/^Round 3 was due at /);
+
+  round3 = [game(3, 'e2e4', '*')];
+  await pass(35_000);
+  expect(select().value).toBe('3');
+  expect(line()).toMatch(/^Round 4 starts in /);
+});
