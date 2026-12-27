@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import {
-  SiteMenu, analysisItems, championsItems, isAnalysisPath, isChampionsPath, isTrainPath, trainItems,
+  SiteMenu, analysisItems, championsItems, isAnalysisPath, isChampionsPath, isTrainPath, newsItems, trainItems,
 } from './SiteMenus';
 
 const logGA4Event = vi.fn();
@@ -70,4 +70,11 @@ describe('which menu is current', () => {
   it.each(['/', '/play', '/openings-x', '/championsx', '/news'])('none of them on %s', (p) => {
     expect(isTrainPath(p) || isChampionsPath(p) || isAnalysisPath(p)).toBe(false);
   });
+});
+
+it('orders the News menu: now, next, the big past one, all (owner, 2026-12-27)', () => {
+  const items = newsItems('x');
+  expect(items).toHaveLength(4);
+  expect(items[0].to).toMatch(/^\/news\/world-rapid-blitz-2026\//);
+  expect(items.slice(1).map((i) => i.to)).toEqual(['/tata-steel-chess-tournament', '/news/world-championship-2026-conclusion', '/news']);
 });

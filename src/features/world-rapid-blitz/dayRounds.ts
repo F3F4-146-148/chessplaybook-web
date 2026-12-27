@@ -1,0 +1,64 @@
+/**
+ * A DAY OF THE EVENT WHILE IT IS PLAYED (owner, 2026-12-27: "after each round we update it with what we think fit"): the
+ * rounds and what stands out in each, worked out from the relay's boards, so the page keeps itself up to date.
+ */
+import type { EventDay } from './days';
+import type { ReportPhoto } from './dayReports';
+import type { RelayBoard, RelayRound, RelaySection } from './relay';
+
+/** Our own lines on a round: one small file, uploaded by itself after a round (scripts/events/publish-live-notes.sh). */
+export const NOTES_URL = '/live/world-rapid-blitz-2026.json';
+export interface LiveNote {
+  /** The section and the round it speaks of: "rapid-open-6". */
+  round: string;
+  paragraphs: string[];
+  photo?: ReportPhoto;
+}
+
+const HOUR = 3_600_000;
+/** Istanbul is UTC+3 all year. */
+const dayOf = (at: number) => new Date(at + 3 * HOUR).toISOString().slice(0, 10);
+
+export interface LiveSlot {
+  key: string;
+  startsAt: number;
+  rounds: { section: RelaySection; round: RelayRound }[];
+}
+
+/** The day's rounds that have begun, the open and the women's of one start time together, newest first. */
+export function daySlots(day: EventDay, sections: RelaySection[]): LiveSlot[] {
+  const slots: LiveSlot[] = [];
+  for (const section of sections) {
+    if (!section.key.startsWith(`${day.event}-`)) continue;
+    for (const round of section.rounds) {
+      if (round.startsAt === null || dayOf(round.startsAt) !== day.date || !(round.ongoing || round.finished)) continue;
+      const slot = slots.find((s) => Math.abs(s.startsAt - (round.startsAt as number)) < HOUR / 6);
+      if (slot) slot.rounds.push({ section, round });
+      else slots.push({ key: `${section.key}-${round.n}`, startsAt: round.startsAt, rounds: [{ section, round }] });
+    }
+  }
+  return slots.sort((a, b) => b.startsAt - a.startsAt);
+}
+
+const loser = (b: RelayBoard) => (b.result === '1-0' ? b.black.rating : b.white.rating) ?? 0;
+
+/** "Carlsen, Magnus" as "M. Carlsen": two names and a result share a narrow line. */
+export function shortName(pgnName: string): string {
+  const i = pgnName.indexOf(',');
+  const first = i < 0 ? '' : pgnName.slice(i + 1).trim();
+  return first ? `${first[0]}. ${pgnName.slice(0, i).trim()}` : pgnName;
+}
+
+/** At least this much below the opponent for a win to be an upset. */
+export const UPSET_GAP = 100;
+
+/** Wins by the clearly lower rated player, the strongest loser first (the name a reader knows is the news); the boards
+    already shown on top are left out. */
+export function upsets(boards: RelayBoard[], shown = 0, count = 3): { board: RelayBoard; gap: number }[] {
+  return boards.slice(shown).flatMap((board) => {
+    const { white, black, result } = board;
+    if (white.rating === null || black.rating === null) return [];
+    const gap = result === '1-0' ? black.rating - white.rating : result === '0-1' ? white.rating - black.rating : 0;
+    return gap >= UPSET_GAP ? [{ board, gap }] : [];
+  }).sort((a, b) => loser(b.board) - loser(a.board)).slice(0, count);
+}

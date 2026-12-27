@@ -1,8 +1,9 @@
+import { newsArticles } from '@/config/newsArticles';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import routeMeta from '@/config/route-meta.json';
 import { hasResponsiveVersions } from '@/components/ResponsivePhoto';
-import { EVENT_DAYS } from './days';
+import { EVENT_DAYS, dayPath } from './days';
 import { DAY_REPORTS } from './dayReports';
 
 const meta = routeMeta as Record<string, { heading?: string; ogTitle?: string; dateModified?: string }>;
@@ -42,4 +43,11 @@ describe.each(Object.entries(DAY_REPORTS))('the report of %s', (slug, report) =>
       expect(points).toEqual([...points].sort((a, b) => b - a));
     }
   });
+});
+
+/** Day 1 was published and the News page and menu did not show it (owner, 2026-12-27). */
+it('lists every day reported or live in the news, newest day first', () => {
+  const published = EVENT_DAYS.filter((d) => DAY_REPORTS[d.slug] ?? d.live).reverse();
+  expect(newsArticles.filter((a) => a.href.startsWith('/news/world-rapid-blitz-2026/')).map((a) => [a.href, a.title]))
+    .toEqual(published.map((d) => [dayPath(d.slug), (DAY_REPORTS[d.slug] ?? d.live)!.heading]));
 });

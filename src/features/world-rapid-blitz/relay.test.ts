@@ -38,7 +38,7 @@ describe('relay helpers', () => {
     expect(startLine(s, 1, 5, at(26, 12, 0))).toMatch(/^Round 1 starts in 1 h, at /);
     expect(startLine(s, 1, 5, at(26, 12, 59))).toMatch(/^Round 1 starts in 1 min, at /);
     expect(startLine(s, 1, 5, at(26, 13, 2))).toMatch(/^Round 2 starts in /);
-    expect(startLine(s, 1, 5, at(26, 13, 2), false)).toMatch(/^Round 1 was due at .* your time\. The first moves appear here a few minutes after it starts\.$/);
+    expect(startLine(s, 1, 5, at(26, 13, 2), false)).toMatch(/^Round 1 was due at .* your time\. The first moves appear here shortly after it starts\.$/);
     expect(startLine(s, 1, 5, at(26, 13, 30))).toMatch(/^Round 2 starts in 50 min, at /);
     expect(startLine(s, 3, 5, at(26, 13, 30))).toMatch(/^Round 3 starts tomorrow at /);
     expect(startLine(s, 4, 5, at(26, 13, 30))).toMatch(/^Round 4 starts on Monday at /);

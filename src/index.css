@@ -3318,6 +3318,9 @@ html[data-theme="light"] .review-panel .report-v2 { background: none; box-shadow
 .review-eval-bar-label { position: absolute; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .review-eval-bar-label.on-white { color: #403d39; }
 .review-eval-bar-label.on-black { color: #f1f1f1; }
+/* The same bar beside an event page's small boards (#1196): thin, in the board's own row. */
+.mini-eval-bar { position: relative; flex: none; width: clamp(6px, 4%, 12px); overflow: hidden; border-radius: 3px; background: #403d39; box-shadow: 0 0 0 1px hsl(var(--border)); }
+.mini-eval-bar-white { position: absolute; left: 0; right: 0; bottom: 0; background: #f1f1f1; transition: height 0.3s ease; }
 .move-card-move { font-weight: 700; font-size: 1.12em; color: hsl(var(--foreground)); }
 .move-card-comment { margin: 0; color: hsl(var(--foreground)); }
 /* Four lines always held (two of comment, two of what it allowed or the best line), so the explanation starts at the same

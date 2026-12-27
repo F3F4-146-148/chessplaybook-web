@@ -104,7 +104,7 @@ export const DAY_REPORTS: Partial<Record<DaySlug, DayReport>> = {
         ],
         short: {
           id: 'M7PWOVlPQ_E',
-          title: 'Nepo gave away his QUEEN',
+          title: 'Nepo\u2019s free queen. What could go wrong?',
           description: 'Ian Nepomniachtchi gave away his queen in round 1 of the World Rapid Championship 2026. One move later it was checkmate.',
           poster: '/assets/shorts/world-rapid-2026-nepo-queen-poster.webp',
           uploaded: '2026-12-26T09:13:51-08:00',

@@ -31,6 +31,8 @@ export interface NewsArticle {
   cardImage?: string;
 }
 
+export const TATA_STEEL_PATH = '/tata-steel-chess-tournament';
+
 /** The match's game recaps, newest first (2026-11-23): each published recap is listed with no line here. */
 const recapArticles: NewsArticle[] = [...PUBLISHED_RECAPS].reverse().map((r) => ({
   category: 'World Championship 2026',
@@ -43,6 +45,34 @@ const recapArticles: NewsArticle[] = [...PUBLISHED_RECAPS].reverse().map((r) => 
 }));
 
 export const newsArticles: NewsArticle[] = [
+  // The event's days, newest first, live or reported: dayReports.test.ts fails when one of them is not here.
+  {
+    category: 'World Rapid and Blitz 2026',
+    title: 'World Rapid 2026, Day 2: Live, Round by Round',
+    excerpt: 'The leaders, the results and the surprises of rounds 6 to 9 in Istanbul, updated through the day.',
+    date: '27 December 2026',
+    href: '/news/world-rapid-blitz-2026/rapid-day-2',
+    image: '/assets/news/world-rapid-blitz-2026-day-1/carlsen.webp',
+  },
+  {
+    category: 'World Rapid and Blitz 2026',
+    title: 'World Rapid 2026, Day 1: Sarana Wins All Five',
+    excerpt:
+      'Sarana beats Arjun and Caruana with Black, Carlsen is a point behind, and Nepomniachtchi gives away his queen.',
+    date: '26 December 2026',
+    href: '/news/world-rapid-blitz-2026/rapid-day-1',
+    image: '/assets/news/world-rapid-blitz-2026-day-1/sarana.webp',
+  },
+  // The tournament's own page is its preview (owner, 2026-12-27): there is no separate article.
+  {
+    category: 'Tata Steel 2027',
+    title: 'Tata Steel Chess 2027 in Wijk aan Zee',
+    excerpt:
+      'Masters, Challengers and the amateurs play in one hall by the dunes from 16 to 31 January. The schedule, both line-ups and the story since 1938.',
+    date: '22 December 2026',
+    href: TATA_STEEL_PATH,
+    image: '/assets/images/tata-steel-v1/amateurs-hall-800.webp',
+  },
   // Growth W3 A3: the date is the deploy day (set it then, here and in route-meta's datePublished).
   {
     category: 'World Rapid and Blitz 2026',

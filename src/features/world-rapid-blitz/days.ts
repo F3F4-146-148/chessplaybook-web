@@ -44,6 +44,8 @@ export interface EventDay {
   sections: { title: string; paragraphs: string[] }[];
   /** True on the two days a title is decided (28 and 30 December). */
   titleDay: boolean;
+  /** Set in the day's own deploy, taken out with its report: the page follows the rounds (DayLive), under this heading. */
+  live?: { heading: string; standfirst: string };
 }
 
 /** Istanbul is UTC+3 all year: "14:00" becomes "11:00". */
@@ -92,6 +94,10 @@ export const EVENT_DAYS: EventDay[] = [
   },
   {
     slug: 'rapid-day-2',
+    live: {
+      heading: 'World Rapid 2026, Day 2: Live, Round by Round',
+      standfirst: 'The leaders, the results and the surprises, updated through the day',
+    },
     date: '2026-12-27',
     dateLabel: 'Sunday 27 December',
     event: 'rapid',

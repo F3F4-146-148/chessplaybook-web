@@ -117,7 +117,7 @@ export function startLine(section: RelaySection, shownN: number, delayMin = 0, n
   if (at > now) return `${next.name} starts ${whenLabel(at, now)}.`;
   if (now - at > DUE_FOR_MS) return null;
   const due = `${next.name} was due ${timeLabel(at)}.`;
-  return playing && playing !== next ? `${due} It starts after ${playing.name.toLowerCase()}.` : `${due} The first moves appear here a few minutes after it starts.`;
+  return playing && playing !== next ? `${due} It starts after ${playing.name.toLowerCase()}.` : `${due} The first moves appear here shortly after it starts.`;
 }
 
 /** After this long, a round still "due" says more about our data than about the event. */

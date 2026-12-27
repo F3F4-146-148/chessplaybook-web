@@ -10,8 +10,8 @@ import { describe, it, expect } from 'vitest';
 import { newsArticles } from './newsArticles';
 import routeMeta from './route-meta.json';
 
-/* Articles reached from their event hub only, never the news list or the News menu (owner, 2026-12-14): the World
-   Rapid and Blitz day pages are linked from /world-rapid-blitz-championship and the sitemap. */
+/* Not asked for here: a World Rapid and Blitz day page is reached from its event hub until the day's report is in it
+   (owner, 2026-12-14), and listed from then on (owner, 2026-12-27; dayReports.test.ts checks that). */
 const HUB_ONLY = ['news/world-rapid-blitz-2026/'];
 
 const routes = (routeMeta as { routes?: Record<string, unknown> }).routes ?? (routeMeta as Record<string, unknown>);
@@ -36,12 +36,10 @@ describe('newsArticles', () => {
     expect(missing, `published articles absent from the news list: ${missing.join(', ')}`).toEqual([]);
   });
 
-  it('is ordered newest-first by publication date', () => {
-    const dates = newsArticles.map((a) => {
-      const key = a.href.replace(/^\//, '');
-      return (routes[key] as { datePublished?: string }).datePublished ?? '';
-    });
-    expect(dates).toEqual([...dates].sort().reverse());
+  it('is ordered newest-first by the date it shows', () => {
+    const dates = newsArticles.map((a) => Date.parse(`${a.date} UTC`));
+    expect(dates.every(Number.isFinite)).toBe(true);
+    expect(dates).toEqual([...dates].sort((a, b) => b - a));
   });
 
   it('has no duplicate hrefs', () => {

@@ -1,6 +1,7 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { RelayLive } from './RelayLive';
+import { splitLabel } from './RelayControls';
 
 vi.mock('@/components/chess/ChessBoard', () => ({ ChessBoard: () => null }));
 
@@ -10,6 +11,8 @@ const T0 = new Date(2026, 11, 26, 16, 2).getTime();
 const player = (name: string) => ({ name, title: 'GM', rating: 2700, fed: 'NOR', clock: null });
 const game = (n: number, lastMove: string | null, result: string) => ({ board: 1, roundId: `r${n}`, gameId: `g${n}`, white: player(`White${n}, A`), black: player(`Black${n}, B`), fen: '8/8/8/8/8/8/8/8 w - - 0 1', lastMove, result });
 
+const standings = ['Sarana, Alexey', 'Ansat, Aldiyar', 'Livaic, Leon', 'Niemann, Hans Moke', 'Carlsen, Magnus', 'Caruana, Fabiano'].map((name, i) => ({ rank: i + 1, name, title: 'GM', fed: 'NOR', rating: 2700, played: 2, score: 2 - i * 0.5 < 0 ? 0 : 2 - i * 0.5, performance: null, tiebreaks: [] }));
+
 let round3: ReturnType<typeof game>[];
 beforeEach(() => {
   round3 = [];
@@ -17,6 +20,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const n = Number(/rounds\/(\d+)$/.exec(url)?.[1] ?? 0);
     const round = (k: number, startsAt: number, finished: boolean, ongoing: boolean) => ({ n: k, name: `Round ${k}`, startsAt, finished, ongoing, roundIds: [`r${k}`] });
+    if (url.endsWith('/standings')) return { ok: true, json: async () => ({ players: standings }) };
     const body = n
       ? { section: 'rapid-open', n, name: `Round ${n}`, ongoing: n === 3 && round3.length > 0, stale: false, boards: n === 3 ? round3 : [game(n, 'e2e4', '1-0')] }
       : { event: 'e', name: 'E', stale: false, sections: [{ key: 'rapid-open', label: 'Rapid, open', kind: 'swiss', rounds: [
@@ -52,4 +56,32 @@ it('keeps the finished round until the next one has pairings, then moves to it',
   await pass(35_000);
   expect(select().value).toBe('3');
   expect(line()).toMatch(/^Round 4 starts in /);
+});
+
+it('names the event and its section from the labels', () => {
+  expect(splitLabel('Rapid, women')).toEqual({ group: 'Rapid', part: 'Women' });
+  expect(splitLabel('Blitz, open knockout')).toEqual({ group: 'Knockout', part: 'Open' });
+  expect(splitLabel('Masters')).toEqual({ group: 'Masters', part: '' });
+});
+
+it('shows the first places above the boards, and a press opens the whole table', async () => {
+  render(<RelayLive onOpenGame={() => {}} />);
+  await pass(100);
+  const leaders = document.querySelector<HTMLElement>('[data-leaders]')!;
+  expect(leaders.textContent).toContain('See all 6');
+  expect(within(leaders).getByText('Sarana')).toBeTruthy();
+  expect(within(leaders).queryByText('Caruana')).toBeNull();
+  fireEvent.click(leaders);
+  await pass(100);
+  expect(screen.getByRole('table').textContent).toContain('Fabiano Caruana');
+  expect(document.querySelector('[data-leaders]')).toBeNull();
+});
+
+it('goes one round back with the arrow', async () => {
+  render(<RelayLive onOpenGame={() => {}} />);
+  await pass(100);
+  fireEvent.click(screen.getByRole('button', { name: 'Previous round' }));
+  await pass(100);
+  expect(select().value).toBe('1');
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous round' }).disabled).toBe(true);
 });

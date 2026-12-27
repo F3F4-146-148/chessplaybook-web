@@ -8,13 +8,16 @@
  * Before the event (no tours yet) it says when the first round starts; the note is also what the built page holds,
  * so nothing moves before the event.
  */
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { Clock, ExternalLink, Radio } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronRight, ExternalLink, Radio } from 'lucide-react';
 import type { Key } from '@lichess-org/chessground/types';
 import {
   clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, overviewUrl, resultLabel, roundUrl, roundSoon, standingsUrl, startLine, startsSoon, usePolled,
   type RelayBoard, type RelayOverview, type RelayRoundBoards, type RelaySection, type RelayStanding,
 } from './relay';
+import { useBoardEvals } from './boardEvals';
+import { RelayBar, RelayControls, RelayStatus } from './RelayControls';
+import { evalLabel, whiteShare, type ReviewEval } from '@/features/game-review/reviewBoardEval';
 
 const ChessBoard = lazy(() => import('@/components/chess/ChessBoard').then((m) => ({ default: m.ChessBoard })));
 
@@ -24,24 +27,29 @@ const STANDINGS_FIRST = 50;
 /** Columns a phone does without, so the points stay in view. */
 const WIDE = 'hidden sm:table-cell';
 
-const TAB = 'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors';
-const TAB_ON = `${TAB} border-primary/60 bg-primary/15 text-foreground`;
-const TAB_OFF = `${TAB} border-border text-muted-foreground hover:text-foreground`;
-
 function Note({ children }: { children: React.ReactNode }) {
   return <p className="rounded-lg border border-border bg-card px-4 py-3 text-base leading-7 text-muted-foreground">{children}</p>;
 }
 
-/** When play starts, in the visitor's own time (owner, 2026-12-26). */
-function StartLine({ section, n, delayMin, moving }: { section: RelaySection; n: number; delayMin: number; moving?: boolean }) {
+/** What is in play, and when the next round starts in the visitor's own time (owner, 2026-12-26). */
+function Status({ section, n, delayMin, moving, playing }: { section: RelaySection; n: number; delayMin: number; moving?: boolean; playing: string | null }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 10_000); return () => clearInterval(id); }, []);
-  const line = startLine(section, n, delayMin, now, moving);
-  if (!line) return null;
+  return <RelayStatus playing={playing} line={startLine(section, n, delayMin, now, moving)} />;
+}
+
+/** A finished game is its result, whole or level; a game in play what the engine says, null before it has. */
+function boardEval(b: RelayBoard, searched: ReviewEval | null): ReviewEval | null {
+  if (b.result === '*') return searched;
+  return { cp: b.result === '1-0' ? 10_000 : b.result === '0-1' ? -10_000 : 0, mate: null };
+}
+
+/** Beside each small board (#1196): White's share from White's side, which is always the bottom here. */
+function EvalBar({ evaluation }: { evaluation: ReviewEval | null }) {
   return (
-    <p className="mb-5 flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-base font-medium leading-6 text-foreground" data-start-line>
-      <Clock className="h-4 w-4 shrink-0 text-link" aria-hidden />{line}
-    </p>
+    <div className={`mini-eval-bar ${evaluation ? '' : 'opacity-40'}`} aria-hidden data-mini-eval>
+      <div className="mini-eval-bar-white" style={{ height: `${((evaluation ? whiteShare(evaluation) : 0.5) * 100).toFixed(1)}%` }} />
+    </div>
   );
 }
 
@@ -60,28 +68,36 @@ function PlayerLine({ p, toMove }: { p: RelayBoard['white']; toMove: boolean }) 
   );
 }
 
-function BoardCard({ b, onOpen }: { b: RelayBoard; onOpen: () => void }) {
+function BoardCard({ b, searched, onOpen }: { b: RelayBoard; searched: ReviewEval | null; onOpen: () => void }) {
   const whiteToMove = b.fen.split(' ')[1] !== 'b';
   const live = b.result === '*';
+  const evaluation = boardEval(b, searched);
+  const number = live && evaluation ? evalLabel(evaluation) : '';
   const lastMove = b.lastMove && b.lastMove.length >= 4 ? [b.lastMove.slice(0, 2), b.lastMove.slice(2, 4)] as Key[] : undefined;
   return (
     <button
       type="button"
       onClick={onOpen}
       className="flex w-full flex-col gap-1.5 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/60"
-      aria-label={`Board ${b.board}: ${displayName(b.white.name)} against ${displayName(b.black.name)}, ${live ? 'in play' : resultLabel(b.result)}. Open the game.`}
+      aria-label={`Board ${b.board}: ${displayName(b.white.name)} against ${displayName(b.black.name)}, ${live ? `in play${number ? `, evaluation ${number}` : ''}` : resultLabel(b.result)}. Open the game.`}
     >
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>Board {b.board}</span>
-        <span className={live ? 'inline-flex items-center gap-1 font-semibold text-live' : 'font-semibold text-foreground'}>
-          {live && <Radio className="h-3 w-3" aria-hidden />}{resultLabel(b.result)}
+        <span className="inline-flex items-center gap-2 font-semibold">
+          {number && <span className="text-[13px] tabular-nums text-foreground">{number}</span>}
+          <span className={live ? 'inline-flex items-center gap-1 text-live' : 'text-foreground'}>
+            {live && <Radio className="h-3 w-3" aria-hidden />}{resultLabel(b.result)}
+          </span>
         </span>
       </div>
       <PlayerLine p={b.black} toMove={live && !whiteToMove} />
-      <div className="pointer-events-none aspect-square w-full">
-        <Suspense fallback={<div className="aspect-square w-full rounded-md bg-muted" aria-hidden />}>
-          <ChessBoard fen={b.fen} lastMove={lastMove} viewOnly coordinates={false} size="100%" animationDuration={0} />
-        </Suspense>
+      <div className="pointer-events-none flex w-full gap-1.5">
+        <EvalBar evaluation={evaluation} />
+        <div className="aspect-square min-w-0 flex-1">
+          <Suspense fallback={<div className="aspect-square w-full rounded-md bg-muted" aria-hidden />}>
+            <ChessBoard fen={b.fen} lastMove={lastMove} viewOnly coordinates={false} size="100%" animationDuration={0} />
+          </Suspense>
+        </div>
       </div>
       <PlayerLine p={b.white} toMove={live && whiteToMove} />
     </button>
@@ -90,12 +106,14 @@ function BoardCard({ b, onOpen }: { b: RelayBoard; onOpen: () => void }) {
 
 function Boards({ data, onOpen }: { data: RelayRoundBoards; onOpen: (b: RelayBoard) => void }) {
   const [all, setAll] = useState(false);
+  const top = useMemo(() => data.boards.slice(0, TOP_BOARDS), [data.boards]);
+  const evals = useBoardEvals(top);
   if (data.boards.length === 0) return <Note>No games in this round yet. They appear here once the round starts.</Note>;
   const rows = all ? data.boards : data.boards.slice(0, ROWS_FIRST);
   return (
     <div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {data.boards.slice(0, TOP_BOARDS).map((b) => <BoardCard key={b.gameId} b={b} onOpen={() => onOpen(b)} />)}
+        {top.map((b) => <BoardCard key={b.gameId} b={b} searched={evals.get(b.gameId) ?? null} onOpen={() => onOpen(b)} />)}
       </div>
       <div className="mt-6 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
@@ -140,6 +158,29 @@ function Boards({ data, onOpen }: { data: RelayRoundBoards; onOpen: (b: RelayBoa
         </button>
       )}
     </div>
+  );
+}
+
+/** THE STANDINGS IN SIGHT (owner, 2026-12-27: the switch alone "is not very visible"): the first places between the controls
+    and the boards, three on a phone and five from there up; a press opens the whole table. */
+function Leaders({ players, onAll }: { players: RelayStanding[] | null; onAll: () => void }) {
+  if (players?.length === 0) return null;
+  return (
+    <button type="button" onClick={onAll} className="group mt-3 block w-full rounded-xl border border-border bg-card px-4 py-2.5 text-left transition-colors hover:border-primary/60" data-leaders>
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-base font-semibold text-foreground">Standings</span>
+        <span className="inline-flex items-center gap-0.5 text-sm font-medium text-link group-hover:underline">See all{players ? ` ${players.length}` : ''}<ChevronRight className="h-4 w-4" aria-hidden /></span>
+      </span>
+      <span className="mt-1 flex min-h-6 flex-wrap gap-x-4 text-sm sm:justify-between leading-6">
+        {players?.slice(0, 5).map((p, i) => (
+          <span key={p.name} className={`min-w-0 items-baseline gap-1.5 ${i < 3 ? 'flex' : 'hidden sm:flex'}`}>
+            <span className="tabular-nums text-muted-foreground">{p.rank ?? i + 1}</span>
+            <span className="min-w-0 truncate text-foreground">{surname(p.name)}</span>
+            <span className="font-semibold tabular-nums text-foreground">{scoreLabel(p.score)}</span>
+          </span>
+        ))}
+      </span>
+    </button>
   );
 }
 
@@ -248,9 +289,11 @@ export function RelayLive({
   // A new section starts on its own default round.
   useEffect(() => { setRoundN(null); }, [sectionKey]);
 
+  // A knockout has no standings: coming from a Swiss section's, it opens on its boards.
+  const shownView = section?.kind === 'swiss' ? view : 'boards';
   const anyLive = !!section?.rounds.some((r) => r.ongoing);
   const boards = usePolled<RelayRoundBoards>(
-    view === 'boards' && section && round ? roundUrl(section.key, round.n, event) : null,
+    shownView === 'boards' && section && round ? roundUrl(section.key, round.n, event) : null,
     round && (round.ongoing || startsSoon(round)) ? 15_000 : null,
   );
   useEffect(() => {
@@ -263,10 +306,23 @@ export function RelayLive({
   // The round the line speaks of: the one without pairings yet, unless the visitor looks at a later one.
   const lineRound = awaited && !paired && round && round.n < awaited.n ? awaited : round;
 
-  const standings = usePolled<{ players: RelayStanding[] }>(
-    view === 'standings' && section && section.kind === 'swiss' ? standingsUrl(section.key, event) : null,
+  const isPlaying = (n: number) => !!section?.rounds.some((r) => r.n === n && r.ongoing) && emptyRound !== `${section?.key}-${n}`;
+  const moving = boards.data?.boards.some((b) => b.lastMove);
+  const left = boards.data?.boards.filter((b) => b.result === '*').length ?? 0;
+  const playing = shownView === 'boards' && round && moving && left > 0
+    ? `${round.name} in play, ${left} ${left === 1 ? 'game' : 'games'} going on`
+    : null;
+
+  const begun = !!section?.rounds.some((r) => r.ongoing || r.finished);
+  const standings = usePolled<{ players?: RelayStanding[] }>(
+    section?.kind === 'swiss' && (begun || shownView === 'standings') ? standingsUrl(section.key, event) : null,
     anyLive ? 60_000 : null,
   );
+
+  // A choice made from the bar shows the new boards from their start, not from the middle of the old list.
+  const card = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const toTop = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'start' });
 
   if (sections.length === 0) {
     return (
@@ -280,48 +336,48 @@ export function RelayLive({
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Section">
-        {sections.map((s) => (
-          <button key={s.key} type="button" className={s.key === section?.key ? TAB_ON : TAB_OFF} aria-pressed={s.key === section?.key} onClick={() => setSectionKey(s.key)}>
-            {s.label}
-            {s.rounds.some((r) => r.ongoing) && <Radio className="ml-1.5 inline h-3 w-3 align-[-1px] text-live" aria-label="in play" />}
-          </button>
-        ))}
-      </div>
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="flex gap-2" role="group" aria-label="Show">
-          <button type="button" className={view === 'boards' ? TAB_ON : TAB_OFF} aria-pressed={view === 'boards'} onClick={() => setView('boards')}>Boards</button>
-          {section?.kind === 'swiss' && (
-            <button type="button" className={view === 'standings' ? TAB_ON : TAB_OFF} aria-pressed={view === 'standings'} onClick={() => setView('standings')}>Standings</button>
+      {section && (
+        <>
+          <div ref={card} className="scroll-mt-20">
+            <RelayControls
+              sections={sections}
+              section={section}
+              onSection={setSectionKey}
+              view={shownView}
+              onView={setView}
+              round={round?.n ?? null}
+              onRound={setRoundN}
+              isPlaying={isPlaying}
+              status={lineRound && (
+                <Status section={section} n={lineRound.n} delayMin={delayMin(section.key)} moving={lineRound === round ? moving : false} playing={playing} />
+              )}
+            />
+          </div>
+          <RelayBar
+            card={card}
+            onTop={() => toTop(card.current)}
+            section={section}
+            view={shownView}
+            onView={(v) => { setView(v); toTop(content.current); }}
+            round={round?.n ?? null}
+            onRound={(n) => { setRoundN(n); toTop(content.current); }}
+            isPlaying={isPlaying}
+          />
+          {shownView === 'boards' && section.kind === 'swiss' && begun && !standings.failed && (
+            <Leaders players={standings.data ? standings.data.players ?? [] : null} onAll={() => setView('standings')} />
           )}
-        </div>
-        {view === 'boards' && section && round && (
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            Round
-            <select
-              value={round.n}
-              onChange={(e) => setRoundN(Number(e.target.value))}
-              className="rounded-md border border-border bg-background px-2 py-1.5 text-foreground"
-            >
-              {section.rounds.map((r) => (
-                <option key={r.n} value={r.n}>{r.name}{r.ongoing && emptyRound !== `${section.key}-${r.n}` ? ' (in play)' : ''}</option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-
-      {section && round && lineRound && (
-        <StartLine section={section} n={lineRound.n} delayMin={delayMin(section.key)} moving={lineRound === round ? boards.data?.boards.some((b) => b.lastMove) : false} />
+        </>
       )}
 
-      {view === 'boards' ? (
+      <div ref={content} className="mt-4 min-h-[60vh] scroll-mt-32">
+      {shownView === 'boards' ? (
         boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
           : <Note>{boards.failed ? 'This round cannot be read right now. It will try again.' : 'Loading the boards...'}</Note>
       ) : (
-        standings.data ? <Standings key={section?.key} players={standings.data.players} findExample={findExample} />
+        standings.data ? <Standings key={section?.key} players={standings.data.players ?? []} findExample={findExample} />
           : <Note>{standings.failed ? 'The standings cannot be read right now.' : 'Loading the standings...'}</Note>
       )}
+      </div>
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
         Games from Lichess&rsquo;s broadcast of the event. {official.owner}{' '}

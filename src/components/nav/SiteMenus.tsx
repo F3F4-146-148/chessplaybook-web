@@ -1,5 +1,5 @@
 import { BarChart3, BookOpen, BookMarked, CalendarDays, Crown, FileSearch, FileText, History, Lightbulb, Newspaper, Puzzle, Timer, Trophy, Users } from 'lucide-react';
-import { newsArticles } from '@/config/newsArticles';
+import { TATA_STEEL_PATH, newsArticles, type NewsArticle } from '@/config/newsArticles';
 import { NavMenu, NavMenuGroup, type NavMenuItem, type NavMenuSurface } from '@/components/nav/NavMenu';
 import { logGA4Event } from '@/services/analytics';
 
@@ -70,20 +70,28 @@ export function liveItems(iconClass: string, matchTo: string): NavMenuItem[] {
   ];
 }
 
+/** The big past event, chosen by hand (owner, 2026-12-27): it stays until a bigger one replaces it. */
+const BIG_PAST = '/news/world-championship-2026-conclusion';
+/** Not the newest story: the next event and the big past one have places of their own, a preview gives way to the reports. */
+const NOT_NOW = [BIG_PAST, TATA_STEEL_PATH, '/news/world-rapid-blitz-2026-preview'];
+
 /**
- * NEWS'S LIST (owner, 2026-12-04: "the same with the News menu"): the three newest articles, from the one list
- * `/news` shows (`newsArticles.ts`), then all the news. A title "Game 5: A gift from Gukesh..." reads as "Game 5"
- * with the rest under it; the line under it is cut with an ellipsis in a narrow window (`.nav-news` in index.css).
+ * NEWS'S LIST (owner, 2026-12-04, 2026-12-27): now, next, the big past one, then all the news. Now is the newest article of
+ * the one list `/news` shows (`newsArticles.ts`); next is the coming event, so a reader knows what to come back for. A title
+ * "Game 5: A gift from Gukesh..." reads as "Game 5" with the rest under it; the line under it is cut with an ellipsis in a
+ * narrow window (`.nav-news` in index.css).
  */
 export function newsItems(iconClass: string): NavMenuItem[] {
-  const latest = newsArticles.slice(0, 3).map((a): NavMenuItem => {
+  const item = (a: NewsArticle): NavMenuItem => {
     const cut = a.title.indexOf(': ');
     const head = cut > 0 && cut <= 30 ? a.title.slice(0, cut) : a.category;
     const rest = cut > 0 && cut <= 30 ? a.title.slice(cut + 2) : a.title;
     return { id: a.href.replace(/^\/news\//, ''), to: a.href, label: head, description: rest, icon: <FileText className={`${iconClass} text-feature-explain`} aria-hidden="true" /> };
-  });
+  };
   return [
-    ...latest,
+    ...newsArticles.filter((a) => !NOT_NOW.includes(a.href)).slice(0, 1).map(item),
+    { id: 'tata_steel', to: TATA_STEEL_PATH, label: 'Tata Steel 2027', description: 'Wijk aan Zee, 16-31 January', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
+    ...newsArticles.filter((a) => a.href === BIG_PAST).map(item),
     { id: 'all', to: '/news', label: 'All news', description: 'Every article, newest first', icon: <Newspaper className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
   ];
 }
