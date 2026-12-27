@@ -2,7 +2,7 @@
  * THE WORLD RAPID AND WORLD BLITZ CHAMPIONS (growth W3 A2, 2026-12-12), for /champions/rapid and /champions/blitz.
  * Every winner from the facts sheet docs/Features Development/champion-content/research/world-rapid-blitz.md, each
  * confirmed by two sources (Wikipedia and chess.com; FIDE and ChessBase for 2025). Add the new champions after each
- * edition (Istanbul, December 2026), and bump the sitemap date.
+ * edition with `node scripts/champions/speed-result.mjs`, which also writes the page descriptions and the sitemap date.
  */
 
 export type Speed = 'rapid' | 'blitz';
@@ -12,9 +12,11 @@ export interface SpeedEdition {
   year: number;
   /** Host city and country; absent when the championship was not held. */
   host?: string;
-  /** One name, or two when the title was shared (blitz 2024). Empty when not held. */
+  /** One name, or two when the title was shared (blitz 2024). Empty when not held, or not decided yet. */
   champions: string[];
   note?: string;
+  /** The day the title is decided, kept after it: an edition with this and no champion is still being played. */
+  decidedOn?: string;
 }
 
 const NOT_HELD = (year: number, note: string): SpeedEdition => ({ year, champions: [], note });
@@ -37,6 +39,7 @@ export const SPEED_CHAMPIONS: Record<Speed, Record<Section, SpeedEdition[]>> = {
       { year: 2023, host: 'Samarkand, Uzbekistan', champions: ['Magnus Carlsen'] },
       { year: 2024, host: 'New York, USA', champions: ['Volodar Murzin'] },
       { year: 2025, host: 'Doha, Qatar', champions: ['Magnus Carlsen'] },
+      { year: 2026, host: 'Istanbul, Turkey', champions: [], decidedOn: '28 December' },
     ],
     women: [
       { year: 2012, host: 'Batumi, Georgia', champions: ['Antoaneta Stefanova'] },
@@ -53,6 +56,7 @@ export const SPEED_CHAMPIONS: Record<Speed, Record<Section, SpeedEdition[]>> = {
       { year: 2023, host: 'Samarkand, Uzbekistan', champions: ['Anastasia Bodnaruk'] },
       { year: 2024, host: 'New York, USA', champions: ['Koneru Humpy'] },
       { year: 2025, host: 'Doha, Qatar', champions: ['Aleksandra Goryachkina'] },
+      { year: 2026, host: 'Istanbul, Turkey', champions: [], decidedOn: '28 December' },
     ],
   },
   blitz: {
@@ -71,6 +75,7 @@ export const SPEED_CHAMPIONS: Record<Speed, Record<Section, SpeedEdition[]>> = {
       { year: 2023, host: 'Samarkand, Uzbekistan', champions: ['Magnus Carlsen'] },
       { year: 2024, host: 'New York, USA', champions: ['Magnus Carlsen', 'Ian Nepomniachtchi'], note: 'Shared' },
       { year: 2025, host: 'Doha, Qatar', champions: ['Magnus Carlsen'] },
+      { year: 2026, host: 'Istanbul, Turkey', champions: [], decidedOn: '30 December' },
     ],
     women: [
       { year: 2012, host: 'Batumi, Georgia', champions: ['Valentina Gunina'] },
@@ -87,6 +92,7 @@ export const SPEED_CHAMPIONS: Record<Speed, Record<Section, SpeedEdition[]>> = {
       { year: 2023, host: 'Samarkand, Uzbekistan', champions: ['Valentina Gunina'] },
       { year: 2024, host: 'New York, USA', champions: ['Ju Wenjun'] },
       { year: 2025, host: 'Doha, Qatar', champions: ['Bibisara Assaubayeva'] },
+      { year: 2026, host: 'Istanbul, Turkey', champions: [], decidedOn: '30 December' },
     ],
   },
 };
@@ -100,7 +106,12 @@ export function titleCounts(editions: SpeedEdition[]): { name: string; count: nu
     .sort((a, b) => b.count - a.count || a.years[0] - b.years[0]);
 }
 
-/** The latest edition that was held. */
+/** The edition being played: its day is known, its champion is not. */
+export function pendingEdition(editions: SpeedEdition[]): SpeedEdition | undefined {
+  return editions.find(e => e.decidedOn && e.champions.length === 0);
+}
+
+/** The latest edition with a champion. */
 export function latestEdition(editions: SpeedEdition[]): SpeedEdition {
   return [...editions].reverse().find(e => e.champions.length > 0)!;
 }
