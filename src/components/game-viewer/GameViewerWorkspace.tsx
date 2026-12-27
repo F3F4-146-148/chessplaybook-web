@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Key } from '@lichess-org/chessground/types';
 import { BarChart3, ChevronLeft, ChevronRight, Circle, ListOrdered, Minimize2, Trophy, List, Radio, User } from 'lucide-react';
 import { ChessBoard } from '@/components/chess/ChessBoard';
+import { EndCard, KingResults, ResultPoints } from './BoardResult';
 import { BoardControls } from '@/components/chess/BoardControls';
 import { GameMoveList } from '@/components/chess/GameMoveList';
 import { PlayerCard, PLAYER_CLOCK_CLASS } from '@/components/chess/PlayWorkspaceCards';
@@ -133,6 +134,12 @@ export interface GameViewerWorkspaceProps {
   onPlyChange?: (played: number) => void;
 }
 
+const LINES_MIN_HEIGHT = 480;
+const onHeight = (changed: () => void) => {
+  window.addEventListener('resize', changed);
+  return () => window.removeEventListener('resize', changed);
+};
+
 export function GameViewerWorkspace({
   pgn, info, players, goTo, live = false, initialPly, review, analyticsSurface, boardLabel, onPositionChange, movesMedia, result, pgnExport,
   exportExtra, onPlyChange,
@@ -171,11 +178,19 @@ export function GameViewerWorkspace({
   onPlyChangeRef.current = onPlyChange;
   useEffect(() => { onPlyChangeRef.current?.(ply + 1); }, [ply]);
 
-  const stepTo = (to: number) => setPly(Math.max(-1, Math.min(last, to)));
+  /* A game that ends while it is watched says so on the board, until it is closed or a move is stepped to. */
+  const [endCard, setEndCard] = useState(false);
+  const wasLive = useRef(live);
+  useEffect(() => {
+    if (wasLive.current && !live && result) setEndCard(true);
+    wasLive.current = live;
+  }, [live, result]);
+
+  const stepTo = (to: number) => { setEndCard(false); setPly(Math.max(-1, Math.min(last, to))); };
   const attachWheel = useBoardStepInput({
     enabled: last >= 0,
-    onBack: () => setPly(p => Math.max(-1, p - 1)),
-    onForward: () => setPly(p => Math.min(last, p + 1)),
+    onBack: () => { setEndCard(false); setPly(p => Math.max(-1, p - 1)); },
+    onForward: () => { setEndCard(false); setPly(p => Math.min(last, p + 1)); },
   });
 
   /* Focus mode, as on /play: columns only, and only where focus itself holds. */
@@ -250,6 +265,35 @@ export function GameViewerWorkspace({
     );
   };
 
+  /*
+    STACKED, A LIVE EVENT'S GAME: each player on a line at their side of the board (owner, 2026-12-27: on a phone the
+    cards with the names, the clocks and the result are screens below). Columns have the cards beside the board.
+  */
+  const playerLine = (side: 'white' | 'black') => {
+    const player = players[side];
+    const clock = clocks[side];
+    const title = player.title ?? (side === 'white' ? model?.headers.whiteTitle : model?.headers.blackTitle);
+    const rating = player.rating ?? (side === 'white' ? model?.headers.whiteElo : model?.headers.blackElo);
+    return (
+      <div className="flex w-full min-w-0 items-center gap-2" data-viewer-player-line={side}>
+        <Circle className={`h-3 w-3 shrink-0 text-muted-foreground ${side === 'white' ? 'fill-foreground' : 'fill-background'}`} aria-label={side === 'white' ? 'White' : 'Black'} />
+        <span className="min-w-0 truncate font-semibold text-foreground">
+          {title && <span className="mr-1 text-[0.85em] text-link">{title}</span>}{player.name}
+        </span>
+        {rating && <span className="shrink-0 tabular-nums text-muted-foreground">{rating}</span>}
+        <span className="ml-auto flex shrink-0 items-center gap-2">
+          {result && <ResultPoints result={result} side={side} />}
+          {clock && <ChessClock timeMs={clock.timeMs} isActive={clock.running} isGameOver={!clock.running} className="px-[0.5em] py-0 text-[1.1em] leading-snug" />}
+        </span>
+      </div>
+    );
+  };
+  // A phone held sideways keeps its board: two lines would take a quarter of it.
+  const tallEnough = useSyncExternalStore(onHeight, () => window.innerHeight >= LINES_MIN_HEIGHT, () => false);
+  const atTop = orientation === 'white' ? 'black' : 'white';
+  const boardLines = analyticsSurface === 'live_game' && workspaceMode?.mode === 'stacked' && tallEnough && model
+    ? { above: playerLine(atTop), below: playerLine(orientation) } : undefined;
+
   /* A clock or a portrait needs `playPlayer`'s fourth row; without either the player is three lines (#184). Both
      cards take the same type, so White and Black always read at one size. */
   const playerType = clocks.white || clocks.black || players.white.portrait || players.black.portrait ? 'playPlayer' : 'viewerPlayer';
@@ -278,6 +322,7 @@ export function GameViewerWorkspace({
         focus={focusMode}
         onModeChange={setWorkspaceMode}
         evalBar={analyticsSurface === 'analysis'}
+        boardLines={boardLines}
         board={
           <div ref={attachWheel} data-skeleton-card="board" className="relative w-full" role="group" aria-label={boardLabel}>
             <ChessBoard
@@ -291,6 +336,12 @@ export function GameViewerWorkspace({
               brushes={reviewDraws?.brushes}
               squareClasses={reviewDraws?.squareClasses}
             />
+            {analyticsSurface === 'live_game' && result && !reviewDraws && (
+              <>
+                {ply === last && last >= 0 && <KingResults fen={fen} orientation={orientation} result={result} />}
+                {endCard && <EndCard result={result} white={players.white.name} black={players.black.name} onClose={() => setEndCard(false)} />}
+              </>
+            )}
             {reviewDraws
               ? <ReviewEvalBar evaluation={reviewDraws.evaluation} orientation={orientation} />
               : analyticsSurface === 'analysis' && fen && <ReviewEvalBar evaluation={bandEvaluation} orientation={orientation} steady />}

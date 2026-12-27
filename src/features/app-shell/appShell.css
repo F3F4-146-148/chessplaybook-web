@@ -47,3 +47,18 @@
 .app-feature-title { font-size: 20px; font-weight: 700; }
 .app-feature .home-btn { min-height: 48px; font-size: 16px; }
 .app-feature-more { align-self: center; padding: 6px 12px; font-size: 15px; color: hsl(var(--link)); }
+/* The event on now (EventCard.tsx): its height is held by the board, so nothing below moves when the games arrive. */
+.app-event { display: flex; gap: 14px; min-height: 160px; padding: 12px; border-radius: 14px; background: hsl(var(--card)); box-shadow: inset 0 0 0 1px hsl(var(--border)); }
+.app-event:active, .app-event:hover { box-shadow: inset 0 0 0 1px hsl(var(--gold-top) / 0.6); }
+.app-event:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; }
+.app-event-board { flex: none; width: 128px; height: 128px; border-radius: 6px; overflow: hidden; background: hsl(var(--muted)); pointer-events: none; }
+.app-event-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.app-event-title { font-size: 17px; line-height: 1.25; font-weight: 700; }
+.app-event-live { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; font-weight: 700; color: hsl(var(--live)); }
+.app-event-live svg { width: 14px; height: 14px; align-self: center; }
+/* As at the board: Black above, White below, each with their points. */
+.app-event-game { display: flex; flex-direction: column; font-size: 14px; line-height: 1.35; font-weight: 600; }
+.app-event-game > span { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.app-event-more { margin-top: auto; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; color: hsl(var(--link)); }
+.app-event-more svg { width: 18px; height: 18px; }
+@media (max-width: 379px) { .app-event { min-height: 196px; } }

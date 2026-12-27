@@ -48,11 +48,20 @@ export const newsArticles: NewsArticle[] = [
   // The event's days, newest first, live or reported: dayReports.test.ts fails when one of them is not here.
   {
     category: 'World Rapid and Blitz 2026',
-    title: 'World Rapid 2026, Day 2: Live, Round by Round',
-    excerpt: 'The leaders, the results and the surprises of rounds 6 to 9 in Istanbul, updated through the day.',
+    title: 'World Rapid 2026, Day 3: Live, Round by Round',
+    excerpt: 'Both rapid titles are decided in Istanbul. The leaders, the results and the surprises, updated through the day.',
+    date: '28 December 2026',
+    href: '/news/world-rapid-blitz-2026/rapid-day-3',
+    image: '/assets/news/world-rapid-blitz-2026-day-2/carlsen.webp',
+  },
+  {
+    category: 'World Rapid and Blitz 2026',
+    title: 'World Rapid 2026, Day 2: Carlsen Escapes Against Praggnanandhaa',
+    excerpt:
+      'Praggnanandhaa was one move from beating Carlsen. Six players share the lead, two of them from India, and Lagno leads the women.',
     date: '27 December 2026',
     href: '/news/world-rapid-blitz-2026/rapid-day-2',
-    image: '/assets/news/world-rapid-blitz-2026-day-1/carlsen.webp',
+    image: '/assets/news/world-rapid-blitz-2026-day-2/praggnanandhaa.webp',
   },
   {
     category: 'World Rapid and Blitz 2026',

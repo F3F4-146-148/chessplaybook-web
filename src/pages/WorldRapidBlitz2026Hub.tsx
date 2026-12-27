@@ -4,8 +4,10 @@ import { ChevronRight, ExternalLink, FileText, Timer, Trophy, Zap } from 'lucide
 import SeoHead from '@/components/SeoHead';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-rapid-blitz/days';
+import { RoundNotesLink } from '@/features/world-rapid-blitz/RoundNotesLink';
 import { DAY_REPORTS } from '@/features/world-rapid-blitz/dayReports';
 import { RelayLive } from '@/features/world-rapid-blitz/RelayLive';
+import { rapidBlitzDelay } from '@/features/world-rapid-blitz/relay';
 import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLayerAddress';
 import { parseTournamentGame, tournamentGameKey } from '@/components/tournament-template/tournamentLayerKeys';
 import { lazyRetry } from '@/app/prerenderable';
@@ -13,9 +15,6 @@ import { lazyRetry } from '@/app/prerenderable';
 /* A game opens over the hub at #game=<roundId>.<gameId>; its board and poll load only then. */
 const RelayGameLayer = lazy(() => lazyRetry(() =>
   import('@/features/world-rapid-blitz/RelayGameLayer').then((m) => ({ default: m.RelayGameLayer }))));
-
-/* FIDE's rapid rounds start 5 minutes before Lichess's dates for them, the blitz 2 (days.ts against the relay, 26 Dec). */
-const broadcastDelay = (section: string) => (section.startsWith('rapid') ? 5 : 2);
 
 /**
  * THE WORLD RAPID AND BLITZ 2026 HUB, /world-rapid-blitz-championship (growth W3 B2, brought forward by the owner on
@@ -110,7 +109,7 @@ const WorldRapidBlitz2026Hub = () => {
       <div className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
         <section className="mt-10" id="live">
           <H2>Every board and the standings</H2>
-          <RelayLive onOpenGame={openGame} delayMin={broadcastDelay} />
+          <RelayLive onOpenGame={openGame} delayMin={rapidBlitzDelay} whileWaiting={(section, before) => <RoundNotesLink section={section} round={before} />} />
         </section>
 
         <section className="mt-12">

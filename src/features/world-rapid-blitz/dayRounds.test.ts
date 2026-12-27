@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import routeMeta from '@/config/route-meta.json';
 import { EVENT_DAYS, dayBySlug } from './days';
-import { daySlots, shortName, upsets, type LiveNote } from './dayRounds';
+import { daySlots, notesPage, shortName, upsets, type LiveNote } from './dayRounds';
 import type { RelayBoard, RelaySection } from './relay';
 
 const at = (d: number, h: number, m = 5) => Date.UTC(2026, 11, d, h, m);
@@ -44,4 +44,17 @@ it('has notes that name a round and use no em dash', () => {
     expect(n.round).toMatch(/^(rapid|blitz)-(open|women)(-knockout)?-\d+$/);
     expect(n.paragraphs.join(' ')).not.toMatch(/[\u2014\u2013;]/);
   }
+});
+
+it("links a round's lines on its day's page only while that day is live and the lines are there", () => {
+  const live = EVENT_DAYS.find((d) => d.live);
+  const open = section('rapid-open', []);
+  const notes: LiveNote[] = [{ round: 'rapid-open-8', paragraphs: ['a'] }, { round: 'rapid-open-1', paragraphs: ['b'] }];
+  if (live) {
+    const r = round(8, Date.parse(`${live.date}T13:45:00Z`), 'done');
+    expect(notesPage(open, r, notes)).toBe(`/news/world-rapid-blitz-2026/${live.slug}`);
+    expect(notesPage(open, { ...r, n: 7 }, notes)).toBeNull();
+  }
+  // Day 1 has its report, so nothing of its rounds is on a live page.
+  expect(notesPage(open, round(1, at(26, 11), 'done'), notes)).toBeNull();
 });

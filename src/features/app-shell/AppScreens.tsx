@@ -13,6 +13,7 @@ import { HomeDaily } from '@/features/home/HomeDaily';
 import { returningVisit } from '@/features/home/homeDayVisit';
 import type { YourDayData } from '@/features/home/YourDay';
 import { screenOf } from './appTabs';
+import { EventCard } from './EventCard';
 import './appShell.css';
 
 const YourDaySlot = lazy(() => import('@/features/home/YourDay'));
@@ -46,6 +47,7 @@ function HomeScreen() {
   return (
     <>
       <GoldGradientDefs />
+      <EventCard />
       <div className="home-glass"><HomeDaily /></div>
       {day && <Suspense fallback={null}><YourDaySlot /></Suspense>}
       <h2 className="app-heading">More</h2>

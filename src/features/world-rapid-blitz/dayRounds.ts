@@ -2,7 +2,7 @@
  * A DAY OF THE EVENT WHILE IT IS PLAYED (owner, 2026-12-27: "after each round we update it with what we think fit"): the
  * rounds and what stands out in each, worked out from the relay's boards, so the page keeps itself up to date.
  */
-import type { EventDay } from './days';
+import { EVENT_DAYS, dayPath, type EventDay } from './days';
 import type { ReportPhoto } from './dayReports';
 import type { RelayBoard, RelayRound, RelaySection } from './relay';
 
@@ -18,6 +18,14 @@ export interface LiveNote {
 const HOUR = 3_600_000;
 /** Istanbul is UTC+3 all year. */
 const dayOf = (at: number) => new Date(at + 3 * HOUR).toISOString().slice(0, 10);
+
+/** The page with our lines on a round: its day's, while that day is live and once the lines are there. */
+export function notesPage(section: RelaySection, round: RelayRound, notes: LiveNote[]): string | null {
+  if (round.startsAt === null || !notes.some((n) => n.round === `${section.key}-${round.n}`)) return null;
+  const date = dayOf(round.startsAt);
+  const day = EVENT_DAYS.find((d) => d.date === date && d.live);
+  return day ? dayPath(day.slug) : null;
+}
 
 export interface LiveSlot {
   key: string;

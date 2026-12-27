@@ -10,6 +10,9 @@ import env from '@/config/env';
 
 export const RELAY_EVENT = 'world-rapid-blitz-2026';
 
+/** FIDE's rapid rounds start 5 minutes before Lichess's dates for them, the blitz 2 (days.ts against the relay, 26 Dec). */
+export const rapidBlitzDelay = (section: string) => (section.startsWith('rapid') ? 5 : 2);
+
 export interface RelayRound { n: number; name: string; startsAt: number | null; finished: boolean; ongoing: boolean; roundIds: string[] }
 export interface RelaySection { key: string; label: string; kind: 'swiss' | 'knockout'; rounds: RelayRound[] }
 export interface RelayOverview { event: string; name: string; sections: RelaySection[]; stale: boolean }
@@ -98,12 +101,19 @@ export function defaultSection(sections: RelaySection[], now = Date.now()): stri
   return (best ?? sections.find((s) => s.rounds.length > 0) ?? null)?.key ?? null;
 }
 
+/** `late` names a round that should have begun and has not; `previous` is the number of the round before it. */
+export interface StartLine {
+  late: string | null;
+  text: string;
+  previous: number;
+}
+
 /** What to say about when play starts (owner, 2026-12-26): the round shown if it is still to come, else the first round
-    that has not been played. Rounds run late, so a passed start time is "was due", never a reason to skip to the round
-    after it. `moving`: the shown round's boards have moves (undefined while unknown); our data calls a round "ongoing" from
+    that has not been played. Rounds run late, and a passed start time is never a reason to skip to the round after it: the
+    line says that the round is late, and that the page is working (owner, 2026-12-27: visitors left at the planned time). `moving`: the shown round's boards have moves (undefined while unknown); our data calls a round "ongoing" from
     its planned time on. Lichess dates its rounds a few minutes after the real start (its delay on the moves), so
     `delayMin` takes that off. */
-export function startLine(section: RelaySection, shownN: number, delayMin = 0, now = Date.now(), moving?: boolean): string | null {
+export function startLine(section: RelaySection, shownN: number, delayMin = 0, now = Date.now(), moving?: boolean): StartLine | null {
   const { rounds } = section;
   const start = (r: RelayRound) => (r.startsAt === null ? null : r.startsAt - delayMin * 60_000);
   const shown = rounds.find((r) => r.n === shownN);
@@ -114,16 +124,27 @@ export function startLine(section: RelaySection, shownN: number, delayMin = 0, n
     : waiting ? playing : rounds.find((r) => !r.finished && r.n > (playing?.n ?? lastDone));
   const at = next && start(next);
   if (!next || !at) return null;
-  if (at > now) return `${next.name} starts ${whenLabel(at, now)}.`;
+  const say = (text: string, late: string | null = null): StartLine => ({ late, text, previous: next.n - 1 });
+  if (at > now) return say(`${next.name} starts ${whenLabel(at, now)}.`);
   if (now - at > DUE_FOR_MS) return null;
-  const due = `${next.name} was due ${timeLabel(at)}.`;
-  return playing && playing !== next ? `${due} It starts after ${playing.name.toLowerCase()}.` : `${due} The first moves appear here shortly after it starts.`;
+  const late = `${next.name} is running late.`;
+  const planned = `It was planned for ${clockTime(at)}.`;
+  if (playing && playing !== next) return say(`${planned} ${playing.name} is still being played.`, late);
+  // The moves come `delayMin` after they are played, so a round that began on time has none until then.
+  if (now - at < (delayMin + LATE_AFTER_MIN) * 60_000) {
+    return say(`${next.name} starts about now. The games appear here by themselves${delayMin > 0 ? `, about ${delayMin} minutes after the start` : ''}.`);
+  }
+  return say(`${planned} The games appear here by themselves, so you don\u2019t need to reload.`, late);
 }
+
+/** On top of the delay on the moves: the first moves, and our own reading of them. */
+const LATE_AFTER_MIN = 2;
 
 /** After this long, a round still "due" says more about our data than about the event. */
 const DUE_FOR_MS = 3 * 3_600_000;
 
-const timeLabel = (at: number) => `at ${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} your time`;
+const clockTime = (at: number) => `${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} your time`;
+const timeLabel = (at: number) => `at ${clockTime(at)}`;
 
 /** "in 1 h 40 min, at 13:00 your time"; from the next day on, "tomorrow at 13:00 your time" or "on Monday at...". */
 export function whenLabel(at: number, now: number): string {

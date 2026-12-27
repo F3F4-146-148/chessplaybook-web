@@ -190,7 +190,7 @@ const WorldRapidBlitz2026Day = () => {
         <div className="mx-auto max-w-4xl px-4 py-12 text-center sm:px-6 sm:py-14 lg:px-8">
           <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-editorial">
             <EventIcon className="mr-1.5 inline h-4 w-4 align-[-2px]" aria-hidden />
-            {report ? 'Report' : live ? 'Live today' : 'Preview'} &middot; {day.label} &middot; {day.dateLabel}
+            {report ? 'Report' : live ? 'Live' : 'Preview'} &middot; {day.label} &middot; {day.dateLabel}
           </p>
           <h1 className="mb-4 font-playfair text-4xl font-bold leading-tight text-foreground sm:text-5xl">{head.heading}</h1>
           <p className="mx-auto mb-6 max-w-3xl font-playfair text-xl text-link sm:text-2xl">{head.standfirst}</p>

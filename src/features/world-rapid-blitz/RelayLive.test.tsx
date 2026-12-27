@@ -35,13 +35,14 @@ const line = () => document.querySelector('[data-start-line]')?.textContent;
 const select = () => screen.getByRole<HTMLSelectElement>('combobox');
 
 it('keeps the finished round until the next one has pairings, then moves to it', async () => {
-  render(<RelayLive onOpenGame={() => {}} delayMin={() => 5} />);
+  render(<RelayLive onOpenGame={() => {}} delayMin={() => 5} whileWaiting={(_, before) => <a href="/x">Read about {before.name.toLowerCase()}</a>} />);
   await pass(100);
   expect(select().value).toBe('2');
   expect(screen.getAllByText('A White2').length).toBeGreaterThan(0);
   expect(screen.queryByText(/No games in this round/)).toBeNull();
   expect(select().textContent).not.toContain('in play');
-  expect(line()).toMatch(/^Round 3 was due at .* The first moves appear here/);
+  expect(line()).toMatch(/^Round 3 is running late\.It was planned for .* The games appear here by themselves/);
+  expect(screen.getByText('Read about round 2')).toBeTruthy();
 
   await pass(2 * MIN);
   expect(select().value).toBe('2');
@@ -50,12 +51,13 @@ it('keeps the finished round until the next one has pairings, then moves to it',
   await pass(35_000);
   expect(select().value).toBe('3');
   expect(screen.getAllByText('A White3').length).toBeGreaterThan(0);
-  expect(line()).toMatch(/^Round 3 was due at /);
+  expect(line()).toMatch(/^Round 3 is running late\./);
 
   round3 = [game(3, 'e2e4', '*')];
   await pass(35_000);
   expect(select().value).toBe('3');
   expect(line()).toMatch(/^Round 4 starts in /);
+  expect(screen.queryByText('Read about round 2')).toBeNull();
 });
 
 it('names the event and its section from the labels', () => {
@@ -73,7 +75,12 @@ it('shows the first places above the boards, and a press opens the whole table',
   expect(within(leaders).queryByText('Caruana')).toBeNull();
   fireEvent.click(leaders);
   await pass(100);
-  expect(screen.getByRole('table').textContent).toContain('Fabiano Caruana');
+  const [table] = screen.getAllByRole('table');
+  expect(table.textContent).toContain('Fabiano Caruana');
+  // Under the table, the last round's boards stay, to open and replay (owner, 2026-12-27).
+  expect(screen.getByText('The boards of round 2')).toBeTruthy();
+  expect(screen.getAllByText('A White2').length).toBeGreaterThan(0);
+  expect(select().value).toBe('2');
   expect(document.querySelector('[data-leaders]')).toBeNull();
 });
 

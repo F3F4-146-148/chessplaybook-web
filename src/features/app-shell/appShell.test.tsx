@@ -17,6 +17,7 @@ vi.mock('@/features/premium/AccountPremium', () => ({
 import Premium from '@/pages/Premium';
 import { usePremiumOffer } from '@/features/premium/usePremiumOffer';
 import AppScreens from './AppScreens';
+import { EventCard } from './EventCard';
 
 const inApp = () => document.documentElement.setAttribute('data-app', 'android');
 afterEach(() => { document.documentElement.removeAttribute('data-app'); fetchCheckoutSettings.mockReset(); });
@@ -80,4 +81,43 @@ describe('the app screens', () => {
       render(<MemoryRouter initialEntries={[`/#tab=${tab}`]}><AppScreens /></MemoryRouter>);
       await waitFor(() => expect(screen.getByText(text)).toBeTruthy());
     });
+});
+
+describe('the event on now, on the home screen', () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  const at = (iso: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(iso)); };
+  const round = (n: number, startsAt: string, finished: boolean, ongoing: boolean) =>
+    ({ n, name: `Round ${n}`, startsAt: Date.parse(startsAt), finished, ongoing, roundIds: ['r'] });
+  const board = (white: string, black: string, result: string) => ({
+    board: 1, roundId: 'r', gameId: 'g', fen: '8/8/8/8/8/8/8/K1k5 w - - 0 1', lastMove: 'c2c1', result,
+    white: { name: white, title: null, rating: null, fed: null, clock: null }, black: { name: black, title: null, rating: null, fed: null, clock: null },
+  });
+  const serve = (ongoing: boolean, boards: Record<string, unknown[]>) => vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    const n = /rounds\/(\d+)/.exec(url)?.[1];
+    const body = n ? { section: 'rapid-open', n: Number(n), name: `Round ${n}`, ongoing, stale: false, boards: boards[n] ?? [] }
+      : { event: 'e', name: 'e', stale: false, sections: [{ key: 'rapid-open', label: 'Rapid, open', kind: 'swiss', rounds: [
+        round(9, '2026-12-27T15:05Z', true, false), round(10, '2026-12-28T11:05Z', false, ongoing)] }] };
+    return { ok: true, json: async () => body };
+  }));
+  const card = () => render(<MemoryRouter><EventCard /></MemoryRouter>);
+
+  it('says what is in play, and leads to the event', async () => {
+    at('2026-12-28T11:20Z');
+    serve(true, { 10: [board('Carlsen, Magnus', 'Caruana, Fabiano', '*')] });
+    card();
+    expect(await screen.findByText(/Round 10, 1 game going on/)).toBeTruthy();
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/world-rapid-blitz-championship');
+  });
+  it('gives each player their own points, and keeps the last round while the next has no pairings', async () => {
+    at('2026-12-28T11:20Z');
+    serve(true, { 9: [board('Winner, A', 'Loser, B', '1-0')] });
+    card();
+    expect((await screen.findByText('Winner')).parentElement?.textContent).toBe('Winner1');
+    expect(screen.getByText('Loser').parentElement?.textContent).toBe('Loser0');
+    expect(screen.getByText(/Round 10 is running late/)).toBeTruthy();
+  });
+  it('is not there when no event is on', () => {
+    at('2026-12-31T08:00Z');
+    expect(card().container.innerHTML).toBe('');
+  });
 });

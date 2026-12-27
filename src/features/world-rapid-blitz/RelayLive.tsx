@@ -13,7 +13,7 @@ import { ChevronRight, ExternalLink, Radio } from 'lucide-react';
 import type { Key } from '@lichess-org/chessground/types';
 import {
   clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, overviewUrl, resultLabel, roundUrl, roundSoon, standingsUrl, startLine, startsSoon, usePolled,
-  type RelayBoard, type RelayOverview, type RelayRoundBoards, type RelaySection, type RelayStanding,
+  type RelayBoard, type RelayOverview, type RelayRound, type RelayRoundBoards, type RelaySection, type RelayStanding,
 } from './relay';
 import { useBoardEvals } from './boardEvals';
 import { RelayBar, RelayControls, RelayStatus } from './RelayControls';
@@ -23,7 +23,9 @@ const ChessBoard = lazy(() => import('@/components/chess/ChessBoard').then((m) =
 
 const TOP_BOARDS = 6;
 const ROWS_FIRST = 30;
-const STANDINGS_FIRST = 50;
+/** The table opens above the boards, so it is short until asked: a small field whole, a big one its first places. */
+const STANDINGS_FIRST = 10;
+const STANDINGS_WHOLE = 16;
 /** Columns a phone does without, so the points stay in view. */
 const WIDE = 'hidden sm:table-cell';
 
@@ -32,10 +34,12 @@ function Note({ children }: { children: React.ReactNode }) {
 }
 
 /** What is in play, and when the next round starts in the visitor's own time (owner, 2026-12-26). */
-function Status({ section, n, delayMin, moving, playing }: { section: RelaySection; n: number; delayMin: number; moving?: boolean; playing: string | null }) {
+function Status({ section, n, delayMin, moving, playing, whileWaiting }: { section: RelaySection; n: number; delayMin: number; moving?: boolean; playing: string | null } & Pick<RelayLiveProps, 'whileWaiting'>) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 10_000); return () => clearInterval(id); }, []);
-  return <RelayStatus playing={playing} line={startLine(section, n, delayMin, now, moving)} />;
+  const line = startLine(section, n, delayMin, now, moving);
+  const before = line?.late ? section.rounds.find((r) => r.n === line.previous && r.finished) : undefined;
+  return <RelayStatus playing={playing} line={line} more={before && whileWaiting?.(section, before)} />;
 }
 
 /** A finished game is its result, whole or level; a game in play what the engine says, null before it has. */
@@ -189,7 +193,8 @@ function Standings({ players, findExample }: { players: RelayStanding[]; findExa
   const [all, setAll] = useState(false);
   const q = query.trim().toLowerCase();
   const found = q ? players.filter((p) => `${p.name} ${displayName(p.name)} ${p.fed ?? ''}`.toLowerCase().includes(q)) : players;
-  const rows = all || q ? found : found.slice(0, STANDINGS_FIRST);
+  const cut = !all && !q && found.length > STANDINGS_WHOLE;
+  const rows = cut ? found.slice(0, STANDINGS_FIRST) : found;
   const tb = players[0]?.tiebreaks[0]?.code;
   if (players.length === 0) return <Note>The standings appear here after the first round.</Note>;
   return (
@@ -235,7 +240,7 @@ function Standings({ players, findExample }: { players: RelayStanding[]; findExa
           </tbody>
         </table>
       </div>
-      {!all && !q && found.length > STANDINGS_FIRST && (
+      {cut && (
         <button type="button" onClick={() => setAll(true)} className="mt-3 text-sm font-medium text-link underline">
           Show all {found.length} players
         </button>
@@ -255,6 +260,8 @@ export interface RelayLiveProps {
   official?: { href: string; owner: string; label: string; site: string };
   /** How many minutes after the real start Lichess dates a section's rounds. */
   delayMin?: (sectionKey: string) => number;
+  /** Something to read while a round is late, about the round before it. */
+  whileWaiting?: (section: RelaySection, before: RelayRound) => React.ReactNode;
   /** The standings search box's example. */
   findExample?: string;
 }
@@ -268,6 +275,7 @@ export function RelayLive({
   official = RAPID_BLITZ_OFFICIAL,
   findExample = 'Carlsen, IND...',
   delayMin = () => 0,
+  whileWaiting,
 }: RelayLiveProps) {
   const overview = usePolled<RelayOverview>(overviewUrl(event), 60_000);
   const sections = useMemo(() => overview.data?.sections.filter((s) => s.rounds.length > 0) ?? [], [overview.data]);
@@ -293,7 +301,7 @@ export function RelayLive({
   const shownView = section?.kind === 'swiss' ? view : 'boards';
   const anyLive = !!section?.rounds.some((r) => r.ongoing);
   const boards = usePolled<RelayRoundBoards>(
-    shownView === 'boards' && section && round ? roundUrl(section.key, round.n, event) : null,
+    section && round ? roundUrl(section.key, round.n, event) : null,
     round && (round.ongoing || startsSoon(round)) ? 15_000 : null,
   );
   useEffect(() => {
@@ -309,7 +317,7 @@ export function RelayLive({
   const isPlaying = (n: number) => !!section?.rounds.some((r) => r.n === n && r.ongoing) && emptyRound !== `${section?.key}-${n}`;
   const moving = boards.data?.boards.some((b) => b.lastMove);
   const left = boards.data?.boards.filter((b) => b.result === '*').length ?? 0;
-  const playing = shownView === 'boards' && round && moving && left > 0
+  const playing = round && moving && left > 0
     ? `${round.name} in play, ${left} ${left === 1 ? 'game' : 'games'} going on`
     : null;
 
@@ -349,7 +357,7 @@ export function RelayLive({
               onRound={setRoundN}
               isPlaying={isPlaying}
               status={lineRound && (
-                <Status section={section} n={lineRound.n} delayMin={delayMin(section.key)} moving={lineRound === round ? moving : false} playing={playing} />
+                <Status section={section} n={lineRound.n} delayMin={delayMin(section.key)} moving={lineRound === round ? moving : false} playing={playing} whileWaiting={whileWaiting} />
               )}
             />
           </div>
@@ -370,13 +378,17 @@ export function RelayLive({
       )}
 
       <div ref={content} className="mt-4 min-h-[60vh] scroll-mt-32">
-      {shownView === 'boards' ? (
-        boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
-          : <Note>{boards.failed ? 'This round cannot be read right now. It will try again.' : 'Loading the boards...'}</Note>
-      ) : (
-        standings.data ? <Standings key={section?.key} players={standings.data.players ?? []} findExample={findExample} />
-          : <Note>{standings.failed ? 'The standings cannot be read right now.' : 'Loading the standings...'}</Note>
+      {/* The standings open above the boards and never in their place (owner, 2026-12-27: with them open, nothing showed
+          that the last round's games are there to replay). */}
+      {shownView === 'standings' && (
+        <div className="mb-8">
+          {standings.data ? <Standings key={section?.key} players={standings.data.players ?? []} findExample={findExample} />
+            : <Note>{standings.failed ? 'The standings cannot be read right now.' : 'Loading the standings...'}</Note>}
+          {round && <h3 className="mt-8 font-playfair text-xl font-bold text-foreground">The boards of {round.name.toLowerCase()}</h3>}
+        </div>
       )}
+      {boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
+        : <Note>{boards.failed ? 'This round cannot be read right now. It will try again.' : 'Loading the boards...'}</Note>}
       </div>
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">

@@ -9,7 +9,7 @@
  */
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock, Radio } from 'lucide-react';
-import { defaultSection, type RelaySection } from './relay';
+import { defaultSection, type RelaySection, type StartLine } from './relay';
 
 /** "Blitz, open knockout" is Knockout / Open. */
 export function splitLabel(label: string): { group: string; part: string } {
@@ -127,7 +127,7 @@ export function RelayControls({ sections, section, onSection, view, onView, roun
       </div>
 
       <div className="flex flex-col gap-x-4 gap-y-2 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">
-        {view === 'boards' && <RoundStepper section={section} round={round} onRound={onRound} isPlaying={isPlaying} />}
+        <RoundStepper section={section} round={round} onRound={onRound} isPlaying={isPlaying} />
         <div className="min-w-0 sm:order-last sm:basis-full">{status}</div>
         {section.kind === 'swiss' && <div className="sm:ml-auto"><ViewSwitch view={view} onView={onView} /></div>}
       </div>
@@ -136,13 +136,24 @@ export function RelayControls({ sections, section, onSection, view, onView, roun
 }
 
 /** Under the round. The start line keeps its own element: it is a sentence on its own. */
-export function RelayStatus({ playing, line }: { playing: string | null; line: string | null }) {
+export function RelayStatus({ playing, line, more }: { playing: string | null; line: StartLine | null; more?: ReactNode }) {
   if (!playing && !line) return null;
   return (
     <div className="flex flex-col gap-x-5 gap-y-0.5 px-1 text-sm leading-6 sm:flex-row sm:flex-wrap sm:items-center">
       {/* On a phone the round itself says "(in play)" just above. */}
       {playing && <p className="hidden items-center gap-2 font-semibold text-foreground sm:flex"><Radio className="h-4 w-4 shrink-0 text-live" aria-hidden />{playing}</p>}
-      {line && <p className="flex items-start gap-2 text-foreground" data-start-line><Clock className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />{line}</p>}
+      {line && !line.late && <p className="flex items-start gap-2 text-foreground" data-start-line><Clock className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />{line.text}</p>}
+      {/* A late round is the one thing to know while nothing moves, so it is a box of its own. */}
+      {line?.late && (
+        <div className="my-1 flex w-full items-start gap-3 rounded-lg border border-border bg-background px-3 py-2.5 sm:px-4" role="status" data-start-line>
+          <Clock className="mt-0.5 h-5 w-5 shrink-0 text-link" aria-hidden />
+          <div className="min-w-0">
+            <p className="text-base font-semibold text-foreground">{line.late}</p>
+            <p className="text-foreground">{line.text}</p>
+            {more}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -178,7 +189,7 @@ export function RelayBar({ card, onTop, section, round, onRound, isPlaying, view
             <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <span className="min-w-0"><span className="block sm:inline">{group}</span>{part && <span className="block text-xs font-normal text-muted-foreground sm:ml-1.5 sm:inline sm:text-sm">{part}</span>}</span>
           </button>
-          {view === 'boards' && <RoundStepper bar section={section} round={round} onRound={onRound} isPlaying={isPlaying} />}
+          <RoundStepper bar section={section} round={round} onRound={onRound} isPlaying={isPlaying} />
           {section.kind === 'swiss' && (
             <>
               <div className="hidden sm:block"><ViewSwitch bar view={view} onView={onView} /></div>

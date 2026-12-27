@@ -9,6 +9,7 @@
 import { Button } from '@/components/ui/button';
 import { LiveRoundGame } from '@/components/live-broadcast/LiveRoundGame';
 import { GameLayerFrame } from '@/features/game-layer/GameLayerFrame';
+import { displayName } from './relay';
 
 export interface RelayGameLayerProps {
   roundId: string;
@@ -24,6 +25,7 @@ export function RelayGameLayer({ roundId, gameId, onClose }: RelayGameLayerProps
         roundId={roundId}
         gameId={gameId}
         pick={(games) => games[0]}
+        player={(name) => ({ name: displayName(name) })}
         goTo={[{ label: 'Back to the boards', onClick: onClose, direction: 'back' }]}
         waiting={
           <div className="flex h-full items-center justify-center p-4">

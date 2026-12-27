@@ -48,6 +48,7 @@ export interface DayReport {
 }
 
 const PHOTOS_1 = '/assets/news/world-rapid-blitz-2026-day-1/';
+const PHOTOS_2 = '/assets/news/world-rapid-blitz-2026-day-2/';
 
 /** A game of the event, opened on our board over the event's page. */
 function gameOnHub(roundId: string, gameId: string): string {
@@ -168,5 +169,126 @@ export const DAY_REPORTS: Partial<Record<DaySlug, DayReport>> = {
       },
     ],
     next: 'On Sunday the open section plays rounds 6 to 9 and the women play rounds 5 to 8. The first games start at 14:00 in Istanbul, which is 11:00 UTC.',
+  },
+  'rapid-day-2': {
+    heading: 'World Rapid 2026, Day 2: Carlsen Escapes Against Praggnanandhaa',
+    standfirst: 'Six players share the lead with four rounds to go, and two of them are from India',
+    photo: {
+      src: `${PHOTOS_2}praggnanandhaa.webp`,
+      width: 1400,
+      height: 933,
+      alt: 'Praggnanandhaa on the second day',
+      credit: 'FIDE / Michal Walusza',
+    },
+    sections: [
+      {
+        title: 'One move from beating Carlsen',
+        paragraphs: [
+          'In the last round of the day Praggnanandhaa had Magnus Carlsen beaten. It was a rook ending, and on move 42 Carlsen pushed his f-pawn, which loses.',
+          'There was one winning move, the king to f1. Praggnanandhaa had 16 seconds on his clock and pushed his own pawn to b7 instead. Carlsen found the only answer, f3, and the game was drawn.',
+        ],
+        board: {
+          fen: '1R6/6k1/1P6/6p1/5p2/4P3/1r3P2/4K3 w - - 0 43',
+          lastMove: ['f5', 'f4'],
+          arrows: [['e1', 'f1']],
+          caption: 'White to play. Only 43.Kf1 wins',
+        },
+        links: [{ label: 'Praggnanandhaa against Carlsen', to: gameOnHub('sAGCqd0u', 'RwTPAscR') }],
+        photo: {
+          src: `${PHOTOS_2}carlsen.webp`,
+          width: 1400,
+          height: 933,
+          alt: 'Magnus Carlsen on the second day',
+          credit: 'FIDE / Michal Walusza',
+        },
+      },
+      {
+        title: 'India against India for the lead',
+        paragraphs: [
+          'Arjun Erigaisi and Praggnanandhaa both won with Black in round 7 and led the tournament together. In round 8 they had to play each other. Arjun gave up a bishop on move 15 to open up the black king, and they played on until only the two kings were left on the board.',
+          'The draw let Carlsen and Fabiano Caruana catch them. Arjun then drew with Caruana, and all four have 7 points from nine games.',
+        ],
+        links: [
+          { label: 'Arjun against Praggnanandhaa', to: gameOnHub('HJeQ24fb', 'ni79hSVf') },
+          { label: 'Leon Livaic against Arjun', to: gameOnHub('K5DSIpsb', 'JvPXJoOy') },
+        ],
+        photo: {
+          src: `${PHOTOS_2}arjun.webp`,
+          width: 1400,
+          height: 933,
+          alt: 'Arjun Erigaisi on the second day',
+          credit: 'FIDE / Michal Walusza',
+        },
+      },
+      {
+        title: 'The other two leaders',
+        paragraphs: [
+          'Khagan Ahmad of Azerbaijan is an International Master rated 2437, and he has not lost a game. In the last round he beat Pranesh M.',
+          'Marc\'Andria Maurizzi of France lost two of his first three games, one of them to Ahmad. He has won all six since, the last two against Levon Aronian and Vladislav Artemiev.',
+          'Alexey Sarana, who won all five games on the first day, lost to Livaic and drew the other three. He is half a point behind the leaders.',
+        ],
+        links: [
+          { label: 'Artemiev against Maurizzi', to: gameOnHub('sAGCqd0u', 'Rl0dIVoW') },
+          { label: 'Ahmad against Pranesh', to: gameOnHub('sAGCqd0u', '844qhYTi') },
+        ],
+      },
+      {
+        title: 'The women',
+        paragraphs: [
+          'Kateryna Lagno has won six games in a row and leads alone, with 7 points from eight games. In the last round she beat Nana Dzagnidze, who was half a point ahead of her. A round earlier Dzagnidze had been losing to Zhu Jiner and won.',
+          'Koneru Humpy, twice the world rapid champion, is half a point behind Lagno. She checkmated Song Yuxin with the king in the middle of the board.',
+          'Velpula Sarayu of India is rated 1986 and is unbeaten after eight games. She has drawn with Aleksandra Goryachkina, who defends the title, and with Harika Dronavalli and Anna Muzychuk.',
+        ],
+        photo: {
+          src: `${PHOTOS_2}dzagnidze-song.webp`,
+          width: 1400,
+          height: 933,
+          alt: 'Nana Dzagnidze and Song Yuxin in round 6',
+          credit: 'FIDE / Michal Walusza',
+        },
+        links: [
+          { label: 'Dzagnidze against Lagno', to: gameOnHub('t2ltArlh', 'q4xTZRwv') },
+          { label: 'Koneru against Song', to: gameOnHub('t2ltArlh', 'J4UMyInP') },
+        ],
+      },
+    ],
+    standings: [
+      {
+        title: 'Open, after 9 of 13 rounds',
+        note: 'Everyone with 6½ points or more. Players on the same score are in order of rating.',
+        rows: [
+          row('Magnus Carlsen', 'NOR', 2792, '7'),
+          row('Arjun Erigaisi', 'IND', 2741, '7'),
+          row('Praggnanandhaa R', 'IND', 2728, '7'),
+          row('Fabiano Caruana', 'USA', 2701, '7'),
+          row('Marc\'Andria Maurizzi', 'FRA', 2591, '7'),
+          row('Khagan Ahmad', 'AZE', 2437, '7'),
+          row('Nodirbek Abdusattorov', 'UZB', 2701, '6½'),
+          row('Jeffery Xiong', 'USA', 2694, '6½'),
+          row('Alexey Sarana', 'SRB', 2681, '6½'),
+          row('Bogdan-Daniel Deac', 'ROU', 2609, '6½'),
+          row('Maxim Matlakov', 'RUS', 2604, '6½'),
+          row('Pranav V', 'IND', 2594, '6½'),
+          row('Bu Xiangzhi', 'CHN', 2581, '6½'),
+        ],
+      },
+      {
+        title: 'Women, after 8 of 11 rounds',
+        note: 'Everyone with 6 points or more. Players on the same score are in order of rating.',
+        rows: [
+          row('Kateryna Lagno', 'RUS', 2412, '7'),
+          row('Koneru Humpy', 'IND', 2431, '6½'),
+          row('Mariya Muzychuk', 'UKR', 2423, '6½'),
+          row('Polina Shuvalova', 'FIDE', 2423, '6½'),
+          row('Nana Dzagnidze', 'GEO', 2391, '6½'),
+          row('Tan Zhongyi', 'CHN', 2502, '6'),
+          row('Lei Tingjie', 'CHN', 2488, '6'),
+          row('Alexandra Kosteniuk', 'SUI', 2431, '6'),
+          row('Nino Batsiashvili', 'GEO', 2409, '6'),
+          row('Gulrukhbegim Tokhirjonova', 'UZB', 2275, '6'),
+        ],
+      },
+    ],
+    next: 'Both titles are decided on Monday. The open section plays rounds 10 to 13 and the women play rounds 9 to 11, with a playoff if first place is shared. The first games start at 14:00 in Istanbul, which is 11:00 UTC.',
   },
 };
