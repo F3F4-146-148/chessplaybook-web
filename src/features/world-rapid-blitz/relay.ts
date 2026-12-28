@@ -130,9 +130,10 @@ export function startLine(section: RelaySection, shownN: number, delayMin = 0, n
   const late = `${next.name} is running late.`;
   const planned = `It was planned for ${clockTime(at)}.`;
   if (playing && playing !== next) return say(`${planned} ${playing.name} is still being played.`, late);
-  // The moves come `delayMin` after they are played, so a round that began on time has none until then.
+  // The moves come `delayMin` after they are played, so a round that began on time has none until then. The line gives
+  // the planned time only: we cannot know that play has begun, and never a number of minutes (owner, 2026-12-27, 2026-12-28).
   if (now - at < (delayMin + LATE_AFTER_MIN) * 60_000) {
-    return say(`${next.name} starts about now. The games appear here by themselves${delayMin > 0 ? `, about ${delayMin} minutes after the start` : ''}.`);
+    return say(`${next.name} was planned for ${clockTime(at)}. The games appear here by themselves, shortly after it starts.`);
   }
   return say(`${planned} The games appear here by themselves, so you don\u2019t need to reload.`, late);
 }

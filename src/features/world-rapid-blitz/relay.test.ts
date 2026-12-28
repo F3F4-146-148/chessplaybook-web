@@ -39,11 +39,13 @@ describe('relay helpers', () => {
     expect(line(s, 1, 5, at(26, 12, 0))).toMatch(/^Round 1 starts in 1 h, at /);
     expect(line(s, 1, 5, at(26, 12, 59))).toMatch(/^Round 1 starts in 1 min, at /);
     expect(line(s, 1, 5, at(26, 13, 2))).toMatch(/^Round 2 starts in /);
-    expect(line(s, 1, 5, at(26, 13, 2), false)).toBe('Round 1 starts about now. The games appear here by themselves, about 5 minutes after the start.');
+    expect(line(s, 1, 5, at(26, 13, 2), false)).toMatch(/^Round 1 was planned for .*00.* your time\. The games appear here by themselves, shortly after it starts\.$/);
+    // Owner, twice: once a round is due, no line promises a number of minutes.
+    for (let m = 0; m <= 30; m++) expect(line(s, 1, 5, at(26, 13, m), false)).not.toMatch(/\d+ ?min/);
     expect(startLine(s, 1, 5, at(26, 13, 2), false)?.late).toBeNull();
     expect(startLine(s, 1, 5, at(26, 13, 6), false)?.late).toBeNull();
     expect(startLine(s, 1, 5, at(26, 13, 8), false)).toMatchObject({ late: 'Round 1 is running late.', text: expect.stringMatching(/^It was planned for .*00.* your time\. The games appear here by themselves, so you don\u2019t need to reload\.$/) });
-    expect(line(s, 1, 0, at(26, 13, 6), false)).toBe('Round 1 starts about now. The games appear here by themselves.');
+    expect(line(s, 1, 0, at(26, 13, 6), false)).toMatch(/^Round 1 was planned for .* shortly after it starts\.$/);
     expect(line(s, 1, 5, at(26, 13, 30))).toMatch(/^Round 2 starts in 50 min, at /);
     expect(line(s, 3, 5, at(26, 13, 30))).toMatch(/^Round 3 starts tomorrow at /);
     expect(line(s, 4, 5, at(26, 13, 30))).toMatch(/^Round 4 starts on Monday at /);
@@ -59,7 +61,7 @@ describe('relay helpers', () => {
     expect(startLine(late([false, true], true), 2, 5, at(15, 50), true)?.text).toMatch(/Round 2 is still being played\.$/);
     // Round 2 over, round 3 without a move yet; then round 3 in play.
     expect(startLine(late([true, false], true), 3, 5, at(15, 55), false)?.late).toBe('Round 3 is running late.');
-    expect(startLine(late([true, false], false), 2, 5, at(15, 44), true)?.text).toMatch(/^Round 3 starts about now/);
+    expect(startLine(late([true, false], false), 2, 5, at(15, 44), true)?.text).toMatch(/^Round 3 was planned for /);
     expect(startLine(late([true, false], true), 3, 5, at(16, 0), true)?.text).toMatch(/^Round 4 starts in 1 h, at /);
   });
 
