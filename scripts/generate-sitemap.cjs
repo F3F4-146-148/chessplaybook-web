@@ -161,21 +161,21 @@ const LASTMOD = {
   championSindarov: '2026-12-12',
   championStories: '2026-12-10',
   tataSteelHistory: '2026-12-22',
-  tataSteelHub: '2026-12-22',
+  tataSteelHub: '2026-12-28',
   // Event hubs: the events are over; these are archival end dates.
   worldCup2025: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
-  candidates2026: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
-  worldChampionship2026: '2026-12-10', // games open over the hub (plan B)
+  candidates2026: '2026-12-28', // who won, at the top
+  worldChampionship2026: '2026-12-28', // the final score in the built page
   // /world-championship-cycle, split from `core` 2026-12-12: reworked for the 2026-2028 cycle (W2).
   wcCycle: '2026-12-12',
   // Articles: publish dates.
   news: '2026-11-11', // the hub lists the Geneva schedule article (articleWch2026Geneva)
-  articleCandidatesPreview: '2026-03-27',
+  articleCandidatesPreview: '2026-12-28',
   articleCandidatesWomen: '2026-03-27',
   articleRound1: '2026-03-29',
   articleRound3: '2026-03-31',
   articleConclusion: '2026-07-25',
-  articleWch2026Geneva: '2026-11-11',
+  articleWch2026Geneva: '2026-12-28',
   articleSindarovGukesh: '2026-12-21', // the 2026 match added: update, 13 games, record (#1106)
   articleVaishaliJu: '2026-07-27',
   legal: '2026-12-23', // Privacy: the Android app

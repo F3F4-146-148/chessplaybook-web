@@ -59,6 +59,12 @@ const JSON_LD = {
   url: `https://www.chessplaybook.com${HUB_PATH}`,
 };
 
+const PLAYED = ROUND_DAYS.filter((d) => d.round !== null);
+const first = PLAYED[0];
+const last = PLAYED[PLAYED.length - 1];
+const REST = ROUND_DAYS.filter((d) => d.round === null).map((d) => d.date.split(' ')[0]);
+const restDays = `${REST.slice(0, -1).join(', ')} and ${REST[REST.length - 1]} January`;
+
 function Field({ title, players, note, href }: { title: string; players: Entrant[]; note: string; href: string }) {
   return (
     <div className="tsh-field">
@@ -137,6 +143,19 @@ export default function TataSteelHubPage() {
       </section>
 
       <div className="cz-body">
+        <section className="cz-section" id="when" aria-labelledby="when-h">
+          <span className="home-eyebrow">Dates and place</span>
+          <h2 className="cz-h2" id="when-h">When is Tata Steel Chess 2027?</h2>
+          <p className="cz-note tsh-prose">
+            Tata Steel Chess 2027 is from 15 to 31 January 2027 in Wijk aan Zee, in the Netherlands. The grandmasters play
+            thirteen rounds. Round 1 is on Saturday {first.date} at {first.cet} local time ({first.utc} UTC), and the last
+            round is on Sunday {last.date} at {last.cet} ({last.utc} UTC). The rest days are {restDays}.
+          </p>
+          <p className="cz-note tsh-prose">
+            The games are played in De Moriaan, the village hall. Entry is free, but visitors must register first.
+          </p>
+        </section>
+
         <section className="cz-section" id="live" aria-labelledby="live-h">
           <span className="home-eyebrow">Masters and Challengers</span>
           <h2 className="cz-h2" id="live-h">Every board and the standings</h2>

@@ -371,3 +371,22 @@ export function readBroadcastTags(pgn: string): BroadcastGameTags[] {
   }
   return out;
 }
+
+/**
+ * The match as it ended: every game's Lichess round and result (the broadcast's PGN, read 2026-12-28). The pages start
+ * from it, so the built HTML carries the final score. Until then it said "0 - 0" to every reader without JavaScript.
+ */
+const FINAL_GAMES: [roundId: string, result: string][] = [
+  ['xLgOJ6cb', '1/2-1/2'], ['L3j03TZq', '1/2-1/2'], ['fnmEB1kH', '1/2-1/2'], ['wIwJtPqz', '1/2-1/2'], ['ueVpeXxW', '1-0'],
+  ['b0ACq4LF', '0-1'], ['OZYNuhhF', '1/2-1/2'], ['K9grUNXr', '1/2-1/2'], ['gBI5kKDi', '1/2-1/2'], ['NhfhTSep', '1/2-1/2'],
+  ['bAU22Apj', '0-1'], ['vRbnvNEi', '0-1'], ['S4C6oJ1k', '1/2-1/2'],
+];
+
+export const FINAL_SCORE: MatchScore = (() => {
+  const score = scoreMatch(FINAL_GAMES.map(([, result], i) => {
+    const white = whiteIn(i + 1)!;
+    return { round: String(i + 1), white: PLAYERS[white].name, black: PLAYERS[white === 'gukesh' ? 'sindarov' : 'gukesh'].name, result };
+  }));
+  for (const g of score.games.values()) g.roundId = FINAL_GAMES[g.game - 1][0];
+  return score;
+})();

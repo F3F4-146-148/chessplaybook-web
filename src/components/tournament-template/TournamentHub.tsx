@@ -12,7 +12,7 @@ import { GameDayCard } from './GameDayCard';
 import type { TournamentConfig } from '@/types/Tournament';
 import { computeGameDayStatus, getFormatDisplayName } from '@/types/Tournament';
 import { format } from 'date-fns';
-import { Suspense, lazy, useCallback } from 'react';
+import { Suspense, lazy, useCallback, type ReactNode } from 'react';
 import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLayerAddress';
 import { lazyRetry } from '@/app/prerenderable';
 import { parseTournamentGame, tournamentGameKey } from './tournamentLayerKeys';
@@ -25,9 +25,11 @@ const TournamentGameLayer = lazy(() => lazyRetry(() => import('./TournamentGameL
 
 interface TournamentHubProps {
   config: TournamentConfig;
+  /** Under the header, before the rounds: who won. */
+  children?: ReactNode;
 }
 
-export function TournamentHub({ config }: TournamentHubProps) {
+export function TournamentHub({ config, children }: TournamentHubProps) {
   const layer = useLayerAddress();
   const { open, close, hrefWith } = layer;
   const roundSlug = layer.params.get('round');
@@ -60,6 +62,8 @@ export function TournamentHub({ config }: TournamentHubProps) {
       <div className="flex-grow container mx-auto px-4 py-8">
         {/* Tournament Header */}
         <TournamentHeader config={config} />
+
+        {children}
 
         {/* Format Badge */}
         <div className="mb-6">

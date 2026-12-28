@@ -1,15 +1,8 @@
 import { Link } from 'react-router-dom';
 import SeoHead from '@/components/SeoHead';
-import { CalendarPlus } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { MATCH_DAYS, MATCH_PATH, SCHEDULED_GAMES } from '@/features/world-championship/match';
-import { downloadMatchCalendar, googleCalendarUrl, matchCalendarEvents } from '@/features/world-championship/matchCalendar';
-import { logGA4Event } from '@/services/analytics';
+import { QuickAnswer } from '@/components/QuickAnswer';
+import { MATCH_DAYS, MATCH_PATH } from '@/features/world-championship/match';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
-
-/* The article has no live data: the published schedule, so game 1 is timed and the
-   others are all-day entries until their times are announced (matchCalendar.ts). */
-const CALENDAR = matchCalendarEvents((g) => SCHEDULED_GAMES[g - 1].startsAt, (g) => SCHEDULED_GAMES[g - 1].timeConfirmed);
 
 /**
  * World Championship 2026: Geneva, games 24 November - 11 December.
@@ -122,14 +115,13 @@ function Photo({
 }
 
 /** One row of the facts card. Label left, value right, readable at 390px. */
-function FactRow({ label, value, note, action }: { label: string; value: string; note?: string; action?: ReactNode }) {
+function FactRow({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 border-b border-border/60 last:border-b-0">
       <span className="text-sm text-muted-foreground uppercase tracking-wider">{label}</span>
       <span className="ml-auto text-right">
         <span className="text-base sm:text-lg font-semibold text-foreground">{value}</span>
         {note && <span className="block text-xs text-muted-foreground mt-0.5">{note}</span>}
-        {action && <span className="block mt-1.5">{action}</span>}
       </span>
     </div>
   );
@@ -157,13 +149,27 @@ const WorldChampionship2026Announced = () => {
               The youngest World Championship match in history: the venue, the schedule and the rules
             </h2>
 
-            <p className="text-muted-foreground text-sm">Published 29 July 2026 &middot; Updated 11 November 2026</p>
+            <p className="text-muted-foreground text-sm">Published 29 July 2026 &middot; Updated 28 December 2026</p>
           </div>
         </div>
 
         {/* -- Article Body -------------------------------------------------- */}
         <article className="article-flow py-8 px-4 sm:px-6 lg:px-8 flex-grow">
           <div className="max-w-4xl mx-auto">
+
+            <QuickAnswer question="When and where was the World Chess Championship 2026?">
+              <p>
+                It was played in Geneva, Switzerland, from 24 November to 10 December 2026, at the Fondation Martin Bodmer in
+                Cologny. Every game started at 15:00 local time (14:00 UTC).
+              </p>
+              <p>
+                Javokhir Sindarov beat the champion, Gukesh Dommaraju, 7&frac12;-5&frac12;. Game 13 decided the match, so game
+                14 and the tiebreaks were not needed.
+              </p>
+              <p className="text-muted-foreground">
+                The rest of this page was written before the match, with the schedule and the rules as FIDE announced them.
+              </p>
+            </QuickAnswer>
 
             {/*
               THE ANSWER BLOCK. First thing under the hero, before any prose.
@@ -179,18 +185,6 @@ const WorldChampionship2026Announced = () => {
                 label="Game 1"
                 value="Tuesday 24 November, 15:00 CET"
                 note="14:00 UTC, 19:30 in India"
-                action={
-                  <a
-                    href={googleCalendarUrl(CALENDAR[0])}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => logGA4Event({ name: 'match_calendar_added', params: { method: 'google', game: 1, surface: 'article' } })}
-                    className="inline-flex items-center gap-1.5 text-sm text-link hover:underline"
-                  >
-                    <CalendarPlus className="h-4 w-4" aria-hidden />
-                    Add to Google Calendar
-                  </a>
-                }
               />
               <FactRow label="Venue" value="Fondation Martin Bodmer, Cologny" note="Geneva, Switzerland" />
               <FactRow label="Format" value="14 classical games" note="The first to 7&frac12; points wins, and the match stops there" />
@@ -222,23 +216,12 @@ const WorldChampionship2026Announced = () => {
                 ))}
               </ol>
               <p className="text-xs text-muted-foreground mt-3">
-                Game 1 starts at 15:00 in Geneva. FIDE has not yet published the start time of the other games.
+                Every game started at 15:00 in Geneva. The match ended with game 13 on 10 December.
               </p>
               <p className="mt-4 flex flex-wrap gap-2">
                 <Link to={MATCH_PATH} className="text-sm px-4 py-2 rounded-md bg-primary/10 text-link hover:bg-primary/20 transition-colors inline-block">
-                  Follow the match live
+                  The final score and every game
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    downloadMatchCalendar(CALENDAR);
-                    logGA4Event({ name: 'match_calendar_added', params: { method: 'ics', game: 'all', surface: 'article' } });
-                  }}
-                  className="text-sm px-4 py-2 rounded-md border border-border text-foreground hover:bg-muted transition-colors inline-flex items-center gap-2"
-                >
-                  <CalendarPlus className="h-4 w-4" aria-hidden />
-                  Add all games to your calendar
-                </button>
               </p>
             </section>
 

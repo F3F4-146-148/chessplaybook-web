@@ -5,7 +5,7 @@
  * result, each linking to its game page (the live board). Facts and schedule come
  * from `features/world-championship/match.ts`; the score and results from
  * Lichess's broadcast (`LICHESS_TOURNAMENT_ID`, set 2026-11-20); before a game has a
- * result the score is 0-0, which is true. FIDE's trailer sits under the title.
+ * result (before the broadcast answers) the page has the final score, FINAL_SCORE. FIDE's trailer sits under the title.
  *
  * Indexed and in the sitemap (the queries: "Gukesh Sindarov live", "world chess
  * championship 2026 score"). The game pages are not: they are a board with no text.
@@ -15,6 +15,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { CalendarPlus, Newspaper, ChevronRight, Radio } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
+import { QuickAnswer } from '@/components/QuickAnswer';
 import { renderNow } from '@/app/buildClock';
 import { PlayerPortrait } from '@/components/chess/PlayerPortrait';
 import { CountryFlag } from '@/components/flags/CountryFlag';
@@ -190,8 +191,19 @@ export default function WorldChampionship2026Hub() {
             World Chess Championship 2026
           </h1>
           <p className="text-muted-foreground text-center mb-8">
-            Geneva, 24 November to 11 December. Fourteen games, and the first to 7&frac12; points wins.
+            Geneva, 24 November to 10 December 2026
           </p>
+
+          <QuickAnswer question="Who won the World Chess Championship 2026?" className="mb-8">
+            <p>
+              Javokhir Sindarov of Uzbekistan won it. He beat Gukesh Dommaraju of India 7&frac12;-5&frac12; in Geneva and is
+              the 19th world champion.
+            </p>
+            <p>
+              Sindarov won three games, Gukesh won one, and nine were drawn. The first to reach 7&frac12; points won, so the
+              match ended with game 13 on 10 December and the fourteenth game was not needed.
+            </p>
+          </QuickAnswer>
 
           {/* -- FIDE's trailer: at the top, small until enlarged (owner, 2026-11-20) -- */}
           <MatchVideo video={hubVideo(score?.games.values() ?? [], liveGame)} />

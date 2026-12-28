@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { lichessBroadcastService } from '@/services/LichessBroadcastService';
 import { lichessTournamentService } from '@/services/LichessTournamentService';
 import {
+  FINAL_SCORE,
   LICHESS_TOURNAMENT_ID,
   SCHEDULED_GAMES,
   calendarState,
@@ -63,11 +64,14 @@ function devBroadcastOverride(): string | null {
 }
 
 export function useMatchBroadcast(tournamentId: string | null = devBroadcastOverride() ?? LICHESS_TOURNAMENT_ID): MatchBroadcast {
-  const [state, setState] = useState<MatchBroadcast>(() => ({
-    status: tournamentId ? 'loading' : 'no-broadcast',
-    rounds: new Map(),
-    score: null,
-  }));
+  const [state, setState] = useState<MatchBroadcast>(() => {
+    const over = tournamentId === LICHESS_TOURNAMENT_ID; // another broadcast (dev) starts empty
+    return {
+      status: tournamentId ? 'loading' : 'no-broadcast',
+      rounds: new Map(over ? [...FINAL_SCORE.games.values()].map((g) => [g.game, { roundId: g.roundId!, startsAt: null }]) : []),
+      score: over ? FINAL_SCORE : null,
+    };
+  });
 
   useEffect(() => {
     if (!tournamentId) return;

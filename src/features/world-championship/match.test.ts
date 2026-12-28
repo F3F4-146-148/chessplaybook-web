@@ -6,9 +6,11 @@ import {
   SCHEDULED_GAMES,
   calendarState,
   markGamesOver,
+  FINAL_SCORE,
   formatPoints,
   gameNumberOf,
   gamePath,
+  isFinished,
   parseGameParam,
   readBroadcastTags,
   roundIdFromGameUrl,
@@ -249,5 +251,14 @@ describe('a paired game with no move yet', () => {
     const s = scoreMatch(readBroadcastTags(moved));
     expect(s.games.get(1)?.result).toBe('playing');
     expect(s.games.get(2)?.result).toBe('pending');
+  });
+});
+
+describe('the final score the built pages carry', () => {
+  it('is Sindarov 7.5-5.5 after game 13, with a round for every game', () => {
+    expect(FINAL_SCORE.points).toEqual({ gukesh: 5.5, sindarov: 7.5 });
+    expect(FINAL_SCORE.winner).toEqual({ player: 'sindarov', afterGame: 13 });
+    expect([...FINAL_SCORE.games.values()].every((g) => g.roundId && isFinished(g.result))).toBe(true);
+    expect(FINAL_SCORE.games.get(12)).toMatchObject({ white: 'gukesh', result: 'black' });
   });
 });

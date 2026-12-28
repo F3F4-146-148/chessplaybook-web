@@ -1,4 +1,5 @@
 import SeoHead from '@/components/SeoHead';
+import { QuickAnswer } from '@/components/QuickAnswer';
 
 const players = [
   {
@@ -218,6 +219,16 @@ const CandidatesArticle2026 = () => {
 
         <article className="py-8 px-4 sm:px-6 lg:px-8 flex-grow">
           <div className="max-w-4xl mx-auto">
+
+            <QuickAnswer question="Who won the Candidates 2026?">
+              <p>
+                Javokhir Sindarov of Uzbekistan won it with 10 points from 14 games, and he did not lose one. In December he
+                beat Gukesh Dommaraju 7&frac12;-5&frac12; in Geneva and became world champion.
+              </p>
+              <p className="text-muted-foreground">
+                The rest of this page is our preview, written before the tournament.
+              </p>
+            </QuickAnswer>
 
             {/* Stakes Section */}
             <section className="mb-12">

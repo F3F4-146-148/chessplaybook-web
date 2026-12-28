@@ -1,6 +1,7 @@
 import { TournamentHub } from '@/components/tournament-template/TournamentHub';
 import { CANDIDATES_2026_CONFIG } from '@/config/tournaments/candidates2026';
 import SeoHead from '@/components/SeoHead';
+import { QuickAnswer } from '@/components/QuickAnswer';
 
 export default function Candidates2026Hub() {
   return (
@@ -42,7 +43,18 @@ export default function Candidates2026Hub() {
           ]
         })}</script>
       </SeoHead>
-      <TournamentHub config={CANDIDATES_2026_CONFIG} />
+      <TournamentHub config={CANDIDATES_2026_CONFIG}>
+        <QuickAnswer question="Who won the Candidates Tournament 2026?" className="mb-8">
+          <p>
+            Javokhir Sindarov of Uzbekistan won it with 10 points from 14 games, and he did not lose one. Anish Giri was
+            second with 8&frac12; points and Fabiano Caruana third with 7&frac12;.
+          </p>
+          <p>
+            The tournament was played in Paphos, Cyprus, from 29 March to 16 April 2026. Sindarov then beat Gukesh Dommaraju
+            7&frac12;-5&frac12; in Geneva and became world champion.
+          </p>
+        </QuickAnswer>
+      </TournamentHub>
     </>
   );
 }
