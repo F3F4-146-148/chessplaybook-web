@@ -6,6 +6,7 @@ import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-rapid-blitz/days';
 import { RoundNotesLink } from '@/features/world-rapid-blitz/RoundNotesLink';
 import { DAY_REPORTS } from '@/features/world-rapid-blitz/dayReports';
+import { LiveBrief } from '@/features/world-rapid-blitz/LiveBrief';
 import { RelayLive } from '@/features/world-rapid-blitz/RelayLive';
 import { rapidBlitzDelay } from '@/features/world-rapid-blitz/relay';
 import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLayerAddress';
@@ -109,6 +110,7 @@ const WorldRapidBlitz2026Hub = () => {
       <div className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
         <section className="mt-10" id="live">
           <H2>Every board and the standings</H2>
+          <LiveBrief event="blitz" className="mb-4" />
           <RelayLive onOpenGame={openGame} delayMin={rapidBlitzDelay} whileWaiting={(section, before) => <RoundNotesLink section={section} round={before} />} />
         </section>
 

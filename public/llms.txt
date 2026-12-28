@@ -23,6 +23,12 @@
 - [Play Online](https://www.chessplaybook.com/play-online): real-time games against other players, no account required.
 - [Analysis board](https://www.chessplaybook.com/analysis): a free board with Stockfish for any position or game.
 
+## Chess events, live and results
+
+- [World Rapid and Blitz Championships](https://www.chessplaybook.com/world-rapid-blitz-championship): who is leading, live boards, standings after every round, winners and day reports for the open and women's events.
+- [Tata Steel Chess Tournament](https://www.chessplaybook.com/tata-steel-chess-tournament), Wijk aan Zee, January 2027: every board live, the standings, the schedule and the players; [its story and every winner since 1938](https://www.chessplaybook.com/tata-steel-chess-tournament/history).
+- [News and reports](https://www.chessplaybook.com/news): the latest event reports and stories.
+
 ## World Champions
 
 - [All 19 World Chess Champions](https://www.chessplaybook.com/champions/list): every champion from Steinitz (1886) to Javokhir Sindarov (2026), with their games.

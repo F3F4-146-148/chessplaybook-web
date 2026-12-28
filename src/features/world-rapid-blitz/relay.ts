@@ -174,19 +174,7 @@ export function clockLabel(cs: number | null): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
-/** "Carlsen, Magnus" as "Magnus Carlsen"; a name without a comma stays as it is. */
-export function displayName(pgnName: string): string {
-  const i = pgnName.indexOf(',');
-  return i < 0 ? pgnName : `${pgnName.slice(i + 1).trim()} ${pgnName.slice(0, i).trim()}`;
-}
-
-/** 10.5 as "10½", 0.5 as "½", 3 as "3". */
-export function scoreLabel(score: number): string {
-  const whole = Math.floor(score);
-  const half = score - whole >= 0.5;
-  if (!half) return String(whole);
-  return whole === 0 ? "½" : `${whole}½`;
-}
+export { displayName, scoreLabel } from './names';
 
 /** "Carlsen, Magnus" as "Carlsen": the small boards on a phone. */
 export function surname(pgnName: string): string {

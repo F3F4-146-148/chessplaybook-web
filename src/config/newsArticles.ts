@@ -48,6 +48,14 @@ export const newsArticles: NewsArticle[] = [
   // The event's days, newest first, live or reported: dayReports.test.ts fails when one of them is not here.
   {
     category: 'World Rapid and Blitz 2026',
+    title: 'World Blitz 2026, Day 1: Live, Who Is Leading',
+    excerpt: 'Thirteen rounds for the open section and ten for the women. The leaders, the results and the surprises, updated through the day.',
+    date: '29 December 2026',
+    href: '/news/world-rapid-blitz-2026/blitz-day-1',
+    image: '/assets/news/world-rapid-blitz-2026-day-3/carlsen-abdusattorov.webp',
+  },
+  {
+    category: 'World Rapid and Blitz 2026',
     title: 'World Rapid 2026, Day 3: Pranav V and Lei Tingjie Are the Champions',
     excerpt:
       'Pranav beats Praggnanandhaa in the last round. Carlsen is half a point behind, and Lagno misses the draw that would have won her the women\'s title.',

@@ -128,10 +128,6 @@ export const EVENT_DAYS: EventDay[] = [
   },
   {
     slug: 'rapid-day-3',
-    live: {
-      heading: 'World Rapid 2026, Day 3: Live, Round by Round',
-      standfirst: 'The last rounds, the leaders and the race for both titles, updated through the day',
-    },
     date: '2026-12-28',
     dateLabel: 'Monday 28 December',
     event: 'rapid',
@@ -168,6 +164,10 @@ export const EVENT_DAYS: EventDay[] = [
   },
   {
     slug: 'blitz-day-1',
+    live: {
+      heading: 'World Blitz 2026, Day 1: Live, Who Is Leading',
+      standfirst: 'The leaders, the results and the surprises, updated through the day',
+    },
     date: '2026-12-29',
     dateLabel: 'Tuesday 29 December',
     event: 'blitz',

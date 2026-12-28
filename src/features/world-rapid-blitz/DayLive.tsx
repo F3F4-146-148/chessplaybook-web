@@ -1,13 +1,15 @@
 /**
  * THE DAY'S PAGE WHILE THE DAY IS PLAYED (owner, 2026-12-27): the leaders, then every round begun today, newest first,
  * with our own lines on it, the top boards and the upsets. Nothing here needs a deploy: the boards and the standings come
- * from our relay, the lines from NOTES_URL. The built page holds the first line only, so nothing differs on hydration.
+ * from our relay, the lines from NOTES_URL. The built page holds the first line only, so nothing differs on hydration;
+ * scripts/events/bake-live-page.mjs writes the leaders and our lines into the served page (LiveBrief, Baked).
  */
 import { Link } from 'react-router-dom';
 import { ChevronRight, Radio } from 'lucide-react';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { HUB_PATH, type EventDay } from './days';
 import { NOTES_URL, daySlots, shortName, upsets, type LiveNote } from './dayRounds';
+import { Baked, LiveBrief } from './LiveBrief';
 import { splitLabel } from './RelayControls';
 import {
   displayName, overviewUrl, resultLabel, roundUrl, scoreLabel, standingsUrl, usePolled,
@@ -111,6 +113,7 @@ export function DayLive({ day }: { day: EventDay }) {
 
       <section className="mt-10">
         <H2>The leaders now</H2>
+        <LiveBrief event={day.event} className="mb-4" />
         <div className="grid min-h-72 gap-3 sm:grid-cols-2">
           {sections.filter((s) => s.kind === 'swiss').map((s) => <Leaders key={s.key} section={s} />)}
         </div>
@@ -119,9 +122,12 @@ export function DayLive({ day }: { day: EventDay }) {
       <section className="mt-10">
         <H2>Round by round</H2>
         {slots.length === 0 && (
-          <p className="text-base leading-7 text-muted-foreground">
-            {overview.failed ? 'The rounds cannot be read right now. They will appear here as soon as they can.' : 'Each round appears here once it starts.'}
-          </p>
+          <>
+            <p className="text-base leading-7 text-muted-foreground">
+              {overview.failed ? 'The rounds cannot be read right now. They will appear here as soon as they can.' : 'Each round appears here once it starts.'}
+            </p>
+            <Baked slot="notes" className="mt-4 space-y-4 text-base leading-7 text-foreground" />
+          </>
         )}
         {slots.map((slot) => (
           <div key={slot.key} className="mb-8" data-live-slot={slot.key}>
