@@ -108,6 +108,17 @@ const WorldRapidBlitz2026Hub = () => {
       </div>
 
       <div className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
+        {/* the answer people come for, before the boards; a title day's report brings its own */}
+        {EVENT_DAYS.map((d) => ({ d, w: DAY_REPORTS[d.slug]?.winners })).map(({ d, w }) => w && (
+          <section key={d.slug} className="mt-10">
+            <H2>{w.question}</H2>
+            <div className="space-y-3 text-base leading-7 text-foreground">
+              {w.answers.map((p) => <p key={p}>{p}</p>)}
+              <p><Link to={dayPath(d.slug)} className="font-medium text-link hover:underline">How they won it: our report</Link></p>
+            </div>
+          </section>
+        ))}
+
         <section className="mt-10" id="live">
           <H2>Every board and the standings</H2>
           <LiveBrief event="blitz" className="mb-4" />

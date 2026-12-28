@@ -36,6 +36,14 @@ describe.each(Object.entries(DAY_REPORTS))('the report of %s', (slug, report) =>
     }
   });
 
+  it('names as winners the first of each standings, with their points', () => {
+    report.winners?.answers.forEach((a, i) => {
+      const first = report.standings[i].rows[0];
+      expect(a.startsWith(first.name), a).toBe(true);
+      expect(a).toContain(`${first.points} points`);
+    });
+  });
+
   it('has its standings in order of points', () => {
     const value = (p: string) => parseInt(p, 10) + (p.includes('½') ? 0.5 : 0);
     for (const table of report.standings) {

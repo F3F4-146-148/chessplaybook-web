@@ -128,6 +128,14 @@ function StorySection({ section: s }: { section: ReportSection }) {
 function Report({ report }: { report: DayReport }) {
   return (
     <>
+      {report.winners && (
+        <section className="mt-10">
+          <H2>{report.winners.question}</H2>
+          <div className="space-y-4 text-base leading-7 text-foreground">
+            {report.winners.answers.map((p) => <p key={p}>{p}</p>)}
+          </div>
+        </section>
+      )}
       <Photo photo={report.photo} top />
       {report.sections.map((s) => <StorySection key={s.title} section={s} />)}
 

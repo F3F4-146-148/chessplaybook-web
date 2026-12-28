@@ -40,6 +40,8 @@ export interface StandingRow {
 export interface DayReport {
   heading: string;
   standfirst: string;
+  /** A title day: who won, with the scores, before anything else. The event's page says it too. */
+  winners?: { question: string; answers: string[] };
   photo: ReportPhoto;
   sections: ReportSection[];
   standings: { title: string; note: string; rows: StandingRow[] }[];
@@ -295,6 +297,13 @@ export const DAY_REPORTS: Partial<Record<DaySlug, DayReport>> = {
   'rapid-day-3': {
     heading: 'World Rapid 2026, Day 3: Pranav V and Lei Tingjie Are the Champions',
     standfirst: 'Pranav beats Praggnanandhaa in the last round, and Lagno misses a draw that would have made her the champion',
+    winners: {
+      question: 'Who won the World Rapid 2026?',
+      answers: [
+        'Pranav V of India won the World Rapid Championship 2026 in Istanbul on 28 December. He scored 10 points from 13 games, half a point more than six players, Magnus Carlsen among them.',
+        'Lei Tingjie of China won the women\'s World Rapid Championship with 9 points from 11 games, half a point ahead of Kateryna Lagno.',
+      ],
+    },
     photo: {
       src: `${PHOTOS_3}pranav.webp`,
       width: 1400,
