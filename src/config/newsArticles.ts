@@ -48,11 +48,12 @@ export const newsArticles: NewsArticle[] = [
   // The event's days, newest first, live or reported: dayReports.test.ts fails when one of them is not here.
   {
     category: 'World Rapid and Blitz 2026',
-    title: 'World Rapid 2026, Day 3: Live, Round by Round',
-    excerpt: 'Both rapid titles are decided in Istanbul. The leaders, the results and the surprises, updated through the day.',
+    title: 'World Rapid 2026, Day 3: Pranav V and Lei Tingjie Are the Champions',
+    excerpt:
+      'Pranav beats Praggnanandhaa in the last round. Carlsen is half a point behind, and Lagno misses the draw that would have won her the women\'s title.',
     date: '28 December 2026',
     href: '/news/world-rapid-blitz-2026/rapid-day-3',
-    image: '/assets/news/world-rapid-blitz-2026-day-2/carlsen.webp',
+    image: '/assets/news/world-rapid-blitz-2026-day-3/pranav.webp',
   },
   {
     category: 'World Rapid and Blitz 2026',

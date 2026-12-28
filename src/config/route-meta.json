@@ -116,9 +116,9 @@
   },
   "champions/rapid": {
     "title": "World Rapid Chess Champions: List of Winners by Year",
-    "description": "Every World Rapid Chess Champion, open and women's, from 2012 to Magnus Carlsen and Aleksandra Goryachkina in 2025, with host cities and most titles.",
+    "description": "Every World Rapid Chess Champion, open and women's, from 2012 to Pranav V and Lei Tingjie in 2026, with host cities and most titles.",
     "ogTitle": "World Rapid Chess Champions: Every Winner Since 2012",
-    "ogDescription": "Every World Rapid Chess Champion, open and women's, from 2012 to Magnus Carlsen and Aleksandra Goryachkina in 2025, with host cities and most titles.",
+    "ogDescription": "Every World Rapid Chess Champion, open and women's, from 2012 to Pranav V and Lei Tingjie in 2026, with host cities and most titles.",
     "keywords": "world rapid chess champion, world rapid chess championship winners, women's world rapid champion",
     "heading": "World Rapid Chess Champions",
     "body": "Every FIDE World Rapid Chess Champion, open and women's, since 2012."
@@ -491,7 +491,7 @@
     "keywords": "world rapid and blitz championship 2026, world rapid chess championship 2026, world blitz chess championship 2026, schedule, results, Istanbul",
     "heading": "World Rapid and Blitz Chess Championship 2026",
     "body": "The FIDE World Rapid and Blitz Championships 2026 in Istanbul, 26-30 December: the four titles, the format, the defending champions and every day's schedule, with our report on each day.",
-    "dateModified": "2026-12-14"
+    "dateModified": "2026-12-28"
   },
   "news/world-rapid-blitz-2026/rapid-day-1": {
     "title": "World Rapid Championship 2026 Day 1: Results and Standings",
@@ -520,17 +520,17 @@
     "dateModified": "2026-12-27"
   },
   "news/world-rapid-blitz-2026/rapid-day-3": {
-    "title": "Who Won the World Rapid 2026? Day 3 Results, Final Standings",
-    "description": "World Rapid 2026, final day in Istanbul: the leaders, the results of rounds 10-13 (open) and 9-11 (women) and the race for both titles, updated through the day.",
-    "ogTitle": "World Rapid 2026, Day 3: Live, Round by Round",
-    "ogDescription": "World Rapid 2026, final day in Istanbul: the leaders, the results of rounds 10-13 (open) and 9-11 (women) and the race for both titles, updated through the day.",
-    "ogImage": "https://www.chessplaybook.com/assets/share/champion-carlsen.jpg",
+    "title": "World Rapid 2026 Winners: Pranav V and Lei Tingjie",
+    "description": "Pranav V won the World Rapid 2026 with 10 of 13, half a point ahead of Carlsen. Lei Tingjie won the women's title. The last day and the final standings.",
+    "ogTitle": "World Rapid 2026, Day 3: Pranav V and Lei Tingjie Are the Champions",
+    "ogDescription": "Pranav beats Praggnanandhaa in the last round. Carlsen is half a point behind, and Lagno misses the draw that would have won her the women's title.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/world-rapid-2026-day-3-pranav.jpg",
     "keywords": "world rapid champion 2026, world rapid championship 2026 winner, world rapid 2026 final round, playoff",
-    "heading": "World Rapid 2026, Day 3: Live, Round by Round",
-    "body": "World Rapid 2026, final day in Istanbul: the leaders, the results of rounds 10-13 (open) and 9-11 (women) and the race for both titles, updated through the day.",
+    "heading": "World Rapid 2026, Day 3: Pranav V and Lei Tingjie Are the Champions",
+    "body": "Pranav V of India won the World Rapid Championship 2026 in Istanbul with 10 points from thirteen games, without losing one. Magnus Carlsen and five others finished half a point behind. Lei Tingjie of China won the women's title with 9 points from eleven games, half a point ahead of Kateryna Lagno.",
     "articleType": "NewsArticle",
     "datePublished": "2026-12-14",
-    "dateModified": "2026-12-27"
+    "dateModified": "2026-12-28"
   },
   "news/world-rapid-blitz-2026/blitz-day-1": {
     "title": "World Blitz Championship 2026 Day 1: Results and Standings",

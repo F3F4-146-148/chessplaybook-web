@@ -39,7 +39,7 @@ export const SPEED_CHAMPIONS: Record<Speed, Record<Section, SpeedEdition[]>> = {
       { year: 2023, host: 'Samarkand, Uzbekistan', champions: ['Magnus Carlsen'] },
       { year: 2024, host: 'New York, USA', champions: ['Volodar Murzin'] },
       { year: 2025, host: 'Doha, Qatar', champions: ['Magnus Carlsen'] },
-      { year: 2026, host: 'Istanbul, Turkey', champions: [], decidedOn: '28 December' },
+      { year: 2026, host: 'Istanbul, Turkey', champions: ['Pranav V'], decidedOn: '28 December' },
     ],
     women: [
       { year: 2012, host: 'Batumi, Georgia', champions: ['Antoaneta Stefanova'] },
@@ -56,7 +56,7 @@ export const SPEED_CHAMPIONS: Record<Speed, Record<Section, SpeedEdition[]>> = {
       { year: 2023, host: 'Samarkand, Uzbekistan', champions: ['Anastasia Bodnaruk'] },
       { year: 2024, host: 'New York, USA', champions: ['Koneru Humpy'] },
       { year: 2025, host: 'Doha, Qatar', champions: ['Aleksandra Goryachkina'] },
-      { year: 2026, host: 'Istanbul, Turkey', champions: [], decidedOn: '28 December' },
+      { year: 2026, host: 'Istanbul, Turkey', champions: ['Lei Tingjie'], decidedOn: '28 December' },
     ],
   },
   blitz: {

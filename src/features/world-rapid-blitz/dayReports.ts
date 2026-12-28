@@ -49,6 +49,7 @@ export interface DayReport {
 
 const PHOTOS_1 = '/assets/news/world-rapid-blitz-2026-day-1/';
 const PHOTOS_2 = '/assets/news/world-rapid-blitz-2026-day-2/';
+const PHOTOS_3 = '/assets/news/world-rapid-blitz-2026-day-3/';
 
 /** A game of the event, opened on our board over the event's page. */
 function gameOnHub(roundId: string, gameId: string): string {
@@ -290,5 +291,186 @@ export const DAY_REPORTS: Partial<Record<DaySlug, DayReport>> = {
       },
     ],
     next: 'Both titles are decided on Monday. The open section plays rounds 10 to 13 and the women play rounds 9 to 11, with a playoff if first place is shared. The first games start at 14:00 in Istanbul, which is 11:00 UTC.',
+  },
+  'rapid-day-3': {
+    heading: 'World Rapid 2026, Day 3: Pranav V and Lei Tingjie Are the Champions',
+    standfirst: 'Pranav beats Praggnanandhaa in the last round, and Lagno misses a draw that would have made her the champion',
+    photo: {
+      src: `${PHOTOS_3}pranav.webp`,
+      width: 1400,
+      height: 933,
+      alt: 'Pranav V on the last day',
+      credit: 'FIDE / Michal Walusza',
+    },
+    sections: [
+      {
+        title: 'Who Pranav V is',
+        paragraphs: [
+          'Pranav V is twenty years old and comes from India. He became a grandmaster in 2022 and won the World Junior Championship in 2025. In Istanbul he was rated 2594, and 44 players in the tournament were rated higher.',
+          'He is the world rapid champion with 10 points from thirteen games, and he did not lose one. He is the first player from India to win the open title since Viswanathan Anand in 2017.',
+          'For two days there was little to notice. After seven rounds he had 4½ points and five draws, all of them against players rated below 2520. Then he won five of his last six games. Three of those wins came on the last day, and they decided the tournament.',
+        ],
+      },
+      {
+        title: 'Checkmate against Ponomariov',
+        paragraphs: [
+          'At the start of the day Pranav was half a point behind six leaders, and he drew with Alexey Sarana in round 10. In round 11 he had Black against Ruslan Ponomariov, who was the FIDE world champion in 2002.',
+          'The game was level and both players were short of time when Ponomariov took a pawn on e5 and then moved the knight to the wrong square. Pranav answered by putting his own knight on h4, where a pawn could take it. The pawn took it, and four moves later it was checkmate, with the white king out on g3.',
+        ],
+        board: {
+          fen: 'R1n4r/3Q1pk1/1p1b2n1/1Pp3p1/2PpP1N1/3P2Pq/5P1N/4B1K1 b - - 4 49',
+          lastMove: ['c7', 'd7'],
+          arrows: [['g6', 'h4']],
+          caption: 'Black to play. 49...Nh4 threatens checkmate on g2',
+        },
+        links: [
+          { label: 'Ponomariov against Pranav', to: gameOnHub('7AeZkmDK', 'dTt1r3xq') },
+        ],
+      },
+      {
+        title: 'A king walk that ended badly',
+        paragraphs: [
+          'In round 12 he had Black again, against Bu Xiangzhi, who had not lost a game. Bu\'s king was already out in the open, but he was still holding on. With 28 seconds left he took a pawn on a5 with his queen, too far away to help his king.',
+          'Pranav gave a check on g2 and Bu resigned a move later. Now four players shared the lead with one round to go, Magnus Carlsen, Nodirbek Abdusattorov, Praggnanandhaa and Pranav.',
+        ],
+        board: {
+          fen: '8/5p1k/4p1p1/Q7/Pp4Kp/3BP3/1q6/8 b - - 0 50',
+          lastMove: ['c5', 'a5'],
+          arrows: [['b2', 'g2']],
+          caption: 'Black to play. The check on g2 wins',
+        },
+        links: [
+          { label: 'Bu against Pranav', to: gameOnHub('m1ELbX9u', 'eku9iNWL') },
+        ],
+      },
+      {
+        title: 'The last round',
+        paragraphs: [
+          'Carlsen and Abdusattorov played each other, so Pranav against Praggnanandhaa was the other game for the title. On move 17 Pranav took a pawn on d5 with his knight. Praggnanandhaa thought for about three minutes and took the knight. That was the mistake, because the white queen could now take the bishop on d7. Pranav was a pawn up with a winning position, and he won in 48 moves.',
+          'On the first board Carlsen and Abdusattorov drew. A win for either of them would have meant a playoff.',
+        ],
+        board: {
+          fen: '2r2r1k/pp1bbppp/q1n5/3pP3/3P2QP/5N2/PP3PP1/R1BR2K1 w - - 0 18',
+          lastMove: ['e6', 'd5'],
+          arrows: [['g4', 'd7']],
+          caption: 'Black has just taken the knight on d5. The queen takes the bishop',
+        },
+        links: [
+          { label: 'Pranav against Praggnanandhaa', to: gameOnHub('QPqdheug', 'xipX0Bbx') },
+          { label: 'Carlsen against Abdusattorov', to: gameOnHub('QPqdheug', 'YsKLDQcd') },
+        ],
+        photo: {
+          src: `${PHOTOS_3}carlsen-abdusattorov.webp`,
+          width: 1400,
+          height: 933,
+          alt: 'Magnus Carlsen, on the left, against Nodirbek Abdusattorov',
+          credit: 'FIDE / Rafal Oleksiewicz',
+        },
+      },
+      {
+        title: 'How the favourites lost the title',
+        paragraphs: [
+          'Carlsen has won this title six times. He did not lose a game this year either, but on the last day he won only one, against Jeffery Xiong, and drew the other three. He finished half a point behind.',
+          'Arjun Erigaisi started the day in the lead and won nothing. He drew three games and then lost to Anish Giri, who had a winning position, let it go twice, and won in the end.',
+          'Praggnanandhaa led after eleven rounds with Carlsen. He then played 137 moves against Sarana in a queen ending with an extra pawn, and it was a draw. In the next round he lost to Pranav.',
+          'Fabiano Caruana also started the day in the lead. He drew three and won the last one. Six players share second place with 9½ points: Carlsen, Sarana, Abdusattorov, Caruana, Levon Aronian and Giri.',
+        ],
+        links: [
+          { label: 'Praggnanandhaa against Sarana', to: gameOnHub('m1ELbX9u', 'c0BfLJJ9') },
+          { label: 'Giri against Arjun', to: gameOnHub('QPqdheug', 'J3e9fxwR') },
+        ],
+      },
+      {
+        title: 'Lei loses the first game and wins the title',
+        paragraphs: [
+          'Lei Tingjie of China is the women\'s world rapid champion. Her tournament started with a loss to Liya Kurmangaliyeva, who is rated 2241. After that she won eight games and drew two, and finished with 9 points from eleven.',
+          'She started the last day a point behind Kateryna Lagno and won all three of her games. She beat Mariya Muzychuk, then Nana Dzagnidze with Black. In the last round she had White against Lagno.',
+        ],
+        links: [
+          { label: 'Kurmangaliyeva against Lei', to: gameOnHub('0RDeqYKY', 'UQ5cXcbl') },
+          { label: 'Dzagnidze against Lei', to: gameOnHub('Xt5gn75i', '2nK3PAw1') },
+        ],
+        photo: {
+          src: `${PHOTOS_3}lei.webp`,
+          width: 1400,
+          height: 933,
+          alt: 'Lei Tingjie after winning the title',
+          credit: 'FIDE / Michal Walusza',
+        },
+      },
+      {
+        title: 'Lagno was one move from the title',
+        paragraphs: [
+          'Lagno led by half a point, and a draw was enough for her. She had been losing earlier in the game and had found a way back. On move 54 she could take a rook with her queen, and the game would have been a draw.',
+          'She had about ten seconds on her clock. She gave a check with the queen instead. Lei\'s king walked across the board until the checks ran out, and Lei still had the rook. She won on move 86.',
+        ],
+        board: {
+          fen: '6k1/5p2/2pb1Pp1/7p/5q2/3Q1B1P/5K2/2R5 b - - 2 54',
+          lastMove: ['e2', 'f3'],
+          arrows: [['f4', 'c1']],
+          caption: 'Black to play. Taking the rook on c1 is a draw',
+        },
+        links: [
+          { label: 'Lei against Lagno', to: gameOnHub('3RxG9nCA', 'WfqrIl8j') },
+        ],
+        photo: {
+          src: `${PHOTOS_3}lei-lagno.webp`,
+          width: 1400,
+          height: 933,
+          alt: 'Lei Tingjie, on the left, and Kateryna Lagno in the last round',
+          credit: 'FIDE / Michal Walusza',
+        },
+      },
+      {
+        title: 'Ahmad, rated 2437',
+        paragraphs: [
+          'Khagan Ahmad of Azerbaijan is an International Master, and to us he is the surprise of the tournament after Pranav. He played ten opponents rated above 2580 and lost only to Praggnanandhaa. He finished with 9 points, the same as Praggnanandhaa, Ian Nepomniachtchi and Maxime Vachier-Lagrave.',
+        ],
+        links: [
+          { label: 'Ahmad against Anton Guijarro', to: gameOnHub('QPqdheug', '6htlSjl5') },
+        ],
+        photo: {
+          src: `${PHOTOS_3}arjun-ahmad.webp`,
+          width: 1400,
+          height: 933,
+          alt: 'Arjun Erigaisi, on the left, against Khagan Ahmad in round 10',
+          credit: 'FIDE / Michal Walusza',
+        },
+      },
+    ],
+    standings: [
+      {
+        title: 'Open, final standings',
+        note: 'Everyone with 9 points or more. Players on the same score are in order of rating.',
+        rows: [
+          row('Pranav V', 'IND', 2594, '10'),
+          row('Magnus Carlsen', 'NOR', 2792, '9½'),
+          row('Levon Aronian', 'USA', 2727, '9½'),
+          row('Nodirbek Abdusattorov', 'UZB', 2701, '9½'),
+          row('Fabiano Caruana', 'USA', 2701, '9½'),
+          row('Alexey Sarana', 'SRB', 2681, '9½'),
+          row('Anish Giri', 'NED', 2664, '9½'),
+          row('Ian Nepomniachtchi', 'RUS', 2731, '9'),
+          row('Praggnanandhaa R', 'IND', 2728, '9'),
+          row('Maxime Vachier-Lagrave', 'FRA', 2695, '9'),
+          row('Khagan Ahmad', 'AZE', 2437, '9'),
+        ],
+      },
+      {
+        title: 'Women, final standings',
+        note: 'Everyone with 8 points or more. Players on the same score are in order of rating.',
+        rows: [
+          row('Lei Tingjie', 'CHN', 2488, '9'),
+          row('Kateryna Lagno', 'RUS', 2412, '8½'),
+          row('Zhu Jiner', 'CHN', 2444, '8'),
+          row('Koneru Humpy', 'IND', 2431, '8'),
+          row('Alexandra Kosteniuk', 'SUI', 2431, '8'),
+          row('Mariya Muzychuk', 'UKR', 2423, '8'),
+          row('Polina Shuvalova', 'FIDE', 2423, '8'),
+          row('Song Yuxin', 'CHN', 2343, '8'),
+        ],
+      },
+    ],
+    next: 'The World Blitz Championship starts on Tuesday, with 3 minutes for each player and 2 seconds a move. The open section plays 13 rounds and the women play 10. The first games start at 14:00 in Istanbul, which is 11:00 UTC.',
   },
 };

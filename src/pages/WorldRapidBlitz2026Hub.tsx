@@ -31,11 +31,11 @@ const RelayGameLayer = lazy(() => lazyRetry(() =>
 
 const ISTANBUL = '/assets/news/world-rapid-blitz-2026/istanbul-bosphorus.webp';
 
-const TITLES: { title: string; dates: string; control: string; rounds: string; holder: string; icon: typeof Timer }[] = [
-  { title: 'World Rapid, open', dates: '26-28 December', control: '15 min + 10 s', rounds: '13-round Swiss', holder: 'Magnus Carlsen', icon: Timer },
-  { title: 'World Rapid, women', dates: '26-28 December', control: '15 min + 10 s', rounds: '11-round Swiss', holder: 'Aleksandra Goryachkina', icon: Timer },
-  { title: 'World Blitz, open', dates: '29-30 December', control: '3 min + 2 s', rounds: '19-round Swiss, then a knockout of four', holder: 'Magnus Carlsen', icon: Zap },
-  { title: 'World Blitz, women', dates: '29-30 December', control: '3 min + 2 s', rounds: '15-round Swiss, then a knockout of four', holder: 'Bibisara Assaubayeva', icon: Zap },
+const TITLES: { title: string; dates: string; control: string; rounds: string; holder: string; winner: string; icon: typeof Timer }[] = [
+  { title: 'World Rapid, open', dates: '26-28 December', control: '15 min + 10 s', rounds: '13-round Swiss', holder: 'Magnus Carlsen', winner: 'Pranav V', icon: Timer },
+  { title: 'World Rapid, women', dates: '26-28 December', control: '15 min + 10 s', rounds: '11-round Swiss', holder: 'Aleksandra Goryachkina', winner: 'Lei Tingjie', icon: Timer },
+  { title: 'World Blitz, open', dates: '29-30 December', control: '3 min + 2 s', rounds: '19-round Swiss, then a knockout of four', holder: 'Magnus Carlsen', winner: '30 December', icon: Zap },
+  { title: 'World Blitz, women', dates: '29-30 December', control: '3 min + 2 s', rounds: '15-round Swiss, then a knockout of four', holder: 'Bibisara Assaubayeva', winner: '30 December', icon: Zap },
 ];
 
 // 2025's second and third places in the four sections (chess-results final rankings, Doha), all on this year's entry
@@ -148,10 +148,10 @@ const WorldRapidBlitz2026Hub = () => {
           <H2>The four titles</H2>
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-sm">
-              <caption className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Format and defending champions</caption>
+              <caption className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">The champions and the format</caption>
               <thead>
                 <tr className="border-b border-border">
-                  {['Title', 'Dates', 'Time control', 'Format', 'Defending champion'].map((h) => (
+                  {['Title', '2026 champion', '2025 champion', 'Dates', 'Time control', 'Format'].map((h) => (
                     <th key={h} scope="col" className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{h}</th>
                   ))}
                 </tr>
@@ -160,19 +160,21 @@ const WorldRapidBlitz2026Hub = () => {
                 {TITLES.map((t) => (
                   <tr key={t.title} className="border-b border-border/40 last:border-0">
                     <td className="px-3 py-2 text-foreground"><span className="inline-flex items-center gap-1.5"><t.icon className="h-4 w-4 text-link" aria-hidden />{t.title}</span></td>
+                    <td className="whitespace-nowrap px-3 py-2 font-semibold text-foreground">{t.winner}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{t.holder}</td>
                     <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">{t.dates}</td>
                     <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">{t.control}</td>
                     <td className="px-3 py-2 text-muted-foreground">{t.rounds}</td>
-                    <td className="px-3 py-2 text-muted-foreground">{t.holder}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
-            If first place in the rapid is shared, a playoff decides the title on 28 December. In the blitz, the top four
+            Pranav V and Lei Tingjie are the world rapid champions, and the story of their last day is
+            in <Link to={dayPath('rapid-day-3')} className="text-link underline">our report</Link>. In the blitz, the top four
             of each Swiss play semifinals and a final of four games each on 30 December. The prize fund is
-            &euro;1,050,000. Magnus Carlsen, who holds both open titles, is the top seed in rapid and blitz. Javokhir
+            &euro;1,050,000. Magnus Carlsen, who won both open titles in 2025, is the top seed in the blitz. Javokhir
             Sindarov, the new World Champion, was not entered when we read the lists on 12 December.
           </p>
         </section>
