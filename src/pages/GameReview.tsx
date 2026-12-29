@@ -4,7 +4,7 @@
  * The landing page for game review searches ("chess game review free", "free chess game review"). The import box is
  * on this page, because a page that only sends people on is a doorway page to Google; the game then opens on
  * /game-review/game, the review board, with its report running (#761 D, owner 2026-12-08). Every word on the page was approved by the owner
- * on 2026-12-08 (issue #761); the plan `docs/Master Plan - Active/M2/GAME_REVIEW_PAGE_IMPLEMENTATION_PLAN.md`
+ * on 2026-12-08, the first line and the questions on 2026-12-29 (docs/Features Development/GAME_REVIEW_PAGE_TEXT_DRAFT.md) (issue #761); the plan `docs/Master Plan - Active/M2/GAME_REVIEW_PAGE_IMPLEMENTATION_PLAN.md`
  * keeps the approved text.
  *
  * In the board pages' look (owner): the castle behind the top (BoardBackdrop), glass cards, gold. It scrolls: it
@@ -35,15 +35,26 @@ const FEATURES = [
 ];
 
 const HOW_TO = [
+  { title: 'With a username', text: 'Under Recent games, choose Chess.com or Lichess, type your username and pick a game.' },
   { title: 'From Chess.com', text: 'Open the game and copy its link from the address bar. Or press Share, open the PGN tab and copy it.' },
   { title: 'From Lichess', text: 'Open the game and copy its link from the address bar.' },
   { title: 'From anywhere else', text: 'Paste the PGN, or upload the .pgn file.' },
 ];
 
 const QUESTIONS = [
-  { q: 'Is it really free?', a: 'Yes. The game review is completely free and unlimited, with every move explained.' },
-  { q: 'Do I need an account?', a: 'No. Paste a game and the review starts.' },
-  { q: 'Which engine is it?', a: 'Stockfish 18, running in your browser.' },
+  { q: 'Is there a daily limit?', a: 'No. Review as many games as you like, for free.' },
+  { q: 'Do I need an account?', a: 'No. Pick a game and the review starts.' },
+  { q: 'How can I review my Chess.com games for free?', a: 'Choose Chess.com above, type your username and pick one of your latest games. For an older game, choose Paste a game and paste its link or PGN.' },
+  { q: 'How can I review my Lichess games?', a: 'Choose Lichess above, type your username and pick one of your latest games.' },
+  // Chess.com's plans: support.chess.com article 8562418, its table read by the owner 2026-12-29. Read it again when this page changes.
+  { q: "Is Chess Playbook's game review a free alternative to Chess.com Game Review?", a: "Yes. On Chess.com, unlimited game review needs a Platinum or Diamond membership (December 2026). On Chess Playbook it is free, with no daily limit and no account needed." },
+  { q: "How is Chess Playbook's game review different from Lichess analysis?", a: 'Lichess analysis is free too. It marks your mistakes and shows the better move. Chess Playbook also tells you why.' },
+  // Counted 2026-12-29: 832 of the 833 moves of 14 games got an explanation, endgames included.
+  { q: 'Does the review explain the moves in plain English?', a: 'Yes, move by move. For a mistake, you also see the better move and what it does.' },
+  { q: 'Can I get puzzles made from my own games?', a: 'Yes. Chances you missed become puzzles, and you can solve them right after the review.' },
+  { q: "Can I review another player's games?", a: 'Yes. Type any Chess.com or Lichess username.' },
+  { q: 'Why is my latest game missing?', a: 'Only finished games of standard chess are listed, and a new one can take a while to appear. You can paste its PGN instead.' },
+  { q: 'Which engine does the review use?', a: 'Stockfish 18, running in your browser.' },
 ];
 
 export default function GameReview() {
@@ -87,7 +98,7 @@ export default function GameReview() {
           </section>
 
           <section aria-labelledby="game-review-what">
-            <h2 id="game-review-what" className="game-review-h2">What you get</h2>
+            <h2 id="game-review-what" className="game-review-h2">What the game review shows you</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {FEATURES.map(({ icon: Icon, title, text }, i) => (
                 <div key={title} className={`home-glass${i === FEATURES.length - 1 && FEATURES.length % 2 ? ' sm:col-span-2' : ''}`}>
@@ -109,7 +120,7 @@ export default function GameReview() {
           </section>
 
           <section aria-labelledby="game-review-how">
-            <h2 id="game-review-how" className="game-review-h2">How to get your game</h2>
+            <h2 id="game-review-how" className="game-review-h2">How to review a Chess.com or Lichess game</h2>
             <div className="home-glass flex flex-col gap-4">
               {stores.length > 0 && (
                 <div data-extension-stores>
@@ -137,14 +148,14 @@ export default function GameReview() {
 
           <section aria-labelledby="game-review-questions">
             <h2 id="game-review-questions" className="game-review-h2">Questions</h2>
-            <dl className="home-glass flex flex-col gap-4">
+            <div className="home-glass flex flex-col gap-4">
               {QUESTIONS.map(({ q, a }) => (
                 <div key={q}>
-                  <dt className="game-review-h3">{q}</dt>
-                  <dd className="game-review-text">{a}</dd>
+                  <h3 className="game-review-h3">{q}</h3>
+                  <p className="game-review-text">{a}</p>
                 </div>
               ))}
-            </dl>
+            </div>
           </section>
         </div>
       </div>

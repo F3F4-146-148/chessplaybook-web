@@ -11,13 +11,13 @@
   },
   "game-review": {
     "title": "Free Chess Game Review for Chess.com and Lichess, Unlimited",
-    "description": "Review your chess games for free, as often as you like. Paste a game or a Chess.com or Lichess link to see every mistake, your accuracy and puzzles from it.",
+    "description": "Review your Chess.com and Lichess games for free, with no daily limit. The moves explained in plain English, plus your accuracy and puzzles from your game.",
     "ogTitle": "Free Chess Game Review",
     "ogImage": "https://www.chessplaybook.com/assets/share/game-review.jpg",
-    "ogDescription": "Review your chess games for free, as often as you like. Paste a game or a Chess.com or Lichess link to see every mistake, your accuracy and puzzles from it.",
+    "ogDescription": "Review your Chess.com and Lichess games for free, with no daily limit. The moves explained in plain English, plus your accuracy and puzzles from your game.",
     "keywords": "free chess game review, chess game review, chess review free, chess.com game review free",
     "heading": "Free Chess Game Review",
-    "body": "Paste a game and see where it was won and lost. Free, as many games as you like, no account needed."
+    "body": "Review a Chess.com or Lichess game with the moves explained in plain English. Free, no daily limit, no account needed."
   },
   "game-review/game": {
     "title": "Your Game Review | Chess Playbook",
@@ -631,7 +631,7 @@
     "ogDescription": "Puzzles matched to your level, a plan built around the time you have, and a record of where you stand.",
     "keywords": "free chess puzzles, unlimited chess puzzles, adaptive chess puzzles, chess puzzles, chess tactics trainer, daily chess puzzle",
     "heading": "Free Chess Puzzles",
-    "body": "Solve puzzles matched to your level, run a bounded training session, or follow a plan built around the time you actually have, and track how you are doing in tactics, middlegames and endgames."
+    "body": "Free chess puzzles matched to your level, with no daily limit and no account needed. Train tactics, middlegames and endgames, and see how you are doing in each."
   },
   "puzzles/progress": {
     "title": "Your Training Record | Chess Playbook",

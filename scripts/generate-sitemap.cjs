@@ -106,7 +106,7 @@ const LASTMOD = {
     adaptive selection, bounded runs, a training plan and a progress record.
     Sharing `core` would have meant one of the two dates was always wrong.
   */
-  puzzles: '2026-12-08', // one panel in the home look (#717, 4 Dec); free and unlimited (#766, 8 Dec)
+  puzzles: '2026-12-29', // first line (29 Dec); one panel in the home look (#717, 4 Dec); free and unlimited (#766, 8 Dec)
   openings: '2026-12-05', // the one-panel trainer for everyone (#739, 5 Dec); audit 2026-12-06
   /*
     THE SAME KEY WENT STALE THE SAME WAY, and this is the second time.
@@ -139,7 +139,7 @@ const LASTMOD = {
     steps through the moves.
   */
   analysis: '2026-12-08', // the game report free and unlimited (#767)
-  gameReview: '2026-12-08', // /game-review, the free game review landing page (#761)
+  gameReview: '2026-12-29', // answers first (29 Dec); /game-review, the free game review landing page (#761)
   /*
     /leaderboard, 2026-08-20: guests appear on every board under allocated
     handles, and the puzzle ratings board merged the guest and account sources —
