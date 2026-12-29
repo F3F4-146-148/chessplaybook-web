@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, History, List, Trophy } from 'lucide-react';
 import { CHAMPION_PAGES } from '@/features/champions/championPages';
 import { Button } from '@/components/ui/button';
+import { flagAlt } from '@/features/champions/flagAlt';
 import type { Champion } from '@/features/champions/championGallery';
 
 const countryCodes: Record<string, string> = {
@@ -65,7 +66,7 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
           {!flagFailed && (
             <img
               src={`https://flagcdn.com/w40/${countryCode}.png`}
-              alt=""
+              alt={flagAlt(countryCode)}
               aria-hidden="true"
               width={24}
               height={16}

@@ -18,7 +18,7 @@ export function AndroidAppLine({ className = '' }: { className?: string }) {
         onClick={() => logGA4Event({ name: 'android_app_clicked', params: { from: 'home' } })}
         className="v2-card-glass flex min-h-[56px] items-center gap-3 rounded-xl px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <img src={APP_ICON} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-lg" />
+        <img src={APP_ICON} alt="Chess Playbook app icon" aria-hidden width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-lg" />
         <span className="min-w-0 flex-1 leading-snug">
           <span className="block text-[15px] font-semibold text-foreground">Get the Android app</span>
           <span className="block text-[13px] text-muted-foreground">Free on Google Play</span>

@@ -32,7 +32,7 @@ export function HomeHero() {
         src={heroSrc(1200)}
         srcSet={heroSrcSet()}
         sizes={heroSizes()}
-        alt=""
+        alt="Wooden chess pieces in front of a castle at sunset"
         aria-hidden
         className="home-hero-photo v2-stage-img"
         {...highFetchPriority(true)}
@@ -59,7 +59,7 @@ export function HomeHero() {
         <div className="home-hero-board">
           <img
             src="/assets/master-v1/master-thinking-half-300.webp"
-            alt=""
+            alt="The Master, thinking"
             aria-hidden
             width={150}
             height={150}
@@ -75,7 +75,7 @@ export function HomeHero() {
             on phones, where he leans over the card; lazy, so a phone never downloads it. */}
         <img
           src="/assets/master-v4/master-presenting-half-600.webp"
-          alt=""
+          alt="The Master"
           aria-hidden
           width={600}
           height={600}

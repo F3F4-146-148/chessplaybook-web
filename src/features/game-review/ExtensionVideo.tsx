@@ -27,7 +27,7 @@ export function ExtensionVideo() {
         ) : (
           <button type="button" aria-label="Play the video: how the browser extension works" className="group absolute inset-0 h-full w-full"
             onClick={() => { setPlaying(true); logGA4Event({ name: 'extension_video_played', params: { surface: 'game_review' } }); }}>
-            <img src="/assets/images/game-review-v1/extension-video-1120.webp" width={1120} height={630} alt="" loading="lazy" decoding="async"
+            <img src="/assets/images/game-review-v1/extension-video-1120.webp" width={1120} height={630} alt="What level did you play at? The Master shows a rating of about 1073 for your last game" loading="lazy" decoding="async"
               className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute inset-0 flex items-center justify-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform group-hover:scale-105 group-focus-visible:ring-4 group-focus-visible:ring-ring">

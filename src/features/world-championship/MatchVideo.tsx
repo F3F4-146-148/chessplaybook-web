@@ -134,9 +134,9 @@ function VideoPlayer({ video, surface, large = false, autoPlay = false, priority
       {poster ? (
         <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted px-4">
           <span className="flex items-center gap-4">
-            <PlayerPortrait src={PLAYERS[PLAYER_ORDER[0]].portrait} className="h-14 w-14" />
+            <PlayerPortrait src={PLAYERS[PLAYER_ORDER[0]].portrait} name={PLAYERS[PLAYER_ORDER[0]].name} className="h-14 w-14" />
             <span className="text-sm font-semibold text-muted-foreground">vs</span>
-            <PlayerPortrait src={PLAYERS[PLAYER_ORDER[1]].portrait} className="h-14 w-14" />
+            <PlayerPortrait src={PLAYERS[PLAYER_ORDER[1]].portrait} name={PLAYERS[PLAYER_ORDER[1]].name} className="h-14 w-14" />
           </span>
           {/* The page's primary-button colours (as "Watch game live"): a role, so it follows the theme. */}
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform group-hover:scale-105 group-focus-visible:ring-4 group-focus-visible:ring-ring">
@@ -148,7 +148,7 @@ function VideoPlayer({ video, surface, large = false, autoPlay = false, priority
         <>
           <img
             src={large ? thumb(video.id, 'maxresdefault') : webp(video.id, 'sddefault')}
-            alt=""
+            alt={callToAction(video)}
             {...highFetchPriority(Boolean(priority))}
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"

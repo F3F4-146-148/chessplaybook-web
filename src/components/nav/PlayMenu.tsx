@@ -46,7 +46,7 @@ export function playItems(iconClass: string): PlayItem[] {
       label: MASTER_ON ? 'Play the Master' : 'Play vs computer',
       description: MASTER_ON ? 'A guided game: his reasons and takebacks' : 'Choose a level and play',
       icon: MASTER_ON
-        ? <img src={masterIcon().src} srcSet={masterIcon().srcSet} alt="" aria-hidden="true" className={`${iconClass} rounded-full`} />
+        ? <img src={masterIcon().src} srcSet={masterIcon().srcSet} alt="The Master" aria-hidden="true" className={`${iconClass} rounded-full`} />
         : <Bot className={iconClass} aria-hidden="true" />,
     },
     /* Coloured icons (owner, 2026-11-17: in grey "you might almost think the last two items are not available"):

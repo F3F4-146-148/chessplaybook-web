@@ -76,7 +76,7 @@ export function ShortPlayer({ short, playLabel, onPlay }: { short: GameShort; pl
             aria-label={playLabel}
             className="group absolute inset-0 h-full w-full"
           >
-            <img src={short.poster} width={540} height={960} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={short.poster} width={540} height={960} alt={short.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute inset-0 flex items-center justify-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform group-hover:scale-105 group-focus-visible:ring-4 group-focus-visible:ring-ring">
                 <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden />

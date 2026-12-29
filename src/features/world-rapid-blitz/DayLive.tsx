@@ -9,7 +9,9 @@ import { ChevronRight, Radio } from 'lucide-react';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { HUB_PATH, type EventDay } from './days';
 import { NOTES_URL, daySlots, shortName, upsets, type LiveNote } from './dayRounds';
+import { BeforeTheBlitz } from './BeforeTheBlitz';
 import { Baked, LiveBrief } from './LiveBrief';
+import { DayStatus } from './DayStatus';
 import { splitLabel } from './RelayControls';
 import {
   displayName, overviewUrl, resultLabel, roundUrl, scoreLabel, standingsUrl, usePolled,
@@ -111,12 +113,17 @@ export function DayLive({ day }: { day: EventDay }) {
         <Link to={`${HUB_PATH}#live`} className="inline-flex items-center gap-0.5 font-semibold text-link hover:underline">Every board live<ChevronRight className="h-4 w-4" aria-hidden /></Link>
       </p>
 
+      <DayStatus sections={sections} />
+
       <section className="mt-10">
         <H2>The leaders now</H2>
         <LiveBrief event={day.event} className="mb-4" />
+        {/* no empty boxes before the day's first round (2026-12-29) */}
+        {!(overview.data && slots.length === 0) && (
         <div className="grid min-h-72 gap-3 sm:grid-cols-2">
           {sections.filter((s) => s.kind === 'swiss').map((s) => <Leaders key={s.key} section={s} />)}
         </div>
+        )}
       </section>
 
       <section className="mt-10">
@@ -127,6 +134,7 @@ export function DayLive({ day }: { day: EventDay }) {
               {overview.failed ? 'The rounds cannot be read right now. They will appear here as soon as they can.' : 'Each round appears here once it starts.'}
             </p>
             <Baked slot="notes" className="mt-4 space-y-4 text-base leading-7 text-foreground" />
+            {overview.data && day.slug === 'blitz-day-1' && <div className="mt-6"><BeforeTheBlitz sectionKey="blitz-open" /></div>}
           </>
         )}
         {slots.map((slot) => (

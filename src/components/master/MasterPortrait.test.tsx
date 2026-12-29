@@ -26,7 +26,7 @@ describe('MasterPortrait', () => {
     expect(box.style.width).toBe('230px');
     expect(box.style.height).toBe('230px');
     const img = box.querySelector('img[data-master-base]')!;
-    expect(img.getAttribute('alt')).toBe('');
+    expect(img.getAttribute('alt')).toBe('The Master');
     expect(img.getAttribute('src')).toBe('/assets/master-v4/master-pleased-half-300-mirror.webp');
   });
 

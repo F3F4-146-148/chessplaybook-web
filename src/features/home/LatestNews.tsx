@@ -48,7 +48,7 @@ export function LatestNews() {
           <li key={a.href} className={`w-full ${i >= 3 ? 'hidden lg:block' : ''}`}>
             <Link to={a.href} onClick={() => logHomeSection('news', a.href, i)} className="group flex items-center gap-3 py-1.5">
               {pictures
-                ? <img src={a.image} alt="" loading="lazy" className="v2-warm-thumb w-[56px] h-[36px] rounded-md object-cover shrink-0 ring-1 ring-border" />
+                ? <img src={a.image} alt={a.title} aria-hidden loading="lazy" className="v2-warm-thumb w-[56px] h-[36px] rounded-md object-cover shrink-0 ring-1 ring-border" />
                 : <span className="v2-warm-thumb w-[56px] h-[36px] rounded-md shrink-0 ring-1 ring-border" aria-hidden />}
               <div className="min-w-0">
                 <p className="text-sm font-medium leading-snug line-clamp-1 group-hover:text-link">{a.title}</p>

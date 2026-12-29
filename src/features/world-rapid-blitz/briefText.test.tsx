@@ -8,7 +8,7 @@ import { Baked } from './LiveBrief';
 import { displayName } from './names';
 import type { RelaySection, RelayStanding } from './relay';
 
-const player = (name: string, score: number, rating = 2600) => ({ name, score, rating }) as RelayStanding;
+const player = (name: string, score: number, rating = 2600, played = Math.ceil(score)) => ({ name, score, rating, played }) as RelayStanding;
 const section = (key: string, finished: number, playing?: number): RelaySection => ({
   key, label: key, kind: 'swiss',
   rounds: Array.from({ length: 13 }, (_, i) => ({ n: i + 1, name: '', startsAt: 0, finished: i < finished, ongoing: i + 1 === playing, roundIds: [] })),
@@ -20,7 +20,7 @@ describe('who is leading, in a sentence', () => {
       .toBe('World Blitz, open, after round 5. Magnus Carlsen leads with 5 points. Anish Giri and Pranav V have 4½ points.');
   });
   it('says when a round is being played, and counts a crowd', () => {
-    const many = Array.from({ length: 8 }, (_, i) => player(`P${i}, Ann`, 1, 2700 - i));
+    const many = Array.from({ length: 8 }, (_, i) => player(`P${i}, Ann`, 1, 2700 - i, i ? 1 : 2));
     expect(briefLine('blitz', section('blitz-women', 1, 2), many))
       .toBe('World Blitz, women, round 2 is being played. 8 players lead with 1 point, among them Ann P0, Ann P1 and Ann P2.');
   });
@@ -29,7 +29,10 @@ describe('who is leading, in a sentence', () => {
     before.rounds[0].startsAt = Date.UTC(2026, 11, 29, 11, 2);
     expect(briefLine('blitz', before, []))
       .toBe('World Blitz, open: round 1 starts on 29 December at 14:00 in Istanbul (11:00 UTC). No round has been played yet.');
-    expect(briefLine('blitz', section('blitz-open', 0, 1), [player('A, B', 0)])).toBe('World Blitz, open, round 1 is being played.');
+    expect(briefLine('blitz', section('blitz-open', 0, 1), [player('A, B', 0, 2600, 1)])).toBe('World Blitz, open, round 1 is being played.');
+    // its time has come and nobody has finished a game: it may be late (29 Dec), so it is never called being played
+    expect(briefLine('blitz', section('blitz-open', 0, 1), [player('A, B', 0)])).toBe('World Blitz, open: no game of round 1 has finished yet.');
+    expect(briefLine('blitz', section('blitz-open', 5, 6), [player('Carlsen, Magnus', 5)])).toBe('World Blitz, open, after round 5. Magnus Carlsen leads with 5 points.');
   });
   it('says nothing when nothing is known', () => {
     expect(briefLine('blitz', section('blitz-open', 0), [player('A, B', 0)])).toBeNull();

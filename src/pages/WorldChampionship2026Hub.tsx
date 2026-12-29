@@ -222,6 +222,7 @@ export default function WorldChampionship2026Hub() {
                 >
                   <PlayerPortrait
                     src={PLAYERS[key].portrait}
+                    name={PLAYERS[key].name}
                     flag={<CountryFlag code={PLAYERS[key].countryCode} className="h-full w-full" />}
                     className="h-14 w-14 sm:h-20 sm:w-20"
                   />

@@ -28,7 +28,7 @@ export default function ChampionStories() {
               <Link key={s.to} to={s.to} className="home-story">
                 <picture>
                   <source media="(min-width: 1024px)" srcSet={s.pic1600} />
-                  <img src={s.pic960} alt="" loading="lazy" decoding="async" width={960} height={640} className="home-story-pic" />
+                  <img src={s.pic960} alt={s.fullName} aria-hidden loading="lazy" decoding="async" width={960} height={640} className="home-story-pic" />
                 </picture>
                 <div className="home-story-body">
                   <span className="home-story-eyebrow">{s.reign}</span>
@@ -47,7 +47,7 @@ export default function ChampionStories() {
                 {toCome.map((c) => (
                   <li key={c.name}>
                     <Link to={`/champions/${c.name.toLowerCase()}/games`} className="flex min-h-12 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      <img src={`/${c.imagePath}`} alt="" width={36} height={36} loading="lazy" decoding="async" className="h-9 w-9 rounded-full bg-well object-cover" />
+                      <img src={`/${c.imagePath}`} alt={c.fullName} aria-hidden width={36} height={36} loading="lazy" decoding="async" className="h-9 w-9 rounded-full bg-well object-cover" />
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate font-semibold text-foreground">{c.fullName}</span>
                         <span className="text-xs text-muted-foreground">{c.championshipYears} · his games</span>

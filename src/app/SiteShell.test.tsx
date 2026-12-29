@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, Link } from 'react-router-dom';
-import { lazy, useEffect } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { SiteShell, useChrome } from './SiteShell';
 import { WorkspaceKindLayout } from './WorkspaceKindLayout';
 
@@ -138,6 +138,33 @@ describe('SiteShell', () => {
     expect(screen.getByTestId('site-nav')).toBeInTheDocument();
     expect(screen.getByTestId('site-nav')).toBeVisible();
     expect(container.querySelector('[data-kind="workspace"]')).not.toBeNull();
+  });
+
+  it('goes to the place an anchor link names, also when it arrives late, and never keeps the old scroll (29 Dec)', async () => {
+    const top = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const seen: string[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function () { seen.push(this.id); };
+    function LatePage() {
+      const [ready, setReady] = useState(false);
+      useEffect(() => { const id = setTimeout(() => setReady(true), 120); return () => clearTimeout(id); }, []);
+      return ready ? <section id="live">boards</section> : <span>loading</span>;
+    }
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<SiteShell />}>
+            <Route path="/" element={<Link to="/hub#live">Every board live</Link>} />
+            <Route path="/hub" element={<LatePage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+    act(() => screen.getByText('Every board live').click());
+    expect(top).toHaveBeenCalledWith(0, 0);
+    await waitFor(() => expect(seen).toEqual(['live']));
+    Element.prototype.scrollIntoView = original;
+    top.mockRestore();
   });
 
   it('refuses to be used outside the shell rather than silently doing nothing', () => {

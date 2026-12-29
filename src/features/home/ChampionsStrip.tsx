@@ -55,14 +55,14 @@ export function ChampionsStrip() {
             >
               {/* The outgoing portrait stays underneath while the new one fades in over it. */}
               {pictures && previous[i] && previous[i] !== k && (
-                <img src={portraitSrc(previous[i]!)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                <img src={portraitSrc(previous[i]!)} alt={`${previous[i]}, World Chess Champion`} aria-hidden className="absolute inset-0 w-full h-full object-cover" />
               )}
-              {pictures && <img key={k} src={portraitSrc(k)} alt="" loading="lazy" className="v2-fade-in relative w-full h-full object-cover" />}
+              {pictures && <img key={k} src={portraitSrc(k)} alt={`${k}, World Chess Champion`} aria-hidden loading="lazy" className="v2-fade-in relative w-full h-full object-cover" />}
               {/* The photo as taken, on hover; never downloaded on a touch screen (homeMotion.ts NO_IMAGE). */}
               {pictures && (
                 <picture key={`c-${k}`}>
                   <source media="(hover: none)" srcSet={NO_IMAGE} />
-                  <img src={portraitColorSrc(k)} alt="" loading="lazy" className="v2-color-reveal absolute inset-0 w-full h-full object-cover" />
+                  <img src={portraitColorSrc(k)} alt={`${k}, World Chess Champion, in colour`} aria-hidden loading="lazy" className="v2-color-reveal absolute inset-0 w-full h-full object-cover" />
                 </picture>
               )}
               <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background/95 to-transparent" aria-hidden />

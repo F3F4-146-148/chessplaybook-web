@@ -34,16 +34,17 @@ export function FeaturedChampionStory() {
   }, ROTATE_MS, paused);
 
   return (
-    <Link to={story.to} className="home-story" onClick={() => logHomeSection('champion_story', story.to, current)} {...handlers}>
+    <>
+    <Link to={story.to} className="home-story" style={{ marginBottom: 12 }} onClick={() => logHomeSection('champion_story', story.to, current)} {...handlers}>
       {previous !== null && previous !== current && (
         <picture key={`p-${previous}`}>
           <source media="(min-width: 1024px)" srcSet={CHAMPION_STORIES[previous].homePic1600 ?? CHAMPION_STORIES[previous].pic1600} />
-          <img src={CHAMPION_STORIES[previous].homePic960 ?? CHAMPION_STORIES[previous].pic960} alt="" decoding="async" width={960} height={640} className="home-story-pic home-story-pic-prev" style={picY(CHAMPION_STORIES[previous].homePicY)} />
+          <img src={CHAMPION_STORIES[previous].homePic960 ?? CHAMPION_STORIES[previous].pic960} alt={CHAMPION_STORIES[previous].fullName} aria-hidden decoding="async" width={960} height={640} className="home-story-pic home-story-pic-prev" style={picY(CHAMPION_STORIES[previous].homePicY)} />
         </picture>
       )}
       <picture key={`c-${current}`}>
         <source media="(min-width: 1024px)" srcSet={story.homePic1600 ?? story.pic1600} />
-        <img src={story.homePic960 ?? story.pic960} alt="" loading={previous === null ? 'lazy' : undefined} decoding="async" width={960} height={640}
+        <img src={story.homePic960 ?? story.pic960} alt={story.fullName} aria-hidden loading={previous === null ? 'lazy' : undefined} decoding="async" width={960} height={640}
           className={`home-story-pic${previous === null ? '' : ' v2-fade-in'}`} style={picY(story.homePicY)}
           onAnimationEnd={() => setPrevious(null)} />
       </picture>
@@ -59,5 +60,11 @@ export function FeaturedChampionStory() {
         ))}
       </div>
     </Link>
+    {/* A phone keeps the first story (a tap could land on a card that just changed), so the others need a way in (owner, 2026-12-29). */}
+    <Link to="/champions/stories" onClick={() => logHomeSection('champion_story', '/champions/stories', -1)}
+      className="v2-card-glass mb-7 flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mx-auto sm:w-fit sm:px-6 md:mb-9">
+      More champion stories <ArrowRight className="h-4 w-4 text-link" aria-hidden />
+    </Link>
+    </>
   );
 }

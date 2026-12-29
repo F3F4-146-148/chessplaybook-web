@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { List } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { flagAlt } from '@/features/champions/flagAlt';
 import { accuracyOf, fmt } from '@/features/champions/components/ChampionAccuracy';
 
 export interface ChampionListEntry {
@@ -35,7 +36,7 @@ export function ChampionChronologyRow({ champion, championNumber }: { champion: 
           {!flagFailed && champion.countryCode && (
             <img
               src={`https://flagcdn.com/w40/${champion.countryCode}.png`}
-              alt=""
+              alt={flagAlt(champion.countryCode)}
               aria-hidden="true"
               className="h-4 w-6 shrink-0 rounded-sm border border-foreground/15 object-cover shadow-sm"
               onError={() => setFlagFailed(true)}

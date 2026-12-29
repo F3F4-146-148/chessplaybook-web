@@ -432,8 +432,8 @@ export default function PremiumPage() {
           <div data-premium="collage" className="relative hidden h-[460px] md:block md:h-[calc(460*var(--pu))] wideshort:hidden" aria-hidden>
             {/* THE MASTER PRESENTING (owner, 2026-12-02, pick V2): the figure from the home page's hero in front of a
                 guided game with his reasons, on the home page's band card, instead of a collage of three screenshots. */}
-            <img src={img('guided-why')} alt="" width={1020} height={1040} className="v2-ring-warm absolute right-0 top-[6%] h-auto w-[78%] rounded-xl shadow-[0_30px_60px_rgba(0,0,0,0.55)]" />
-            <img src="/assets/master-v4/master-presenting-half-600.webp" alt="" width={600} height={600} className="absolute -left-[6%] bottom-0 h-[92%] w-auto drop-shadow-[0_12px_30px_rgba(0,0,0,0.55)]" />
+            <img src={img('guided-why')} alt="A guided game: the Master explains his move" width={1020} height={1040} className="v2-ring-warm absolute right-0 top-[6%] h-auto w-[78%] rounded-xl shadow-[0_30px_60px_rgba(0,0,0,0.55)]" />
+            <img src="/assets/master-v4/master-presenting-half-600.webp" alt="The Master" width={600} height={600} className="absolute -left-[6%] bottom-0 h-[92%] w-auto drop-shadow-[0_12px_30px_rgba(0,0,0,0.55)]" />
           </div>
         </div>
         {/* MORE BELOW (owner): the homepage's arrow, in its own row at the foot of the first screen, to
@@ -521,9 +521,9 @@ export default function PremiumPage() {
                    card hangs below rank 4, so the pieces the reasons name (Ne5, c6, g4, f7, Qa4) stay visible. */
                 <div className="relative mx-auto w-full max-w-[min(100%,calc(70vh*1.2))] pb-[24%]" role="img" aria-label={`${b.title} on Chess Playbook`}>
                   <div className={`v2-card-editorial ${'layerWidths' in b ? b.layerWidths[0] : 'w-[70%]'} overflow-hidden p-2 shadow-[0_24px_50px_rgba(0,0,0,0.45)]`}>
-                    <img src={img(b.layers[0])} alt="" loading="lazy" decoding="async" className="block h-auto w-full rounded-lg" />
+                    <img src={img(b.layers[0])} alt={`${b.title}: the board`} loading="lazy" decoding="async" className="block h-auto w-full rounded-lg" />
                   </div>
-                  <img src={img(b.layers[1])} alt="" loading="lazy" decoding="async" className={`v2-ring-warm absolute bottom-0 right-0 h-auto ${'layerWidths' in b ? b.layerWidths[1] : 'w-[80%] md:w-[58%]'} rounded-xl shadow-[0_30px_60px_rgba(0,0,0,0.6)]`} />
+                  <img src={img(b.layers[1])} alt={`${b.title}: the reasons`} loading="lazy" decoding="async" className={`v2-ring-warm absolute bottom-0 right-0 h-auto ${'layerWidths' in b ? b.layerWidths[1] : 'w-[80%] md:w-[58%]'} rounded-xl shadow-[0_30px_60px_rgba(0,0,0,0.6)]`} />
                 </div>
               ) : (
                 <div className="v2-card-editorial mx-auto w-fit max-w-full overflow-hidden p-2 shadow-[0_24px_50px_rgba(0,0,0,0.45)]">

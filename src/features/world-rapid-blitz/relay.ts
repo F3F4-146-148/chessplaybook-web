@@ -95,6 +95,11 @@ export function roundSoon(section: RelaySection | undefined, now = Date.now()): 
 export function defaultSection(sections: RelaySection[], now = Date.now()): string | null {
   const live = sections.find((s) => s.rounds.some((r) => r.ongoing));
   if (live) return live.key;
+  // The next section's first round comes later today: it opens on that one, not on yesterday's results (owner, 2026-12-29).
+  const swiss = sections.filter((s) => s.kind === 'swiss' && s.rounds.length > 0);
+  const begun = swiss.filter((s) => s.rounds.some((r) => r.startsAt !== null && r.startsAt <= now));
+  const next = swiss.find((s) => { const at = s.rounds[0].startsAt; return at !== null && at > now && at - now <= 12 * 3_600_000; });
+  if (next && begun.length > 0 && begun.every((s) => s.rounds.every((r) => r.finished))) return next.key;
   const lastStart = (s: RelaySection) => Math.max(-1, ...s.rounds.filter((r) => r.startsAt !== null && r.startsAt <= now).map((r) => r.startsAt as number));
   let best: RelaySection | null = null;
   for (const s of sections) if (s.kind === "swiss" && lastStart(s) > -1 && (!best || lastStart(s) > lastStart(best))) best = s;

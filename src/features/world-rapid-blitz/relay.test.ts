@@ -65,6 +65,25 @@ describe('relay helpers', () => {
     expect(startLine(late([true, false], true), 3, 5, at(16, 0), true)?.text).toMatch(/^Round 4 starts in 1 h, at /);
   });
 
+  it('says a blitz round is late even when the delay runs past the start of the round after it (29 Dec, a round every 30 minutes)', () => {
+    const at = (h: number, m: number) => new Date(2026, 11, 29, h, m).getTime();
+    // Lichess dates each round two minutes after the plan: 5 at 15:02, 6 at 15:32, 7 at 16:02, 8 at 16:32.
+    const blitz = (fifthDone: boolean, now: number) => section('blitz-open', 'swiss', [
+      round(5, at(15, 2), fifthDone, !fifthDone),
+      ...[[6, 15], [7, 16], [8, 16]].map(([n, h]) => { const t = at(h, n === 7 ? 2 : 32); return round(n, t, false, t <= now); }),
+    ]);
+    const late = 'Round 6 is running late.';
+    // round 5 over, round 6 has no moves, and round 7's time has passed too: still round 6
+    for (const m of [40, 65, 75]) {
+      const now = at(15, 0) + m * 60_000;
+      expect(defaultRound(blitz(true, now), now)).toBe(6);
+      expect(startLine(blitz(true, now), 6, 2, now, false)?.late).toBe(late);
+    }
+    // round 5 still being played after the times of rounds 6 and 7
+    const now = at(16, 10);
+    expect(startLine(blitz(false, now), 5, 2, now, true)).toMatchObject({ late, text: expect.stringMatching(/Round 5 is still being played\.$/) });
+  });
+
   it('opens on the round in play, else the latest started', () => {
     const s = section('a', 'swiss', [round(1, 100, true), round(2, 200, false, true), round(3, 300, false)]);
     expect(defaultRound(s, 250)).toBe(2);
@@ -84,5 +103,10 @@ describe('relay helpers', () => {
     const before = section('rapid-open', 'swiss', [round(1, 5000, false)]);
     expect(defaultSection([before], 1000)).toBe('rapid-open');
     expect(defaultSection([], 1000)).toBeNull();
+    // the morning of the blitz: the rapid is over and the blitz begins today, so it opens on the blitz; the evening before, on the rapid
+    const hour = 3_600_000;
+    const soon = section('blitz-open', 'swiss', [round(1, 5 * hour, false), round(2, 6 * hour, false)]);
+    expect(defaultSection([rapid, soon], 1000)).toBe('blitz-open');
+    expect(defaultSection([rapid, section('blitz-open', 'swiss', [round(1, 18 * hour, false)])], 1000)).toBe('rapid-open');
   });
 });

@@ -262,6 +262,8 @@ export interface RelayLiveProps {
   delayMin?: (sectionKey: string) => number;
   /** Something to read while a round is late, about the round before it. */
   whileWaiting?: (section: RelaySection, before: RelayRound) => React.ReactNode;
+  /** Something to read in a section that has not begun: in place of the empty round, then under the first pairings. */
+  beforePlay?: (sectionKey: string) => React.ReactNode;
   /** The standings search box's example. */
   findExample?: string;
 }
@@ -276,6 +278,7 @@ export function RelayLive({
   findExample = 'Carlsen, IND...',
   delayMin = () => 0,
   whileWaiting,
+  beforePlay,
 }: RelayLiveProps) {
   const overview = usePolled<RelayOverview>(overviewUrl(event), 60_000);
   const sections = useMemo(() => overview.data?.sections.filter((s) => s.rounds.length > 0) ?? [], [overview.data]);
@@ -326,6 +329,8 @@ export function RelayLive({
     section?.kind === 'swiss' && (begun || shownView === 'standings') ? standingsUrl(section.key, event) : null,
     anyLive ? 60_000 : null,
   );
+
+  const toRead = section && !moving && !section.rounds.some((r) => r.finished) ? beforePlay?.(section.key) : null;
 
   // A choice made from the bar shows the new boards from their start, not from the middle of the old list.
   const card = useRef<HTMLDivElement>(null);
@@ -387,8 +392,9 @@ export function RelayLive({
           {round && <h3 className="mt-8 font-playfair text-xl font-bold text-foreground">The boards of {round.name.toLowerCase()}</h3>}
         </div>
       )}
-      {boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
+      {toRead && !boards.data?.boards.length ? null : boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
         : <Note>{boards.failed ? 'This round cannot be read right now. It will try again.' : 'Loading the boards...'}</Note>}
+      {toRead && <div className={boards.data?.boards.length ? 'mt-6' : ''}>{toRead}</div>}
       </div>
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">

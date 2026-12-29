@@ -831,7 +831,7 @@ export function PlayOnline() {
       */}
       <button type="button" onClick={() => navigate('/play')} className="card-btn px-[0.5em] text-[0.86em] text-muted-foreground hover:text-foreground">
         {MASTER_LIVE && MAIA_LIVE && (
-          <img src={masterIcon().src} srcSet={masterIcon().srcSet} alt="" aria-hidden="true" className="shrink-0" style={{ width: 'calc(var(--card-type) * 1.95)', height: 'calc(var(--card-type) * 1.95)' }} />
+          <img src={masterIcon().src} srcSet={masterIcon().srcSet} alt="The Master" aria-hidden="true" className="shrink-0" style={{ width: 'calc(var(--card-type) * 1.95)', height: 'calc(var(--card-type) * 1.95)' }} />
         )}
         <span className="truncate">{MASTER_LIVE && MAIA_LIVE ? 'Play the Master' : 'Play computer'}</span>
       </button>

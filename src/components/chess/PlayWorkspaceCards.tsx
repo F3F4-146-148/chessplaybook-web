@@ -62,7 +62,7 @@ export function PlayerCard({ icon, label, name, title, rating, detail, status, c
               the lane's width stops growing, so the photo and the name are capped by the
               card's width too (a fixed 5em cut "Sindarov" at 1920x980), and the photo by
               its height (800x600). */}
-          <PlayerPortrait src={portrait} flag={flag} style={{ width: PORTRAIT_SIZE, height: PORTRAIT_SIZE }} />
+          <PlayerPortrait src={portrait} name={name} flag={flag} style={{ width: PORTRAIT_SIZE, height: PORTRAIT_SIZE }} />
           {/* .card-body is a utility, so its own justify-content beats a class here. */}
           <div className="card-body min-w-0 self-stretch" style={{ justifyContent: 'center' }}>{rows}</div>
         </div>

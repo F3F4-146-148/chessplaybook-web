@@ -6,6 +6,7 @@ import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-rapid-blitz/days';
 import { RoundNotesLink } from '@/features/world-rapid-blitz/RoundNotesLink';
 import { DAY_REPORTS } from '@/features/world-rapid-blitz/dayReports';
+import { BeforeTheBlitz } from '@/features/world-rapid-blitz/BeforeTheBlitz';
 import { LiveBrief } from '@/features/world-rapid-blitz/LiveBrief';
 import { RelayLive } from '@/features/world-rapid-blitz/RelayLive';
 import { rapidBlitzDelay } from '@/features/world-rapid-blitz/relay';
@@ -119,10 +120,10 @@ const WorldRapidBlitz2026Hub = () => {
           </section>
         ))}
 
-        <section className="mt-10" id="live">
+        <section className="mt-10 scroll-mt-[calc(var(--nav-block,64px)+16px)]" id="live">
           <H2>Every board and the standings</H2>
           <LiveBrief event="blitz" className="mb-4" />
-          <RelayLive onOpenGame={openGame} delayMin={rapidBlitzDelay} whileWaiting={(section, before) => <RoundNotesLink section={section} round={before} />} />
+          <RelayLive onOpenGame={openGame} delayMin={rapidBlitzDelay} beforePlay={(section) => (section.startsWith('blitz') ? <BeforeTheBlitz sectionKey={section} /> : null)} whileWaiting={(section, before) => <RoundNotesLink section={section} round={before} />} />
         </section>
 
         <section className="mt-12">

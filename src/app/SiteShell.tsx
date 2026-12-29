@@ -54,21 +54,41 @@ export function useChrome(): Chrome {
   document kept the scroll position of the page left: a footer link opened its page scrolled down, ~4,600 px on
   /premium, and looked like nothing happened (every footer link, desktop and phone; verify-footer-scroll-top.mjs).
   A new page (a link, a redirect) starts at the top; Back and Forward (POP) keep the browser's own restored
-  position, and a link to an anchor (#...) is left to the page that owns it.
+  position. A link to an anchor (`#live`) goes to that place once the page has it: it was left to the page that owns it,
+  and the Rapid and Blitz hub did nothing, so "Every board live" opened it near its foot (owner, 2026-12-29).
 */
+const ANCHOR_WAIT_MS = 5000;
+const READER_MOVES = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+
+/** Goes to the element once it is in the page (its code may still be loading), unless the reader moves first. */
+function scrollToAnchor(id: string): () => void {
+  const until = Date.now() + ANCHOR_WAIT_MS;
+  let timer = 0;
+  const stop = () => {
+    window.clearTimeout(timer);
+    for (const e of READER_MOVES) window.removeEventListener(e, stop);
+  };
+  const look = () => {
+    const el = document.getElementById(id);
+    if (el) { stop(); el.scrollIntoView?.({ block: 'start' }); } else if (Date.now() < until) timer = window.setTimeout(look, 50); else stop();
+  };
+  for (const e of READER_MOVES) window.addEventListener(e, stop, { passive: true });
+  look();
+  return stop;
+}
+
 function useNewPageAtTop() {
   const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
   // SEO plan B5 (2026-12-11): what is open or filtered inside a page lives after `#` (`#game=5`), so a change of the
-  // hash alone (open, close, clear filters) is the same page and never scrolls; only a new PATH does. An anchor
-  // (`#games`, no `=`) is still left to its page, which scrolls once its content exists.
+  // hash alone (open, close, clear filters) is the same page and never scrolls; only a new PATH does.
   const lastPath = useRef(pathname);
   useLayoutEffect(() => {
     const samePage = lastPath.current === pathname;
     lastPath.current = pathname;
     if (samePage || navigationType === 'POP') return;
-    if (hash && !hash.includes('=')) return;
     window.scrollTo(0, 0);
+    if (hash.length > 1 && !hash.includes('=')) return scrollToAnchor(decodeURIComponent(hash.slice(1)));
   }, [pathname, hash, navigationType]);
 }
 

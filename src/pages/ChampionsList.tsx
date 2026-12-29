@@ -148,7 +148,7 @@ const ChampionsList = () => {
                         <img
                           key={c.name}
                           src={`/${c.imagePath}`}
-                          alt=""
+                          alt={c.fullName}
                           width={32}
                           height={32}
                           decoding="async"

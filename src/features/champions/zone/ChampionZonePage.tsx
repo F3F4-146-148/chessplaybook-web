@@ -361,7 +361,7 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
                       </svg>
                       {v.initial
                         ? <span className="cz-vb-initial" aria-hidden>{v.name[0]}</span>
-                        : <img src={`/${portraitPath(v.name)}`} alt="" width={64} height={64} />}
+                        : <img src={`/${portraitPath(v.name)}`} alt={v.name} aria-hidden width={64} height={64} />}
                     </div>
                     <div className="cz-vb-text">
                       <b>{Math.round(share * 100)}%</b>
@@ -406,13 +406,13 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
         <nav className="cz-nextprev" aria-label="Other champions">
           <Link to={c.prev.to} className="home-glass cz-np">
             <ChevronLeft className="h-5 w-5 text-link" aria-hidden />
-            <img src={`/${portraitPath(c.prev.portrait)}`} alt="" width={64} height={64} />
+            <img src={`/${portraitPath(c.prev.portrait)}`} alt={c.prev.name} aria-hidden width={64} height={64} />
             <span><small>{c.prev.ordinal}</small>{c.prev.name}</span>
           </Link>
           {c.next && (
             <Link to={c.next.to} className="home-glass cz-np cz-np-next">
               <span><small>{c.next.ordinal}</small>{c.next.name}</span>
-              <img src={`/${portraitPath(c.next.portrait)}`} alt="" width={64} height={64} />
+              <img src={`/${portraitPath(c.next.portrait)}`} alt={c.next.name} aria-hidden width={64} height={64} />
               <ChevronRight className="h-5 w-5 text-link" aria-hidden />
             </Link>
           )}
