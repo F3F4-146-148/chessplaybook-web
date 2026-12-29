@@ -29,7 +29,7 @@
  * WHAT IT EMITS
  *
  * dist/index.html with title/description/canonical/og/twitter replaced per route,
- * plus a short <noscript> block so the page carries unique body text even on the
+ * plus a short text block (injectServedText) so the page carries unique body text even on the
  * first, non-rendered fetch. The tags carry data-rh="true" so react-helmet-async
  * REPLACES them on mount rather than appending a second copy — the same contract
  * index.html follows, for the same reason (see SEO_DUPLICATE_META_FIX).
@@ -285,18 +285,26 @@ function setCanonical(html, href) {
 /**
  * Inject crawlable body text into the #root element.
  *
- * It goes in a <noscript> so it never renders for real users and cannot affect
- * LCP or CLS — the project tracks a PSI-98 mobile score and a visible fallback
- * block would put that at risk. The text says the same thing the rendered page
- * says; it exists so the first fetch is not indistinguishable from every other
- * champion page.
+ * A page not built at deploy time (/play-online, /analysis, ...) is served with its
+ * heading and one line. Until 2026-12-29 they sat inside a <noscript>, which Bing
+ * does not count: it reported "h1 tag missing". Now they are ordinary page text,
+ * hidden the way the page's own `sr-only` heading is (one clipped pixel, out of the
+ * flow), so nothing is painted and nothing can move. React replaces #root when it
+ * starts, so there is never a second heading. With JavaScript off, the <noscript>
+ * style shows the text, as before.
  */
-function injectNoscript(html, block) {
+const SERVED_TEXT_HIDDEN =
+  'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+const SERVED_TEXT_NO_JS =
+  '<noscript><style>#served-text{position:static!important;width:auto!important;height:auto!important;' +
+  'margin:24px!important;clip:auto!important;white-space:normal!important}</style></noscript>';
+
+function injectServedText(html, block) {
   const rootPattern = /(<div\b[^>]*\bid=["']root["'][^>]*>)/i;
   if (!rootPattern.test(html)) {
     throw new Error('index.html has no #root element to inject into');
   }
-  return html.replace(rootPattern, `$1<noscript>${block}</noscript>`);
+  return html.replace(rootPattern, `$1${SERVED_TEXT_NO_JS}<div id="served-text" style="${SERVED_TEXT_HIDDEN}">${block}</div>`);
 }
 
 /**
@@ -627,7 +635,7 @@ async function generate() {
       html = built;
       rendered.push(route.key);
     } else {
-      html = injectNoscript(
+      html = injectServedText(
         html,
         `<h1>${text(route.heading)}</h1><p>${text(route.body)}</p>`
       );
@@ -746,7 +754,7 @@ async function generate() {
     fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf-8');
     console.log('  dist/404.html written (the function\'s 404 page, for missing files)');
 
-    // P2 (2026-11-14): the homepage's own prerendered object, with the noscript <h1> and text every other route
+    // P2 (2026-11-14): the homepage's own prerendered object, with the served <h1> and text every other route
     // has. It cannot go into index.html, which is also the shell for every route without its own file (game,
     // player and live pages): they would all carry the homepage's heading. The CloudFront canonical function
     // serves '/' from /home.html; a request for /home.html itself is a 404 there (a .html URL is not a route).
@@ -765,7 +773,7 @@ async function generate() {
       assertPrerenderSizes([{ key: '', size: gzipSize(strip(homePage)) }]);
       rendered.push('');
     }
-    if (!homePage) homePage = injectNoscript(home, `<h1>${text(homeMeta.heading)}</h1><p>${text(homeMeta.body)}</p>`);
+    if (!homePage) homePage = injectServedText(home, `<h1>${text(homeMeta.heading)}</h1><p>${text(homeMeta.body)}</p>`);
     fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homePage, 'utf-8');
     console.log('  Homepage prerendered to dist/home.html');
   }
