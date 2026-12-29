@@ -36,7 +36,7 @@ const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync
 const line = () => document.querySelector('[data-start-line]')?.textContent;
 const select = () => screen.getByRole<HTMLSelectElement>('combobox');
 
-it('keeps the round with moves until the next one has a move, then moves to it', async () => {
+it('keeps the last round until the next one is paired, then shows its boards', async () => {
   render(<RelayLive onOpenGame={() => {}} delayMin={() => 5} whileWaiting={(_, before) => <a href="/x">Read about {before.name.toLowerCase()}</a>} />);
   await pass(100);
   expect(select().value).toBe('2');
@@ -51,7 +51,9 @@ it('keeps the round with moves until the next one has a move, then moves to it',
 
   round3 = [game(3, null, '*')];
   await pass(35_000);
-  expect(select().value).toBe('2'); // pairings without a move: in the picker, not shown first (owner, 2026-12-29)
+  expect(select().value).toBe('3'); // paired: its boards, before any move (owner, 2026-12-29)
+  expect(screen.getAllByText('A White3').length).toBeGreaterThan(0);
+  expect(select().textContent).not.toContain('in play');
   expect(line()).toMatch(/^Round 3 is running late\./);
 
   round3 = [game(3, 'e2e4', '*')];
@@ -60,6 +62,21 @@ it('keeps the round with moves until the next one has a move, then moves to it',
   expect(screen.getAllByText('A White3').length).toBeGreaterThan(0);
   expect(line()).toMatch(/^Round 4 starts in /);
   expect(screen.queryByText('Read about round 2')).toBeNull();
+});
+
+it('moves to a paired round, and again when it begins, whatever round was chosen', async () => {
+  render(<RelayLive onOpenGame={() => {}} />);
+  await pass(100);
+  fireEvent.change(select(), { target: { value: '1' } });
+  round3 = [game(3, null, '*')];
+  await pass(35_000);
+  expect(select().value).toBe('3');
+  fireEvent.change(select(), { target: { value: '1' } });
+  await pass(65_000);
+  expect(select().value).toBe('1');
+  round3 = [game(3, 'e2e4', '*')];
+  await pass(35_000);
+  expect(select().value).toBe('3');
 });
 
 it('moves to the next round at its first move although a game of the round before never ended', async () => {
@@ -72,11 +89,12 @@ it('moves to the next round at its first move although a game of the round befor
   expect(select().value).toBe('3');
 });
 
-it('follows the newest round after it was chosen by hand, and from an older one shows the way to the round in play', async () => {
+it('moves to a round that begins whatever round was chosen, and from an older one shows the way back to it', async () => {
   render(<RelayLive onOpenGame={() => {}} />);
   await pass(100);
   fireEvent.change(select(), { target: { value: '1' } });
-  fireEvent.change(select(), { target: { value: '2' } });
+  await pass(100);
+  expect(select().value).toBe('1');
   round3 = [game(3, 'e2e4', '*')];
   await pass(35_000);
   expect(select().value).toBe('3');

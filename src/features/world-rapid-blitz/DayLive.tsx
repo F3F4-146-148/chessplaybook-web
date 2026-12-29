@@ -11,6 +11,7 @@ import { HUB_PATH, type EventDay } from './days';
 import { NOTES_URL, daySlots, shortName, upsets, type LiveNote } from './dayRounds';
 import { BeforeTheBlitz } from './BeforeTheBlitz';
 import { Baked, LiveBrief } from './LiveBrief';
+import { BODHANA_ID } from './AboutBodhana';
 import { DayStatus } from './DayStatus';
 import { splitLabel } from './RelayControls';
 import {
@@ -123,6 +124,9 @@ export function DayLive({ day }: { day: EventDay }) {
         <div className="grid min-h-72 gap-3 sm:grid-cols-2">
           {sections.filter((s) => s.kind === 'swiss').map((s) => <Leaders key={s.key} section={s} />)}
         </div>
+        )}
+        {day.event === 'blitz' && (
+          <a href={`#${BODHANA_ID}`} className="mt-3 inline-flex min-h-10 items-center gap-0.5 text-sm font-semibold text-link hover:underline">Who is Bodhana Sivanandan?<ChevronRight className="h-4 w-4" aria-hidden /></a>
         )}
       </section>
 

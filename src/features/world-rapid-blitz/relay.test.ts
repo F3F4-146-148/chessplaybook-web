@@ -86,6 +86,13 @@ describe('relay helpers', () => {
     expect(startLine(blitz(false, now), 5, 2, now, true)).toMatchObject({ late, text: expect.stringMatching(/Round 5 is still being played\.$/) });
   });
 
+  it('speaks of the round after the one that has moves, also before our data calls that one in play (29 Dec, round 7)', () => {
+    const at = (h: number, m: number) => new Date(2026, 11, 29, h, m).getTime();
+    const s = section('blitz-open', 'swiss', [round(6, at(15, 32), true), round(7, at(16, 2), false), round(8, at(16, 32), false)]);
+    expect(startLine(s, 7, 2, at(16, 2), true)?.text).toMatch(/^Round 8 starts in 28 min, at /);
+    expect(startLine(s, 7, 2, at(16, 2), false)?.text).toMatch(/^Round 7 was planned for /);
+  });
+
   it('opens on the round in play, else the latest started', () => {
     const s = section('a', 'swiss', [round(1, 100, true), round(2, 200, false, true), round(3, 300, false)]);
     expect(defaultRound(s, 250)).toBe(2);

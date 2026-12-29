@@ -1,6 +1,145 @@
 {
   "notes": [
     {
+      "round": "blitz-open-13",
+      "paragraphs": [
+        "Hans Niemann is the leader after the first day of the World Blitz. He drew with Magnus Carlsen in 65 moves on board 1 and has 10½ points from thirteen games.",
+        "Carlsen had a win on move 29. His rook to d1 would have won, but with 15 seconds left he put it on e3, and Niemann escaped. Carlsen has 9½ points, the same as Arjun Erigaisi.",
+        "Jeffery Xiong of the USA and Ediz Gurel of Turkey are half a point behind Niemann. Xiong beat Praggnanandhaa with Black and Gurel beat Baadur Jobava with Black. It was Gurel's fourth win in a row.",
+        "Six rounds are left tomorrow, and the top four go through to the semifinals."
+      ]
+    },
+    {
+      "round": "blitz-open-12",
+      "paragraphs": [
+        "The first four boards were all drawn. Hans Niemann drew with Praggnanandhaa and has 10 points from twelve games, a point more than anyone else.",
+        "Six players have 9 points. Arjun Erigaisi and Magnus Carlsen drew with each other, and so did Jeffery Xiong and Baadur Jobava. Praggnanandhaa and Ediz Gurel of Turkey are there too. Gurel beat Alexander Grischuk, a round after his win over Daniil Dubov.",
+        "Anish Giri and Maxime Vachier-Lagrave lost. Pranav V, the new world rapid champion, has 8 points.",
+        "Now the leader plays Magnus Carlsen. In round 13, the last of the day, Carlsen has White against Niemann on board 1. If Carlsen wins, they are level on 10 points."
+      ]
+    },
+    {
+      "round": "blitz-open-11",
+      "paragraphs": [
+        "Hans Niemann leads the World Blitz alone again. He beat Alexey Sarana with Black and has 9½ points from eleven games, a point more than anyone else.",
+        "Magnus Carlsen beat Baadur Jobava on board 1. The position was level when Jobava's time ran out on move 29. Carlsen is a point behind Niemann, with Jobava, Arjun Erigaisi, who beat Yu Yangyi with Black, and Jeffery Xiong of the USA, who beat Vasyl Ivanchuk.",
+        "Ediz Gurel of Turkey, rated 2599, beat Daniil Dubov and has 8 points. Levon Aronian and Fabiano Caruana both lost. Two rounds are left today."
+      ]
+    },
+    {
+      "round": "blitz-open-10",
+      "paragraphs": [
+        "Hans Niemann lost his first game. Yu Yangyi beat him with Black, and Baadur Jobava beat Andrey Esipenko, so Niemann and Jobava share the lead again with 8½ points from ten games.",
+        "Niemann against Yu was level until move 34, when Niemann took a pawn on d5. Yu gave a check on e1, and Niemann was losing.",
+        "Yu Yangyi and Alexey Sarana are half a point behind. Magnus Carlsen beat Aleksandr Usov and is now a point behind the leaders, with Erigaisi, Praggnanandhaa, Duda, Xiong, Ivanchuk and Tsydypov. Three rounds are left today."
+      ],
+      "photo": {
+        "src": "/assets/news/world-rapid-blitz-2026-day-4/niemann.webp",
+        "width": 1400,
+        "height": 933,
+        "alt": "Hans Niemann on the first day of the World Blitz",
+        "credit": "FIDE / Michal Walusza"
+      }
+    },
+    {
+      "round": "blitz-women-10",
+      "paragraphs": [
+        "The women have finished for today, and Song Yuxin of China leads with 9 points from ten games. She beat Vaishali Rameshbabu in 80 moves and has not lost a game.",
+        "Bodhana Sivanandan of England, 11 years old, beat Humpy Koneru with Black. She is half a point behind Song and has not lost a game either. Lu Miaoyi of China, rated 2197, beat Kateryna Lagno and is third with 8 points. Five rounds are left tomorrow, and the top four go through to the semifinals.",
+        "Koneru and Sivanandan both had 8 seconds left when Koneru moved her king to d2 and did not protect her pawn on g2. The black knight took it, two more pawns fell, and Sivanandan won in 52 moves."
+      ],
+      "photo": {
+        "src": "/assets/news/world-rapid-blitz-2026-day-4/song.webp",
+        "width": 1400,
+        "height": 933,
+        "alt": "Song Yuxin of China, who leads after the first day",
+        "credit": "FIDE / Michal Walusza"
+      }
+    },
+    {
+      "round": "blitz-open-9",
+      "paragraphs": [
+        "Hans Niemann leads the World Blitz alone. He beat Daniil Dubov with Black and has 8½ points from nine games. His last four opponents were Nihal Sarin, Duda, Erigaisi and Dubov, and he beat them all.",
+        "Jan-Krzysztof Duda beat Baadur Jobava, and they share second place a point behind. Carlsen beat Shant Sargsyan and has 6½. Abdusattorov lost to Zhamsaran Tsydypov, his second loss in a row. Caruana lost to Sauat Nurgaliyev of Kazakhstan."
+      ]
+    },
+    {
+      "round": "blitz-women-9",
+      "paragraphs": [
+        "Song Yuxin still leads, with 8 points from nine games. She drew with Bodhana Sivanandan, the 11-year-old who is half a point behind her.",
+        "Vaishali Rameshbabu beat Tan Zhongyi and Humpy Koneru beat Umida Omonova, so both players from India are half a point behind too. Lei Tingjie won her third game in a row and has 6½."
+      ]
+    },
+    {
+      "round": "blitz-open-8",
+      "paragraphs": [
+        "Hans Niemann and Baadur Jobava are a point ahead of everyone. They have 7½ points from eight games and drew only with each other. Niemann beat Arjun Erigaisi, and Jobava beat Praggnanandhaa with Black.",
+        "Jobava is rated 2610, and in this tournament he has beaten Erigaisi, Yu Yangyi and Praggnanandhaa. Magnus Carlsen drew with Elham Amar of Norway and is two points behind. Andrey Esipenko beat Nodirbek Abdusattorov."
+      ]
+    },
+    {
+      "round": "blitz-women-8",
+      "paragraphs": [
+        "Bodhana Sivanandan, 11 years old, beat Mariya Muzychuk and has 7 points from eight games. Only Song Yuxin is ahead of her, with 7½. Song dropped her first half point today, in a draw with Tan Zhongyi.",
+        "Tan has 6½, the same as Humpy Koneru, Vaishali Rameshbabu and Umida Omonova."
+      ]
+    },
+    {
+      "round": "blitz-open-7",
+      "paragraphs": [
+        "Praggnanandhaa beat Magnus Carlsen with Black on board 1. It is Carlsen's second loss today. He has 5 points from seven games and is 1½ points behind the leaders.",
+        "Hans Niemann and Baadur Jobava lead with 6½ points and have not lost a game. Niemann beat Duda, and Jobava beat Yu Yangyi. Praggnanandhaa and Arjun Erigaisi are half a point behind. Vasyl Ivanchuk has won four games in a row and has 5½."
+      ],
+      "photo": {
+        "src": "/assets/news/world-rapid-blitz-2026-day-4/carlsen-praggnanandhaa.webp",
+        "width": 1400,
+        "height": 933,
+        "alt": "Magnus Carlsen against Praggnanandhaa",
+        "credit": "FIDE / Michal Walusza"
+      }
+    },
+    {
+      "round": "blitz-women-7",
+      "paragraphs": [
+        "Song Yuxin beat Umida Omonova and has won all seven games. She is a point ahead of the field.",
+        "Bodhana Sivanandan of England, 11 years old, beat Bibisara Assaubayeva, who defends the title. She shares second place with Tan Zhongyi, and neither has lost a game."
+      ],
+      "photo": {
+        "src": "/assets/news/world-rapid-blitz-2026-day-4/assaubayeva-sivanandan.webp",
+        "width": 1400,
+        "height": 931,
+        "alt": "Bibisara Assaubayeva, on the left, against Bodhana Sivanandan",
+        "credit": "FIDE / Michal Walusza"
+      }
+    },
+    {
+      "round": "blitz-open-6",
+      "paragraphs": [
+        "Yu Yangyi and Jan-Krzysztof Duda drew their game, and now four players lead with 5½ points. Hans Niemann beat Nihal Sarin and Baadur Jobava beat Aravindh Chithambaram to join them.",
+        "Carlsen, Erigaisi, Dubov and Praggnanandhaa all won and are half a point behind. So is Brandon Jacobson of the USA, rated 2534, who beat Vladislav Artemiev. Pranav V won his game and has 3½ points."
+      ]
+    },
+    {
+      "round": "blitz-women-6",
+      "paragraphs": [
+        "Song Yuxin beat Aleksandra Maltsevskaya and has won all six games. Umida Omonova beat Kateryna Lagno, and Khishigbaatar Bayasgalan beat Alua Nurman. They are half a point behind. Alexandra Kosteniuk lost to Ekaterina Goltseva, and Lei Tingjie drew and has 3½ points."
+      ]
+    },
+    {
+      "round": "blitz-open-5",
+      "paragraphs": [
+        "Yu Yangyi beat Praggnanandhaa and Jan-Krzysztof Duda beat Andrey Esipenko. They have won all five games and lead the World Blitz with 5 points. They play each other in round 6.",
+        "Carlsen beat Mahammad Muradli and has 4 points. Aravindh Chithambaram beat Levon Aronian, a round after his win over Anish Giri. Pranav V lost again and has 2½ points."
+      ]
+    },
+    {
+      "round": "blitz-women-5",
+      "paragraphs": [
+        "Song Yuxin of China beat Mariya Muzychuk and leads alone with 5 points from five games.",
+        "Three favourites lost. Khishigbaatar Bayasgalan of Mongolia beat Goryachkina, Uliana Dudkina beat Lei Tingjie, and Afruza Khamdamova beat Anna Muzychuk. Alua Nurman beat Humpy Koneru and is half a point behind the leader."
+      ]
+    },
+    {
       "round": "blitz-open-4",
       "paragraphs": [
         "Magnus Carlsen lost. Andrey Esipenko beat him on board 1, and on board 2 Baadur Jobava of Georgia beat Arjun Erigaisi. Both had won their first three games.",

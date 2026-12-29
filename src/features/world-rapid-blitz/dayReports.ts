@@ -40,8 +40,8 @@ export interface StandingRow {
 export interface DayReport {
   heading: string;
   standfirst: string;
-  /** A title day: who won, with the scores, before anything else. The event's page says it too. */
-  winners?: { question: string; answers: string[] };
+  /** Who won, or who is leading, with the scores, before anything else. The event's page says it too, with `more` as the link's words. */
+  winners?: { question: string; answers: string[]; more?: string };
   photo: ReportPhoto;
   sections: ReportSection[];
   standings: { title: string; note: string; rows: StandingRow[] }[];
@@ -52,6 +52,7 @@ export interface DayReport {
 const PHOTOS_1 = '/assets/news/world-rapid-blitz-2026-day-1/';
 const PHOTOS_2 = '/assets/news/world-rapid-blitz-2026-day-2/';
 const PHOTOS_3 = '/assets/news/world-rapid-blitz-2026-day-3/';
+const PHOTOS_4 = '/assets/news/world-rapid-blitz-2026-day-4/';
 
 /** A game of the event, opened on our board over the event's page. */
 function gameOnHub(roundId: string, gameId: string): string {
@@ -481,5 +482,185 @@ export const DAY_REPORTS: Partial<Record<DaySlug, DayReport>> = {
       },
     ],
     next: 'The World Blitz Championship starts on Tuesday, with 3 minutes for each player and 2 seconds a move. The open section plays 13 rounds and the women play 10. The first games start at 14:00 in Istanbul, which is 11:00 UTC.',
+  },
+  'blitz-day-1': {
+    heading: 'World Blitz 2026, Day 1: Niemann Leads After Carlsen Misses a Win',
+    standfirst: 'They drew in the last round, and Bodhana Sivanandan, 11 years old, is second in the women\'s section',
+    winners: {
+      question: 'Who is leading the World Blitz 2026?',
+      answers: [
+        'Hans Niemann of the USA is leading the World Blitz Championship 2026 in Istanbul with 10½ points from thirteen games. Jeffery Xiong of the USA and Ediz Gurel of Turkey are half a point behind, and Magnus Carlsen is a point behind.',
+        'Song Yuxin of China is leading the women\'s World Blitz with 9 points from ten games. Bodhana Sivanandan of England, 11 years old, is second with 8½.',
+      ],
+      more: 'How the day went: our report',
+    },
+    photo: {
+      src: `${PHOTOS_4}niemann.webp`,
+      width: 1400,
+      height: 933,
+      alt: 'Hans Niemann on the first day of the World Blitz',
+      credit: 'FIDE / Michal Walusza',
+    },
+    sections: [
+      {
+        title: 'Carlsen misses a win against Niemann',
+        paragraphs: [
+          'The last round of the day brought the leader, Hans Niemann, and Magnus Carlsen together on board 1. Carlsen had White and was a point behind.',
+          'On move 29 he had a win with his rook to d1. With 15 seconds left he put it on e3 instead. Niemann moved his pawn to c4 and opened the diagonal for his bishop, which attacked the rook. The game was level again, and they drew in 65 moves.',
+          'Niemann has 10½ points from thirteen games. Jeffery Xiong of the USA, who beat Praggnanandhaa with Black in the same round, and Ediz Gurel of Turkey have 10. Carlsen and Arjun Erigaisi are next with 9½.',
+        ],
+        board: {
+          fen: 'r7/bb3Qpk/7p/q1p1N3/8/7P/PP3PP1/4R1K1 w - - 1 29',
+          lastMove: ['g8', 'h7'],
+          arrows: [['e1', 'd1']],
+          caption: 'White to play. The rook to d1 wins',
+        },
+        links: [
+          { label: 'Carlsen against Niemann', to: gameOnHub('CH3adY7P', '9VRmcKVs') },
+          { label: 'Praggnanandhaa against Xiong', to: gameOnHub('CH3adY7P', 'agaeOBXD') },
+        ],
+      },
+      {
+        title: 'Niemann wins eight of his first nine games',
+        paragraphs: [
+          'Hans Niemann of the USA drew with Baadur Jobava in round 5 and won his other eight games up to round 9. Nihal Sarin, Jan-Krzysztof Duda, Arjun Erigaisi and Daniil Dubov lost to him one after the other.',
+          'Against Duda he had Black. Duda had 4 seconds left when he moved his queen to c7. Niemann put a rook on c2, Duda took it, and after the black queen took back nothing could stop checkmate on g2.',
+          'Yu Yangyi beat him in round 10. The game was level when Niemann took a pawn on d5 on move 34. Yu gave a check on e1, and Niemann was losing.',
+          'In round 11 he won a bishop ending against Alexey Sarana with Black.',
+        ],
+        board: {
+          fen: '8/2Q2ppk/2p3qp/p7/P2P4/4nPBP/2R3PK/8 b - - 0 32',
+          lastMove: ['f2', 'c2'],
+          arrows: [['g6', 'c2']],
+          caption: 'Black to play. The queen takes the rook, and checkmate on g2 comes next',
+        },
+        links: [
+          { label: 'Duda against Niemann', to: gameOnHub('bDNumlhe', 'juWQME8S') },
+          { label: 'Niemann against Yu', to: gameOnHub('SDejJZIU', 'DfvqhSmg') },
+        ],
+      },
+      {
+        title: 'Jobava, rated 2610, beats three favourites',
+        paragraphs: [
+          'Baadur Jobava of Georgia beat Arjun Erigaisi in round 4, Yu Yangyi in round 7 and Praggnanandhaa in round 8, the last with Black. Duda beat him in round 9, and a round later he beat Andrey Esipenko.',
+          'Then he lost to Carlsen, on time in a level position, and to Gurel in the last round. He has 9 points.',
+        ],
+        links: [
+          { label: 'Erigaisi against Jobava', to: gameOnHub('XXIwjCxW', 'zXcT4939') },
+          { label: 'Praggnanandhaa against Jobava', to: gameOnHub('dvLnnFvO', '9x5Fy3GG') },
+        ],
+      },
+      {
+        title: 'Carlsen loses two games',
+        paragraphs: [
+          'Magnus Carlsen defends the title and is rated 79 points above anyone else here. He won his first three games. In round 4 he had Black against Andrey Esipenko, got the better position after move 26, and lost in 66 moves.',
+          'In round 7 Praggnanandhaa beat him with Black. Carlsen had 48 seconds left on move 28 and could have kept the balance with his bishop to e8. He moved his queen instead, and Praggnanandhaa\'s extra pawn decided the game.',
+          'He won eight games and drew three. The first four go through to the semifinals, and he shares fourth place.',
+        ],
+        links: [
+          { label: 'Esipenko against Carlsen', to: gameOnHub('XXIwjCxW', 'y3ylOfAk') },
+          { label: 'Carlsen against Praggnanandhaa', to: gameOnHub('bDNumlhe', 'EgVxk6Ge') },
+        ],
+        photo: { src: `${PHOTOS_4}carlsen-praggnanandhaa.webp`, width: 1400, height: 933, alt: 'Magnus Carlsen against Praggnanandhaa in round 7', credit: 'FIDE / Michal Walusza' },
+      },
+      {
+        title: 'Ediz Gurel wins four in a row at home',
+        paragraphs: [
+          'Ediz Gurel of Turkey is rated 2599 and plays at home. In round 11 he beat Daniil Dubov with Black, and in round 12 he beat Alexander Grischuk, who won this title in 2012 and 2015.',
+          'The game was level, with both players short of time, when Grischuk moved his queen to e1. Gurel took the rook on c8 with a check, and Grischuk resigned.',
+          'In round 13 he beat Jobava with Black. It was his fourth win in a row, and he is half a point behind Niemann.',
+        ],
+        board: {
+          fen: '1rr3k1/5p2/6p1/p3p3/4P3/1P5Q/PKRR2P1/4q3 w - - 2 29',
+          lastMove: ['g3', 'e1'],
+          arrows: [['c2', 'c8']],
+          caption: 'White to play. The rook takes on c8 with a check',
+        },
+        links: [
+          { label: 'Dubov against Gurel', to: gameOnHub('GT6OIftN', 'KqqUOcZ4') },
+          { label: 'Gurel against Grischuk', to: gameOnHub('szEbiBoK', '9txf6QrQ') },
+          { label: 'Jobava against Gurel', to: gameOnHub('CH3adY7P', '37qUerGy') },
+        ],
+        photo: { src: `${PHOTOS_4}gurel.webp`, width: 1400, height: 931, alt: 'Ediz Gurel signing for young fans', credit: 'FIDE / Michal Walusza' },
+      },
+      {
+        title: 'Bodhana Sivanandan is eleven and has not lost',
+        paragraphs: [
+          'Bodhana Sivanandan of England is eleven years old and is second in the women\'s section with 8½ points from ten games. In round 7 she beat Bibisara Assaubayeva, who defends the title. In round 8 she beat Mariya Muzychuk, the women\'s world champion of 2015, and in round 9 she drew with the leader, Song Yuxin.',
+          'In round 10 she had Black against Humpy Koneru, twice the world rapid champion. Both had 8 seconds left when Koneru moved her king to d2 and did not protect her pawn on g2. The black knight took it, two more pawns fell, and Sivanandan won in 52 moves.',
+        ],
+        board: {
+          fen: '5k2/3Rb1p1/p3pp2/6p1/PpN1P2n/1r3P1P/1B1K2P1/8 b - - 5 37',
+          lastMove: ['e2', 'd2'],
+          arrows: [['h4', 'g2']],
+          caption: 'Black to play. The knight takes the pawn on g2',
+        },
+        links: [
+          { label: 'Assaubayeva against Sivanandan', to: gameOnHub('a4FoiWNw', 'xRwNJMjk') },
+          { label: 'Koneru against Sivanandan', to: gameOnHub('JGUxrNtu', 'jZkbFK4f') },
+        ],
+        photo: { src: `${PHOTOS_4}assaubayeva-sivanandan.webp`, width: 1400, height: 931, alt: 'Bibisara Assaubayeva, on the left, against Bodhana Sivanandan in round 7', credit: 'FIDE / Michal Walusza' },
+      },
+      {
+        title: 'Song Yuxin leads the women',
+        paragraphs: [
+          'Song Yuxin of China won her first seven games, drew with Tan Zhongyi and with Sivanandan, and then beat Vaishali Rameshbabu. She has 9 points from ten.',
+          'The game with Vaishali took 80 moves. From move 50 neither player had more than 11 seconds, and both had winning positions before Song won.',
+          'Lu Miaoyi of China is rated 2197. She beat Kateryna Lagno in the last round of the day and is third with 8 points. Lei Tingjie, the new world rapid champion, had 3½ points after six rounds and then won four games in a row.',
+        ],
+        links: [
+          { label: 'Song against Vaishali', to: gameOnHub('JGUxrNtu', 'ISwn2KK1') },
+          { label: 'Lu against Lagno', to: gameOnHub('JGUxrNtu', 'ASDPnyuY') },
+        ],
+        photo: { src: `${PHOTOS_4}song.webp`, width: 1400, height: 933, alt: 'Song Yuxin of China, who leads after the first day', credit: 'FIDE / Michal Walusza' },
+      },
+    ],
+    standings: [
+      {
+        title: 'Open, after 13 rounds of 19',
+        note: 'Everyone with 9 points or more. Players on the same score are in order of rating.',
+        rows: [
+          row('Hans Niemann', 'USA', 2712, '10½'),
+          row('Jeffery Xiong', 'USA', 2703, '10'),
+          row('Ediz Gurel', 'TUR', 2599, '10'),
+          row('Magnus Carlsen', 'NOR', 2867, '9½'),
+          row('Arjun Erigaisi', 'IND', 2788, '9½'),
+          row('Nodirbek Abdusattorov', 'UZB', 2787, '9'),
+          row('Ian Nepomniachtchi', 'RUS', 2734, '9'),
+          row('Yu Yangyi', 'CHN', 2722, '9'),
+          row('Nihal Sarin', 'IND', 2721, '9'),
+          row('Jan-Krzysztof Duda', 'POL', 2718, '9'),
+          row('Vladislav Artemiev', 'RUS', 2693, '9'),
+          row('Lu Shanglei', 'CHN', 2693, '9'),
+          row('Praggnanandhaa R', 'IND', 2692, '9'),
+          row('Dmitry Andreikin', 'FIDE', 2686, '9'),
+          row('Volodar Murzin', 'FIDE', 2670, '9'),
+          row('Alexey Sarana', 'SRB', 2669, '9'),
+          row('Maxim Matlakov', 'RUS', 2614, '9'),
+          row('Baadur Jobava', 'GEO', 2610, '9'),
+          row('Zhamsaran Tsydypov', 'RUS', 2591, '9'),
+          row('Pranav V', 'IND', 2586, '9'),
+          row('Dmitrij Kollars', 'GER', 2584, '9'),
+          row('Sina Movahed', 'IRI', 2524, '9'),
+        ],
+      },
+      {
+        title: 'Women, after 10 rounds of 15',
+        note: 'Everyone with 7½ points or more. Players on the same score are in order of rating.',
+        rows: [
+          row('Song Yuxin', 'CHN', 2407, '9'),
+          row('Bodhana Sivanandan', 'ENG', 2343, '8½'),
+          row('Lu Miaoyi', 'CHN', 2197, '8'),
+          row('Lei Tingjie', 'CHN', 2430, '7½'),
+          row('Tan Zhongyi', 'CHN', 2424, '7½'),
+          row('Leya Garifullina', 'FIDE', 2416, '7½'),
+          row('Zhu Jiner', 'CHN', 2408, '7½'),
+          row('Koneru Humpy', 'IND', 2386, '7½'),
+          row('Umida Omonova', 'UZB', 2382, '7½'),
+          row('Vaishali Rameshbabu', 'IND', 2359, '7½'),
+        ],
+      },
+    ],
+    next: 'The Swiss ends on Wednesday 30 December, with six more rounds in the open section and five for the women, from 14:00 in Istanbul (11:00 UTC). The first four in each section then play semifinals and a final, and both World Blitz titles are decided that evening. Every game and the standings will be live on the page of day 2.',
   },
 };

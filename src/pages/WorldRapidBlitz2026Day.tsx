@@ -4,6 +4,8 @@ import SeoHead, { type RouteMetaKey } from '@/components/SeoHead';
 import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayBySlug, dayPath, utcOf, type EventDay } from '@/features/world-rapid-blitz/days';
 import { DAY_REPORTS, type DayReport, type ReportPhoto, type ReportSection } from '@/features/world-rapid-blitz/dayReports';
 import { DayLive } from '@/features/world-rapid-blitz/DayLive';
+import { BlitzQuestions } from '@/features/world-rapid-blitz/EventQuestions';
+import { AboutBodhana } from '@/features/world-rapid-blitz/AboutBodhana';
 import { MarkedBoard } from '@/components/chess/MarkedBoard';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { ShortPlayer } from '@/features/world-championship/RecapShort';
@@ -209,7 +211,9 @@ const WorldRapidBlitz2026Day = () => {
       <article className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6 lg:px-8">
         {report ? <Report report={report} /> : (
         <>
-        {live ? <DayLive day={day} /> : (
+        {live ? <DayLive day={day} /> : null}
+        {day.event === 'blitz' && <><BlitzQuestions /><AboutBodhana /></>}
+        {!live && (
         <p className="mt-8 rounded-lg border border-border bg-card px-4 py-3 text-sm leading-6 text-muted-foreground">
           {day.titleDay && <Trophy className="mr-1.5 inline h-4 w-4 align-[-2px] text-link" aria-hidden />}
           This is our preview of the day. On the evening of {day.dateLabel.split(' ').slice(1).join(' ')}, after the last
@@ -233,6 +237,8 @@ const WorldRapidBlitz2026Day = () => {
         ))}
         </>
         )}
+
+        {day.event === 'blitz' && report && <><BlitzQuestions /><AboutBodhana /></>}
 
         <section className="mt-10">
           <h2 className="mb-4 font-playfair text-2xl font-bold text-foreground sm:text-3xl">More on the event</h2>

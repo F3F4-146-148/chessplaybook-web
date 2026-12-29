@@ -128,7 +128,7 @@ export function startLine(section: RelaySection, shownN: number, delayMin = 0, n
   const waiting = playing?.n === shownN && moving === false;
   const lastDone = rounds.reduce((n, r) => (r.finished ? r.n : n), 0);
   const next = shown && !shown.finished && !moving && (start(shown) ?? 0) > now ? shown
-    : waiting ? playing : rounds.find((r) => !r.finished && r.n > (playing?.n ?? lastDone));
+    : waiting ? playing : rounds.find((r) => !r.finished && r.n > Math.max(playing?.n ?? lastDone, moving ? shownN : 0));
   const at = next && start(next);
   if (!next || !at) return null;
   const say = (text: string, late: string | null = null): StartLine => ({ late, text, previous: next.n - 1 });

@@ -7,6 +7,7 @@ import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-ra
 import { RoundNotesLink } from '@/features/world-rapid-blitz/RoundNotesLink';
 import { DAY_REPORTS } from '@/features/world-rapid-blitz/dayReports';
 import { BeforeTheBlitz } from '@/features/world-rapid-blitz/BeforeTheBlitz';
+import { BODHANA_ID } from '@/features/world-rapid-blitz/AboutBodhana';
 import { LiveBrief } from '@/features/world-rapid-blitz/LiveBrief';
 import { RelayLive } from '@/features/world-rapid-blitz/RelayLive';
 import { rapidBlitzDelay } from '@/features/world-rapid-blitz/relay';
@@ -109,13 +110,13 @@ const WorldRapidBlitz2026Hub = () => {
       </div>
 
       <div className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
-        {/* the answer people come for, before the boards; a title day's report brings its own */}
-        {EVENT_DAYS.map((d) => ({ d, w: DAY_REPORTS[d.slug]?.winners })).map(({ d, w }) => w && (
+        {/* the answer people come for, before the boards; the newest first; the day's report brings it */}
+        {[...EVENT_DAYS].reverse().map((d) => ({ d, w: DAY_REPORTS[d.slug]?.winners })).map(({ d, w }) => w && (
           <section key={d.slug} className="mt-10">
             <H2>{w.question}</H2>
             <div className="space-y-3 text-base leading-7 text-foreground">
               {w.answers.map((p) => <p key={p}>{p}</p>)}
-              <p><Link to={dayPath(d.slug)} className="font-medium text-link hover:underline">How they won it: our report</Link></p>
+              <p><Link to={dayPath(d.slug)} className="font-medium text-link hover:underline">{w.more ?? 'How they won it: our report'}</Link></p>
             </div>
           </section>
         ))}
@@ -123,6 +124,9 @@ const WorldRapidBlitz2026Hub = () => {
         <section className="mt-10 scroll-mt-[calc(var(--nav-block,64px)+16px)]" id="live">
           <H2>Every board and the standings</H2>
           <LiveBrief event="blitz" className="mb-4" />
+          <p className="mb-4 text-base leading-7 text-foreground">
+            One of the leading women is 11 years old. <Link to={`${dayPath('blitz-day-1')}#${BODHANA_ID}`} className="font-medium text-link hover:underline">Who is Bodhana Sivanandan?</Link>
+          </p>
           <RelayLive onOpenGame={openGame} delayMin={rapidBlitzDelay} beforePlay={(section) => (section.startsWith('blitz') ? <BeforeTheBlitz sectionKey={section} /> : null)} whileWaiting={(section, before) => <RoundNotesLink section={section} round={before} />} />
         </section>
 

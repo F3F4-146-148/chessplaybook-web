@@ -287,19 +287,26 @@ export function RelayLive({
   const [view, setView] = useState<'boards' | 'standings'>('boards');
 
   const section = sections.find((s) => s.key === sectionKey) ?? sections.find((s) => s.key === defaultSection(sections));
-  // The page opens on the newest round that has moves, whatever is unfinished before it; the others are in the picker
-  // (owner, 2026-12-29). Our data calls a round "ongoing" from its planned time, and its games can start long after that
+  // The page opens on the newest round that is paired, on its boards, whatever is unfinished before it; the others are in
+  // the picker (owner, 2026-12-29). Until the pairings are out it stays on the round before. Our data calls a round "ongoing" from its planned time, and its games can start long after that
   // (2026-12-26: round 3 was empty 25 minutes after its time), so a round read without a move is kept in `stillRound`.
   const [stillRound, setStillRound] = useState<string | null>(null);
   const current = section?.rounds.find((r) => r.n === defaultRound(section));
   const awaited = roundSoon(section) ?? (section && current && stillRound === `${section.key}-${current.n}` ? current : null);
-  const pairings = usePolled<RelayRoundBoards>(section && awaited ? roundUrl(section.key, awaited.n, event) : null, 30_000);
-  const begunNext = !!pairings.data?.boards.some((b) => b.lastMove) && pairings.data.section === section?.key && pairings.data.n === awaited?.n;
-  const lastPlayed = awaited && !begunNext ? section?.rounds.find((r) => r.n === awaited.n - 1) : undefined;
-  const newest = (begunNext ? awaited : lastPlayed) ?? current;
+  const pairings = usePolled<RelayRoundBoards>(section && awaited ? roundUrl(section.key, awaited.n, event) : null, 20_000);
+  const pairedNext = !!pairings.data?.boards.length && pairings.data.section === section?.key && pairings.data.n === awaited?.n;
+  const lastPlayed = awaited && !pairedNext ? section?.rounds.find((r) => r.n === awaited.n - 1) : undefined;
+  const newest = (pairedNext ? awaited : lastPlayed) ?? current;
   const round = section?.rounds.find((r) => r.n === roundN) ?? newest;
-  // Choosing the newest round is no choice: the page goes on with the next one when it begins.
-  const chooseRound = (n: number) => setRoundN(n === newest?.n ? null : n);
+  // When a round is paired, and again at its first move, the page moves to it, whatever round the visitor had chosen
+  // (owner, 2026-12-29).
+  const newestN = newest?.n ?? 0;
+  const begunN = pairings.data?.n === newestN && !pairings.data.boards.some((b) => b.lastMove) ? newestN : newestN + 0.5;
+  const lastNewest = useRef(begunN);
+  useEffect(() => {
+    if (begunN > lastNewest.current) setRoundN(null);
+    lastNewest.current = begunN;
+  }, [begunN]);
   // A new section starts on its own default round.
   useEffect(() => { setRoundN(null); }, [sectionKey]);
 
@@ -318,7 +325,7 @@ export function RelayLive({
     }
   }, [boards.data, pairings.data]);
   // The round the line speaks of: the one without a move yet, unless the visitor looks at a later one.
-  const lineRound = awaited && !begunNext && round && round.n < awaited.n ? awaited : round;
+  const lineRound = awaited && !pairedNext && round && round.n < awaited.n ? awaited : round;
 
   const isPlaying = (n: number) => !!section?.rounds.some((r) => r.n === n && r.ongoing) && stillRound !== `${section?.key}-${n}`;
   // Looking at an older round while a newer one is being played: say so, with the way there.
@@ -364,7 +371,7 @@ export function RelayLive({
               view={shownView}
               onView={setView}
               round={round?.n ?? null}
-              onRound={chooseRound}
+              onRound={setRoundN}
               isPlaying={isPlaying}
               status={behind ? (
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-foreground" data-newer-round>
@@ -383,7 +390,7 @@ export function RelayLive({
             view={shownView}
             onView={(v) => { setView(v); toTop(content.current); }}
             round={round?.n ?? null}
-            onRound={(n) => { chooseRound(n); toTop(content.current); }}
+            onRound={(n) => { setRoundN(n); toTop(content.current); }}
             isPlaying={isPlaying}
           />
           {shownView === 'boards' && section.kind === 'swiss' && begun && !standings.failed && (

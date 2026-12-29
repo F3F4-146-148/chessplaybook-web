@@ -48,11 +48,19 @@ export const newsArticles: NewsArticle[] = [
   // The event's days, newest first, live or reported: dayReports.test.ts fails when one of them is not here.
   {
     category: 'World Rapid and Blitz 2026',
-    title: 'World Blitz 2026, Day 1: Live, Who Is Leading',
-    excerpt: 'Thirteen rounds for the open section and ten for the women. The leaders, the results and the surprises, updated through the day.',
+    title: 'World Blitz 2026, Day 2: Live, the Last Rounds and the Knockout',
+    excerpt: 'Both blitz titles are decided on 30 December. The leaders, the results and both finals, updated through the day.',
+    date: '30 December 2026',
+    href: '/news/world-rapid-blitz-2026/blitz-day-2',
+    image: '/assets/news/world-rapid-blitz-2026-day-4/carlsen-praggnanandhaa.webp',
+  },
+  {
+    category: 'World Rapid and Blitz 2026',
+    title: 'World Blitz 2026, Day 1: Niemann Leads After Carlsen Misses a Win',
+    excerpt: 'Carlsen had a win against the leader and drew. Song Yuxin leads the women, and an 11-year-old is second.',
     date: '29 December 2026',
     href: '/news/world-rapid-blitz-2026/blitz-day-1',
-    image: '/assets/news/world-rapid-blitz-2026-day-3/carlsen-abdusattorov.webp',
+    image: '/assets/news/world-rapid-blitz-2026-day-4/niemann.webp',
   },
   {
     category: 'World Rapid and Blitz 2026',
