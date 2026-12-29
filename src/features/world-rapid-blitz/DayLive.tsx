@@ -14,7 +14,7 @@ import { Baked, LiveBrief } from './LiveBrief';
 import { DayStatus } from './DayStatus';
 import { splitLabel } from './RelayControls';
 import {
-  displayName, overviewUrl, resultLabel, roundUrl, scoreLabel, standingsUrl, usePolled,
+  displayName, inPlay, overviewUrl, resultLabel, roundUrl, scoreLabel, standingsUrl, usePolled,
   type RelayBoard, type RelayOverview, type RelayRound, type RelayRoundBoards, type RelaySection, type RelayStanding,
 } from './relay';
 
@@ -51,7 +51,7 @@ function GameLine({ b }: { b: RelayBoard }) {
   return (
     <Link to={gamePath(b)} className="grid min-h-10 grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] items-center gap-2 rounded-md px-2 text-sm hover:bg-muted">
       <span className={`truncate text-right ${won('1-0')}`}>{shortName(b.white.name)}</span>
-      <span className={`text-center font-semibold tabular-nums ${b.result === '*' ? 'text-live' : 'text-link'}`}>{resultLabel(b.result)}</span>
+      <span className={`text-center font-semibold tabular-nums ${inPlay(b) ? 'text-live' : 'text-link'}`}>{resultLabel(b.result, b.lastMove)}</span>
       <span className={`truncate ${won('0-1')}`}>{shortName(b.black.name)}</span>
     </Link>
   );

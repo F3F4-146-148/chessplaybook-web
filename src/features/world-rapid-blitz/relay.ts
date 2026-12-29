@@ -163,10 +163,14 @@ export function whenLabel(at: number, now: number): string {
   return `on ${new Date(at).toLocaleDateString('en', days < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' })} ${time}`;
 }
 
-/** "1-0", "0-1", "½-½" for display; "live" while in play. */
-export function resultLabel(result: string): string {
+/** In play: no result and a first move. The pairings arrive up to an hour before the round, already marked ongoing. */
+export const inPlay = (b: Pick<RelayBoard, 'result' | 'lastMove'>) => b.result === '*' && b.lastMove !== null;
+
+/** "1-0", "0-1", "½-½" for display; "live" while in play, "vs" before the first move. */
+export function resultLabel(result: string, lastMove?: string | null): string {
   if (result === '1/2-1/2') return '½-½';
-  return result === '*' ? 'live' : result;
+  if (result !== '*') return result;
+  return lastMove === null ? 'vs' : 'live';
 }
 
 /** Centiseconds as m:ss (or h:mm:ss). */

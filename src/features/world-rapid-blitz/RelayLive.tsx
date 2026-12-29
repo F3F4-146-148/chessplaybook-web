@@ -12,7 +12,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Radio } from 'lucide-react';
 import type { Key } from '@lichess-org/chessground/types';
 import {
-  clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, overviewUrl, resultLabel, roundUrl, roundSoon, standingsUrl, startLine, startsSoon, usePolled,
+  clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, inPlay, overviewUrl, resultLabel, roundUrl, roundSoon, standingsUrl, startLine, startsSoon, usePolled,
   type RelayBoard, type RelayOverview, type RelayRound, type RelayRoundBoards, type RelaySection, type RelayStanding,
 } from './relay';
 import { useBoardEvals } from './boardEvals';
@@ -74,7 +74,7 @@ function PlayerLine({ p, toMove }: { p: RelayBoard['white']; toMove: boolean }) 
 
 function BoardCard({ b, searched, onOpen }: { b: RelayBoard; searched: ReviewEval | null; onOpen: () => void }) {
   const whiteToMove = b.fen.split(' ')[1] !== 'b';
-  const live = b.result === '*';
+  const live = inPlay(b);
   const evaluation = boardEval(b, searched);
   const number = live && evaluation ? evalLabel(evaluation) : '';
   const lastMove = b.lastMove && b.lastMove.length >= 4 ? [b.lastMove.slice(0, 2), b.lastMove.slice(2, 4)] as Key[] : undefined;
@@ -83,14 +83,14 @@ function BoardCard({ b, searched, onOpen }: { b: RelayBoard; searched: ReviewEva
       type="button"
       onClick={onOpen}
       className="flex w-full flex-col gap-1.5 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/60"
-      aria-label={`Board ${b.board}: ${displayName(b.white.name)} against ${displayName(b.black.name)}, ${live ? `in play${number ? `, evaluation ${number}` : ''}` : resultLabel(b.result)}. Open the game.`}
+      aria-label={`Board ${b.board}: ${displayName(b.white.name)} against ${displayName(b.black.name)}, ${live ? `in play${number ? `, evaluation ${number}` : ''}` : b.result === '*' ? 'not started' : resultLabel(b.result)}. Open the game.`}
     >
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>Board {b.board}</span>
         <span className="inline-flex items-center gap-2 font-semibold">
           {number && <span className="text-[13px] tabular-nums text-foreground">{number}</span>}
           <span className={live ? 'inline-flex items-center gap-1 text-live' : 'text-foreground'}>
-            {live && <Radio className="h-3 w-3" aria-hidden />}{resultLabel(b.result)}
+            {live && <Radio className="h-3 w-3" aria-hidden />}{resultLabel(b.result, b.lastMove)}
           </span>
         </span>
       </div>
@@ -142,8 +142,8 @@ function Boards({ data, onOpen }: { data: RelayRoundBoards; onOpen: (b: RelayBoa
                   {b.white.rating !== null && <span className="ml-1 hidden text-xs text-muted-foreground sm:inline">{b.white.rating}</span>}
                 </td>
                 <td className="px-1 py-1.5 sm:px-2 text-center">
-                  <button type="button" onClick={() => onOpen(b)} className={`whitespace-nowrap rounded px-1 py-0.5 sm:px-2 font-semibold underline-offset-2 hover:underline ${b.result === '*' ? 'text-live' : 'text-foreground'}`} aria-label={`Open board ${b.board}`}>
-                    {resultLabel(b.result)}
+                  <button type="button" onClick={() => onOpen(b)} className={`whitespace-nowrap rounded px-1 py-0.5 sm:px-2 font-semibold underline-offset-2 hover:underline ${inPlay(b) ? 'text-live' : 'text-foreground'}`} aria-label={`Open board ${b.board}`}>
+                    {resultLabel(b.result, b.lastMove)}
                   </button>
                 </td>
                 <td className="px-1 py-1.5 sm:px-2 text-foreground">
