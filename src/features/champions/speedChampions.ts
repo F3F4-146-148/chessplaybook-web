@@ -115,3 +115,12 @@ export function pendingEdition(editions: SpeedEdition[]): SpeedEdition | undefin
 export function latestEdition(editions: SpeedEdition[]): SpeedEdition {
   return [...editions].reverse().find(e => e.champions.length > 0)!;
 }
+
+/** The champions of today: the latest edition decided in both sections. */
+export function currentSpeedChampions(speed: Speed): { year: number; open: string; women: string } {
+  const last = (section: Section, year?: number) =>
+    [...SPEED_CHAMPIONS[speed][section]].reverse().find(e => e.champions.length > 0 && (year === undefined || e.year === year));
+  const open = last('open')!, women = last('women')!;
+  const year = Math.min(open.year, women.year);
+  return { year, open: (last('open', year) ?? open).champions.join(' and '), women: (last('women', year) ?? women).champions.join(' and ') };
+}

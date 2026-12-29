@@ -22,6 +22,9 @@ export const EXTENSION_STORES: readonly ExtensionStore[] = [
   { id: 'safari', label: 'Safari', url: 'https://apps.apple.com/', live: false },
 ];
 
+/** The approved store pages, for the homepage's Organization data (2026-12-29). */
+export const LIVE_STORE_URLS = EXTENSION_STORES.filter((s) => s.live).map((s) => s.url);
+
 export function liveExtensionStores(search = ''): ExtensionStore[] {
   const all = import.meta.env.DEV && new URLSearchParams(search).get('stores') === 'all';
   return EXTENSION_STORES.filter((s) => s.live || all);

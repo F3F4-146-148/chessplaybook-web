@@ -20,6 +20,9 @@ export const HOME_WRAP = 'mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-[3.5v
 /* "Your day" (#662 Phase D): the column's code loads only for a returning visitor, after the page is shown. */
 const YourDaySlot = lazy(() => import('./YourDay'));
 
+/** What the site is, in one sentence with its name (owner, 2026-12-29): beside the title on desktop, under the board card on a phone. */
+const WHAT_WE_ARE = 'Chess Playbook helps you get better at chess: solve puzzles, learn openings, have your games reviewed and play against a computer that plays like a person.';
+
 export function HomeHero() {
   // Never at first render: the built page has no "Your day", so the takeover matches it; filled in just after.
   const [day, setDay] = useState(false);
@@ -45,7 +48,7 @@ export function HomeHero() {
       <div className={`${HOME_WRAP} home-hero-grid relative`}>
         <div className="home-hero-title">
           <RouteHeading routeKey="" variant="hero" hideBody />
-          <p className="home-hero-sub">Start with today's position, then train with the Master: openings, puzzles and guided games.</p>
+          <p className="home-hero-sub">{WHAT_WE_ARE}</p>
           <div className="home-hero-chips">
             <span className="home-chip">A new position every day</span>
             <span className="home-chip">Free, no sign-up</span>
@@ -71,6 +74,7 @@ export function HomeHero() {
             <HomeDaily />
           </div>
         </div>
+        <p className="home-hero-what">{WHAT_WE_ARE}</p>
         {/* Desktop: the Master standing beside the board card, gesturing to it (owner, 2026-12-02, layout B3). Hidden
             on phones, where he leans over the card; lazy, so a phone never downloads it. */}
         <img

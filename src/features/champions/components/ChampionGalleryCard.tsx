@@ -85,7 +85,7 @@ export function ChampionGalleryCard({ champion }: { champion: Champion }) {
             His story, games and puzzles <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
-        <p className="mt-2 line-clamp-3 min-h-[3.75rem] text-sm leading-5 text-muted-foreground">
+        <p className="mt-2 min-h-[3.75rem] text-sm leading-5 text-muted-foreground">
           {champion.biography}
         </p>
         <div className="mt-auto grid grid-cols-2 gap-2 pt-3">

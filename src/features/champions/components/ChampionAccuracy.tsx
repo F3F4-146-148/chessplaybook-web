@@ -40,8 +40,8 @@ export function ChampionAccuracy() {
   return (
     <section id="accuracy" aria-labelledby="champions-accuracy-heading" className="mt-6 scroll-mt-24">
       <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
-        <h2 id="champions-accuracy-heading" className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          <Target className="h-3.5 w-3.5" aria-hidden="true" />How accurately the champions played at their peak
+        <h2 id="champions-accuracy-heading" className="inline-flex items-center gap-2 text-lg font-semibold text-foreground">
+          <Target className="h-4 w-4 text-link" aria-hidden="true" />How accurately the champions played at their peak
         </h2>
         <span className="text-xs text-muted-foreground">{totalGames.toLocaleString('en-US')} games</span>
       </div>

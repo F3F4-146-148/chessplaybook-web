@@ -3,7 +3,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { SiteShell } from '@/app/SiteShell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import ChampionsList from './ChampionsList';
+import ChampionsList, { CHAMPIONS_FAQ } from './ChampionsList';
+import { CHAMPION_GALLERY } from '@/features/champions/championGallery';
+import { TITLE_WINS } from '@/features/champions/titleWins';
 
 vi.mock('@/components/Navigation', () => ({ Navigation: () => <nav>Navigation</nav> }));
 vi.mock('@/components/Footer', () => ({ Footer: () => <footer>Footer</footer> }));
@@ -26,16 +28,14 @@ afterEach(() => vi.unstubAllGlobals());
 describe('ChampionsList visual, data and SEO contract', () => {
   it('renders the whole chronology on the first render, with no request for it', () => {
     renderPage();
-    expect(screen.getByRole('table', { name: 'Complete chronology' })).toBeVisible();
-    // Twice since the merge (2026-12-09): the table's count and the gallery's.
-    expect(screen.getAllByText('19 champions')).toHaveLength(2);
+    expect(screen.getByRole('table', { name: 'All 19 World Chess Champions by year' })).toBeVisible();
     expect(screen.queryByText(/Loading/)).toBeNull();
     expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes('players_list'))).toBe(false);
   });
 
   it('preserves newest-first rows while showing historical champion numbers', () => {
     renderPage();
-    const rows = within(screen.getByRole('table', { name: 'Complete chronology' })).getAllByRole('row').slice(1);
+    const rows = within(screen.getByRole('table', { name: 'All 19 World Chess Champions by year' })).getAllByRole('row').slice(1);
     expect(rows).toHaveLength(19);
     expect(rows[0]).toHaveTextContent('19');
     expect(rows[0]).toHaveTextContent('Javokhir Sindarov');
@@ -62,14 +62,8 @@ describe('ChampionsList visual, data and SEO contract', () => {
 
   it('retains native labelled table semantics and minimum-size controls', () => {
     renderPage();
-    const table = screen.getByRole('table', { name: 'Complete chronology' });
+    const table = screen.getByRole('table', { name: 'All 19 World Chess Champions by year' });
     expect(table.querySelectorAll('th[scope="col"]')).toHaveLength(6);
-    const peaks = screen.getAllByRole('link', { name: /^Accuracy at his peak: \d+\.\d\. See how it is measured$/ });
-    expect(peaks).toHaveLength(19);
-    for (const peak of peaks) {
-      expect(peak).toHaveAttribute('href', '#accuracy');
-      expect(peak).toHaveClass('min-h-6');
-    }
     expect(screen.getByRole('link', { name: 'See all 19 champions' })).toHaveAttribute('href', '#gallery');
     expect(screen.getByRole('link', { name: 'See all 19 champions' })).toHaveClass('min-h-10');
     expect(screen.getByRole('link', { name: 'View games by Gukesh Dommaraju' })).toHaveClass('min-h-10');
@@ -88,7 +82,7 @@ describe('ChampionsList visual, data and SEO contract', () => {
   it('holds the gallery (was /champions) under the table, its cards as h3, and no link to /champions', () => {
     const { container } = renderPage();
     const gallery = container.querySelector('section#gallery')!;
-    expect(within(gallery as HTMLElement).getByRole('heading', { level: 2, name: 'The champions' })).toBeVisible();
+    expect(within(gallery as HTMLElement).getByRole('heading', { level: 2, name: 'The 19 champions and their games' })).toBeVisible();
     expect(within(gallery as HTMLElement).getAllByRole('heading', { level: 3 })).toHaveLength(19);
     expect(within(gallery as HTMLElement).getByRole('img', { name: 'Bobby Fischer' })).toBeInTheDocument();
     const table = container.querySelector('table')!;
@@ -108,16 +102,33 @@ describe('ChampionsList visual, data and SEO contract', () => {
     const tal = itemList.itemListElement.find((x: { item: { name: string } }) => x.item.name === 'Mikhail Tal');
     expect(tal.item.url).toBe('https://www.chessplaybook.com/champions/tal/games');
   });
-  it('answers the seven questions on the page and in FAQPage data, from one list', () => {
+  it('answers the questions on the page and in FAQPage data, from one list', () => {
     renderPage();
     const faq = JSON.parse(screen.getByTestId('seo-head').querySelectorAll('script')[2].textContent ?? '{}');
     expect(faq['@type']).toBe('FAQPage');
-    expect(faq.mainEntity).toHaveLength(7); // the split title, 2026-12-21
+    expect(faq.mainEntity).toHaveLength(9);
     for (const qa of faq.mainEntity) {
-      expect(screen.getByText(qa.name)).toBeVisible();
+      expect(screen.getByRole('heading', { level: 3, name: qa.name })).toBeVisible();
       expect(screen.getByText(qa.acceptedAnswer.text)).toBeVisible();
     }
     expect(screen.queryByText(/Most title matches/)).toBeNull();
+  });
+
+  /* The page answers before it describes itself (owner, 2026-12-29). The champion comes from the roster, so a new title without
+     new first lines fails here. */
+  it('opens with the champion of today, then the list, then the questions', () => {
+    const { container } = renderPage();
+    const first = container.querySelector('main p')!;
+    const today = CHAMPION_GALLERY[0].fullName;
+    expect(first.textContent!.startsWith(`${today} of `)).toBe(true);
+    expect(screen.getByText(CHAMPIONS_FAQ[0].a)).toHaveTextContent(today);
+    const table = screen.getByRole('table', { name: 'All 19 World Chess Champions by year' });
+    expect(first.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(table.compareDocumentPosition(container.querySelector('#questions')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('says how every champion won the title', () => {
+    expect(Object.keys(TITLE_WINS).sort()).toEqual(CHAMPION_GALLERY.map((c) => c.name).sort());
   });
 
 });

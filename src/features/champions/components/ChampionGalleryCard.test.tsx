@@ -19,7 +19,7 @@ describe('ChampionGalleryCard visual and interaction contract', () => {
     expect(card).toHaveClass('surface-card', 'rounded-lg', 'overflow-hidden');
     expect(card?.className).toContain('grid-cols-[8rem_minmax(0,1fr)]');
     expect(card?.className).toContain('sm:flex-col');
-    expect(screen.getByText(longChampionFixture.biography)).toHaveClass('line-clamp-3');
+    expect(screen.getByText(longChampionFixture.biography).className).not.toContain('line-clamp'); // facts, shown whole (2026-12-29)
   });
 
   it('preserves explicit routes, accessible names and intrinsic lazy portrait dimensions', () => {

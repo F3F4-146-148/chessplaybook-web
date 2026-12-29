@@ -98,7 +98,7 @@ const LASTMOD = {
     overstated one, which is the worse of the two: a sitemap that overstates gets
     its lastmod distrusted wholesale, and then the honest entries stop working.
   */
-  home: '2026-12-08', // rebuilt 2 Dec (#662), light theme 4 Dec, champions strip order 6 Dec; Puzzles card free (#766, 8 Dec)
+  home: '2026-12-29', // rebuilt 2 Dec (#662), light theme 4 Dec, champions strip order 6 Dec; Puzzles card free (#766, 8 Dec)
   /*
     The puzzles feature pages, on their own key because they change on their own
     cadence — and did so on a different date from the homepage. `/puzzles` stopped
@@ -152,7 +152,7 @@ const LASTMOD = {
   // games left the lists and every date was repaired (CHAMPION_PAGES_CONTENT_ANALYSIS).
   champions: '2026-12-10',
   // /champions/list since the merge (#805, 9 Dec): the table, the 18 gallery cards from /champions and six questions.
-  championsList: '2026-12-21', // the split title of 1993-2006 explained (#1105)
+  championsList: '2026-12-29', // the split title of 1993-2006 explained (#1105)
   // Bobby Fischer's page (#654): its own date, so a change to it says nothing about the 36 list pages.
   championFischer: '2026-12-09',
   // The World Rapid and World Blitz champions (growth W3): bump after each December edition.

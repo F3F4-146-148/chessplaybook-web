@@ -9,108 +9,108 @@
     "fullName": "Gukesh Dommaraju",
     "imagePath": "assets/images/champions/portraits-v1/Gukesh.webp",
     "championshipYears": "World Champion 2024-2026",
-    "biography": "The youngest world chess champion in history, winning the title at age 18. Known for his deep preparation and exceptional tactical vision."
+    "biography": "Born in Chennai in 2006, he won the 2024 Candidates at 17 and became the youngest world champion at 18. He lost the title to Sindarov in 2026."
   },
   "Ding": {
     "fullName": "Ding Liren",
     "imagePath": "assets/images/champions/portraits-v1/Ding.webp",
     "championshipYears": "World Champion 2023-2024",
-    "biography": "First Chinese world champion, known for his solid positional play and exceptional endgame technique. Rose to prominence through consistent tournament victories."
+    "biography": "The first Chinese player to win the open world title. He won it with Black in the last game of a rapid tiebreak against Nepomniachtchi, and lost it to Gukesh in 2024."
   },
   "Carlsen": {
     "fullName": "Magnus Carlsen",
     "imagePath": "assets/images/champions/portraits-v1/Carlsen.webp",
     "championshipYears": "World Champion 2013-2023",
-    "biography": "Highest-rated player in chess history with a peak rating of 2882. Known for his universal playing style, exceptional endgame technique, and ability to grind down opponents in seemingly equal positions."
+    "biography": "He took the title from Anand at 22, won all five of his title matches, and chose not to defend it in 2023. His rating of 2882 in May 2014 is the highest ever."
   },
   "Anand": {
     "fullName": "Viswanathan Anand",
     "imagePath": "assets/images/champions/portraits-v1/Anand.webp",
     "championshipYears": "World Champion 2000-2002, 2007-2013",
-    "biography": "First Asian world champion and India's greatest chess player. Known for his rapid playing style, deep opening preparation, and versatility across all phases of the game."
+    "biography": "India's first world champion. He won the FIDE title in 2000 and the undisputed title in 2007, defended it against Kramnik, Topalov and Gelfand, and lost it to Carlsen in 2013."
   },
   "Kramnik": {
     "fullName": "Vladimir Kramnik",
     "imagePath": "assets/images/champions/portraits-v1/Kramnik.webp",
     "championshipYears": "World Champion 2000-2007",
-    "biography": "Defeated Kasparov to become world champion. Master of strategic chess known for his deep understanding of positional play and the Berlin Defense."
+    "biography": "He took the title from Kasparov in London in 2000 without losing a game. In 2006 he beat Topalov, and the two world titles became one again."
   },
   "Kasparov": {
     "fullName": "Garry Kasparov",
     "imagePath": "assets/images/champions/portraits-v1/Kasparov.webp",
     "championshipYears": "World Champion 1985-2000",
-    "biography": "Regarded as one of the greatest chess players of all time. Known for his aggressive, dynamic style and deep opening preparation. Dominated chess for 15 years with innovative play."
+    "biography": "He beat Karpov at 22 and kept the title for 15 years. The two met in five title matches and played 144 games in them."
   },
   "Karpov": {
     "fullName": "Anatoly Karpov",
     "imagePath": "assets/images/champions/portraits-v1/Karpov.webp",
     "championshipYears": "World Champion 1975-1985",
-    "biography": "Legendary positional player known for his strategic mastery and endgame technique. His rivalry with Kasparov produced some of the greatest chess matches in history."
+    "biography": "He received the title in 1975, when Fischer did not defend it, and beat Korchnoi twice to keep it. He lost it to Kasparov in 1985."
   },
   "Fischer": {
     "fullName": "Bobby Fischer",
     "imagePath": "assets/images/champions/portraits-v1/Fischer.webp",
     "championshipYears": "World Champion 1972-1975",
-    "biography": "American chess legend who ended Soviet dominance in 1972. Known for his perfect play, deep opening preparation, and revolutionary contributions to chess theory. His match against Spassky was a Cold War sensation."
+    "biography": "The first champion born in the United States. In 1972 he lost the first game to Spassky, did not appear for the second, and still won the match. He never defended the title."
   },
   "Spassky": {
     "fullName": "Boris Spassky",
     "imagePath": "assets/images/champions/portraits-v1/Spassky.webp",
     "championshipYears": "World Champion 1969-1972",
-    "biography": "Soviet grandmaster known for his universal playing style and sporting attitude. His loss to Fischer in 1972 marked a turning point in chess history."
+    "biography": "He lost his first title match to Petrosian in 1966 and won the second in 1969. In Reykjavik in 1972 he lost the title to Fischer, in his only defence."
   },
   "Petrosian": {
     "fullName": "Tigran Petrosian",
     "imagePath": "assets/images/champions/portraits-v1/Petrosian.webp",
     "championshipYears": "World Champion 1963-1969",
-    "biography": "Master of defense and prophylaxis, known as 'Iron Tigran.' His deep understanding of chess strategy and exceptional defensive skills made him nearly unbeatable in his prime."
+    "biography": "Born in Tbilisi and called Iron Tigran, because he was so hard to beat. In 1966 he beat Spassky, the first champion in 32 years to win a title defence."
   },
   "Tal": {
     "fullName": "Mikhail Tal",
     "imagePath": "assets/images/champions/portraits-v1/Tal.webp",
     "championshipYears": "World Champion 1960-1961",
-    "biography": "The 'Magician from Riga' known for his brilliant tactical sacrifices and imaginative attacking play. His aggressive style and creative combinations thrilled chess fans worldwide."
+    "biography": "The Magician from Riga, famous for his sacrifices. He beat Botvinnik at 23, the youngest champion up to then, and lost the rematch a year later."
   },
   "Smyslov": {
     "fullName": "Vasily Smyslov",
     "imagePath": "assets/images/champions/portraits-v1/Smyslov.webp",
     "championshipYears": "World Champion 1957-1958",
-    "biography": "Soviet grandmaster renowned for his harmonious positional play and exceptional endgame mastery. His smooth, aesthetic style earned him admiration throughout the chess world."
+    "biography": "He drew his first title match against Botvinnik in 1954, won the second in 1957 and lost the rematch a year later. In 1984 he reached the Candidates final again."
   },
   "Botvinnik": {
     "fullName": "Mikhail Botvinnik",
     "imagePath": "assets/images/champions/portraits-v1/Botvinnik.webp",
     "championshipYears": "World Champion 1948-1957, 1958-1960, 1961-1963",
-    "biography": "The 'Patriarch of Soviet Chess' who dominated the post-war era. Known for his scientific approach to chess, deep preparation, and training methods that influenced generations of players."
+    "biography": "He won the 1948 tournament, held after Alekhine had died as champion. He lost the title to Smyslov and to Tal, and won it back in the rematch both times."
   },
   "Euwe": {
     "fullName": "Max Euwe",
     "imagePath": "assets/images/champions/portraits-v1/Euwe.webp",
     "championshipYears": "World Champion 1935-1937",
-    "biography": "Dutch grandmaster and mathematics professor who stunned the chess world by defeating Alekhine. Known for his systematic approach and contributions to chess education."
+    "biography": "A Dutch mathematician who beat Alekhine by one point in 1935 and lost the rematch in 1937. He was President of FIDE from 1970 to 1978."
   },
   "Alekhine": {
     "fullName": "Alexander Alekhine",
     "imagePath": "assets/images/champions/portraits-v1/Alekhine.webp",
     "championshipYears": "World Champion 1927-1935, 1937-1946",
-    "biography": "One of the greatest attacking players in chess history. Known for his complex combinations, deep strategic understanding, and the Alekhine Defense which bears his name."
+    "biography": "He beat Capablanca in 1927 in a match of 34 games. He lost the title to Euwe in 1935, won it back two years later, and is the only champion who died holding it."
   },
   "Capablanca": {
     "fullName": "José Raúl Capablanca",
     "imagePath": "assets/images/champions/portraits-v1/Capablanca.webp",
     "championshipYears": "World Champion 1921-1927",
-    "biography": "The 'Chess Machine' known for his seemingly effortless mastery and exceptional endgame play. His simple, clear style made difficult positions look easy and inspired generations."
+    "biography": "Born in Havana, he took the title from Lasker there in 1921 without losing a game. He lost it to Alekhine in 1927 and never got a rematch."
   },
   "Lasker": {
     "fullName": "Emanuel Lasker",
     "imagePath": "assets/images/champions/portraits-v1/Lasker.webp",
     "championshipYears": "World Champion 1894-1921",
-    "biography": "Held the world title for 27 years, the longest reign in chess history. Mathematician and philosopher who brought psychological warfare into chess, adjusting his style to opponent weaknesses."
+    "biography": "He beat Steinitz at 25 and was champion for 27 years, longer than anyone. He also had a doctorate in mathematics."
   },
   "Steinitz": {
     "fullName": "Wilhelm Steinitz",
     "imagePath": "assets/images/champions/portraits-v1/Steinitz.webp",
     "championshipYears": "World Champion 1886-1894",
-    "biography": "The first official world chess champion and father of modern chess theory. Revolutionized chess by introducing positional principles and systematic strategic planning."
+    "biography": "The first official world champion. He beat Zukertort in 1886 after trailing 4-1, defended the title against Chigorin and Gunsberg, and lost it to Lasker in 1894."
   }
 }

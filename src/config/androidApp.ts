@@ -6,6 +6,8 @@
  */
 export type AndroidLinkPlace = 'footer' | 'home';
 
+export const PLAY_STORE_PAGE = 'https://play.google.com/store/apps/details?id=com.chessplaybook.app';
+
 export const androidAppUrl = (from: AndroidLinkPlace): string =>
   `https://play.google.com/store/apps/details?id=com.chessplaybook.app&referrer=${encodeURIComponent(`utm_source=website&utm_medium=${from}`)}`;
 

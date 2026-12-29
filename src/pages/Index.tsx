@@ -23,6 +23,8 @@
  * the <title> and the ad copy cannot disagree. The switch rolls back on its
  * own, separately from the design tokens' switch.
  */
+import { PLAY_STORE_PAGE } from '@/config/androidApp';
+import { LIVE_STORE_URLS } from '@/features/game-review/extensionStores';
 import { lazy, Suspense } from 'react';
 import { isAppMode } from '@/app/appMode';
 import { lazyRetry, prerenderable } from '@/app/prerenderable';
@@ -68,13 +70,13 @@ const Index = () => {
           "@type": "Organization",
           "name": "Chess Playbook",
           // The site name Google shows above our results (2026-12-09): the WebSite block in
-          // index.html carries the same name and alternates, and the url is the homepage exactly.
-          "alternateName": ["ChessPlaybook", "chessplaybook.com"],
+          // index.html carries the same name and alternate (the domain left out since 2026-12-29: it was the one shown), and the url is the homepage exactly.
+          "alternateName": ["ChessPlaybook"],
           "url": "https://www.chessplaybook.com/",
           "logo": "https://www.chessplaybook.com/chess-queen-icon.png",
           "description": routeMeta[""].description,
-          // our accounts elsewhere, so search engines tie them to the site (2026-11-25)
-          "sameAs": [YOUTUBE_CHANNEL_URL]
+          // our accounts and store pages elsewhere, so search engines tie the name to the site (2026-11-25, stores 2026-12-29)
+          "sameAs": [YOUTUBE_CHANNEL_URL, PLAY_STORE_PAGE, ...LIVE_STORE_URLS]
         })}</script>
         {/* No `WebSite` block here. index.html already carries one, with its
             description patched from this same route-meta entry by
