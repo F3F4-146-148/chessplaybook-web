@@ -94,11 +94,9 @@ export const PLAY_ONE_PANEL_LIVE: boolean = true;
 export const OPENINGS_ONE_PANEL_LIVE: boolean = true;
 
 /**
- * "YOUR DAY" ON THE HOME PAGE (#662, plan HOMEPAGE_PREMIUM Phase D): for a visitor who used the site in the last 14
- * days, today's free counts and the Master's greeting on the right of the hero (on a phone under the board card).
- * Read by the build (vite.config.ts writes the pre-paint script only when on) and by `HomeHero`. Off, no browser
- * storage can bring it back. On in a build made with `VITE_HOME_DAY_LIVE=on` (staging first, as the guided games);
- * released by making this `true`. In DEV `?day=1` (your own record) or `?day=demo` shows it for this visit.
+ * "YOUR DAY" (#662, plan HOMEPAGE_PREMIUM Phase D), IN THE ANDROID APP ONLY since 2026-12-30: today's free counts and
+ * the Master's greeting, for a visitor who used the site in the last 14 days. The website's home page shows the Game
+ * review box to everyone in its place (owner: nobody used it; 5 presses outside Romania in 26 days). Read by the build:
+ * vite.config.ts writes the pre-paint mark when this is `true` or with `VITE_HOME_DAY_LIVE=on`; the app's home reads it.
  */
 export const HOME_DAY_RELEASED = false;
-export const HOME_DAY_LIVE: boolean = HOME_DAY_RELEASED || BUILD_ENV?.VITE_HOME_DAY_LIVE === 'on';

@@ -10,7 +10,7 @@ import { SITE_NAME, rememberedPlayer, usernameProblem, type PlayerSite } from '@
 
   Two forms, one shown at a time (index.css, `.home-review*`), each in room the hero already had, so nothing moves:
   the box beside the standing Master on a wide window, and one button where there is no room for it (a phone: beside the
-  Master's head, above the board; a narrow desktop window, or "Your day" on screen: in the title's row of chips).
+  Master's head, above the board; a narrow desktop window: in the title's row of chips).
   Judged after 4 weeks: 10 people using it and 5 finished reviews keep it, under 5 take it out.
 */
 
