@@ -32,12 +32,12 @@ function Card({ path, event }: { path: string; event: AppEvent }) {
     section && round ? roundUrl(section.key, round.n, event.relay) : null,
     round && (round.ongoing || startsSoon(round, now)) ? 15_000 : null,
   );
-  // The next round's boards as soon as they are paired, as on the event's page.
+  // The newest round that has moves, as on the event's page (owner, 2026-12-29): the next one from its first move.
   const paired = usePolled<RelayRoundBoards>(section && next ? roundUrl(section.key, next.n, event.relay) : null, 15_000);
-  // A round without pairings yet keeps the boards of the round before it, as on the event's page.
-  const before = section && round && boards.data?.boards.length === 0 ? section.rounds.find((r) => r.n === round.n - 1 && r.finished) : undefined;
+  const hasMoves = (d: RelayRoundBoards | null) => !!d?.boards.some((b) => b.lastMove);
+  const before = section && round && boards.data && !hasMoves(boards.data) ? section.rounds.find((r) => r.n === round.n - 1) : undefined;
   const played = usePolled<RelayRoundBoards>(section && before ? roundUrl(section.key, before.n, event.relay) : null, null);
-  const shown = [paired.data, boards.data, played.data].find((d) => d?.boards.length);
+  const shown = [paired.data, boards.data, played.data].find(hasMoves) ?? boards.data;
   const board = shown?.boards[0];
   const left = boards.data?.boards.filter((b) => b.result === '*').length ?? 0;
   const moving = !!boards.data?.boards.some((b) => b.lastMove);

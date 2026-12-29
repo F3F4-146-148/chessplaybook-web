@@ -80,13 +80,15 @@ export function startsSoon(r: RelayRound, now = Date.now()): boolean {
   return !r.finished && r.startsAt !== null && r.startsAt - now <= 3_600_000;
 }
 
-/** Between two rounds: the round that starts within the hour, whose pairings are shown as soon as Lichess has them (owner,
-    2026-12-26). Overnight the finished round and its results stay. */
+/** The next round to look at: after a finished round, the one that starts within the hour; while a round still has games
+    going on, the next one once its time has come. The page moves to it at its first move, whatever is unfinished before it
+    (owner, 2026-12-29: one board of round 3 never got a result). Overnight the finished round and its results stay. */
 export function roundSoon(section: RelaySection | undefined, now = Date.now()): RelayRound | null {
   const shown = section?.rounds.find((r) => r.n === defaultRound(section, now));
-  if (!section || !shown?.finished) return null;
+  if (!section || !shown) return null;
   const next = section.rounds.find((r) => r.n === shown.n + 1);
-  return next && startsSoon(next, now) ? next : null;
+  if (!next || !startsSoon(next, now)) return null;
+  return shown.finished || (next.startsAt ?? Infinity) <= now ? next : null;
 }
 
 /** The section to show first: one with a round in play, else the Swiss section whose latest round started most recently
