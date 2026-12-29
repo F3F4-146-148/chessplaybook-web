@@ -5,7 +5,7 @@ import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
 import { CHAMPIONS_LIST } from '@/features/champions/championsListData';
 import { championHref } from '@/features/champions/championStories';
 import {
-  SPEED_CHAMPIONS, latestEdition, pendingEdition, titleCounts, type Section, type Speed, type SpeedEdition,
+  SPEED_CHAMPIONS, championsSentence, latestEdition, pendingEdition, titleCounts, type Section, type Speed, type SpeedEdition,
 } from '@/features/champions/speedChampions';
 
 /*
@@ -260,6 +260,7 @@ export function SpeedChampionsPage({ speed }: { speed: Speed }) {
         <main className="flex-grow px-2 pb-8 pt-2 sm:px-4">
           <div className="mx-auto max-w-5xl">
             <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{c.title}</h1>
+            <p className="mb-4 max-w-3xl text-base leading-7 text-foreground" data-first-line>{championsSentence(speed)}</p>
 
             <CurrentChampions speed={speed} />
 
@@ -278,14 +279,14 @@ export function SpeedChampionsPage({ speed }: { speed: Speed }) {
             <MostTitles speed={speed} />
 
             <Block id={`${speed}-questions-heading`} label="Questions" icon={<HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />} className="mt-4">
-              <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">
+              <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
                 {faq.map(({ q, a }) => (
                   <div key={q}>
-                    <dt className="font-semibold text-foreground">{q}</dt>
-                    <dd className="mt-1 text-sm leading-6 text-muted-foreground">{a}</dd>
+                    <h3 className="font-semibold text-foreground">{q}</h3>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{a}</p>
                   </div>
                 ))}
-              </dl>
+              </div>
             </Block>
 
             <p className="mt-4 px-0.5 text-xs text-muted-foreground">

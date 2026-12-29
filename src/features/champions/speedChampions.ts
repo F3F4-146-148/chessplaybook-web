@@ -124,3 +124,27 @@ export function currentSpeedChampions(speed: Speed): { year: number; open: strin
   const year = Math.min(open.year, women.year);
   return { year, open: (last('open', year) ?? open).champions.join(' and '), women: (last('women', year) ?? women).champions.join(' and ') };
 }
+
+/** For the sentence below. A new champion needs a line here (the test fails without it); players of 29 and 30 December 2026 added ahead. */
+const COUNTRY: Record<string, string> = {
+  'Pranav V': 'India', 'Lei Tingjie': 'China', 'Magnus Carlsen': 'Norway', 'Bibisara Assaubayeva': 'Kazakhstan',
+  'Hans Niemann': 'the USA', 'Arjun Erigaisi': 'India', 'Praggnanandhaa Rameshbabu': 'India', 'Jeffery Xiong': 'the USA', 'Ediz Gurel': 'Turkey',
+  'Baadur Jobava': 'Georgia', 'Song Yuxin': 'China', 'Bodhana Sivanandan': 'England', 'Lu Miaoyi': 'China', 'Koneru Humpy': 'India',
+  'Vaishali Rameshbabu': 'India', 'Ju Wenjun': 'China', 'Tan Zhongyi': 'China',
+};
+
+/**
+ * The first sentence of the page (#1306, wording approved by the owner 2026-12-29): "Pranav V of India is the World Rapid
+ * Champion, and Lei Tingjie of China is the women's champion. Both won their titles in Istanbul on 28 December 2026."
+ */
+export function championsSentence(speed: Speed, table: Record<Section, SpeedEdition[]> = SPEED_CHAMPIONS[speed]): string {
+  const open = latestEdition(table.open);
+  const women = latestEdition(table.women);
+  const who = (e: SpeedEdition) => e.champions.map(n => (COUNTRY[n] ? `${n} of ${COUNTRY[n]}` : n)).join(' and ');
+  const shared = (e: SpeedEdition) => e.champions.length > 1;
+  const where = (e: SpeedEdition) => `in ${e.host?.split(',')[0]} ${e.decidedOn ? `on ${e.decidedOn} ${e.year}` : `in ${e.year}`}`;
+  const title = `World ${speed === 'rapid' ? 'Rapid' : 'Blitz'} Champion`;
+  const first = `${who(open)} ${shared(open) ? `are the ${title}s` : `is the ${title}`}, and ${who(women)} ${shared(women) ? "are the women's champions" : "is the women's champion"}.`;
+  if (where(open) === where(women)) return `${first} ${shared(open) || shared(women) ? 'They' : 'Both'} won their titles ${where(open)}.`;
+  return `${first} The open title was won ${where(open)}, the women's ${where(women)}.`;
+}

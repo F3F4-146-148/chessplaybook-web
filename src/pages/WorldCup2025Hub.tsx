@@ -8,6 +8,7 @@
 import { TournamentHub } from '@/components/tournament-template/TournamentHub';
 import { WORLD_CUP_2025_CONFIG } from '@/config/tournaments/worldcup2025';
 import SeoHead from '@/components/SeoHead';
+import { QuickAnswer } from '@/components/QuickAnswer';
 
 export default function WorldCup2025Hub() {
   return (
@@ -35,7 +36,15 @@ export default function WorldCup2025Hub() {
         })}</script>
       </SeoHead>
 
-      <TournamentHub config={WORLD_CUP_2025_CONFIG} />
+      {/* The winner first (#1306, owner 2026-12-29). Facts: the Sindarov story, chapter Goa. */}
+      <TournamentHub config={WORLD_CUP_2025_CONFIG}>
+        <QuickAnswer question="Who won the World Cup 2025?" className="mb-8">
+          <p>
+            Javokhir Sindarov of Uzbekistan won the FIDE World Cup 2025 in Goa, India. He beat Wei Yi of China in the final after
+            a rapid tiebreak and, at 19, became the youngest player ever to win it.
+          </p>
+        </QuickAnswer>
+      </TournamentHub>
     </>
   );
 }

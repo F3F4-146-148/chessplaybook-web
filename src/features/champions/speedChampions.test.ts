@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import routeMeta from '@/config/route-meta.json';
-import { SPEED_CHAMPIONS, latestEdition, pendingEdition, titleCounts, type SpeedEdition } from './speedChampions';
+import { SPEED_CHAMPIONS, championsSentence, latestEdition, pendingEdition, titleCounts, type SpeedEdition } from './speedChampions';
 
 const upTo2025 = (editions: SpeedEdition[]) => editions.filter(e => e.year <= 2025);
 
@@ -49,5 +49,18 @@ describe('World Rapid and Blitz champions', () => {
         expect(text).toContain(`in ${open.year}`);
       }
     }
+  });
+
+  it('says who the champions are in one sentence, with their countries', () => {
+    expect(championsSentence('rapid')).toBe("Pranav V of India is the World Rapid Champion, and Lei Tingjie of China is the women's champion. Both won their titles in Istanbul on 28 December 2026.");
+    for (const speed of ['rapid', 'blitz'] as const) for (const section of ['open', 'women'] as const) {
+      for (const name of latestEdition(SPEED_CHAMPIONS[speed][section]).champions) expect(championsSentence(speed)).toContain(`${name} of `);
+    }
+  });
+
+  it('never says both won on one day when only one title is decided', () => {
+    const e = (year: number, champions: string[], decidedOn?: string): SpeedEdition => ({ year, host: year === 2026 ? 'Istanbul, Turkey' : 'Doha, Qatar', champions, decidedOn });
+    expect(championsSentence('blitz', { open: [e(2025, ['Magnus Carlsen']), e(2026, [], '30 December')], women: [e(2026, ['Song Yuxin'], '30 December')] }))
+      .toBe("Magnus Carlsen of Norway is the World Blitz Champion, and Song Yuxin of China is the women's champion. The open title was won in Doha in 2025, the women's in Istanbul on 30 December 2026.");
   });
 });

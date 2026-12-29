@@ -156,14 +156,14 @@ const LASTMOD = {
   // Bobby Fischer's page (#654): its own date, so a change to it says nothing about the 36 list pages.
   championFischer: '2026-12-09',
   // The World Rapid and World Blitz champions (growth W3): bump after each December edition.
-  speedChampions: '2026-12-28', // the 2026 rapid champions
+  speedChampions: '2026-12-29', // one sentence first (29 Dec); the 2026 rapid champions
   championCarlsen: '2026-12-10',
   championSindarov: '2026-12-12',
   championStories: '2026-12-10',
   tataSteelHistory: '2026-12-22',
   tataSteelHub: '2026-12-28',
   // Event hubs: the events are over; these are archival end dates.
-  worldCup2025: '2026-12-10', // rounds open over the hub (plan B); round cards no longer headings
+  worldCup2025: '2026-12-29', // the winner first (29 Dec); rounds open over the hub (plan B); round cards no longer headings
   candidates2026: '2026-12-28', // who won, at the top
   worldChampionship2026: '2026-12-28', // the final score in the built page
   // /world-championship-cycle, split from `core` 2026-12-12: reworked for the 2026-2028 cycle (W2).
