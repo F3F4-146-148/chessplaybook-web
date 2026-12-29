@@ -39,6 +39,9 @@ export const STRIPE_RETURN_PARAM = 'checkout';
 /** How long Buy waits for the browser to leave for Stripe before it works again. */
 export const LEAVE_TIMEOUT_MS = 20_000;
 
+/** When the shop's answer (who sells) fails, it is asked again after these waits; then the page says so (#1327). */
+export const SHOP_RETRIES_MS = [1000, 2500];
+
 /** What buy() needs: the plan, Paddle's price id when Paddle sells, and the price shown (checked by the server). */
 /** A guest checkout's refusals, one plain line each (ui-copy). */
 const GUEST_REFUSAL: Record<string, string> = {
@@ -53,6 +56,10 @@ export interface BuyChoice { key: PlanKey; priceId: string | null; minor?: numbe
 export interface PremiumOffer {
   /** False until the API has said who sells. */
   checked: boolean;
+  /** The shop did not answer, after every retry: `provider` is then null because it is unknown, not because nobody sells. */
+  shopFailed: boolean;
+  /** Ask the shop again, after `shopFailed`. */
+  retryShop: () => void;
   /** Who sells; null when nobody does. */
   provider: PaymentsProvider | null;
   /** Paddle's settings, only when Paddle sells. */
@@ -93,6 +100,9 @@ export interface PremiumOffer {
 export function usePremiumOffer({ prices = true }: { prices?: boolean } = {}): PremiumOffer {
   const { user, isLoading: authLoading } = useAuth();
   const [checked, setChecked] = useState(false);
+  const [shopFailed, setShopFailed] = useState(false);
+  const [asked, setAsked] = useState(0);
+  const retryShop = useCallback(() => { setShopFailed(false); setChecked(false); setAsked((n) => n + 1); }, []);
   const [provider, setProvider] = useState<PaymentsProvider | null>(null);
   const [guestCheckout, setGuestCheckout] = useState(false);
   const [settings, setSettings] = useState<CheckoutSettings | null>(null);
@@ -125,8 +135,14 @@ export function usePremiumOffer({ prices = true }: { prices?: boolean } = {}): P
        every button, price and plan that depends on a seller stays away, and buy() refuses. */
     if (isAppMode()) { setChecked(true); return; }
     (async () => {
-      const found = await fetchCheckoutSettings();
+      let found = await fetchCheckoutSettings();
+      for (const wait of SHOP_RETRIES_MS) {
+        if (cancelled || !found.failed) break;
+        await new Promise((done) => { window.setTimeout(done, wait); });
+        if (!cancelled) found = await fetchCheckoutSettings();
+      }
       if (cancelled) return;
+      setShopFailed(found.failed === true);
       setProvider(found.provider);
       setGuestCheckout(found.provider === 'stripe' && found.guestCheckout === true);
       setSettings(found.settings);
@@ -141,7 +157,7 @@ export function usePremiumOffer({ prices = true }: { prices?: boolean } = {}): P
       }
     })();
     return () => { cancelled = true; };
-  }, [prices]);
+  }, [prices, asked]);
 
   /*
     The account's state, once there is an account (a guest has none): on the Premium page only when
@@ -149,7 +165,7 @@ export function usePremiumOffer({ prices = true }: { prices?: boolean } = {}): P
     menu may have read it while nobody sells (A1b). A failed lookup stays unknown, so nothing can be bought,
     and the page says why.
   */
-  const wantsState = Boolean(user) && (Boolean(provider) || !prices);
+  const wantsState = Boolean(user) && (Boolean(provider) || !prices || shopFailed);
   const { load, failed } = account;
   useEffect(() => {
     if (wantsState) load();
@@ -388,5 +404,5 @@ export function usePremiumOffer({ prices = true }: { prices?: boolean } = {}): P
     }
   }, [provider, settings, user, stateKnown, state, purchased, readPremium, release, guestCheckout]);
 
-  return { checked, provider, settings, guestCheckout, plans, state, stateKnown, purchased, extendWait, guestDone, busy, setState, message, setMessage, buy };
+  return { checked, shopFailed, retryShop, provider, settings, guestCheckout, plans, state, stateKnown, purchased, extendWait, guestDone, busy, setState, message, setMessage, buy };
 }

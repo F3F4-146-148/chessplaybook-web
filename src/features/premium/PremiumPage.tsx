@@ -127,13 +127,14 @@ function day(sqliteUtc: string | null): string | null {
 export default function PremiumPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { checked, provider, guestCheckout, plans, state, stateKnown, purchased, extendWait, guestDone, busy, message, buy } = usePremiumOffer();
+  const { checked, shopFailed, retryShop, provider, guestCheckout, plans, state, stateKnown, purchased, extendWait, guestDone, busy, message, buy } = usePremiumOffer();
   const country = useVisitorCountry();
 
   const live = provider !== null;
   /* The cards: Paddle's preview when Paddle sells, else the table for the visitor's country (Stripe's
-     prices, and the prices before launch). */
-  const cards: ShownPlan[] | null = useMemo(() => planCards(checked, provider, plans, country), [checked, provider, plans, country]);
+     prices, and the prices before launch). Shown before the shop has answered (`true`): they are the prices it
+     charges, and the visitor does not wait for them (#1327). Buy works once the shop has answered. */
+  const cards: ShownPlan[] | null = useMemo(() => planCards(true, provider, plans, country), [provider, plans, country]);
 
   /* The chosen plan (PlanCards.tsx, shared with /membership, #467 B1): the one carried through sign-in (?plan=),
      else the first card; locked while a purchase opens or waits (`waiting` below, as an expression here). One
@@ -161,7 +162,7 @@ export default function PremiumPage() {
     && (provider === 'stripe' || chosen.priceId !== null);
   /* #521 Phase F: where the server sells to guests, a visitor who is not signed in buys straight away. */
   const buysAsGuest = !user && guestCheckout;
-  const buyLabel = user || buysAsGuest ? 'Buy' : 'Sign in to buy';
+  const buyLabel = user || buysAsGuest || !live ? 'Buy' : 'Sign in to buy';
   /*
     ANOTHER YEAR FOR A PASS HOLDER (owner, 2026-11-24, option A). The account card's "Add another year" used to
     land here on a holder box with nothing to buy, while the server sells a pass on a pass, starting where the
@@ -203,13 +204,13 @@ export default function PremiumPage() {
   useEffect(() => {
     /* Decided once the page knows whether a Buy would work: the intent is used up EITHER WAY (Codex, 2026-11-26),
        or a blocked one (a holder, a pending purchase) stays armed and a later change opens a checkout unpressed. */
-    if (!autoBuy || autoBuyDone.current || !user || !checked || !stateKnown || cards === null || busy) return;
+    if (!autoBuy || autoBuyDone.current || !user || !checked || shopFailed || !stateKnown || cards === null || busy) return;
     autoBuyDone.current = true;
     setUrlParams((p) => { p.delete('buy'); return p; }, { replace: true });
     if (!canBuy || !chosen) return;
     logGA4Event({ name: 'premium_checkout_started', params: { plan: chosen.key, control: 'sign_in', ...askParam } });
     void buy({ key: chosen.key, priceId: chosen.priceId, minor: chosen.minor, currency: chosen.currency }, country);
-  }, [autoBuy, user, checked, stateKnown, cards, canBuy, chosen, busy, buy, country, setUrlParams]);
+  }, [autoBuy, user, checked, shopFailed, stateKnown, cards, canBuy, chosen, busy, buy, country, setUrlParams]);
 
   /* The phone's bar: once the plans have scrolled above the screen, and only when there is something to buy. */
   const plansRef = useRef<HTMLElement>(null);
@@ -396,21 +397,27 @@ export default function PremiumPage() {
                       {/* The pending line's last words link to /membership, where Manage is (#467 B5). */}
                       {blockedLine === STRIPE_PENDING_LINE ? <PendingLine /> : blockedLine}
                     </p>
-                  ) : live ? (
+                  ) : live || !checked || shopFailed ? (
+                    /* ONE BUTTON WHILE THE SHOP IS ASKED, WHEN IT DOES NOT ANSWER, AND TO BUY (#1327): the same place and
+                       size in all three, so nothing moves. "Soon" is only for a shop that said nobody sells. */
                     <button
                       type="button"
                       data-premium="action"
-                      onClick={() => onBuy('plans')}
-                      disabled={!canBuy || busy}
-                      className="v2-btn-gold h-12 w-full text-[18px] font-bold disabled:cursor-wait disabled:opacity-60 md:h-[calc(48*var(--pu))] md:text-[length:max(16px,calc(18*var(--pu)))]"
+                      data-shop={live ? 'open' : shopFailed ? 'failed' : 'asking'}
+                      onClick={() => (shopFailed ? retryShop() : onBuy('plans'))}
+                      disabled={!shopFailed && (!canBuy || busy)}
+                      className={shopFailed
+                        ? 'h-12 w-full rounded-full text-[15px] font-semibold text-foreground ring-1 ring-primary/50 hover:ring-primary md:h-[calc(48*var(--pu))] md:text-[length:max(13px,calc(15*var(--pu)))]'
+                        : 'v2-btn-gold h-12 w-full text-[18px] font-bold disabled:cursor-wait disabled:opacity-60 md:h-[calc(48*var(--pu))] md:text-[length:max(16px,calc(18*var(--pu)))]'}
                     >
-                      {chosen ? `${buyLabel}: ${chosen.price} ${chosen.unit}` : buyLabel}
+                      {shopFailed ? 'The shop did not answer. Try again.' : chosen ? `${buyLabel}: ${chosen.price} ${chosen.unit}` : buyLabel}
                     </button>
                   ) : (
                     <p data-premium="action" className="w-full rounded-full px-4 py-3 text-center text-[15px] font-semibold text-foreground/85 ring-1 ring-primary/50 md:py-[calc(12*var(--pu))] md:text-[length:max(13px,calc(15*var(--pu)))]">
                       You can buy Premium here soon.
                     </p>
                   )}
+                  <span aria-live="polite" className="sr-only">{shopFailed ? 'The shop did not answer.' : ''}</span>
                   {cards !== null && message && !waiting && <p role="status" className="text-[13px] text-foreground/85">{message}</p>}
                   <p data-premium="refund" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-foreground/80 md:text-[length:max(12px,calc(13*var(--pu)))]">
                     <Link to="/refund-policy" className="inline-flex items-center gap-1.5 hover:text-link">
@@ -422,7 +429,7 @@ export default function PremiumPage() {
                     {/* Its room before the checkout settings are known, held by the line production shows a guest (guest
                         checkout on), so the refund row does not grow when they arrive (SEO audit 2026-12-01: 18 to 40px
                         on a short laptop window, the phones' 75 to 119px). */}
-                    {!checked && !user && <span aria-hidden className="invisible">No sign-up: we make your account.</span>}
+                    {(!checked || shopFailed) && !user && <span aria-hidden className="invisible">No sign-up: we make your account.</span>}
                   </p>
                 </div>
               </div>

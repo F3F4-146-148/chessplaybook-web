@@ -53,6 +53,38 @@ const route = (premium: () => unknown, checkout: Handler = () => json({ url: 'ht
   return json({});
 };
 
+describe('the shop does not answer (#1327)', () => {
+  it('asks again by itself, and one good answer is enough', async () => {
+    let n = 0;
+    const open = route(() => NONE);
+    handler = (url, init) => (url.endsWith('/api/premium/checkout') && ++n === 1 ? json({}, 429) : open(url, init));
+    const { result } = renderHook(() => usePremiumOffer(), { wrapper: Wrap });
+    await waitFor(() => expect(result.current.provider).toBe('stripe'), { timeout: 3000 });
+    expect(n).toBe(2);
+    expect(result.current.shopFailed).toBe(false);
+  });
+
+  it('says it failed, never that nobody sells, and Try again opens the shop', async () => {
+    let down = true;
+    const open = route(() => NONE);
+    handler = (url, init) => (down && url.endsWith('/api/premium/checkout') ? json({}, 500) : open(url, init));
+    const { result } = renderHook(() => usePremiumOffer(), { wrapper: Wrap });
+    expect(result.current.checked).toBe(false);
+    await waitFor(() => expect(result.current.shopFailed).toBe(true), { timeout: 4500 });
+    down = false;
+    act(() => result.current.retryShop());
+    expect(result.current.shopFailed).toBe(false);
+    await waitFor(() => expect(result.current.provider).toBe('stripe'));
+  }, 8000);
+
+  it('a shop that says nobody sells has not failed', async () => {
+    handler = (url) => json(url.endsWith('/api/premium/checkout') ? { provider: null, checkout: null } : {});
+    const { result } = renderHook(() => usePremiumOffer(), { wrapper: Wrap });
+    await waitFor(() => expect(result.current.checked).toBe(true));
+    expect(result.current).toMatchObject({ provider: null, shopFailed: false });
+  });
+});
+
 describe('usePremiumOffer with Stripe selling', () => {
   it('two Buy presses in the same moment send one checkout request', async () => {
     let release!: () => void;

@@ -22,7 +22,7 @@ describe('who sells (B6)', () => {
     expect(await fetchCheckoutSettings(answer(200, { provider: 'stripe', checkout: null, guestCheckout: true }))).toEqual({ provider: 'stripe', settings: null, guestCheckout: true });
     expect(await fetchCheckoutSettings(answer(200, { provider: 'paddle', checkout: paddle }))).toEqual({ provider: 'paddle', settings: paddle });
     expect(await fetchCheckoutSettings(answer(200, { provider: null, checkout: null }))).toEqual({ provider: null, settings: null, guestCheckout: false });
-    expect(await fetchCheckoutSettings(answer(500, {}))).toEqual({ provider: null, settings: null, guestCheckout: false });
+    expect(await fetchCheckoutSettings(answer(500, {}))).toEqual({ provider: null, settings: null, guestCheckout: false, failed: true });
   });
 
   it('an API from before B6 (no provider field) with Paddle settings still means Paddle', async () => {

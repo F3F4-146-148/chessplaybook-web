@@ -127,14 +127,22 @@ export interface CheckoutAnswer {
   settings: CheckoutSettings | null;
   /** #521 Phase F: Stripe sells to a visitor who is not signed in too (GUEST_CHECKOUT=on on the server). */
   guestCheckout?: boolean;
+  /** No valid answer came: NOT the same as "nobody sells" (#1327: the page then said Premium was not on sale yet). */
+  failed?: boolean;
 }
 
 const NOBODY: CheckoutAnswer = { provider: null, settings: null, guestCheckout: false };
+const NO_ANSWER: CheckoutAnswer = { ...NOBODY, failed: true };
+
+/** One request waits this long, then counts as failed. */
+export const SHOP_TIMEOUT_MS = 8000;
 
 export async function fetchCheckoutSettings(fetchImpl: typeof fetch = fetch): Promise<CheckoutAnswer> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), SHOP_TIMEOUT_MS);
   try {
-    const response = await fetchImpl(`${env.apiBaseUrl}/api/premium/checkout`);
-    if (!response.ok) return NOBODY;
+    const response = await fetchImpl(`${env.apiBaseUrl}/api/premium/checkout`, { signal: stop.signal });
+    if (!response.ok) return NO_ANSWER;
     const body = await response.json() as { provider?: unknown; checkout?: CheckoutSettings | null; guestCheckout?: unknown };
     /* Stripe when the server says so, whatever else is sent (Fable review); Paddle only with its settings;
        an API from before B6 sends no provider, and its settings mean Paddle. */
@@ -142,7 +150,9 @@ export async function fetchCheckoutSettings(fetchImpl: typeof fetch = fetch): Pr
     if (body.checkout) return { provider: 'paddle', settings: body.checkout };
     return NOBODY;
   } catch {
-    return NOBODY;
+    return NO_ANSWER;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
