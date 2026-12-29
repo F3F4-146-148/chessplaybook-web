@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Crown } from 'lucide-react';
+import { Crown, FileSearch } from 'lucide-react';
 import { featureCards, type FeatureCard } from '@/config/featureCards';
 import { FREE_PLAN_ALLOWANCE as A } from '@/services/freePlanLimit';
 import { logGA4Event } from '@/services/analytics';
@@ -15,7 +15,7 @@ import { useIsMember } from './useIsMember';
 const LINES: Record<string, { free: string; premium: string }> = {
   '/openings': { free: `Free: ${A.opening_variation} new line and ${A.opening_session} training session a day`, premium: 'Your whole repertoire, at your own pace' },
   '/puzzles': { free: 'Free, as many as you like', premium: 'Every solution explained' },
-  '/explain': { free: `Free: ${A.explain_position} positions a day`, premium: 'Any position, any time' },
+  '/game-review': { free: 'Free, no daily limit, no account', premium: 'Free, no daily limit, no account' },
   '/play': { free: `Free: ${A.guided_game} guided game a day`, premium: 'Every game guided' },
   '/champion-challenge': { free: `Free: ${A.challenge_session} session a day`, premium: 'All 19 champions, as often as you like' },
   '/champions/list': { free: 'Free, always', premium: 'Free, always' },
@@ -31,12 +31,26 @@ const GUIDED: Partial<FeatureCard> = {
   description: 'Play a game against the Master. He tells you the reason for each of his moves, and hints at what to look for on yours.',
   href: '/play',
 };
-const ORDER = ['/openings', '/puzzles', '/explain', '/champion-challenge', '/play', '/champions/list'];
-/* PHONES, ONE CARD PER ROW, IN THEIR OWN ORDER (owner, 2026-12-02): Guided Games, Puzzles, Opening Trainer, Champion
-   Games, Champion Challenge, Explain a Position. Set by CSS `order` from --phone-order (index.css), so the built page
+/* GAME REVIEW IN THE MIDDLE OF THE FIRST ROW (#1319, owner 2026-12-29, the co-founder's idea; Fable, Codex and Claude chose the
+   same): Puzzles moves one place right, since the top of the page is a puzzle already; Explain a Position (3 presses in
+   28 days) leaves the cards and stays in the menu and the footer. Judged after 28 days: under 8 people pressing it, or
+   a third fewer reaching a puzzle from here, and the two change places. */
+const REVIEW: FeatureCard = {
+  icon: FileSearch,
+  title: 'Game Review',
+  description: 'Review your Chess.com or Lichess game. See each mistake and the better move, explained in plain English.',
+  cta: 'Review a game',
+  href: '/game-review',
+  gradient: 'from-feature-explain/20 to-feature-explain/5',
+  iconColor: 'text-feature-explain',
+};
+const ORDER = ['/openings', '/game-review', '/puzzles', '/champion-challenge', '/play', '/champions/list'];
+/* PHONES, ONE CARD PER ROW, IN THEIR OWN ORDER (owner, 2026-12-02): Game Review (2026-12-29), Guided Games,
+   Puzzles, Opening Trainer, Champion Games, Champion Challenge. Set by CSS `order` from --phone-order (index.css), so the built page
    is already in this order on a phone and nothing moves on load; desktop keeps ORDER. */
-const PHONE_ORDER = ['/play', '/puzzles', '/openings', '/champions/list', '/champion-challenge', '/explain'];
+const PHONE_ORDER = ['/game-review', '/play', '/puzzles', '/openings', '/champions/list', '/champion-challenge'];
 const HOME_CARDS: FeatureCard[] = ORDER.map((href) => {
+  if (href === '/game-review') return REVIEW;
   if (href === '/play') return { ...featureCards.find((c) => c.href === '/play-online')!, ...GUIDED } as FeatureCard;
   return featureCards.find((c) => c.href === href)!;
 });

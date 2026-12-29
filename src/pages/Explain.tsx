@@ -288,6 +288,10 @@ export default function Explain() {
                       Explain <span className="text-link">Any</span> Chess Position
                     </h1>
                     <p className="text-base sm:text-lg text-muted-foreground mt-4 max-w-md mx-auto lg:mx-0">
+                      Paste a position (a FEN) and read in plain English who is better, why, and what to play. Three
+                      positions a day are free. No account needed.
+                    </p>
+                    <p className="text-sm sm:text-base text-muted-foreground mt-3 max-w-md mx-auto lg:mx-0">
                       Engine numbers say <span className="italic">who&rsquo;s</span> better. We say why:
                       the plans, the threats, and the one move that matters.
                     </p>

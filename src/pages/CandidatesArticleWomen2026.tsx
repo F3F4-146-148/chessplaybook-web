@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom';
 import SeoHead from '@/components/SeoHead';
+import { QuickAnswer } from '@/components/QuickAnswer';
 
 const players = [
   {
@@ -195,13 +197,25 @@ const CandidatesArticleWomen2026 = () => {
               fourteen rounds, and one dream: to challenge for the Women's World Chess Championship.
             </p>
             <p className="text-muted-foreground text-sm">
-              Published 29 March 2026
+              Published 29 March 2026, updated 29 December 2026
             </p>
           </div>
         </div>
 
         <article className="py-8 px-4 sm:px-6 lg:px-8 flex-grow">
           <div className="max-w-4xl mx-auto">
+
+            {/* The result first; the preview below stays as written (#1306, wording approved 2026-12-29). */}
+            <QuickAnswer question="Who won the Women's Candidates 2026?">
+              <p>
+                Vaishali Rameshbabu of India won it with 8&frac12; points from 14 games. Bibisara Assaubayeva of Kazakhstan was
+                second with 8. Vaishali will play Ju Wenjun for the women&apos;s world title.
+              </p>
+              <p className="text-muted-foreground">
+                The rest of this page is our preview, written before the tournament.{' '}
+                <Link to="/news/candidates-2026-conclusion" className="underline hover:text-link">How the Candidates was won</Link>
+              </p>
+            </QuickAnswer>
 
             {/* Stakes Section */}
             <section className="mb-12">

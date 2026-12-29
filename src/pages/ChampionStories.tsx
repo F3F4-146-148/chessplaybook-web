@@ -21,7 +21,8 @@ export default function ChampionStories() {
           <div className="mx-auto max-w-5xl">
             <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">World Chess Champion Stories</h1>
             <p className="mb-5 max-w-3xl text-sm leading-6 text-muted-foreground">
-              The lives of the World Chess Champions, told in episodes, with their famous games move by move and puzzles from the games they won.
+              Read how Magnus Carlsen, Bobby Fischer and Javokhir Sindarov became World Champion. Play through their famous
+              games, then solve puzzles from the games they won.
             </p>
 
             {CHAMPION_STORIES.map((s) => (

@@ -125,7 +125,19 @@ export function currentSpeedChampions(speed: Speed): { year: number; open: strin
   return { year, open: (last('open', year) ?? open).champions.join(' and '), women: (last('women', year) ?? women).champions.join(' and ') };
 }
 
-/** For the sentence below. A new champion needs a line here (the test fails without it); players of 29 and 30 December 2026 added ahead. */
+/**
+ * An edition's two winners for a result box: "Pranav V of India, and Lei Tingjie of China in the women's section".
+ * Null until both titles are decided, so a page can say so instead of naming nobody (#1306).
+ */
+export function editionWinners(speed: Speed, year: number): { line: string; names: string } | null {
+  const of = (section: Section) => SPEED_CHAMPIONS[speed][section].find(e => e.year === year && e.champions.length > 0);
+  const open = of('open'), women = of('women');
+  if (!open || !women) return null;
+  const who = (e: SpeedEdition) => e.champions.map(n => (COUNTRY[n] ? `${n} of ${COUNTRY[n]}` : n)).join(' and ');
+  return { line: `${who(open)}, and ${who(women)} in the women's section`, names: [...open.champions, ...women.champions].join(' and ') };
+}
+
+/** For the sentences here. A new champion needs a line here (the test fails without it); players of 29 and 30 December 2026 added ahead. */
 const COUNTRY: Record<string, string> = {
   'Pranav V': 'India', 'Lei Tingjie': 'China', 'Magnus Carlsen': 'Norway', 'Bibisara Assaubayeva': 'Kazakhstan',
   'Hans Niemann': 'the USA', 'Arjun Erigaisi': 'India', 'Praggnanandhaa Rameshbabu': 'India', 'Jeffery Xiong': 'the USA', 'Ediz Gurel': 'Turkey',

@@ -13,6 +13,7 @@
  * The free plan, said plainly: the review is free and unlimited (#767), its move explanations too (owner, 2026-12-13:
  * "it is completely free"; the limit of 3 explanations a day is /explain's, not the review's).
  */
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BarChart3, CircleGauge, Crown, Puzzle, Lightbulb, MousePointerClick } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
@@ -20,6 +21,7 @@ import RouteHeading from '@/components/RouteHeading';
 import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
 import { ExtensionVideo } from '@/features/game-review/ExtensionVideo';
 import { ImportBox } from '@/features/game-review/ImportBox';
+import type { Player } from '@/features/game-review/playerSite';
 import { saveReviewGame } from '@/features/game-review/reviewGameStore';
 import type { ImportedGame } from '@/features/game-review/useGameImport';
 import { liveExtensionStores } from '@/features/game-review/extensionStores';
@@ -62,6 +64,9 @@ export default function GameReview() {
   /* #901: a game handed in by a link and refused by the review page: said in the box, which opens on Paste a game. */
   const location = useLocation();
   const handedError = (location.state as { handedError?: string } | null)?.handedError ?? null;
+  /* #1319: a player asked for on the home page. After the first render, so a reload of the built page still matches it. */
+  const [player, setPlayer] = useState<Player | null>(null);
+  useEffect(() => { setPlayer((location.state as { player?: Player } | null)?.player ?? null); }, [location.state]);
   /* #901: the extension's stores, each shown once it is approved (extensionStores.ts). None live: nothing shown. */
   const stores = liveExtensionStores(location.search);
   /* The game is kept for the review page (a reload keeps it) and opened there; Back returns here. */
@@ -94,7 +99,7 @@ export default function GameReview() {
                 </div>
               </div>
             )}
-            <ImportBox onGame={openReview} initialError={handedError} />
+            <ImportBox key={player ? `${player.site}:${player.username}` : ''} onGame={openReview} initialError={handedError} initialPlayer={player} />
           </section>
 
           <section aria-labelledby="game-review-what">

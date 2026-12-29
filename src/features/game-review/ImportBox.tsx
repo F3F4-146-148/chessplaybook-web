@@ -11,8 +11,10 @@
  */
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BarChart3, Upload, Loader2 } from 'lucide-react';
+import { SteadyLabel } from '@/components/ui/steady-label';
 import { useGameImport, type ImportedGame } from './useGameImport';
 import { PlayerGamesPicker } from './PlayerGamesPicker';
+import type { Player } from './playerSite';
 import { SavedGamesList } from '@/features/saved-games/SavedGamesList';
 
 type Way = 'paste' | 'mine' | 'saved';
@@ -22,7 +24,7 @@ const rememberedWay = (): Way => {
 };
 
 export function ImportBox({
-  onGame, idPrefix = 'game-review', autoFocus = false, rows = 4, extra, rememberWay = false, initialError = null,
+  onGame, idPrefix = 'game-review', autoFocus = false, rows = 4, extra, rememberWay = false, initialError = null, initialPlayer = null,
 }: {
   onGame: (game: ImportedGame) => void;
   idPrefix?: string;
@@ -34,6 +36,8 @@ export function ImportBox({
   rememberWay?: boolean;
   /** #901: why a game handed in by a link was refused; the box opens on Paste a game with it, the reader's way on. */
   initialError?: string | null;
+  /** A player asked for on the home page (#1319): their games are shown at once. */
+  initialPlayer?: Player | null;
 }) {
   const [way, setWayState] = useState<Way>(() => (initialError ? 'paste' : rememberWay ? rememberedWay() : 'mine'));
   /* A username typed in the paste box: carried to My recent games (the picker is keyed on it, so it starts filled). */
@@ -94,7 +98,7 @@ export function ImportBox({
         {tabs}
         <div id={`${idPrefix}-panel`} role="tabpanel" aria-labelledby={`${idPrefix}-tab-mine`}>
           <PlayerGamesPicker key={typedUsername ?? ''} idPrefix={idPrefix} surface="game_review" autoShow={rememberWay && !typedUsername}
-            autoFocus={autoFocus || !!typedUsername} initialUsername={typedUsername} example={!rememberWay} onPick={(g) => pick(g.pgn, g.site)} />
+            autoFocus={autoFocus || !!typedUsername} initialUsername={typedUsername} initialPlayer={typedUsername ? null : initialPlayer} example={!rememberWay} onPick={(g) => pick(g.pgn, g.site)} />
         </div>
         {extra && <div className="game-review-actions">{extra}</div>}
       </>
@@ -120,7 +124,7 @@ export function ImportBox({
       <div className="game-review-actions">
         <button type="button" className="home-btn home-btn-gold" onClick={() => void submit()} disabled={loading}>
           {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <BarChart3 className="h-4 w-4" aria-hidden />}
-          {loading ? 'Loading the game' : 'Review my game'}
+          <SteadyLabel all={['Loading the game', 'Review my game']}>{loading ? 'Loading the game' : 'Review my game'}</SteadyLabel>
         </button>
         <button type="button" className="home-btn home-btn-gold-line" onClick={() => fileRef.current?.click()} disabled={loading}>
           <Upload className="h-4 w-4" aria-hidden />

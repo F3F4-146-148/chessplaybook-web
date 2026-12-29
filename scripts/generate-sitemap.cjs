@@ -86,8 +86,9 @@ const LASTMOD = {
     just means the crawl never gets prompted.
   */
   core: '2026-07-27',
+  explain: '2026-12-29', // its first line (#1306)
   // /live-events has its own date since 2026-12-21: it leads with the Rapid and Blitz, the 2026 match under Completed (#1102).
-  liveEvents: '2026-12-21',
+  liveEvents: '2026-12-29',
   /*
     THE HOMEPAGE HAS ITS OWN DATE, and it has to (Codex review, 2026-08-06).
 
@@ -146,7 +147,7 @@ const LASTMOD = {
     33 rows became 411. This is the one whose indexed copy is furthest from what
     the page now serves.
   */
-  leaderboard: '2026-08-20',
+  leaderboard: '2026-12-29',
   // Champion pages: bump when the game corpus or champion data changes.
   // 2026-11-11: each list page got its own sourced content, facts and questions, ~650 other players'
   // games left the lists and every date was repaired (CHAMPION_PAGES_CONTENT_ANALYSIS).
@@ -159,7 +160,7 @@ const LASTMOD = {
   speedChampions: '2026-12-29', // one sentence first (29 Dec); the 2026 rapid champions
   championCarlsen: '2026-12-10',
   championSindarov: '2026-12-12',
-  championStories: '2026-12-10',
+  championStories: '2026-12-29',
   tataSteelHistory: '2026-12-22',
   tataSteelHub: '2026-12-28',
   // Event hubs: the events are over; these are archival end dates.
@@ -169,15 +170,15 @@ const LASTMOD = {
   // /world-championship-cycle, split from `core` 2026-12-12: reworked for the 2026-2028 cycle (W2).
   wcCycle: '2026-12-12',
   // Articles: publish dates.
-  news: '2026-11-11', // the hub lists the Geneva schedule article (articleWch2026Geneva)
+  news: '2026-12-29', // the hub lists the Geneva schedule article (articleWch2026Geneva)
   articleCandidatesPreview: '2026-12-28',
-  articleCandidatesWomen: '2026-03-27',
+  articleCandidatesWomen: '2026-12-29',
   articleRound1: '2026-03-29',
   articleRound3: '2026-03-31',
-  articleConclusion: '2026-07-25',
-  articleWch2026Geneva: '2026-12-28',
+  articleConclusion: '2026-12-29',
+  articleWch2026Geneva: '2026-12-29',
   articleSindarovGukesh: '2026-12-21', // the 2026 match added: update, 13 games, record (#1106)
-  articleVaishaliJu: '2026-07-27',
+  articleVaishaliJu: '2026-12-29',
   legal: '2026-12-23', // Privacy: the Android app
 };
 
@@ -242,7 +243,7 @@ function generateSitemap() {
   // Position Explainer — marketing hero / primary conversion page
   urls.push(createUrlEntry(
     DOMAIN + '/explain',
-    currentDate,
+    LASTMOD.explain,
     CHANGEFREQ.explain,
     PRIORITIES.explain
   ));

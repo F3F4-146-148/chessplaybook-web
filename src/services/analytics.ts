@@ -138,7 +138,9 @@ type GA4Event =
   // measured). A separate event, so `home_choice_click` keeps measuring exactly the six cards and its series
   // stays comparable; `section` is a GA4 custom dimension (registered 2026-11-13). `position` is the link's
   // 0-based index within its section, or -1 for the section's "see all" link.
-  | { name: 'home_section_click'; params: { section: 'journey' | 'featured' | 'strip' | 'news' | 'live' | 'daily' | 'champion_story'; to: string; position: number } }
+  | { name: 'home_section_click'; params: { section: 'journey' | 'featured' | 'strip' | 'news' | 'live' | 'daily' | 'champion_story' | 'review'; to: string; position: number } }
+  /* #1319: a username sent from the home page's "Review your last game" (its button is home_section_click, `review`). */
+  | { name: 'home_review_submitted'; params: { site: 'lichess' | 'chesscom' } }
   /* #654: a champion's page (Fischer's first). `champion` is the slug. `section_reached` once per section per visit;
      `door_clicked` a link off the page, `to` its path with a game number written :id and the query left out (the
      bot card counts here, to /play, until the bot exists); the puzzle strip's moves and solves. */

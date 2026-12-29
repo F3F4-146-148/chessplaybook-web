@@ -10,10 +10,12 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Loader2, Search } from 'lucide-react';
+import { SteadyLabel } from '@/components/ui/steady-label';
 import env from '@/config/env';
 import { logGA4Event } from '@/services/analytics';
+import { PLAYER_STORE_KEY as STORE_KEY, SITE_NAME, VALID_USERNAME, rememberedPlayer, usernameProblem, type Player, type PlayerSite } from './playerSite';
 
-export type PlayerSite = 'lichess' | 'chesscom';
+export { rememberedPlayer, type PlayerSite };
 
 export interface PlayerGame {
   site: PlayerSite;
@@ -31,21 +33,10 @@ export interface PlayerGame {
   pgn: string;
 }
 
-const STORE_KEY = 'cp_import_player';
-const SITE_NAME: Record<PlayerSite, string> = { lichess: 'Lichess', chesscom: 'Chess.com' };
 /** A first visit to /game-review opens on a player to try it with, one press away (owner, 2026-12-18). */
 export const EXAMPLE_PLAYER: { site: PlayerSite; username: string } = { site: 'chesscom', username: 'Javokhir_Sindarov05' };
 const isExamplePlayer = (site: PlayerSite, username: string) =>
   site === EXAMPLE_PLAYER.site && username.trim().toLowerCase() === EXAMPLE_PLAYER.username.toLowerCase();
-const VALID_USERNAME = /^[A-Za-z0-9_-]{2,30}$/;
-
-export function rememberedPlayer(): { site: PlayerSite; username: string } | null {
-  try {
-    const v = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (v && (v.site === 'lichess' || v.site === 'chesscom') && typeof v.username === 'string' && VALID_USERNAME.test(v.username)) return v;
-  } catch { /* nothing remembered */ }
-  return null;
-}
 
 /* The lists already read in this tab: "Review another game" shows the list again without a request. */
 const lists = new Map<string, PlayerGame[]>();
@@ -77,7 +68,7 @@ export function fromPlayerSide(g: PlayerGame, username: string) {
 const capital = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 export function PlayerGamesPicker({
-  idPrefix, onPick, autoShow, autoFocus, initialUsername, example, surface,
+  idPrefix, onPick, autoShow, autoFocus, initialUsername, initialPlayer, example, surface,
 }: {
   idPrefix: string;
   onPick: (game: PlayerGame) => void;
@@ -87,13 +78,15 @@ export function PlayerGamesPicker({
   autoFocus?: boolean;
   /** A username typed in the paste box, carried over. */
   initialUsername?: string | null;
+  /** A player asked for on the home page (#1319): filled in, and their games shown at once. */
+  initialPlayer?: Player | null;
   /** With nobody remembered, start with the example player filled in. */
   example?: boolean;
   /** Where the list is, for GA4's pick event. */
   surface: 'game_review' | 'analysis';
 }) {
   const remembered = useRef(rememberedPlayer()).current;
-  const start = remembered ?? (example && !initialUsername ? EXAMPLE_PLAYER : null);
+  const start = initialPlayer ?? remembered ?? (example && !initialUsername ? EXAMPLE_PLAYER : null);
   const [site, setSite] = useState<PlayerSite>(start?.site ?? 'lichess');
   const [username, setUsername] = useState(initialUsername ?? start?.username ?? '');
   /* The example is nobody's own name: a press in the field selects it, so typing replaces it, and it is not carried to
@@ -135,7 +128,7 @@ export function PlayerGamesPicker({
 
   const show = async (s: PlayerSite = site, name: string = username.trim()) => {
     if (!VALID_USERNAME.test(name)) {
-      setError(name ? 'That is not a username. Check it and try again.' : `Type a ${SITE_NAME[s]} username first.`);
+      setError(usernameProblem(s, name));
       return;
     }
     const key = `${s}:${name.toLowerCase()}`;
@@ -169,7 +162,8 @@ export function PlayerGamesPicker({
   };
 
   useEffect(() => {
-    if (autoShow && remembered) void show(remembered.site, remembered.username);
+    if (initialPlayer) void show(initialPlayer.site, initialPlayer.username);
+    else if (autoShow && remembered) void show(remembered.site, remembered.username);
     // Once, on opening.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -210,7 +204,9 @@ export function PlayerGamesPicker({
           {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
             : listIsCurrent && games!.length ? <ArrowDown key={shownTimes} className="h-4 w-4 player-games-arrow" aria-hidden />
             : <Search className="h-4 w-4" aria-hidden />}
-          {loading ? 'Finding the games' : listIsCurrent && games!.length ? 'The games are below' : 'Show games'}
+          <SteadyLabel all={['Finding the games', 'The games are below', 'Show games']}>
+            {loading ? 'Finding the games' : listIsCurrent && games!.length ? 'The games are below' : 'Show games'}
+          </SteadyLabel>
         </button>
       </form>
       {showHint && <p className="game-review-text">Try it with world champion Javokhir Sindarov's games, or type your own username.</p>}

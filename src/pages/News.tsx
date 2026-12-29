@@ -32,7 +32,7 @@ const News = () => {
                 Chess News and Articles
               </h1>
               <p className="text-muted-foreground">
-                Tournament previews, game analysis, and chess insights.
+                What happened in the big chess tournaments, with the games to replay.
               </p>
             </header>
 

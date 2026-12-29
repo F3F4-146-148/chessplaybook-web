@@ -67,7 +67,6 @@ const TIME_CONTROLS = [
   { value: 'bullet', label: 'Bullet' },
   { value: 'blitz', label: 'Blitz' },
   { value: 'rapid', label: 'Rapid' },
-  { value: 'classical', label: 'Classical' },
 ];
 
 /**
@@ -433,7 +432,11 @@ export default function Leaderboard() {
       <div className="min-h-screen bg-background pt-6 pb-12">
         <div className="max-w-2xl mx-auto px-4">
 
-          <h1 className="font-playfair text-2xl font-bold mb-6">Chess Leaderboard</h1>
+          <h1 className="font-playfair text-2xl font-bold mb-2">Chess Leaderboard</h1>
+          <p className="mb-6 text-sm text-muted-foreground">
+            See who has the highest puzzle rating on Chess Playbook, and where you stand. There are also tables for bullet,
+            blitz and rapid games played here.
+          </p>
 
           {/* Time control tabs */}
           <div className="flex rounded-lg border border-border p-1 gap-1 mb-6">

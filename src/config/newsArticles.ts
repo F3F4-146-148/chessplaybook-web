@@ -124,7 +124,7 @@ export const newsArticles: NewsArticle[] = [
     category: 'Title Match Build-up',
     title: 'Geneva, 24 November: The World Championship Schedule',
     excerpt:
-      'Gukesh vs Sindarov, 14 classical games in Geneva from 24 November to 11 December. The day-by-day schedule, the time control, the tiebreaks and the prize fund.',
+      'The match was played in Cologny, Geneva, from 24 November to 10 December. Sindarov beat Gukesh 7½-5½. The venue, the schedule and the prize fund.',
     date: '29 July 2026',
     href: '/news/world-championship-2026-geneva',
     image: '/assets/news/title-matches-2026/geneva-jet-deau.webp',

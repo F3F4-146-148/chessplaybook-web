@@ -425,7 +425,8 @@ export default function CandidatesConclusion2026() {
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4">
               Both winners have earned the same reward: a match against a reigning champion who has
-              been there before. Sindarov meets Gukesh Dommaraju; Vaishali meets Ju Wenjun.
+              been there before. Sindarov meets Gukesh Dommaraju; Vaishali meets Ju Wenjun. Update,
+              December 2026: Sindarov beat Gukesh 7&frac12;-5&frac12; and is the World Champion.
             </p>
             <p className="text-muted-foreground leading-relaxed">
               Both are worth waiting for, and both raise questions this article is not the place to

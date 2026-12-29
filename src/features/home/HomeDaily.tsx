@@ -324,7 +324,8 @@ export function HomeDaily({ compact = false }: { compact?: boolean }) {
           // phone: below his line they were half off the screen and their 13px labels hard to read).
           <div className="home-solved-actions grid grid-cols-2 gap-2">
             <Link to="/puzzles" className="home-btn home-btn-gold" onClick={() => logGA4Event({ name: 'home_section_click', params: { section: 'daily', to: '/puzzles', position: 0 } })}>Another puzzle →</Link>
-            <Link to="/play" className="home-btn home-btn-gold-line" onClick={() => logGA4Event({ name: 'home_section_click', params: { section: 'daily', to: '/play', position: 1 } })}>Play a guided game</Link>
+            {/* #1319 (owner, 2026-12-29): the review in place of "Play a guided game", which 2 people pressed in 26 days. */}
+            <Link to="/game-review" className="home-btn home-btn-gold-line" onClick={() => logGA4Event({ name: 'home_section_click', params: { section: 'daily', to: '/game-review', position: 1 } })}>Review your own game</Link>
           </div>
         )}
         {say && (

@@ -2643,6 +2643,35 @@ html[data-theme="light"] .home-bubble { background: hsl(42 78% 95%); color: hsl(
   .yd-slot { grid-column: 3; grid-row: 1 / span 2; padding-top: var(--hero-top); align-self: stretch; contain: size; }
   html[data-home="returning"] .home-hero-grid { grid-template-columns: var(--card-w) minmax(0, 1fr) clamp(380px, 28vw, 480px); }
 }
+/* "Review your last game" (#1319): the box beside the standing Master from 1280px, unless "Your day" has that place; one
+   button everywhere else. Both use room the hero already had: nothing else moves. */
+.home-review { display: none; }
+.home-review-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 14px;
+  border-radius: 999px; border: 1px solid hsl(var(--gold-top) / 0.8); background: hsl(var(--home-glass) / 0.85);
+  color: hsl(var(--foreground)); font-size: 15px; font-weight: 700; line-height: 1.15;
+}
+.home-review-link:hover { border-color: hsl(var(--gold-top)); }
+.home-review-link:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.home-review-link svg { color: hsl(var(--link)); }
+.home-review-by-master { position: absolute; left: 0; top: 8px; z-index: 2; max-width: calc(100% - 112px); }
+.home-review-in-title { display: none; }
+@media (min-width: 1024px) {
+  .home-review-by-master { display: none; }
+  .home-review-in-title { display: inline-flex; min-height: 28px; padding: 3px 12px; font-size: 14px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .home-hero-chips .home-chip:not(:last-child) { display: none; } }
+@media (min-width: 1280px) {
+  html[data-home="returning"] .home-hero-chips .home-chip { display: none; }
+  html:not([data-home="returning"]) .home-review-in-title { display: none; }
+  html:not([data-home="returning"]) .home-review {
+    display: flex; flex-direction: column; gap: 10px; grid-column: 2 / -1; grid-row: 2; align-self: end; justify-self: start;
+    margin-left: calc(var(--master-h) - 2px); margin-bottom: 14px; width: min(340px, 100% - var(--master-h)); position: relative; z-index: 2;
+  }
+}
+.home-review-title { font-size: 21px; font-weight: 700; line-height: 1.15; color: hsl(var(--foreground)); }
+.home-review-line { font-size: 15px; line-height: 1.4; min-height: 2.8em; color: hsl(var(--foreground) / 0.9); }
+.home-review .home-review-input { min-height: 44px; height: 44px; padding-block: 8px; font-family: inherit; font-size: 16px; }
 /* SHORT DESKTOP WINDOWS (owner, 2026-12-02, mockup A: on a 1533x738 window the board card filled the screen and
    nothing showed below it). A more compact card: the band on one line, a smaller board, the Master's line shorter, so
    the top of the first row of cards is on the first screen. The card's width follows the window's height (above). */

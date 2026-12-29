@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import SeoHead from '@/components/SeoHead';
+import { QuickAnswer } from '@/components/QuickAnswer';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 
 /**
@@ -125,13 +126,29 @@ const VaishaliJuWenjunTitleMatch = () => {
             women&rsquo;s asks the opposite question: whether anything can interrupt the most
             stable reign in chess.
           </p>
-          <p className="text-muted-foreground text-sm">Published 27 July 2026</p>
+          <p className="text-muted-foreground text-sm">Published 27 July 2026, updated 29 December 2026</p>
         </div>
       </div>
 
       {/* -- Article Body -------------------------------------------------- */}
       <article className="article-flow py-8 px-4 sm:px-6 lg:px-8 flex-grow">
         <div className="max-w-4xl mx-auto">
+          {/* The record first; the July article stays as written (#1306, wording approved 2026-12-29). When a date for the
+              match is announced, this box changes. */}
+          <QuickAnswer question="Ju Wenjun against Vaishali: the record so far">
+            <p>
+              They have played four classical games, all at Norway Chess. Ju Wenjun won one and three were drawn.
+            </p>
+            <p>
+              Their match for the women&rsquo;s world title is still to come. It is expected in 2027. No date or place has
+              been announced.
+            </p>
+            <p className="text-muted-foreground">
+              We wrote the article below in July, before{' '}
+              <Link to="/world-championship-2026" className="underline hover:text-link">Sindarov beat Gukesh</Link> for the
+              open world title.
+            </p>
+          </QuickAnswer>
           {/* LCP element: the two of them together, from the Candidates closing ceremony. */}
           <Photo
             src="/assets/news/title-matches-2026/vaishali-ju-wenjun.webp"

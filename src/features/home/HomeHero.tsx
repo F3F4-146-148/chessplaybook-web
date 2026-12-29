@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { RouteHeading } from '@/components/RouteHeading';
 import { highFetchPriority } from '@/lib/fetchPriority';
 import { HOME_DAY_LIVE } from '@/design/designFlags';
+import { HomeReviewBox, HomeReviewLink } from './HomeReview';
 import { HomeDaily } from './HomeDaily';
 import { returningVisit } from './homeDayVisit';
 import { heroSizes, heroSrc, heroSrcSet } from './homeAssets';
@@ -50,6 +51,7 @@ export function HomeHero() {
           <RouteHeading routeKey="" variant="hero" hideBody />
           <p className="home-hero-sub">{WHAT_WE_ARE}</p>
           <div className="home-hero-chips">
+            <HomeReviewLink className="home-review-in-title" />
             <span className="home-chip">A new position every day</span>
             <span className="home-chip">Free, no sign-up</span>
           </div>
@@ -60,6 +62,7 @@ export function HomeHero() {
         </div>
 
         <div className="home-hero-board">
+          <HomeReviewLink className="home-review-by-master" />
           <img
             src="/assets/master-v1/master-thinking-half-300.webp"
             alt="The Master, thinking"
@@ -87,6 +90,7 @@ export function HomeHero() {
           loading="lazy"
           decoding="async"
         />
+        <HomeReviewBox />
       </div>
       {/* The end of the hero: the built homepage asks the browser not to paint before it has arrived
           (`<link rel="expect" blocking="render">`, generate-route-html.cjs), so the first paint is the whole hero. */}

@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { LayoutList, Timer, Zap } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
+import { QuickAnswer } from '@/components/QuickAnswer';
+import { editionWinners } from '@/features/champions/speedChampions';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 
 /**
@@ -51,6 +53,8 @@ function Row({ cells, head = false }: { cells: string[]; head?: boolean }) {
   );
 }
 
+const blitz = editionWinners('blitz', 2026);
+
 const WorldRapidBlitz2026Preview = () => (
   <div className="flex flex-col bg-background">
     <SeoHead routeKey="news/world-rapid-blitz-2026-preview" />
@@ -73,6 +77,18 @@ const WorldRapidBlitz2026Preview = () => (
     </div>
 
     <article className="mx-auto max-w-3xl px-4 pb-16 sm:px-6 lg:px-8">
+      {/* The winners first, from the champions' list; the preview stays as written (#1306, wording approved 2026-12-29). */}
+      <QuickAnswer question="Who won the World Rapid and Blitz 2026?" className="mt-8">
+        <p>
+          Rapid: {editionWinners('rapid', 2026)!.line}.{' '}
+          {blitz ? `Blitz: ${blitz.line}.` : 'The blitz titles are decided on 30 December.'}
+        </p>
+        <p className="text-muted-foreground">
+          The rest of this page is our preview, written before the first round.{' '}
+          <Link to="/world-rapid-blitz-championship" className="underline hover:text-link">All the results and games</Link>
+        </p>
+      </QuickAnswer>
+
       <figure className="my-8">
         <img
           src={`${CARLSEN}-1600.webp`}

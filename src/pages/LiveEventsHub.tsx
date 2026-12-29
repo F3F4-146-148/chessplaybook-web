@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import SeoHead from '@/components/SeoHead';
 import { MATCH_PATH } from '@/features/world-championship/match';
 import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-rapid-blitz/days';
+import { editionWinners } from '@/features/champions/speedChampions';
 import { renderNow } from '@/app/buildClock';
 
 interface EventStatus {
@@ -22,6 +23,10 @@ function istanbulDate(now: Date): string {
 }
 
 const FIRST_ROUND = new Date('2026-12-26T11:00:00Z');
+/** Said in the page's first line once the blitz is decided, until it is over. By hand until the pages of events share one list (plan step 2). */
+const NEXT_EVENT = { text: 'Tata Steel Chess India, Kolkata, 7 to 10 January', over: new Date('2027-01-11T00:00:00Z') };
+const RAPID = editionWinners('rapid', 2026);
+const BLITZ = editionWinners('blitz', 2026);
 const LAST_DAY = EVENT_DAYS[EVENT_DAYS.length - 1].date;
 
 /**
@@ -96,8 +101,8 @@ export default function LiveEventsHub() {
                 Live Chess Tournaments
               </h1>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                Follow the major chess events: every board live, the standings and our report on each day,
-                then every game to replay.
+                Watch the big chess tournaments live, free and without an account.
+                {(BLITZ || status.isFinished) && now < NEXT_EVENT.over && <>{' '}Next: {NEXT_EVENT.text}.</>}
               </p>
             </div>
 
@@ -170,9 +175,10 @@ export default function LiveEventsHub() {
                     </div>
 
                     <p className="text-muted-foreground leading-relaxed mb-6 max-w-2xl">
-                      Magnus Carlsen defends both titles he won in 2025. The rapid is from 26 to 28 December and the
-                      blitz on 29 and 30 December. Follow every board live with the standings, and read our report on
-                      each day.
+                      {RAPID?.names} won the rapid titles{BLITZ ? `, ${BLITZ.names} the blitz` : ''}.{' '}
+                      {BLITZ || status.isFinished
+                        ? 'All the games, the standings and our report on each day.'
+                        : 'The blitz is on 29 and 30 December. Follow every board live with the standings, and read our report on each day.'}
                     </p>
 
                     <div className="flex flex-wrap gap-3">
