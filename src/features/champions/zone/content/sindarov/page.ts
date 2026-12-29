@@ -79,7 +79,7 @@ export const SINDAROV_PAGE: ChampionZoneContent = {
   play: {
     label: 'Play',
     strong: 'Play against Sindarov',
-    muted: 'Plays his own openings, then at world-champion strength.',
+    muted: 'Plays his own openings.',
     to: '/play#level=champion-sindarov',
     foot: 'Play Sindarov now',
   },

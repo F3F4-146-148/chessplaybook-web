@@ -133,7 +133,7 @@ const LASTMOD = {
   */
   play: '2026-12-04', // /play in one panel with the guided ask (#719, 4 Dec); audit 2026-12-06
   playOnline: '2026-11-27', // split from play (audit 2026-12-06): /play-online did not change on 4 Dec
-  premium: '2026-12-21', // the redesigned /premium (#663, 2 Dec); puzzles and game reports free (#766, #767, 8 Dec); reports out of "What Premium unlocks" (#1104, 21 Dec)
+  premium: '2026-12-29', // the redesigned /premium (#663, 2 Dec); puzzles and game reports free (#766, #767, 8 Dec); reports out of "What Premium unlocks" (#1104, 21 Dec)
   /*
     /analysis, 2026-08-09 (42584789): the board is sized to the window instead of
     a constant 600px, the move list below the board was removed, and the wheel

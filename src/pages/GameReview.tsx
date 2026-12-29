@@ -31,7 +31,7 @@ const FEATURES = [
   { icon: BarChart3, title: 'Every move graded', text: 'Stockfish checks every move and marks it best, good, an inaccuracy, a mistake or a blunder.' },
   { icon: CircleGauge, title: 'Accuracy for both players', text: 'One number for each player, and a graph of the whole game.' },
   { icon: Puzzle, title: 'Puzzles from your mistakes', text: 'The chances you missed become puzzles you can solve right away.' },
-  { icon: Lightbulb, title: 'Explanations in plain English', text: 'Why each move was played, and what a mistake allowed.' },
+  { icon: Lightbulb, title: 'Explanations in plain English', text: 'Why a good move was good, and what the better move does when you went wrong.' },
   // #761 A7 (owner's idea, 2026-12-08). "If": the report names a champion only where one played the opening often.
   { icon: Crown, title: 'Games of the World Champions', text: 'If a World Champion played your opening, see his games in it.' },
 ];

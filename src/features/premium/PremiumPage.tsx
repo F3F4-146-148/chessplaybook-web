@@ -310,8 +310,8 @@ export default function PremiumPage() {
                 </p>
                 <ul data-premium="promise" className="hidden space-y-0.5 leading-snug text-foreground/85 xl:mt-[calc(14*var(--pu))] xl:block xl:h-[calc(76*var(--pu))] xl:text-[length:max(13px,calc(17*var(--pu)))]">
                   {(GUIDED_LIVE
-                    ? ['Guided games, with the reason for every move', 'Openings learned move by move', 'Your own games reviewed, then turned into puzzles']
-                    : ['Openings learned move by move', 'Your own games reviewed, then turned into puzzles', 'Any position explained in plain English']
+                    ? ['Guided games, with the reason for every move', 'Openings learned move by move', 'Every puzzle solution explained']
+                    : ['Openings learned move by move', 'Every puzzle solution explained', 'Any position explained in plain English']
                   ).map((line) => (
                     <li key={line} className="flex items-baseline gap-2.5">
                       <span className="h-1.5 w-1.5 shrink-0 -translate-y-0.5 rounded-full bg-foreground/60" aria-hidden />{line}

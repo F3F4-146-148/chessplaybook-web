@@ -97,7 +97,7 @@ function levelShort(level: PlayLevel): string {
 }
 
 /** #654: a champion bot's line (owner-approved wording, 2026-12-10). Too long for the bar above the board on a phone. */
-const CHAMPION_LINE = 'Plays his own openings, then at world-champion strength.';
+const CHAMPION_LINE = 'Plays his own openings.';
 
 function EngineLevelPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const { open, setOpen, triggerRef, panelRef: menuRef, style: position, room } = useAnchoredPopover({ matchWidth: true });

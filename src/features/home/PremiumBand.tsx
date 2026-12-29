@@ -43,7 +43,7 @@ export function PremiumBand() {
         <ul className="home-band-list">
           <li>Guided games: he gives the reasons behind each of his moves, and you can take yours back and try another</li>
           <li>Openings learned with the reason for every move</li>
-          <li>Your own games reviewed, then turned into puzzles</li>
+          <li>Every puzzle solution explained</li>
         </ul>
       </div>
       <img

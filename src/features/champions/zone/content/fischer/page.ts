@@ -70,7 +70,7 @@ export const FISCHER_PAGE: ChampionZoneContent = {
   play: {
     label: 'Play',
     strong: 'Play against Fischer',
-    muted: 'Plays his own openings, then at world-champion strength.',
+    muted: 'Plays his own openings.',
     to: '/play#level=champion-fischer',
     foot: 'Play Fischer now',
   },
