@@ -244,9 +244,9 @@ const CandidatesArticle2026 = () => {
                 sun-drenched Mediterranean coast of Cyprus.
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                The winner will earn the right to challenge reigning World Chess Champion{' '}
-                <strong className="text-foreground">Gukesh Dommaraju</strong> — the youngest World Champion
-                in history — later in 2026.
+                The winner earned the right to challenge the World Chess Champion of the time,{' '}
+                <strong className="text-foreground">Gukesh Dommaraju</strong>, the youngest World Champion
+                in history, later in 2026.
               </p>
             </section>
 

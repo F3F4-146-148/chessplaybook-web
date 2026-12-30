@@ -18,6 +18,13 @@ it("takes the day's begun rounds, both sections of one start together, newest fi
   expect(slots.map((s) => s.rounds.map((r) => `${r.section.key}-${r.round.n}`))).toEqual([['rapid-open-7', 'rapid-women-6'], ['rapid-open-6', 'rapid-women-5']]);
 });
 
+it('puts the same knockout game of both sections together, a game without a start time too', () => {
+  const ko = (key: string, m: number): RelaySection => ({ ...section(key, [round(1, at(30, 14, m), 'done'), { ...round(2, 0, 'live'), startsAt: null }, { ...round(3, 0, ''), startsAt: null }]), kind: 'knockout' });
+  const slots = daySlots(dayBySlug('blitz-day-2')!, [section('blitz-open', [round(19, at(30, 13, 32), 'done')]), ko('blitz-open-knockout', 32), ko('blitz-women-knockout', 17)]);
+  expect(slots.map((s) => s.rounds.map((r) => `${r.section.key}-${r.round.n}`))).toEqual([
+    ['blitz-open-knockout-2', 'blitz-women-knockout-2'], ['blitz-open-knockout-1', 'blitz-women-knockout-1'], ['blitz-open-19']]);
+});
+
 it('calls a win by the much lower rated player an upset, the strongest loser first', () => {
   const b = (gameId: string, w: number, bl: number, result: string) => ({ gameId, white: { rating: w }, black: { rating: bl }, result }) as unknown as RelayBoard;
   const boards = [b('a', 2500, 2700, '1-0'), b('b', 2700, 2300, '0-1'), b('c', 2700, 2300, '1-0'), b('d', 2650, 2720, '1-0'), b('e', 2300, 2700, '1/2-1/2'), b('f', 2300, 2700, '*')];

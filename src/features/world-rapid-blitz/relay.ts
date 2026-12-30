@@ -2,16 +2,20 @@
  * The relay's client (growth W3, owner 2026-12-14): an event's rounds, one round's boards and a section's standings,
  * read from our backend (/api/relay), which reads Lichess once for everyone (backend/src/services/relay).
  *
- * Polling follows the backend's own freshness: a round in play every 15 s, the overview every 60 s, standings every
+ * Polling follows the backend's own freshness: a round in play every 15 s (a blitz round every 3 s, owner 2026-12-30), the overview every 60 s, standings every
  * 60 s while a round is in play; nothing while the tab is hidden (a hidden tab catches up when it is shown again).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import env from '@/config/env';
+import { roundLabel } from './names';
 
 export const RELAY_EVENT = 'world-rapid-blitz-2026';
 
 /** FIDE's rapid rounds start 5 minutes before Lichess's dates for them, the blitz 2 (days.ts against the relay, 26 Dec). */
 export const rapidBlitzDelay = (section: string) => (section.startsWith('rapid') ? 5 : 2);
+
+/** How often a round's boards are read while it is on. */
+export const boardsEvery = (section: string) => (section.startsWith('blitz') ? 3_000 : 15_000);
 
 export interface RelayRound { n: number; name: string; startsAt: number | null; finished: boolean; ongoing: boolean; roundIds: string[] }
 export interface RelaySection { key: string; label: string; kind: 'swiss' | 'knockout'; rounds: RelayRound[] }
@@ -24,10 +28,18 @@ export interface RelayStanding { rank: number | null; name: string; title: strin
 /** An event's address on our relay; every hub passes its own event key (Rapid and Blitz, Tata Steel...). */
 const base = (event: string) => `${env.apiBaseUrl}/api/relay/${encodeURIComponent(event)}`;
 
+/** A knockout's rounds in our words, wherever they are read. */
+function withRoundLabels(value: unknown): unknown {
+  const v = value as { sections?: RelaySection[]; boards?: unknown; name?: unknown } | null;
+  if (Array.isArray(v?.sections)) return { ...v, sections: v.sections.map((s) => ({ ...s, rounds: s.rounds.map((r) => ({ ...r, name: roundLabel(r.name) })) })) };
+  if (Array.isArray(v?.boards) && typeof v.name === 'string') return { ...v, name: roundLabel(v.name) };
+  return value;
+}
+
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`relay ${res.status}`);
-  return res.json() as Promise<T>;
+  return withRoundLabels(await res.json()) as T;
 }
 
 /** Fetches `url` now, then every `everyMs` while the tab is visible (null: once). Keeps the last good answer. */
@@ -37,12 +49,22 @@ export function usePolled<T>(url: string | null, everyMs: number | null) {
   const urlRef = useRef(url);
   urlRef.current = url;
 
+  const pending = useRef<{ target: string; since: number } | null>(null);
+  /** When the answer on the page was asked for: a late older one never replaces it. */
+  const shown = useRef(0);
   const load = useCallback(async (target: string) => {
+    // On a slow line an answer can take longer than the interval: no second question while the first is open (10 s at most).
+    const open = pending.current;
+    if (open?.target === target && Date.now() - open.since < 10_000) return;
+    const mine = { target, since: Date.now() };
+    pending.current = mine;
     try {
       const value = await getJson<T>(target);
-      if (urlRef.current === target) { setData(value); setFailed(false); }
+      if (urlRef.current === target && mine.since >= shown.current) { shown.current = mine.since; setData(value); setFailed(false); }
     } catch {
-      if (urlRef.current === target) setFailed(true);
+      if (urlRef.current === target && mine.since >= shown.current) setFailed(true);
+    } finally {
+      if (pending.current === mine) pending.current = null;
     }
   }, []);
 
@@ -83,9 +105,16 @@ export function startsSoon(r: RelayRound, now = Date.now()): boolean {
 /** The next round to look at: after a finished round, the one that starts within the hour; while a round still has games
     going on, the next one once its time has come. The page moves to it at its first move, whatever is unfinished before it
     (owner, 2026-12-29: one board of round 3 never got a result). Overnight the finished round and its results stay. */
-export function roundSoon(section: RelaySection | undefined, now = Date.now()): RelayRound | null {
+export function roundSoon(section: RelaySection | undefined, now = Date.now(), done = false): RelayRound | null {
   const shown = section?.rounds.find((r) => r.n === defaultRound(section, now));
   if (!section || !shown) return null;
+  // A knockout's next game has no start time until it starts (2025), and it follows within minutes: it is looked for as soon
+  // as the one before is over (`done`: its boards say so before the overview does). The sudden death may never be played, so
+  // a final about to start goes before it.
+  if (section.kind === 'knockout' && (shown.finished || done)) {
+    const later = section.rounds.filter((r) => r.n > shown.n && !r.finished);
+    return later.find((r) => r.startsAt !== null && r.startsAt - now <= 600_000) ?? later[0] ?? null;
+  }
   const next = section.rounds.find((r) => r.n === shown.n + 1);
   if (!next || !startsSoon(next, now)) return null;
   return shown.finished || (next.startsAt ?? Infinity) <= now ? next : null;
@@ -95,6 +124,13 @@ export function roundSoon(section: RelaySection | undefined, now = Date.now()): 
     (the earlier listed on a tie, so rapid before blitz, open before women), else the first with rounds. A knockout is
     shown first only while it is in play: it has no standings and few boards. */
 export function defaultSection(sections: RelaySection[], now = Date.now()): string | null {
+  // A knockout that has begun stays in front between its games too, always the first listed, so the page does not jump
+  // to the Swiss or to the other knockout and back every few minutes.
+  const knockout = sections.find((s) => s.kind === 'knockout' && s.rounds.some((r) => !r.finished)
+    && s.rounds.some((r) => (r.ongoing || r.finished) && r.startsAt !== null && now - r.startsAt < 4 * 3_600_000));
+  // The last Swiss round goes first while it is really on (half an hour): the women's semifinals can begin before the open's end.
+  const swissOn = sections.some((s) => s.kind === 'swiss' && s.rounds.some((r) => r.ongoing && r.startsAt !== null && now - r.startsAt < 1_800_000));
+  if (knockout && !swissOn) return knockout.key;
   const live = sections.find((s) => s.rounds.some((r) => r.ongoing));
   if (live) return live.key;
   // The next section's first round comes later today: it opens on that one, not on yesterday's results (owner, 2026-12-29).

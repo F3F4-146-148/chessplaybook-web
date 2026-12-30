@@ -23,3 +23,6 @@ export function scoreLabel(score: number): string {
   if (!half) return String(whole);
   return whole === 0 ? "½" : `${whole}½`;
 }
+
+/** Lichess's "Semifinals | Game 1" as "Semifinals, game 1". */
+export const roundLabel = (name: string) => name.replace(/\s*\|\s*(.)/g, (_, c: string) => `, ${c.toLowerCase()}`);

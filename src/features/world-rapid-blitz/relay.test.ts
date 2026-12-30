@@ -101,6 +101,24 @@ describe('relay helpers', () => {
     expect(defaultRound(section('a', 'swiss', [round(1, 900, false)]), 500)).toBe(1);
   });
 
+  it('stays on the knockout between its games, and looks for the next one at once', () => {
+    const MIN = 60_000;
+    const swiss = (ongoing: boolean, at = 0) => section('blitz-open', 'swiss', [round(19, at, !ongoing, ongoing)]);
+    const women = section('blitz-women-knockout', 'knockout', [round(1, 15 * MIN, false, true), round(2, null, false)]);
+    const open = section('blitz-open-knockout', 'knockout', [round(1, 30 * MIN, true), round(2, null, false), round(3, null, false), round(4, null, false), round(5, null, false), round(6, 135 * MIN, false)]);
+    expect(defaultSection([swiss(false), open, women], 45 * MIN)).toBe('blitz-open-knockout');
+    expect(defaultSection([swiss(true), section('blitz-open-knockout', 'knockout', [round(1, 30 * MIN, false)]), women], 16 * MIN)).toBe('blitz-open');
+    // a last round with a board that never got a result does not hold the page
+    expect(defaultSection([swiss(true), section('blitz-open-knockout', 'knockout', [round(1, 45 * MIN, false)]), women], 40 * MIN)).toBe('blitz-women-knockout');
+    expect(roundSoon(open, 45 * MIN)?.n).toBe(2);
+    expect(roundSoon(women, 20 * MIN)).toBeNull();
+    expect(roundSoon(women, 20 * MIN, true)?.n).toBe(2);
+    // the semifinals are over in four games: the final, not a sudden death nobody plays
+    const four = section('blitz-open-knockout', 'knockout', [round(4, 110 * MIN, true), round(5, null, false), round(6, 135 * MIN, false)]);
+    expect(roundSoon(four, 120 * MIN)?.n).toBe(5);
+    expect(roundSoon(four, 130 * MIN)?.n).toBe(6);
+  });
+
   it('opens on a section in play, else the Swiss that started last, never a finished knockout', () => {
     const rapid = section('rapid-open', 'swiss', [round(1, 100, true)]);
     const blitzOpen = section('blitz-open', 'swiss', [round(1, 300, true)]);

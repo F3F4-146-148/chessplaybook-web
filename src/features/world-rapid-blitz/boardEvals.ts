@@ -13,6 +13,8 @@ import type { ReviewEval } from '@/features/game-review/reviewBoardEval';
 import type { RelayBoard } from './relay';
 
 export const EVAL_DEPTH = 16;
+/** A game is searched again after this long at the earliest: the blitz boards are read every 3 s, and a phone's battery pays. */
+export const EVAL_AGAIN_MS = 10_000;
 const ENGINE_URL = '/stockfish/stockfish-18-lite-single.js';
 /** A slow phone's first search waits for the engine's download. */
 const ANSWER_MS = 60_000;
@@ -78,11 +80,11 @@ export function useBoardEvals(boards: RelayBoard[]): Map<string, ReviewEval | nu
   const [known, setKnown] = useState(() => new Map<string, ReviewEval | null>());
   const latest = useRef(boards);
   latest.current = boards;
-  const work = useRef<{ engine: BoardEngine; done: Map<string, string>; running: boolean; off: boolean } | null>(null);
+  const work = useRef<{ engine: BoardEngine; done: Map<string, { fen: string; at: number }>; running: boolean; off: boolean } | null>(null);
 
   useEffect(() => {
     if (typeof Worker === 'undefined' || savesData()) return;
-    const w = { engine: new BoardEngine(), done: new Map<string, string>(), running: false, off: false };
+    const w = { engine: new BoardEngine(), done: new Map<string, { fen: string; at: number }>(), running: false, off: false };
     work.current = w;
     return () => { w.off = true; w.engine.close(); work.current = null; };
   }, []);
@@ -90,7 +92,10 @@ export function useBoardEvals(boards: RelayBoard[]): Map<string, ReviewEval | nu
   useEffect(() => {
     const w = work.current;
     if (!w || w.running) return;
-    const next = () => latest.current.find((b) => b.result === '*' && w.done.get(b.gameId) !== b.fen && playableFen(b.fen));
+    const next = () => latest.current.find((b) => {
+      const last = w.done.get(b.gameId);
+      return b.result === '*' && last?.fen !== b.fen && (!last || Date.now() - last.at >= EVAL_AGAIN_MS) && playableFen(b.fen);
+    });
     void (async () => {
       w.running = true;
       try {
@@ -98,7 +103,7 @@ export function useBoardEvals(boards: RelayBoard[]): Map<string, ReviewEval | nu
           const { gameId, fen } = b;
           const value = await w.engine.evaluate(fen);
           if (w.off) return;
-          w.done.set(gameId, fen);
+          w.done.set(gameId, { fen, at: Date.now() });
           setKnown((was) => new Map(was).set(gameId, value));
         }
       } catch {

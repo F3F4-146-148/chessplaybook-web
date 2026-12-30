@@ -1,6 +1,6 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { EVAL_DEPTH, playableFen, readScore, useBoardEvals } from './boardEvals';
+import { EVAL_AGAIN_MS, EVAL_DEPTH, playableFen, readScore, useBoardEvals } from './boardEvals';
 import type { RelayBoard } from './relay';
 
 const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
@@ -44,9 +44,16 @@ it('searches each new position once, to the same depth, and never a finished gam
   expect(known.has('c')).toBe(false);
   expect(searches()).toBe(2);
   expect(sent).toContain(`go depth ${EVAL_DEPTH}`);
+  // Read again 3 s later: the game that moved waits its ten seconds, then is searched once.
+  rerender(<Probe boards={[board('a', FEN), board('b', FEN)]} />);
+  await settle();
+  expect(searches()).toBe(2);
+  const later = Date.now() + EVAL_AGAIN_MS;
+  vi.spyOn(Date, 'now').mockReturnValue(later);
   rerender(<Probe boards={[board('a', FEN), board('b', FEN)]} />);
   await settle();
   expect(searches()).toBe(3);
+  vi.restoreAllMocks();
   unmount();
   expect(closed).toBe(1);
 });

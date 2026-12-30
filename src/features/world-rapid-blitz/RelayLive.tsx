@@ -1,7 +1,7 @@
 /**
  * THE LIVE SECTION OF THE WORLD RAPID AND BLITZ HUB (growth W3, owner 2026-12-14: games "in near real time", then
  * results and rankings). Every board of a round, close to live: the backend reads Lichess every 10 s while a round is
- * in play and this section asks it every 15 s, so a move reaches the page 10-30 s after Lichess has it (plus any delay
+ * in play and this section asks it every 15 s (blitz: 3 s and 3 s), so a move reaches the page 10-30 s (blitz: up to 7 s) after Lichess has it (plus any delay
  * FIDE puts on its own feed). The top boards as small boards, then every board as a row; a press opens the game over
  * the hub with its moves (RelayGameLayer). Standings by Lichess's ranking, with FIDE's official order linked.
  *
@@ -12,7 +12,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Radio } from 'lucide-react';
 import type { Key } from '@lichess-org/chessground/types';
 import {
-  clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, inPlay, overviewUrl, resultLabel, roundUrl, roundSoon, standingsUrl, startLine, startsSoon, usePolled,
+  boardsEvery, clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, inPlay, overviewUrl, resultLabel, roundUrl, roundSoon, standingsUrl, startLine, startsSoon, usePolled,
   type RelayBoard, type RelayOverview, type RelayRound, type RelayRoundBoards, type RelaySection, type RelayStanding,
 } from './relay';
 import { useBoardEvals } from './boardEvals';
@@ -122,7 +122,7 @@ function Boards({ data, onOpen }: { data: RelayRoundBoards; onOpen: (b: RelayBoa
       <div className="mt-6 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <caption className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {data.name}, every board{data.ongoing ? ', updated every 15 seconds' : ''}
+            {data.name}, every board{data.ongoing ? ', live' : ''}
           </caption>
           <thead>
             <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
@@ -292,10 +292,13 @@ export function RelayLive({
   // (2026-12-26: round 3 was empty 25 minutes after its time), so a round read without a move is kept in `stillRound`.
   const [stillRound, setStillRound] = useState<string | null>(null);
   const current = section?.rounds.find((r) => r.n === defaultRound(section));
-  const awaited = roundSoon(section) ?? (section && current && stillRound === `${section.key}-${current.n}` ? current : null);
+  const [doneRound, setDoneRound] = useState<string | null>(null);
+  const awaited = roundSoon(section, Date.now(), !!current && doneRound === `${section?.key}-${current.n}`) ?? (section && current && stillRound === `${section.key}-${current.n}` ? current : null);
   const pairings = usePolled<RelayRoundBoards>(section && awaited ? roundUrl(section.key, awaited.n, event) : null, 20_000);
   const pairedNext = !!pairings.data?.boards.length && pairings.data.section === section?.key && pairings.data.n === awaited?.n;
-  const lastPlayed = awaited && !pairedNext ? section?.rounds.find((r) => r.n === awaited.n - 1) : undefined;
+  const lastPlayed = awaited && !pairedNext
+    ? section?.kind === 'knockout' ? section.rounds.filter((r) => r.n < awaited.n && (r.finished || r === current)).at(-1) : section?.rounds.find((r) => r.n === awaited.n - 1)
+    : undefined;
   const newest = (pairedNext ? awaited : lastPlayed) ?? current;
   const round = section?.rounds.find((r) => r.n === roundN) ?? newest;
   // When a round is paired, and again at its first move, the page moves to it, whatever round the visitor had chosen
@@ -315,12 +318,13 @@ export function RelayLive({
   const anyLive = !!section?.rounds.some((r) => r.ongoing);
   const boards = usePolled<RelayRoundBoards>(
     section && round ? roundUrl(section.key, round.n, event) : null,
-    round && (round.ongoing || startsSoon(round)) ? 15_000 : null,
+    section && round && (round.ongoing || startsSoon(round) || (pairedNext && round === awaited)) ? boardsEvery(section.key) : null,
   );
   useEffect(() => {
     for (const read of [boards.data, pairings.data]) {
       if (!read) continue;
       const key = `${read.section}-${read.n}`;
+      if (read.boards.length > 0 && read.boards.every((b) => b.result !== '*')) setDoneRound(key);
       setStillRound((was) => (!read.boards.some((b) => b.lastMove) ? key : was === key ? null : was));
     }
   }, [boards.data, pairings.data]);

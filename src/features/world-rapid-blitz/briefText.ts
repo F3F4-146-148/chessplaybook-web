@@ -42,12 +42,16 @@ export function briefLine(event: 'rapid' | 'blitz', section: RelaySection, stand
   if (!at) return section.rounds[0]?.startsAt ? `${name}: round 1 starts ${startTime(section.rounds[0].startsAt)}. No round has been played yet.` : null;
   if (at === 'after round 0') return `${name}: no game of round 1 has finished yet.`;
   if (best === 0) return section.rounds[0].finished ? null : `${name}, ${at}.`;
+  // The blitz Swiss only decides who plays the knockout: once it is over nobody "leads" (30 December 2026).
+  const over = event === 'blitz' && section.rounds.every((r) => r.finished);
   const top = Math.max(...standings.map((p) => p.score));
   const byRating = (a: RelayStanding, b: RelayStanding) => (b.rating ?? 0) - (a.rating ?? 0);
   const on = (score: number) => standings.filter((p) => p.score === score).sort(byRating);
   const second = Math.max(0, ...standings.map((p) => p.score).filter((s) => s < top));
-  const lines = [`${name}, ${at}.`, `${group(on(top), ['leads with', 'lead with'])}.`];
-  if (second > 0) lines.push(`${group(on(second), ['has', 'have'])}.`);
+  const lines = over
+    ? [`${name}: all ${section.rounds.length} rounds of the Swiss are played, and the top four go on to the semifinals and the final.`, `${group(on(top), ['finished with the most points,', 'finished with the most points,'])}.`]
+    : [`${name}, ${at}.`, `${group(on(top), ['leads with', 'lead with'])}.`];
+  if (second > 0) lines.push(`${group(on(second), over ? ['had', 'had'] : ['has', 'have'])}.`);
   return lines.join(' ');
 }
 

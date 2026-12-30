@@ -19,6 +19,14 @@ describe('who is leading, in a sentence', () => {
     expect(briefLine('blitz', section('blitz-open', 5), [player('Carlsen, Magnus', 5), player('Giri, Anish', 4.5, 2660), player('Pranav, V', 4.5)]))
       .toBe('World Blitz, open, after round 5. Magnus Carlsen leads with 5 points. Anish Giri and Pranav V have 4½ points.');
   });
+  it('says that the Swiss is over, and nobody leads any more', () => {
+    expect(briefLine('blitz', section('blitz-open', 13), [player('Carlsen, Magnus', 10), player('Giri, Anish', 9.5)]))
+      .toBe('World Blitz, open: all 13 rounds of the Swiss are played, and the top four go on to the semifinals and the final. Magnus Carlsen finished with the most points, 10 points. Anish Giri had 9½ points.');
+  });
+  it('names the game of a knockout in the served lines', () => {
+    const ko = { ...section('blitz-open-knockout', 0), rounds: [{ n: 1, name: 'Semifinals | Game 1' }] } as unknown as RelaySection;
+    expect(notesHtml('blitz', [{ round: 'blitz-open-knockout-1', paragraphs: ['A won.'] }], 8, [ko])).toBe('<h3>Semifinals, game 1 (open)</h3><p>A won.</p>');
+  });
   it('says when a round is being played, and counts a crowd', () => {
     const many = Array.from({ length: 8 }, (_, i) => player(`P${i}, Ann`, 1, 2700 - i, i ? 1 : 2));
     expect(briefLine('blitz', section('blitz-women', 1, 2), many))

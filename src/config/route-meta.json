@@ -1,7 +1,7 @@
 {
   "": {
     "title": "Chess Playbook: Chess Training, Puzzles and Guided Games",
-    "description": "Learn chess openings move by move, train on puzzles matched to your level, play online or the computer, and understand any position in plain English.",
+    "description": "Free chess game review with every move explained in plain English, free puzzles without a daily limit, an opening trainer, and games against the computer or other players.",
     "ogTitle": "Chess Playbook: Play, Solve and Understand Chess",
     "ogDescription": "Learn openings, solve puzzles, play, challenge a World Champion's position, and understand any position in plain English. No account required.",
     "keywords": "chess, chess openings, opening trainer, play chess online, chess puzzles, chess position explained, chess analysis, chess training, world chess champions, learn chess",
@@ -225,12 +225,12 @@
   "news/candidates-2026": {
     "ogImage": "https://www.chessplaybook.com/assets/og-candidates-2026.jpg",
     "title": "Candidates 2026 Preview: Players, Format and Pairings",
-    "description": "Preview of the 2026 FIDE Candidates in Paphos, Cyprus: eight elite grandmasters compete for the right to challenge World Champion Gukesh.",
+    "description": "Preview of the 2026 FIDE Candidates in Paphos, Cyprus: eight elite grandmasters competed for the right to challenge Gukesh, then World Champion.",
     "ogTitle": "FIDE Candidates Tournament 2026: The Road to the Crown",
     "ogDescription": "Eight elite grandmasters, fourteen rounds, one dream: to challenge for the World Chess Championship.",
     "keywords": "FIDE Candidates 2026, Paphos, chess tournament, world championship challenger",
     "heading": "FIDE Candidates Tournament 2026",
-    "body": "Complete preview of the 2026 FIDE Candidates Tournament in Paphos, Cyprus. Eight elite grandmasters compete for the right to challenge World Champion Gukesh.",
+    "body": "Complete preview of the 2026 FIDE Candidates Tournament in Paphos, Cyprus. Eight elite grandmasters competed for the right to challenge Gukesh, then World Champion.",
     "articleType": "Article",
     "datePublished": "2026-03-24",
     "dateModified": "2026-12-28"

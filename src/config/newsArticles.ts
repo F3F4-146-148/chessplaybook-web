@@ -187,7 +187,7 @@ export const newsArticles: NewsArticle[] = [
     category: 'Tournament',
     title: 'The Road to the Crown: FIDE Candidates 2026 in Cyprus',
     excerpt:
-      'Eight elite grandmasters compete in Paphos for the right to challenge World Champion Gukesh. Full preview with player profiles, betting odds, Round 1 pairings, and expert predictions.',
+      'Eight elite grandmasters competed in Paphos for the right to challenge Gukesh, then World Champion. The full preview from before the event, with player profiles, betting odds, Round 1 pairings, and expert predictions.',
     date: '24 March 2026',
     href: '/news/candidates-2026',
     image: '/assets/news/candidates-2026/caruana.webp',

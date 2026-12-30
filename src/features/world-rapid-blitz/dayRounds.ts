@@ -19,10 +19,17 @@ const HOUR = 3_600_000;
 /** Istanbul is UTC+3 all year. */
 const dayOf = (at: number) => new Date(at + 3 * HOUR).toISOString().slice(0, 10);
 
+/** A round's start; a knockout's later game without one yet counts from the game before it. */
+function startOf(section: RelaySection, round: RelayRound): number | null {
+  if (round.startsAt !== null || section.kind !== 'knockout') return round.startsAt;
+  return section.rounds.filter((r) => r.n < round.n && r.startsAt !== null).at(-1)?.startsAt ?? null;
+}
+
 /** The page with our lines on a round: its day's, while that day is live and once the lines are there. */
 export function notesPage(section: RelaySection, round: RelayRound, notes: LiveNote[]): string | null {
-  if (round.startsAt === null || !notes.some((n) => n.round === `${section.key}-${round.n}`)) return null;
-  const date = dayOf(round.startsAt);
+  const at = startOf(section, round);
+  if (at === null || !notes.some((n) => n.round === `${section.key}-${round.n}`)) return null;
+  const date = dayOf(at);
   const day = EVENT_DAYS.find((d) => d.date === date && d.live);
   return day ? dayPath(day.slug) : null;
 }
@@ -39,13 +46,17 @@ export function daySlots(day: EventDay, sections: RelaySection[]): LiveSlot[] {
   for (const section of sections) {
     if (!section.key.startsWith(`${day.event}-`)) continue;
     for (const round of section.rounds) {
-      if (round.startsAt === null || dayOf(round.startsAt) !== day.date || !(round.ongoing || round.finished)) continue;
-      const slot = slots.find((s) => Math.abs(s.startsAt - (round.startsAt as number)) < HOUR / 6);
+      const at = startOf(section, round);
+      if (at === null || dayOf(at) !== day.date || !(round.ongoing || round.finished)) continue;
+      // The two knockouts run a quarter of an hour apart: the same game of both stands together.
+      const slot = section.kind === 'knockout'
+        ? slots.find((s) => s.rounds.some((r) => r.section.kind === 'knockout' && r.round.n === round.n))
+        : slots.find((s) => Math.abs(s.startsAt - at) < HOUR / 6 && s.rounds.every((r) => r.section.kind === 'swiss'));
       if (slot) slot.rounds.push({ section, round });
-      else slots.push({ key: `${section.key}-${round.n}`, startsAt: round.startsAt, rounds: [{ section, round }] });
+      else slots.push({ key: `${section.key}-${round.n}`, startsAt: at, rounds: [{ section, round }] });
     }
   }
-  return slots.sort((a, b) => b.startsAt - a.startsAt);
+  return slots.sort((a, b) => b.startsAt - a.startsAt || b.rounds[0].round.n - a.rounds[0].round.n);
 }
 
 const loser = (b: RelayBoard) => (b.result === '1-0' ? b.black.rating : b.white.rating) ?? 0;
