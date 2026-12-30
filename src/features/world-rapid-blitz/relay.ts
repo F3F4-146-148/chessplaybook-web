@@ -120,14 +120,21 @@ export function roundSoon(section: RelaySection | undefined, now = Date.now(), d
   return shown.finished || (next.startsAt ?? Infinity) <= now ? next : null;
 }
 
+/** How long before its first game a knockout is opened in place of the finished Swiss. */
+export const KNOCKOUT_OPENS_MS = 15 * 60_000;
+const untilStart = (s: RelaySection, now: number) => (s.rounds[0]?.startsAt ?? Infinity) - now;
+
 /** The section to show first: one with a round in play, else the Swiss section whose latest round started most recently
     (the earlier listed on a tie, so rapid before blitz, open before women), else the first with rounds. A knockout is
-    shown first only while it is in play: it has no standings and few boards. */
-export function defaultSection(sections: RelaySection[], now = Date.now()): string | null {
+    shown first from a quarter of an hour before it starts, and once it is over its final stays there. */
+export function defaultSection(sections: RelaySection[], now = Date.now(), opensMs = KNOCKOUT_OPENS_MS): string | null {
+  // It opens a quarter of an hour before its time, so nobody waits on the old round, and the open one comes in front of
+  // the women's in the same way (owner, 2026-12-30).
+  const opens = (s: RelaySection) => untilStart(s, now) <= opensMs && untilStart(s, now) > -4 * 3_600_000;
   // A knockout that has begun stays in front between its games too, always the first listed, so the page does not jump
   // to the Swiss or to the other knockout and back every few minutes.
   const knockout = sections.find((s) => s.kind === 'knockout' && s.rounds.some((r) => !r.finished)
-    && s.rounds.some((r) => (r.ongoing || r.finished) && r.startsAt !== null && now - r.startsAt < 4 * 3_600_000));
+    && (opens(s) || s.rounds.some((r) => (r.ongoing || r.finished) && r.startsAt !== null && now - r.startsAt < 4 * 3_600_000)));
   // The last Swiss round goes first while it is really on (half an hour): the women's semifinals can begin before the open's end.
   const swissOn = sections.some((s) => s.kind === 'swiss' && s.rounds.some((r) => r.ongoing && r.startsAt !== null && now - r.startsAt < 1_800_000));
   if (knockout && !swissOn) return knockout.key;
@@ -140,7 +147,9 @@ export function defaultSection(sections: RelaySection[], now = Date.now()): stri
   if (next && begun.length > 0 && begun.every((s) => s.rounds.every((r) => r.finished))) return next.key;
   const lastStart = (s: RelaySection) => Math.max(-1, ...s.rounds.filter((r) => r.startsAt !== null && r.startsAt <= now).map((r) => r.startsAt as number));
   let best: RelaySection | null = null;
-  for (const s of sections) if (s.kind === "swiss" && lastStart(s) > -1 && (!best || lastStart(s) > lastStart(best))) best = s;
+  // A knockout that is over stays in front: people come for the final and who won it (owner's evening, 2026-12-30).
+  const shows = (s: RelaySection) => s.kind === "swiss" || s.rounds.every((r) => r.finished);
+  for (const s of sections) if (shows(s) && lastStart(s) > -1 && (!best || lastStart(s) > lastStart(best))) best = s;
   return (best ?? sections.find((s) => s.rounds.length > 0) ?? null)?.key ?? null;
 }
 
@@ -168,15 +177,16 @@ export function startLine(section: RelaySection, shownN: number, delayMin = 0, n
   const at = next && start(next);
   if (!next || !at) return null;
   const say = (text: string, late: string | null = null): StartLine => ({ late, text, previous: next.n - 1 });
-  if (at > now) return say(`${next.name} starts ${whenLabel(at, now)}.`);
+  const many = /s$/.test(next.name); // "Semifinals", "Finals"; not "Round 3" or "Finals | Game 2"
+  if (at > now) return say(`${next.name} ${many ? 'start' : 'starts'} ${whenLabel(at, now)}.`);
   if (now - at > DUE_FOR_MS) return null;
-  const late = `${next.name} is running late.`;
+  const late = `${next.name} ${many ? 'are' : 'is'} running late.`;
   const planned = `It was planned for ${clockTime(at)}.`;
-  if (playing && playing !== next) return say(`${planned} ${playing.name} is still being played.`, late);
+  if (playing && playing !== next) return say(`${planned} ${playing.name} ${/s$/.test(playing.name) ? 'are' : 'is'} still being played.`, late);
   // The moves come `delayMin` after they are played, so a round that began on time has none until then. The line gives
   // the planned time only: we cannot know that play has begun, and never a number of minutes (owner, 2026-12-27, 2026-12-28).
   if (now - at < (delayMin + LATE_AFTER_MIN) * 60_000) {
-    return say(`${next.name} was planned for ${clockTime(at)}. The games appear here by themselves, shortly after it starts.`);
+    return say(`${next.name} ${many ? 'were' : 'was'} planned for ${clockTime(at)}. The games appear here by themselves, shortly after it starts.`);
   }
   return say(`${planned} The games appear here by themselves, so you don\u2019t need to reload.`, late);
 }
@@ -203,6 +213,42 @@ export function whenLabel(at: number, now: number): string {
 
 /** In play: no result and a first move. The pairings arrive up to an hour before the round, already marked ongoing. */
 export const inPlay = (b: Pick<RelayBoard, 'result' | 'lastMove'>) => b.result === '*' && b.lastMove !== null;
+
+/** Decided: 2½ points and ahead. After 2-2 the match goes on, and a drawn extra game (2½ each) decides nothing. */
+const decided = (m: { score: [number, number] }) => m.score[0] >= 2.5 && m.score[0] > m.score[1];
+/** Every match of the round is decided. */
+export const roundDecided = (boards: RelayBoard[]) => boards.length > 0 && !boards.some(inPlay) && matchScores(boards).every(decided);
+
+/** A match's boards in the order people look for them: the games being played, then the ones about to start, then the
+    finished ones, the last played first (owner, 2026-12-30). */
+export function matchOrder(boards: RelayBoard[]): RelayBoard[] {
+  const rank = (b: RelayBoard) => (inPlay(b) ? 0 : b.result === '*' ? 1 : 2);
+  // A match of four is over at 2½ points: Lichess keeps its unplayed games, and they are never played.
+  const over = matchScores(boards).filter(decided).map((m) => m.players);
+  const played = boards.filter((b) => b.result !== '*' || b.lastMove !== null || !over.some((p) => p.includes(b.white.name) && p.includes(b.black.name)));
+  return played.sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? b.board - a.board : a.board - b.board));
+}
+
+/** Which game of its match a board is: 1, 2, 3... */
+export const matchGame = (boards: RelayBoard[], b: RelayBoard) =>
+  boards.filter((o) => o.board <= b.board && [o.white.name, o.black.name].includes(b.white.name) && [o.white.name, o.black.name].includes(b.black.name)).length;
+
+/** The score of each match in a knockout round, from its finished games; the player ahead first. */
+export function matchScores(boards: RelayBoard[]): { players: [string, string]; score: [number, number]; games: number }[] {
+  const matches = new Map<string, { players: [string, string]; score: [number, number]; games: number }>();
+  for (const b of [...boards].sort((x, y) => x.board - y.board)) {
+    const key = [b.white.name, b.black.name].sort().join('|');
+    const m = matches.get(key) ?? { players: [b.white.name, b.black.name], score: [0, 0], games: 0 };
+    matches.set(key, m);
+    const white = b.result === '1-0' ? 1 : b.result === '0-1' ? 0 : b.result === '1/2-1/2' ? 0.5 : null;
+    if (white === null) continue;
+    const i = m.players[0] === b.white.name ? 0 : 1;
+    m.score[i] += white;
+    m.score[1 - i] += 1 - white;
+    m.games++;
+  }
+  return [...matches.values()].map((m) => (m.score[1] > m.score[0] ? { ...m, players: [m.players[1], m.players[0]], score: [m.score[1], m.score[0]] } : m));
+}
 
 /** "1-0", "0-1", "½-½" for display; "live" while in play, "vs" before the first move. */
 export function resultLabel(result: string, lastMove?: string | null): string {

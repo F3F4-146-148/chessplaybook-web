@@ -75,7 +75,7 @@ export const SPEED_CHAMPIONS: Record<Speed, Record<Section, SpeedEdition[]>> = {
       { year: 2023, host: 'Samarkand, Uzbekistan', champions: ['Magnus Carlsen'] },
       { year: 2024, host: 'New York, USA', champions: ['Magnus Carlsen', 'Ian Nepomniachtchi'], note: 'Shared' },
       { year: 2025, host: 'Doha, Qatar', champions: ['Magnus Carlsen'] },
-      { year: 2026, host: 'Istanbul, Turkey', champions: [], decidedOn: '30 December' },
+      { year: 2026, host: 'Istanbul, Turkey', champions: ['Magnus Carlsen'], decidedOn: '30 December' },
     ],
     women: [
       { year: 2012, host: 'Batumi, Georgia', champions: ['Valentina Gunina'] },
@@ -92,7 +92,7 @@ export const SPEED_CHAMPIONS: Record<Speed, Record<Section, SpeedEdition[]>> = {
       { year: 2023, host: 'Samarkand, Uzbekistan', champions: ['Valentina Gunina'] },
       { year: 2024, host: 'New York, USA', champions: ['Ju Wenjun'] },
       { year: 2025, host: 'Doha, Qatar', champions: ['Bibisara Assaubayeva'] },
-      { year: 2026, host: 'Istanbul, Turkey', champions: [], decidedOn: '30 December' },
+      { year: 2026, host: 'Istanbul, Turkey', champions: ['Zhu Jiner'], decidedOn: '30 December' },
     ],
   },
 };
@@ -142,7 +142,7 @@ const COUNTRY: Record<string, string> = {
   'Pranav V': 'India', 'Lei Tingjie': 'China', 'Magnus Carlsen': 'Norway', 'Bibisara Assaubayeva': 'Kazakhstan',
   'Hans Niemann': 'the USA', 'Arjun Erigaisi': 'India', 'Praggnanandhaa Rameshbabu': 'India', 'Jeffery Xiong': 'the USA', 'Ediz Gurel': 'Turkey',
   'Baadur Jobava': 'Georgia', 'Song Yuxin': 'China', 'Bodhana Sivanandan': 'England', 'Lu Miaoyi': 'China', 'Koneru Humpy': 'India',
-  'Vaishali Rameshbabu': 'India', 'Ju Wenjun': 'China', 'Tan Zhongyi': 'China',
+  'Vaishali Rameshbabu': 'India', 'Ju Wenjun': 'China', 'Tan Zhongyi': 'China', 'Zhu Jiner': 'China',
 };
 
 /**

@@ -12,11 +12,11 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, Radio } from 'lucide-react';
 import type { Key } from '@lichess-org/chessground/types';
 import {
-  boardsEvery, clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, inPlay, overviewUrl, resultLabel, roundUrl, roundSoon, standingsUrl, startLine, startsSoon, usePolled,
+  boardsEvery, clockLabel, defaultRound, scoreLabel, surname, defaultSection, displayName, inPlay, matchGame, matchOrder, matchScores, overviewUrl, roundDecided, resultLabel, roundUrl, roundSoon, standingsUrl, startLine, startsSoon, usePolled,
   type RelayBoard, type RelayOverview, type RelayRound, type RelayRoundBoards, type RelaySection, type RelayStanding,
 } from './relay';
 import { useBoardEvals } from './boardEvals';
-import { RelayBar, RelayControls, RelayStatus } from './RelayControls';
+import { RelayBar, RelayControls, RelayStatus, splitLabel } from './RelayControls';
 import { evalLabel, whiteShare, type ReviewEval } from '@/features/game-review/reviewBoardEval';
 
 const ChessBoard = lazy(() => import('@/components/chess/ChessBoard').then((m) => ({ default: m.ChessBoard })));
@@ -72,7 +72,7 @@ function PlayerLine({ p, toMove }: { p: RelayBoard['white']; toMove: boolean }) 
   );
 }
 
-function BoardCard({ b, searched, onOpen }: { b: RelayBoard; searched: ReviewEval | null; onOpen: () => void }) {
+function BoardCard({ b, label = `Board ${b.board}`, searched, onOpen }: { b: RelayBoard; label?: string; searched: ReviewEval | null; onOpen: () => void }) {
   const whiteToMove = b.fen.split(' ')[1] !== 'b';
   const live = inPlay(b);
   const evaluation = boardEval(b, searched);
@@ -83,10 +83,10 @@ function BoardCard({ b, searched, onOpen }: { b: RelayBoard; searched: ReviewEva
       type="button"
       onClick={onOpen}
       className="flex w-full flex-col gap-1.5 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/60"
-      aria-label={`Board ${b.board}: ${displayName(b.white.name)} against ${displayName(b.black.name)}, ${live ? `in play${number ? `, evaluation ${number}` : ''}` : b.result === '*' ? 'not started' : resultLabel(b.result)}. Open the game.`}
+      aria-label={`${label}: ${displayName(b.white.name)} against ${displayName(b.black.name)}, ${live ? `in play${number ? `, evaluation ${number}` : ''}` : b.result === '*' ? 'not started' : resultLabel(b.result)}. Open the game.`}
     >
       <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>Board {b.board}</span>
+        <span>{label}</span>
         <span className="inline-flex items-center gap-2 font-semibold">
           {number && <span className="text-[13px] tabular-nums text-foreground">{number}</span>}
           <span className={live ? 'inline-flex items-center gap-1 text-live' : 'text-foreground'}>
@@ -108,18 +108,39 @@ function BoardCard({ b, searched, onOpen }: { b: RelayBoard; searched: ReviewEva
   );
 }
 
-function Boards({ data, onOpen }: { data: RelayRoundBoards; onOpen: (b: RelayBoard) => void }) {
+/** The score of each match above its games. */
+function MatchScores({ boards }: { boards: RelayBoard[] }) {
+  return (
+    <ul className="mb-4 grid gap-3 sm:grid-cols-2" data-match-scores>
+      {matchScores(boards).map((m) => (
+        <li key={m.players.join()} className="rounded-lg border border-border bg-card px-4 py-3">
+          {m.players.map((name, i) => (
+            <p key={name} className="flex items-baseline justify-between gap-3 text-base font-semibold text-foreground">
+              <span className="min-w-0 truncate">{displayName(name)}</span><span className="tabular-nums">{scoreLabel(m.score[i])}</span>
+            </p>
+          ))}
+          <p className="mt-1 text-xs text-muted-foreground">{m.games === 0 ? 'No game finished yet' : `After ${m.games} ${m.games === 1 ? 'game' : 'games'}`}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Boards({ data: read, match, onOpen }: { data: RelayRoundBoards; match?: boolean; onOpen: (b: RelayBoard) => void }) {
   const [all, setAll] = useState(false);
-  const top = useMemo(() => data.boards.slice(0, TOP_BOARDS), [data.boards]);
+  const data = useMemo(() => (match ? { ...read, boards: matchOrder(read.boards) } : read), [read, match]);
+  const top = useMemo(() => (match ? data.boards : data.boards.slice(0, TOP_BOARDS)), [data.boards, match]);
   const evals = useBoardEvals(top);
   if (data.boards.length === 0) return <Note>No games in this round yet. They appear here once the round starts.</Note>;
   const rows = all ? data.boards : data.boards.slice(0, ROWS_FIRST);
   return (
     <div>
+      {match && <MatchScores boards={data.boards} />}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {top.map((b) => <BoardCard key={b.gameId} b={b} searched={evals.get(b.gameId) ?? null} onOpen={() => onOpen(b)} />)}
+        {top.map((b) => <BoardCard key={b.gameId} b={b} label={match ? `Game ${matchGame(read.boards, b)}` : undefined} searched={evals.get(b.gameId) ?? null} onOpen={() => onOpen(b)} />)}
       </div>
-      <div className="mt-6 overflow-x-auto rounded-lg border border-border">
+      {/* two boards say it all: a table of the same two games under them only pushes the rest down */}
+      {data.boards.length > 2 && !match && <div className="mt-6 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <caption className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {data.name}, every board{data.ongoing ? ', live' : ''}
@@ -155,7 +176,7 @@ function Boards({ data, onOpen }: { data: RelayRoundBoards; onOpen: (b: RelayBoa
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
       {!all && data.boards.length > ROWS_FIRST && (
         <button type="button" onClick={() => setAll(true)} className="mt-3 text-sm font-medium text-link underline">
           Show all {data.boards.length} boards
@@ -268,6 +289,32 @@ export interface RelayLiveProps {
   findExample?: string;
 }
 
+/** A knockout round can get another game for hours after its start, also when it is called finished between two games. */
+const matchOn = (r: RelayRound) => r.startsAt !== null && Date.now() - r.startsAt < 3 * 3_600_000;
+
+/** Whether a knockout has a game being played, one still to come, or neither. */
+type Coming = 'live' | 'next' | null;
+
+/** The other knockout under the chosen one, so that every game is on the page without a press (owner, 2026-12-30: the
+    women's and the open semifinals run side by side, two boards each). */
+function OtherKnockout({ section, event, onOpenGame, onLive }: { section: RelaySection; event?: string; onOpenGame: RelayLiveProps['onOpenGame']; onLive: (state: Coming) => void }) {
+  const current = section.rounds.find((r) => r.n === defaultRound(section));
+  const boards = usePolled<RelayRoundBoards>(current ? roundUrl(section.key, current.n, event) : null, current && (!current.finished || matchOn(current)) ? boardsEvery(section.key) : null);
+  const over = !!boards.data?.boards.length && boards.data.boards.every((b) => b.result !== '*');
+  const next = roundSoon(section, Date.now(), over);
+  const paired = usePolled<RelayRoundBoards>(next ? roundUrl(section.key, next.n, event) : null, 20_000);
+  const data = paired.data?.boards.length && paired.data.n === next?.n ? paired.data : boards.data;
+  const state: Coming = data?.boards.some(inPlay) ? 'live' : data && matchOrder(data.boards).some((b) => b.result === '*') ? 'next' : null;
+  useEffect(() => { onLive(state); }, [state, onLive]);
+  if (!data?.boards.length) return null;
+  return (
+    <section className="mb-10 mt-10 group-data-[other-first]/ko:order-first group-data-[other-first]/ko:mt-0" data-other-knockout={section.key}>
+      <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {data.name.replace(' | ', ', ').toLowerCase()}</h3>
+      <Boards data={data} match onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
+    </section>
+  );
+}
+
 const RAPID_BLITZ_OFFICIAL = { href: 'https://worldrapidandblitz.fide.com/', owner: 'FIDE\u2019s', label: 'official standings', site: 'FIDE\u2019s event site' };
 
 export function RelayLive({
@@ -287,6 +334,14 @@ export function RelayLive({
   const [view, setView] = useState<'boards' | 'standings'>('boards');
 
   const section = sections.find((s) => s.key === sectionKey) ?? sections.find((s) => s.key === defaultSection(sections));
+  // When the knockout opens in place of the Swiss, the page moves to it whatever tab the visitor had pressed (owner,
+  // 2026-12-30). From one knockout to the other a pressed tab stays.
+  const autoKind = sections.find((s) => s.key === defaultSection(sections))?.kind;
+  const lastKind = useRef(autoKind);
+  useEffect(() => {
+    if (autoKind === 'knockout' && lastKind.current === 'swiss') setSectionKey(null);
+    lastKind.current = autoKind;
+  }, [autoKind]);
   // The page opens on the newest round that is paired, on its boards, whatever is unfinished before it; the others are in
   // the picker (owner, 2026-12-29). Until the pairings are out it stays on the round before. Our data calls a round "ongoing" from its planned time, and its games can start long after that
   // (2026-12-26: round 3 was empty 25 minutes after its time), so a round read without a move is kept in `stillRound`.
@@ -318,7 +373,7 @@ export function RelayLive({
   const anyLive = !!section?.rounds.some((r) => r.ongoing);
   const boards = usePolled<RelayRoundBoards>(
     section && round ? roundUrl(section.key, round.n, event) : null,
-    section && round && (round.ongoing || startsSoon(round) || (pairedNext && round === awaited)) ? boardsEvery(section.key) : null,
+    section && round && (round.ongoing || startsSoon(round) || (section.kind === 'knockout' && matchOn(round)) || (pairedNext && round === awaited)) ? boardsEvery(section.key) : null,
   );
   useEffect(() => {
     for (const read of [boards.data, pairings.data]) {
@@ -347,6 +402,12 @@ export function RelayLive({
   );
 
   const toRead = section && !moving && !section.rounds.some((r) => r.finished) ? beforePlay?.(section.key) : null;
+
+  // The games being played come first: while the women's final is on and the open one has not begun, it stands above it
+  // (30 December 2026, 18:00). A tab the visitor pressed stays first.
+  const [other, setOther] = useState<Coming>(null);
+  const mine = boards.data?.boards;
+  const otherFirst = section?.kind === 'knockout' && sectionKey === null && !!mine?.length && (roundDecided(mine) ? other !== null : !moving && other === 'live');
 
   // A choice made from the bar shows the new boards from their start, not from the middle of the old list.
   const card = useRef<HTMLDivElement>(null);
@@ -403,7 +464,7 @@ export function RelayLive({
         </>
       )}
 
-      <div ref={content} className="mt-4 min-h-[60vh] scroll-mt-32">
+      <div ref={content} className="group/ko mt-4 flex min-h-[60vh] scroll-mt-32 flex-col justify-start" data-other-first={otherFirst || undefined}>
       {/* The standings open above the boards and never in their place (owner, 2026-12-27: with them open, nothing showed
           that the last round's games are there to replay). */}
       {shownView === 'standings' && (
@@ -413,9 +474,12 @@ export function RelayLive({
           {round && <h3 className="mt-8 font-playfair text-xl font-bold text-foreground">The boards of {round.name.toLowerCase()}</h3>}
         </div>
       )}
-      {toRead && !boards.data?.boards.length ? null : boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
+      {otherFirst && section && round && <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {round.name.replace(' | ', ', ').toLowerCase()}</h3>}
+      {toRead && !boards.data?.boards.length ? null : boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} match={section?.kind === 'knockout'} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
         : <Note>{boards.failed ? 'This round cannot be read right now. It will try again.' : 'Loading the boards...'}</Note>}
-      {toRead && <div className={boards.data?.boards.length ? 'mt-6' : ''}>{toRead}</div>}
+      {toRead && !(section?.kind === 'knockout' && boards.data?.boards.length) && <div className={boards.data?.boards.length ? 'mt-6' : ''}>{toRead}</div>}
+      {section?.kind === 'knockout' && sections.filter((s) => s.kind === 'knockout' && s.key !== section.key && s.key.split('-')[0] === section.key.split('-')[0])
+        .map((s) => <OtherKnockout key={s.key} section={s} event={event} onOpenGame={onOpenGame} onLive={setOther} />)}
       </div>
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">

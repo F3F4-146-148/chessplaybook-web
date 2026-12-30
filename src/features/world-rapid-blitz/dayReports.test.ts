@@ -38,8 +38,9 @@ describe.each(Object.entries(DAY_REPORTS))('the report of %s', (slug, report) =>
 
   it('names as winners the first of each standings, with their points', () => {
     report.winners?.answers.forEach((a, i) => {
-      const first = report.standings[i].rows[0];
-      expect(a.startsWith(first.name), a).toBe(true);
+      // The blitz champion comes out of the knockout, so he is one of the first four of the Swiss, not always its winner.
+      const first = report.standings[i].rows.slice(0, slug === 'blitz-day-2' ? 4 : 1).find((r) => a.startsWith(r.name))!;
+      expect(first, a).toBeDefined();
       expect(a).toContain(`${first.points} points`);
     });
   });

@@ -1,9 +1,8 @@
 /**
  * WHO IS BODHANA SIVANANDAN (owner, 2026-12-29: "she is a real phenomenon"): the questions people ask about the
- * eleven-year-old in second place, answered on both days of the World Blitz. She is a child, so only her chess is here.
+ * eleven-year-old who reached the final, answered on both days of the World Blitz. She is a child, so only her chess is here.
  * Age, titles and records: FIDE's report on the British Championships (August 2026) and Chess.com's on her titles
- * (7 December 2026); her games here from the broadcast. What is said of this event is true of its first day whenever it
- * is read; update `day 1` answers when the event is over.
+ * (7 December 2026); her games here from the broadcast. The answers are the final ones (30 December 2026).
  */
 import { useEffect } from 'react';
 import { QuestionList, type QuestionAnswer } from './EventQuestions';
@@ -25,16 +24,12 @@ const BODHANA_QUESTIONS: QuestionAnswer[] = [
     answer: 'Not yet. She is an International Master and a Woman Grandmaster, and FIDE approved both titles in November 2026. No girl has become an International Master at a younger age. The record was Judit Polgar\'s, from 1988.',
   },
   {
-    question: 'How is she doing in the World Blitz 2026?',
-    answer: 'After the ten rounds of the first day she had 8½ points, with seven wins, three draws and no loss. Only Song Yuxin of China had more, with 9. Her rating in blitz is 2343, and 28 of the 152 women here are rated higher.',
+    question: 'How did she do in the World Blitz 2026?',
+    answer: 'She reached the final. She was second in the Swiss with 11½ points from fifteen games, beat Lu Miaoyi 2½-½ in the semifinal, and lost the final to Zhu Jiner, 3-1. Her rating in blitz is 2343, and 28 of the 152 women there were rated higher.',
   },
   {
     question: 'Who has she beaten there?',
-    answer: 'On the first day she beat Bibisara Assaubayeva, the defending champion, then Mariya Muzychuk, who was the women\'s world champion in 2015, and Humpy Koneru, who has won the World Rapid twice. She drew with Tan Zhongyi and with the leader, Song Yuxin.',
-  },
-  {
-    question: 'When does she play next?',
-    answer: 'The women play their last five rounds on 30 December, from 14:00 in Istanbul (11:00 UTC). The first four then play the semifinals at 17:15, and the two winners play the final at 19:00.',
+    answer: 'On the first day she beat Bibisara Assaubayeva, the defending champion, then Mariya Muzychuk, who was the women\'s world champion in 2015, and Humpy Koneru, who has won the World Rapid twice. On the second day she beat Stavroula Tsolakidou and Anna Ushenina, a former women\'s world champion.',
   },
 ];
 

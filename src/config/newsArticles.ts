@@ -48,11 +48,11 @@ export const newsArticles: NewsArticle[] = [
   // The event's days, newest first, live or reported: dayReports.test.ts fails when one of them is not here.
   {
     category: 'World Rapid and Blitz 2026',
-    title: 'World Blitz 2026, Day 2: Live, the Last Rounds and the Knockout',
-    excerpt: 'Both blitz titles are decided on 30 December. The leaders, the results and both finals, updated through the day.',
+    title: 'World Blitz 2026, Day 2: Carlsen and Zhu Jiner Are the Champions',
+    excerpt: 'Carlsen beats Ediz Gurel in the final. Zhu Jiner wins the women\'s title against Bodhana Sivanandan, who is 11.',
     date: '30 December 2026',
     href: '/news/world-rapid-blitz-2026/blitz-day-2',
-    image: '/assets/news/world-rapid-blitz-2026-day-4/carlsen-praggnanandhaa.webp',
+    image: '/assets/news/world-rapid-blitz-2026-day-5/carlsen.webp',
   },
   {
     category: 'World Rapid and Blitz 2026',

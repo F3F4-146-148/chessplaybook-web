@@ -8,7 +8,6 @@ import { RoundNotesLink } from '@/features/world-rapid-blitz/RoundNotesLink';
 import { DAY_REPORTS } from '@/features/world-rapid-blitz/dayReports';
 import { BeforeTheBlitz } from '@/features/world-rapid-blitz/BeforeTheBlitz';
 import { BODHANA_ID } from '@/features/world-rapid-blitz/AboutBodhana';
-import { LiveBrief } from '@/features/world-rapid-blitz/LiveBrief';
 import { RelayLive } from '@/features/world-rapid-blitz/RelayLive';
 import { rapidBlitzDelay } from '@/features/world-rapid-blitz/relay';
 import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLayerAddress';
@@ -37,8 +36,8 @@ const ISTANBUL = '/assets/news/world-rapid-blitz-2026/istanbul-bosphorus.webp';
 const TITLES: { title: string; dates: string; control: string; rounds: string; holder: string; winner: string; icon: typeof Timer }[] = [
   { title: 'World Rapid, open', dates: '26-28 December', control: '15 min + 10 s', rounds: '13-round Swiss', holder: 'Magnus Carlsen', winner: 'Pranav V', icon: Timer },
   { title: 'World Rapid, women', dates: '26-28 December', control: '15 min + 10 s', rounds: '11-round Swiss', holder: 'Aleksandra Goryachkina', winner: 'Lei Tingjie', icon: Timer },
-  { title: 'World Blitz, open', dates: '29-30 December', control: '3 min + 2 s', rounds: '19-round Swiss, then a knockout of four', holder: 'Magnus Carlsen', winner: '30 December', icon: Zap },
-  { title: 'World Blitz, women', dates: '29-30 December', control: '3 min + 2 s', rounds: '15-round Swiss, then a knockout of four', holder: 'Bibisara Assaubayeva', winner: '30 December', icon: Zap },
+  { title: 'World Blitz, open', dates: '29-30 December', control: '3 min + 2 s', rounds: '19-round Swiss, then a knockout of four', holder: 'Magnus Carlsen', winner: 'Magnus Carlsen', icon: Zap },
+  { title: 'World Blitz, women', dates: '29-30 December', control: '3 min + 2 s', rounds: '15-round Swiss, then a knockout of four', holder: 'Bibisara Assaubayeva', winner: 'Zhu Jiner', icon: Zap },
 ];
 
 // 2025's second and third places in the four sections (chess-results final rankings, Doha), all on this year's entry
@@ -102,16 +101,16 @@ const WorldRapidBlitz2026Hub = () => {
             World Rapid and Blitz Chess Championship 2026
           </h1>
           <p className="mx-auto max-w-3xl text-lg leading-8 text-muted-foreground">
-            Four world titles in five days in Istanbul. The rapid is from 26 to 28 December and the blitz on 29 and 30
-            December, each with an open and a women&rsquo;s section. Every day&rsquo;s schedule is below, with a page for
-            each day that becomes our report on it that evening.
+            Four world titles in five days in Istanbul. The rapid was from 26 to 28 December and the blitz on 29 and 30
+            December, each with an open and a women&rsquo;s section. Every game is below, with our report on each day.
           </p>
         </div>
       </div>
 
       <div className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
         {/* the answer people come for, before the boards; the newest first; the day's report brings it */}
-        {[...EVENT_DAYS].reverse().map((d) => ({ d, w: DAY_REPORTS[d.slug]?.winners })).map(({ d, w }) => w && (
+        {/* who was leading goes once that title is decided */}
+        {[...EVENT_DAYS].reverse().filter((d) => d.titleDay || !EVENT_DAYS.some((t) => t.titleDay && t.event === d.event && DAY_REPORTS[t.slug])).map((d) => ({ d, w: DAY_REPORTS[d.slug]?.winners })).map(({ d, w }) => w && (
           <section key={d.slug} className="mt-10">
             <H2>{w.question}</H2>
             <div className="space-y-3 text-base leading-7 text-foreground">
@@ -123,9 +122,8 @@ const WorldRapidBlitz2026Hub = () => {
 
         <section className="mt-10 scroll-mt-[calc(var(--nav-block,64px)+16px)]" id="live">
           <H2>Every board and the standings</H2>
-          <LiveBrief event="blitz" className="mb-4" />
           <p className="mb-4 text-base leading-7 text-foreground">
-            One of the leading women is 11 years old. <Link to={`${dayPath('blitz-day-1')}#${BODHANA_ID}`} className="font-medium text-link hover:underline">Who is Bodhana Sivanandan?</Link>
+            The player who lost the women&rsquo;s blitz final is 11 years old. <Link to={`${dayPath('blitz-day-2')}#${BODHANA_ID}`} className="font-medium text-link hover:underline">Who is Bodhana Sivanandan?</Link>
           </p>
           <RelayLive onOpenGame={openGame} delayMin={rapidBlitzDelay} beforePlay={(section) => (section.startsWith('blitz') ? <BeforeTheBlitz sectionKey={section} /> : null)} whileWaiting={(section, before) => <RoundNotesLink section={section} round={before} />} />
         </section>
@@ -133,8 +131,7 @@ const WorldRapidBlitz2026Hub = () => {
         <section className="mt-12">
           <H2>The five days</H2>
           <p className="mb-4 text-base leading-7 text-muted-foreground">
-            Every day starts at 14:00 in Istanbul, which is 11:00 UTC. Open a day for its programme, or for our report once it
-            is played.
+            Every day started at 14:00 in Istanbul, which is 11:00 UTC. Open a day for our report on it.
           </p>
           <ol className="grid gap-3 sm:grid-cols-2">
             {EVENT_DAYS.map((d) => (
@@ -190,10 +187,10 @@ const WorldRapidBlitz2026Hub = () => {
           </div>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
             Pranav V and Lei Tingjie are the world rapid champions, and the story of their last day is
-            in <Link to={dayPath('rapid-day-3')} className="text-link underline">our report</Link>. In the blitz, the top four
-            of each Swiss play semifinals and a final of four games each on 30 December. The prize fund is
-            &euro;1,050,000. Magnus Carlsen, who won both open titles in 2025, is the top seed in the blitz. Javokhir
-            Sindarov, the new World Champion, was not entered when we read the lists on 12 December.
+            in <Link to={dayPath('rapid-day-3')} className="text-link underline">our report</Link>. Magnus Carlsen and Zhu Jiner
+            won the blitz on 30 December, in <Link to={dayPath('blitz-day-2')} className="text-link underline">semifinals and a
+            final of four games each</Link>. The prize fund was &euro;1,050,000. Javokhir Sindarov, the new World Champion, did
+            not play.
           </p>
         </section>
 

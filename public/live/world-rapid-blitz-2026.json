@@ -1,6 +1,148 @@
 {
   "notes": [
     {
+      "round": "blitz-open-knockout-2",
+      "paragraphs": [
+        "Magnus Carlsen is the world blitz champion again. He beat Ediz Gurel of Turkey 2½ to ½ in the final, for his ninth World Blitz title, one of them shared.",
+        "Carlsen won the first game with White and the second with Black. A draw in the third was enough, and it came on move 40, when Gurel's queen kept giving checks."
+      ]
+    },
+    {
+      "round": "blitz-women-knockout-2",
+      "paragraphs": [
+        "Zhu Jiner of China is the women's world blitz champion. She beat Bodhana Sivanandan of England, who is 11 years old, 3 to 1 in the final.",
+        "Bodhana had a won ending in the first game, but the same position came up three times and it was a draw. Zhu won the second game with White, and the third was a draw.",
+        "In the fourth game a draw was enough for Zhu. She won it with White, with checkmate on move 51."
+      ]
+    },
+    {
+      "round": "blitz-open-knockout-1",
+      "paragraphs": [
+        "Ediz Gurel of Turkey is in the final of the World Blitz, in front of his home crowd. Rated 2599, he beat Hans Niemann 2½ to ½. Niemann had won the Swiss with 15 points.",
+        "Gurel won the first and the third game, both with Black, and drew the second.",
+        "In the final he plays the winner of Magnus Carlsen against Yu Yangyi. It starts at 19:15 in Istanbul (16:15 UTC)."
+      ]
+    },
+    {
+      "round": "blitz-women-knockout-1",
+      "paragraphs": [
+        "Bodhana Sivanandan of England, 11 years old, plays for the women's World Blitz title. She beat Lu Miaoyi 2½ to ½ in the semifinal, with wins in the first two games and a draw in the third.",
+        "Her opponent in the final is Zhu Jiner, who had to come from behind. Zhu lost the second game to Tan Zhongyi, then won the last two, the first of them with Black, and went through 2½ to 1½.",
+        "The final starts at 19:00 in Istanbul (16:00 UTC)."
+      ]
+    },
+    {
+      "round": "blitz-open-19",
+      "paragraphs": [
+        "The four semifinalists of the World Blitz are Hans Niemann, Magnus Carlsen, Yu Yangyi and Ediz Gurel.",
+        "Niemann finished first with 15 points from nineteen games, after a draw with Pranav V. Carlsen has 14.",
+        "Gurel, rated 2599, plays for Turkey in front of his home crowd. He drew with Carlsen in the last round, and his 13½ points were enough by half a point.",
+        "Yu took the place of Sina Movahed. The two met in the last round, Movahed with half a point more, and Yu won with White in 52 moves. Movahed, rated 2524, finished with 13, like Baadur Jobava, Arjun Erigaisi and Jeffery Xiong.",
+        "The points no longer count. In the semifinals Carlsen plays Yu, and Niemann plays Gurel. Each is a match of four games, and they start at 17:30 in Istanbul (14:30 UTC)."
+      ]
+    },
+    {
+      "round": "blitz-open-18",
+      "paragraphs": [
+        "Hans Niemann is through to the semifinals with a round to spare. He beat Fabiano Caruana with Black in 75 moves and has 14½ points from eighteen games, a point more than anyone else.",
+        "Magnus Carlsen drew with Sina Movahed in 23 moves and is second with 13½. Movahed, rated 2524, has 13, the same as Ediz Gurel of Turkey, who beat Mukhiddin Madaminov.",
+        "Three players are half a point behind the top four with 12½. Jeffery Xiong beat Arjun Erigaisi, Yu Yangyi beat Nihal Sarin, and Baadur Jobava beat Volodar Murzin with Black in 27 moves.",
+        "One round is left, and only the top four go through."
+      ],
+      "photo": {
+        "src": "/assets/news/world-rapid-blitz-2026-day-5/niemann.webp",
+        "width": 1400,
+        "height": 933,
+        "alt": "Hans Niemann on the second day of the World Blitz",
+        "credit": "Rafal Oleksiewicz / FIDE"
+      }
+    },
+    {
+      "round": "blitz-women-15",
+      "paragraphs": [
+        "Bodhana Sivanandan of England, 11 years old, is through to the semifinals of the women's World Blitz. She had to play for her place in the last round, and she beat Anna Ushenina, a former women's world champion, with Black in 65 moves.",
+        "Zhu Jiner finished first with 12 points from fifteen games. Bodhana and Lu Miaoyi, rated 2197, have 11½, and all three are through.",
+        "The last place went to Tan Zhongyi. She and Stavroula Tsolakidou both had 11 points, and Tan was ahead on tiebreak. Tsolakidou beat Song Yuxin, the leader after the first day, who finished with 10½.",
+        "In the semifinals Bodhana plays Lu Miaoyi, and Zhu Jiner plays Tan Zhongyi. They start at 17:15 in Istanbul (14:15 UTC)."
+      ],
+      "photo": {
+        "src": "/assets/news/world-rapid-blitz-2026-day-5/bodhana.webp",
+        "width": 1400,
+        "height": 933,
+        "alt": "Bodhana Sivanandan of England on the second day of the World Blitz",
+        "credit": "FIDE / Michal Walusza"
+      }
+    },
+    {
+      "round": "blitz-open-17",
+      "paragraphs": [
+        "Hans Niemann and Magnus Carlsen both won, and the gap between them stays half a point. Niemann beat Mukhiddin Madaminov with White in 69 moves and has 13½ points from seventeen games. Carlsen beat Yu Yangyi with White and has 13.",
+        "Sina Movahed of Iran, rated 2524, is third alone with 12½ points. He beat Jeffery Xiong with White in 44 moves.",
+        "Arjun Erigaisi and Ediz Gurel of Turkey have 12, after wins with Black over Dmitry Andreikin and Jan-Krzysztof Duda.",
+        "Nine players have 11½ points, Praggnanandhaa, Fabiano Caruana and Pranav V among them. Two rounds are left, and the top four go through to the semifinals."
+      ]
+    },
+    {
+      "round": "blitz-women-14",
+      "paragraphs": [
+        "Zhu Jiner leads alone with 11½ points from fourteen games. She beat Bodhana Sivanandan with Black in 50 moves. It was the game between the two leaders.",
+        "Lu Miaoyi of China, rated 2197, beat Umida Omonova and is second with 11.",
+        "Three players have 10½: Bodhana, who is 11 years old, Song Yuxin and Tan Zhongyi, who beat Lei Tingjie with Black. Humpy Koneru, Stavroula Tsolakidou and Anna Ushenina have 10.",
+        "One round is left, and only the top four go through to the semifinals."
+      ]
+    },
+    {
+      "round": "blitz-open-16",
+      "paragraphs": [
+        "Magnus Carlsen is half a point from the lead. He beat Vladislav Artemiev with Black in 49 moves and has 12 points from sixteen games.",
+        "Hans Niemann still leads with 12½. Sina Movahed of Iran, rated 2524, held him to a draw in 82 moves.",
+        "Movahed has 11½ points, the same as Yu Yangyi and Jeffery Xiong, who drew with each other, and Mukhiddin Madaminov of Uzbekistan, who beat Praggnanandhaa.",
+        "Six players have 11 points, Arjun Erigaisi and Jan-Krzysztof Duda among them. Three rounds are left, and the top four go through to the semifinals."
+      ]
+    },
+    {
+      "round": "blitz-women-13",
+      "paragraphs": [
+        "Bodhana Sivanandan of England, 11 years old, shares the lead of the women's World Blitz. She beat Stavroula Tsolakidou with White in 54 moves and has 10½ points from thirteen games.",
+        "Zhu Jiner is level with her. She beat Lu Miaoyi, who had led alone, in 33 moves.",
+        "Song Yuxin beat Anna Muzychuk and is half a point behind, with Lu. Tan Zhongyi and Umida Omonova have 9½. Two rounds are left, and the top four go through to the semifinals."
+      ]
+    },
+    {
+      "round": "blitz-open-15",
+      "paragraphs": [
+        "Hans Niemann and Jeffery Xiong drew in 16 moves, and Niemann still leads with 12 points from fifteen games.",
+        "Four players are now a point behind. Magnus Carlsen beat Zhamsaran Tsydypov with White in 50 moves, Yu Yangyi beat Ediz Gurel with Black, and Xiong has 11 points too.",
+        "The fourth is the surprise of the day. Sina Movahed of Iran, rated 2524, beat Jan-Krzysztof Duda with Black, a round after his win over Dmitry Andreikin.",
+        "Arjun Erigaisi, Praggnanandhaa, Vladislav Artemiev, Nihal Sarin and Mukhiddin Madaminov of Uzbekistan have 10½. Nihal beat Nodirbek Abdusattorov with Black. Four rounds are left, and the top four go through to the semifinals."
+      ]
+    },
+    {
+      "round": "blitz-women-12",
+      "paragraphs": [
+        "Lu Miaoyi of China leads alone with 10 points from twelve games. She is rated 2197, and she beat Tan Zhongyi in 33 moves.",
+        "Bodhana Sivanandan, 11 years old, came straight back from her defeat. She beat Leya Garifullina with Black and has 9½ points, the same as Zhu Jiner, who beat Song Yuxin in 73 moves.",
+        "Song, yesterday's leader, has lost twice today and is a point behind Lu, with Anna Muzychuk and Stavroula Tsolakidou. Three rounds are left, and the top four go through to the semifinals."
+      ]
+    },
+    {
+      "round": "blitz-open-14",
+      "paragraphs": [
+        "Hans Niemann has pulled away. He beat Ediz Gurel with White in 44 moves and has 11½ points from fourteen games, a full point more than anyone else.",
+        "Jeffery Xiong is second with 10½ points. He drew with Magnus Carlsen on board 1.",
+        "Nine players have 10 points, Carlsen, Arjun Erigaisi and Praggnanandhaa among them. Yu Yangyi, Jan-Krzysztof Duda and Vladislav Artemiev joined them with wins, and so did Sina Movahed of Iran, rated 2524, who beat Dmitry Andreikin.",
+        "Duda beat Pranav V, the new world rapid champion. Five rounds are left, and the top four go through to the semifinals."
+      ]
+    },
+    {
+      "round": "blitz-women-11",
+      "paragraphs": [
+        "Both leaders lost. Leya Garifullina beat Song Yuxin on board 1, and Lu Miaoyi of China beat Bodhana Sivanandan with Black. It was the first defeat in the blitz for Bodhana, who is 11 years old.",
+        "Song and Lu now lead together with 9 points from eleven games. Five players are half a point behind: Tan Zhongyi, Garifullina, Zhu Jiner, Umida Omonova of Uzbekistan and Bodhana.",
+        "Omonova beat Lei Tingjie, the new women's world rapid champion. Four rounds are left, and the top four go through to the semifinals."
+      ]
+    },
+    {
       "round": "blitz-open-13",
       "paragraphs": [
         "Hans Niemann is the leader after the first day of the World Blitz. He drew with Magnus Carlsen in 65 moves on board 1 and has 10½ points from thirteen games.",

@@ -138,3 +138,56 @@ it('goes one round back with the arrow', async () => {
   expect(select().value).toBe('1');
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous round' }).disabled).toBe(true);
 });
+
+it('moves to the knockout before it starts, also from a tab the visitor pressed, and a tab pressed after that stays', async () => {
+  const at = T0 + 20 * MIN;
+  const r = (startsAt: number, finished: boolean) => ({ n: 1, name: finished ? 'Round 1' : 'Semifinals', startsAt, finished, ongoing: false, roundIds: ['r1'] });
+  const sections = [
+    { key: 'blitz-open', label: 'Blitz, open', kind: 'swiss', rounds: [r(T0 - 60 * MIN, true)] },
+    { key: 'blitz-women', label: 'Blitz, women', kind: 'swiss', rounds: [r(T0 - 60 * MIN, true)] },
+    { key: 'blitz-women-knockout', label: 'Blitz, women knockout', kind: 'knockout', rounds: [r(at, false)] }];
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => url.endsWith('/standings') ? { players: [] }
+    : /rounds/.test(url) ? { section: /ent\/([^/]+)\/rounds|([^/]+)\/rounds/.exec(url)?.slice(1).find(Boolean), n: 1, name: 'x', ongoing: false, stale: false, boards: /knockout/.test(url) ? [] : [game(1, 'e2e4', '1-0')] }
+      : { event: 'e', name: 'E', stale: false, sections } })));
+  render(<RelayLive onOpenGame={() => {}} />);
+  await pass(100);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Women' })[0]);
+  await pass(3 * MIN);
+  expect(screen.queryByText(/No games in this round yet/)).toBeNull();
+  await pass(3.5 * MIN);
+  expect(screen.getByText(/No games in this round yet/)).toBeTruthy();
+  expect(line()).toMatch(/^Semifinals start /);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Blitz' })[0]);
+  await pass(2 * MIN);
+  expect(screen.queryByText(/No games in this round yet/)).toBeNull();
+});
+
+it('shows the games of both knockouts on one page, the chosen one first', async () => {
+  const r = (ongoing: boolean) => ({ n: 1, name: 'Semifinals | Game 1', startsAt: T0 - MIN, finished: false, ongoing, roundIds: ['r1'] });
+  const sections = [
+    { key: 'blitz-open-knockout', label: 'Blitz, open knockout', kind: 'knockout', rounds: [r(true)] },
+    { key: 'blitz-women-knockout', label: 'Blitz, women knockout', kind: 'knockout', rounds: [r(true)] }];
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => /rounds/.test(url)
+    ? { section: /women/.test(url) ? 'blitz-women-knockout' : 'blitz-open-knockout', n: 1, name: 'Semifinals | Game 1', ongoing: true, stale: false, boards: [game(/women/.test(url) ? 7 : 4, 'e2e4', '*')] }
+    : { event: 'e', name: 'E', stale: false, sections } })));
+  render(<RelayLive onOpenGame={() => {}} />);
+  await pass(100);
+  expect(screen.getAllByText('A White4').length).toBeGreaterThan(0);
+  const other = document.querySelector<HTMLElement>('[data-other-knockout]')!;
+  expect(other.textContent).toContain('Women: semifinals, game 1');
+  expect(within(other).getAllByText('A White7').length).toBeGreaterThan(0);
+});
+
+it('shows every game of a semifinal, the live one first, with the match score above', async () => {
+  const p = (name: string) => player(name);
+  const boards = Array.from({ length: 8 }, (_, i) => ({ ...game(1, 'e2e4', i === 7 ? '*' : '1-0'), board: i + 1, gameId: `g${i}`, white: p(i % 2 ? 'Bodhana' : 'Tan'), black: p(i % 2 ? 'Lu' : 'Zhu') }));
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => /rounds/.test(url)
+    ? { section: 'blitz-women-knockout', n: 1, name: 'Semifinals', ongoing: true, stale: false, boards }
+    : { event: 'e', name: 'E', stale: false, sections: [{ key: 'blitz-women-knockout', label: 'Blitz, women knockout', kind: 'knockout', rounds: [{ n: 1, name: 'Semifinals', startsAt: T0 - 60 * MIN, finished: false, ongoing: true, roundIds: ['r1'] }] }] } })));
+  render(<RelayLive onOpenGame={() => {}} />);
+  await pass(100);
+  const games = screen.getAllByRole('button', { name: / against / });
+  expect(games).toHaveLength(8);
+  expect(games[0].getAttribute('aria-label')).toMatch(/^Game 4: Bodhana against Lu, in play/);
+  expect(document.querySelector('[data-match-scores]')?.textContent).toContain('Bodhana3Lu0After 3 games');
+});

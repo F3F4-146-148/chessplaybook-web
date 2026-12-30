@@ -158,7 +158,7 @@ const LASTMOD = {
   // Bobby Fischer's page (#654): its own date, so a change to it says nothing about the 36 list pages.
   championFischer: '2026-12-09',
   // The World Rapid and World Blitz champions (growth W3): bump after each December edition.
-  speedChampions: '2026-12-29', // one sentence first (29 Dec); the 2026 rapid champions
+  speedChampions: '2026-12-30', // the 2026 blitz champions
   championCarlsen: '2026-12-10',
   championSindarov: '2026-12-12',
   championStories: '2026-12-29',

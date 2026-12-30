@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockLabel, defaultRound, defaultSection, displayName, resultLabel, roundSoon, scoreLabel, startLine, surname, type RelaySection } from './relay';
+import { clockLabel, defaultRound, defaultSection, displayName, matchGame, matchOrder, matchScores, resultLabel, roundDecided, roundSoon, scoreLabel, startLine, surname, type RelayBoard, type RelaySection } from './relay';
 
 const round = (n: number, startsAt: number | null, finished: boolean, ongoing = false) => ({ n, name: `Round ${n}`, startsAt, finished, ongoing, roundIds: [`r${n}`] });
 const section = (key: string, kind: 'swiss' | 'knockout', rounds: ReturnType<typeof round>[]): RelaySection => ({ key, label: key, kind, rounds });
@@ -109,7 +109,7 @@ describe('relay helpers', () => {
     expect(defaultSection([swiss(false), open, women], 45 * MIN)).toBe('blitz-open-knockout');
     expect(defaultSection([swiss(true), section('blitz-open-knockout', 'knockout', [round(1, 30 * MIN, false)]), women], 16 * MIN)).toBe('blitz-open');
     // a last round with a board that never got a result does not hold the page
-    expect(defaultSection([swiss(true), section('blitz-open-knockout', 'knockout', [round(1, 45 * MIN, false)]), women], 40 * MIN)).toBe('blitz-women-knockout');
+    expect(defaultSection([swiss(true), section('blitz-open-knockout', 'knockout', [round(1, 60 * MIN, false)]), women], 40 * MIN)).toBe('blitz-women-knockout');
     expect(roundSoon(open, 45 * MIN)?.n).toBe(2);
     expect(roundSoon(women, 20 * MIN)).toBeNull();
     expect(roundSoon(women, 20 * MIN, true)?.n).toBe(2);
@@ -119,12 +119,30 @@ describe('relay helpers', () => {
     expect(roundSoon(four, 130 * MIN)?.n).toBe(6);
   });
 
-  it('opens on a section in play, else the Swiss that started last, never a finished knockout', () => {
+  it('opens the knockout a quarter of an hour before its time once the Swiss is over, and the open one then comes in front', () => {
+    const MIN = 60_000;
+    const swiss = (ongoing: boolean) => section('blitz-open', 'swiss', [round(19, 0, !ongoing, ongoing)]);
+    const open = (ongoing = false) => section('blitz-open-knockout', 'knockout', [round(1, 60 * MIN, false, ongoing), round(2, null, false)]);
+    const women = (ongoing = false) => section('blitz-women-knockout', 'knockout', [round(1, 45 * MIN, false, ongoing), round(2, null, false)]);
+    expect(defaultSection([swiss(false), open(), women()], 29 * MIN)).toBe('blitz-open');
+    expect(defaultSection([swiss(false), open(), women()], 30 * MIN)).toBe('blitz-women-knockout');
+    expect(defaultSection([swiss(false), open(), women(true)], 44 * MIN)).toBe('blitz-women-knockout');
+    // its time has come and our data does not say so yet: no jump away and back
+    expect(defaultSection([swiss(false), section('blitz-open-knockout', 'knockout', [round(1, 90 * MIN, false)]), women()], 45.1 * MIN)).toBe('blitz-women-knockout');
+    expect(defaultSection([swiss(false), open(), women(true)], 45 * MIN)).toBe('blitz-open-knockout');
+    expect(defaultSection([swiss(false), open(true), women(true)], 61 * MIN)).toBe('blitz-open-knockout');
+    expect(defaultSection([section('blitz-open', 'swiss', [round(19, 20 * MIN, false, true)]), women()], 40 * MIN)).toBe('blitz-open');
+    expect(defaultSection([swiss(false), open(), women()], 40 * MIN, 0)).toBe('blitz-open');
+  });
+
+  it('opens on a section in play, else the one that started last, so a finished final stays in front', () => {
     const rapid = section('rapid-open', 'swiss', [round(1, 100, true)]);
     const blitzOpen = section('blitz-open', 'swiss', [round(1, 300, true)]);
     const blitzWomen = section('blitz-women', 'swiss', [round(1, 300, true)]);
     const ko = section('blitz-open-knockout', 'knockout', [round(1, 400, true)]);
-    expect(defaultSection([rapid, blitzOpen, blitzWomen, ko], 1000)).toBe('blitz-open');
+    // the evening of 30 December: the final was over and the page went back to the Swiss, also after a refresh
+    expect(defaultSection([rapid, blitzOpen, blitzWomen, ko], 1000)).toBe('blitz-open-knockout');
+    expect(defaultSection([rapid, blitzOpen, blitzWomen, ko], 30 * 24 * 3_600_000)).toBe('blitz-open-knockout');
     const liveKo = section('blitz-open-knockout', 'knockout', [round(1, 400, false, true)]);
     expect(defaultSection([rapid, blitzOpen, blitzWomen, liveKo], 1000)).toBe('blitz-open-knockout');
     const before = section('rapid-open', 'swiss', [round(1, 5000, false)]);
@@ -135,5 +153,47 @@ describe('relay helpers', () => {
     const soon = section('blitz-open', 'swiss', [round(1, 5 * hour, false), round(2, 6 * hour, false)]);
     expect(defaultSection([rapid, soon], 1000)).toBe('blitz-open');
     expect(defaultSection([rapid, section('blitz-open', 'swiss', [round(1, 18 * hour, false)])], 1000)).toBe('rapid-open');
+  });
+});
+
+describe('a knockout match', () => {
+  const p = (name: string) => ({ name, title: null, rating: null, fed: null, clock: null });
+  const g = (board: number, white: string, black: string, result: string, lastMove: string | null = 'e2e4') =>
+    ({ board, roundId: 'r', gameId: `g${board}`, white: p(white), black: p(black), fen: '', lastMove, result }) as RelayBoard;
+  // the women's semifinals of 30 December 2026, with a third game of each
+  const boards = [g(1, 'Tan', 'Zhu', '1/2-1/2'), g(2, 'Bodhana', 'Lu', '1-0'), g(3, 'Zhu', 'Tan', '0-1'), g(4, 'Lu', 'Bodhana', '0-1'), g(5, 'Tan', 'Zhu', '*', null), g(6, 'Bodhana', 'Lu', '*')];
+
+  it('puts the game being played first, then the one about to start, then the last played', () => {
+    expect(matchOrder(boards).map((b) => b.board)).toEqual([6, 5, 4, 3, 2, 1]);
+  });
+  it('adds up the score whoever had White, the player ahead first', () => {
+    expect(matchScores(boards)).toEqual([{ players: ['Tan', 'Zhu'], score: [1.5, 0.5], games: 2 }, { players: ['Bodhana', 'Lu'], score: [2, 0], games: 2 }]);
+    expect(matchScores([g(1, 'A', 'B', '0-1')])[0]).toEqual({ players: ['B', 'A'], score: [1, 0], games: 1 });
+    expect(matchScores([g(1, 'A', 'B', '*')])[0].games).toBe(0);
+  });
+  it('numbers the games of a match', () => {
+    expect(boards.map((b) => matchGame(boards, b))).toEqual([1, 1, 2, 2, 3, 3]);
+  });
+});
+
+describe('a decided match', () => {
+  const p = (name: string) => ({ name, title: null, rating: null, fed: null, clock: null });
+  const g = (board: number, white: string, black: string, result: string, lastMove: string | null = 'e2e4') =>
+    ({ board, roundId: 'r', gameId: `g${board}`, white: p(white), black: p(black), fen: '', lastMove, result }) as RelayBoard;
+  const gurel = [g(1, 'Niemann', 'Gurel', '0-1'), g(2, 'Gurel', 'Niemann', '1/2-1/2'), g(3, 'Niemann', 'Gurel', '0-1'), g(4, 'Gurel', 'Niemann', '*', null)];
+  it('drops the game nobody will play, and keeps one that can still be played', () => {
+    expect(matchOrder(gurel).map((b) => b.board)).toEqual([3, 2, 1]);
+    expect(matchOrder([g(1, 'Carlsen', 'Yu', '1/2-1/2'), g(2, 'Yu', 'Carlsen', '*', null)]).map((b) => b.board)).toEqual([2, 1]);
+  });
+  it('says when every match of the round is over', () => {
+    expect(roundDecided(gurel)).toBe(true);
+    expect(roundDecided([...gurel, g(5, 'Carlsen', 'Yu', '1/2-1/2')])).toBe(false);
+    expect(roundDecided([])).toBe(false);
+    // level after four games, then a drawn extra game: the next one is still shown
+    const level = [1, 2, 3, 4, 5].map((n) => g(n, n % 2 ? 'Carlsen' : 'Yu', n % 2 ? 'Yu' : 'Carlsen', '1/2-1/2'));
+    expect(roundDecided(level.slice(0, 4))).toBe(false);
+    expect(roundDecided(level)).toBe(false);
+    expect(matchOrder([...level, g(6, 'Yu', 'Carlsen', '*', null)])[0].board).toBe(6);
+    expect(roundDecided([...level, g(6, 'Yu', 'Carlsen', '1-0')])).toBe(true);
   });
 });

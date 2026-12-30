@@ -207,10 +207,6 @@ export const EVENT_DAYS: EventDay[] = [
   },
   {
     slug: 'blitz-day-2',
-    live: {
-      heading: 'World Blitz 2026, Day 2: Live, the Last Rounds and the Knockout',
-      standfirst: 'The leaders, the results and both finals, updated through the day',
-    },
     date: '2026-12-30',
     dateLabel: 'Wednesday 30 December',
     event: 'blitz',

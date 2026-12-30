@@ -53,6 +53,7 @@ const PHOTOS_1 = '/assets/news/world-rapid-blitz-2026-day-1/';
 const PHOTOS_2 = '/assets/news/world-rapid-blitz-2026-day-2/';
 const PHOTOS_3 = '/assets/news/world-rapid-blitz-2026-day-3/';
 const PHOTOS_4 = '/assets/news/world-rapid-blitz-2026-day-4/';
+const PHOTOS_5 = '/assets/news/world-rapid-blitz-2026-day-5/';
 
 /** A game of the event, opened on our board over the event's page. */
 function gameOnHub(roundId: string, gameId: string): string {
@@ -487,10 +488,10 @@ export const DAY_REPORTS: Partial<Record<DaySlug, DayReport>> = {
     heading: 'World Blitz 2026, Day 1: Niemann Leads After Carlsen Misses a Win',
     standfirst: 'They drew in the last round, and Bodhana Sivanandan, 11 years old, is second in the women\'s section',
     winners: {
-      question: 'Who is leading the World Blitz 2026?',
+      question: 'Who was leading the World Blitz 2026 after day 1?',
       answers: [
-        'Hans Niemann of the USA is leading the World Blitz Championship 2026 in Istanbul with 10½ points from thirteen games. Jeffery Xiong of the USA and Ediz Gurel of Turkey are half a point behind, and Magnus Carlsen is a point behind.',
-        'Song Yuxin of China is leading the women\'s World Blitz with 9 points from ten games. Bodhana Sivanandan of England, 11 years old, is second with 8½.',
+        'Hans Niemann of the USA was leading the World Blitz Championship 2026 in Istanbul with 10½ points from thirteen games. Jeffery Xiong of the USA and Ediz Gurel of Turkey were half a point behind, and Magnus Carlsen was a point behind. Carlsen won the title the next day.',
+        'Song Yuxin of China was leading the women\'s World Blitz with 9 points from ten games. Bodhana Sivanandan of England, 11 years old, was second with 8½. Zhu Jiner won the title.',
       ],
       more: 'How the day went: our report',
     },
@@ -662,5 +663,149 @@ export const DAY_REPORTS: Partial<Record<DaySlug, DayReport>> = {
       },
     ],
     next: 'The Swiss ends on Wednesday 30 December, with six more rounds in the open section and five for the women, from 14:00 in Istanbul (11:00 UTC). The first four in each section then play semifinals and a final, and both World Blitz titles are decided that evening. Every game and the standings will be live on the page of day 2.',
+  },
+  'blitz-day-2': {
+    heading: 'World Blitz 2026, Day 2: Carlsen and Zhu Jiner Are the Champions',
+    standfirst: 'Carlsen needs five games to get past Yu Yangyi, and an 11-year-old comes one move from the lead in the women\'s final',
+    winners: {
+      question: 'Who won the World Blitz 2026?',
+      answers: [
+        'Magnus Carlsen won the World Blitz Championship 2026 in Istanbul on 30 December. He finished second in the Swiss with 14 points, beat Yu Yangyi in the semifinal and Ediz Gurel of Turkey 2½-½ in the final.',
+        'Zhu Jiner of China won the women\'s World Blitz Championship. She finished first in the Swiss with 12 points, and beat Bodhana Sivanandan of England, 11 years old, 3-1 in the final.',
+      ],
+    },
+    photo: { src: `${PHOTOS_5}carlsen.webp`, width: 1400, height: 933, alt: 'Magnus Carlsen on the second day of the World Blitz', credit: 'FIDE / Michal Walusza' },
+    sections: [
+      {
+        title: 'Carlsen wins the final',
+        paragraphs: [
+          'Magnus Carlsen is the world blitz champion again. It is his ninth World Blitz title since 2012, one of them shared, and he won it last year too.',
+          'In the final he met Ediz Gurel, who is rated 2599 and played for Turkey in front of his home crowd. Carlsen won the first game with White in 36 moves and the second with Black in 35.',
+          'A draw in the third game was enough. Gurel\'s queen kept giving checks, Carlsen\'s king went back and forth, and the game was drawn on move 40. Carlsen won the final 2½-½.',
+        ],
+        links: [
+          { label: 'Carlsen against Gurel, game 1', to: gameOnHub('dYHvKHhl', '35UD0iGu') },
+          { label: 'Gurel against Carlsen, game 2', to: gameOnHub('dYHvKHhl', 'yBWTRMce') },
+          { label: 'Carlsen against Gurel, game 3', to: gameOnHub('dYHvKHhl', 'aLYgJjyH') },
+        ],
+      },
+      {
+        title: 'Bodhana had the first game won',
+        paragraphs: [
+          'Bodhana Sivanandan is 11 years old, and in the first game of the women\'s final she had a won ending against Zhu Jiner. Her pawn was on a6, two squares from becoming a queen, and Zhu\'s rook was giving checks.',
+          'On move 57 her king could go to f2 and get away from the checks. With 14 seconds left she went to g2. The rook gave another check and the king went back to g1. The same thing happened again two moves later. After move 60 the position was on the board for the third time, and the game was a draw.',
+          'Zhu won the second game with White, when her pawn from the c-file could not be stopped. The third was a draw in 41 moves.',
+          'In the fourth game a draw was enough for Zhu, who had White. On move 28 Bodhana had 14 seconds left and put her rook on f8. Zhu\'s pawns went forward and trapped the black bishop on c5, and the game ended with checkmate on move 51. Zhu won the final 3-1, and it is her first World Blitz title.',
+        ],
+        board: {
+          fen: '8/8/P4p2/8/6kp/1R6/1P6/2r3K1 w - - 1 57',
+          lastMove: ['c2', 'c1'],
+          arrows: [['g1', 'f2']],
+          caption: 'White to play. The king to f2 wins',
+        },
+        links: [
+          { label: 'Sivanandan against Zhu, game 1', to: gameOnHub('R6IKIOM5', 'WbLPlgzd') },
+          { label: 'Zhu against Sivanandan, game 2', to: gameOnHub('R6IKIOM5', 'UvVmCaby') },
+          { label: 'Zhu against Sivanandan, game 4', to: gameOnHub('R6IKIOM5', 'cdXeKsxK') },
+        ],
+        photo: { src: `${PHOTOS_5}bodhana.webp`, width: 1400, height: 933, alt: 'Bodhana Sivanandan of England on the second day of the World Blitz', credit: 'FIDE / Michal Walusza' },
+      },
+      {
+        title: 'Four draws, then a fifth game',
+        paragraphs: [
+          'Carlsen\'s semifinal was much closer than his final. All four games with Yu Yangyi were drawn. In the first one Yu had winning chances just before the end, and in the second they agreed to a draw after four moves.',
+          'One more game had to decide. Carlsen had Black, and Yu opened with his c-pawn. Carlsen\'s queen and rook came in on White\'s side of the board, and he won in 41 moves.',
+        ],
+        links: [
+          { label: 'Carlsen against Yu, game 1', to: gameOnHub('CovD9SWa', 'W6FN9T1o') },
+          { label: 'Yu against Carlsen, game 5', to: gameOnHub('CovD9SWa', 'F7uVGWVx') },
+        ],
+      },
+      {
+        title: 'Gurel knocks out the leader',
+        paragraphs: [
+          'Hans Niemann finished the Swiss a point ahead of everyone and met the player with the last place in the top four. Gurel won the first game and the third, both with Black, and drew the second.',
+          'Niemann was already losing the first game when he put his knight on g6, with 7 seconds left. The black bishop gave a check on h2, and three moves later the game was over.',
+        ],
+        board: {
+          fen: '5q2/3Q2pk/4BrNp/p2p3P/1p1P1b2/4n3/P3R3/6K1 b - - 2 43',
+          lastMove: ['h4', 'g6'],
+          arrows: [['f4', 'h2']],
+          caption: 'Black to play. The check on h2 leads to checkmate',
+        },
+        links: [
+          { label: 'Niemann against Gurel, game 1', to: gameOnHub('CovD9SWa', 'H50XIE3X') },
+          { label: 'Niemann against Gurel, game 3', to: gameOnHub('CovD9SWa', 'vqffKHGs') },
+        ],
+        photo: { src: `${PHOTOS_5}niemann-gurel.webp`, width: 1400, height: 933, alt: 'Hans Niemann against Ediz Gurel on the second day', credit: 'FIDE / Michal Walusza' },
+      },
+      {
+        title: 'Zhu comes from behind',
+        paragraphs: [
+          'Zhu Jiner lost the second game of her semifinal to Tan Zhongyi and was a point behind with two to play. She won the third with Black in 50 moves and the fourth with White.',
+          'Bodhana beat Lu Miaoyi 2½-½. The first game went on for 72 moves, and at the end both players had only a few seconds. She won the second with Black in 28 moves.',
+        ],
+        links: [
+          { label: 'Tan against Zhu, game 3', to: gameOnHub('v940WbYd', 'aC9l0mAQ') },
+          { label: 'Sivanandan against Lu, game 1', to: gameOnHub('v940WbYd', 'uf1niut0') },
+          { label: 'Lu against Sivanandan, game 2', to: gameOnHub('v940WbYd', 'Byu9BAB8') },
+        ],
+        photo: { src: `${PHOTOS_5}zhu-song-round-12.webp`, width: 1400, height: 933, alt: 'Zhu Jiner and Song Yuxin in round 12', credit: 'Rafal Oleksiewicz / FIDE' },
+      },
+      {
+        title: 'Niemann and Movahed in the last rounds',
+        paragraphs: [
+          'Hans Niemann led from the first round of the day to the last. He finished with 15 points from nineteen games, and Carlsen was second with 14.',
+          'Sina Movahed of Iran is rated 2524 and was half a point ahead of Yu before the last round. They met in it, Yu won with White in 52 moves, and he took the place in the semifinals. Movahed finished with 13 points.',
+          'In the women\'s section Bodhana had to win her last game to be sure of a place. She beat Anna Ushenina, a former women\'s world champion, with Black in 65 moves.',
+        ],
+        photo: { src: `${PHOTOS_5}niemann.webp`, width: 1400, height: 933, alt: 'Hans Niemann on the second day of the World Blitz', credit: 'Rafal Oleksiewicz / FIDE' },
+      },
+    ],
+    standings: [
+      {
+        title: 'Open, final standings of the Swiss',
+        note: 'Everyone with 12½ points or more after 19 rounds. The first four played the knockout.',
+        rows: [
+          row('Hans Niemann', 'USA', 2712, '15'),
+          row('Magnus Carlsen', 'NOR', 2867, '14'),
+          row('Yu Yangyi', 'CHN', 2722, '13½'),
+          row('Ediz Gurel', 'TUR', 2599, '13½'),
+          row('Arjun Erigaisi', 'IND', 2788, '13'),
+          row('Jeffery Xiong', 'USA', 2703, '13'),
+          row('Baadur Jobava', 'GEO', 2610, '13'),
+          row('Sina Movahed', 'IRI', 2524, '13'),
+          row('Jan-Krzysztof Duda', 'POL', 2718, '12½'),
+          row('Fabiano Caruana', 'USA', 2711, '12½'),
+          row('Praggnanandhaa R', 'IND', 2692, '12½'),
+          row('Volodar Murzin', 'FIDE', 2670, '12½'),
+          row('Alexey Sarana', 'SRB', 2669, '12½'),
+          row('Pranav V', 'IND', 2586, '12½'),
+          row('Jose Martinez Alcantara', 'MEX', 2580, '12½'),
+        ],
+      },
+      {
+        title: 'Women, final standings of the Swiss',
+        note: 'Everyone with 10 points or more after 15 rounds. The first four played the knockout.',
+        rows: [
+          row('Zhu Jiner', 'CHN', 2408, '12'),
+          row('Bodhana Sivanandan', 'ENG', 2343, '11½'),
+          row('Lu Miaoyi', 'CHN', 2197, '11½'),
+          row('Tan Zhongyi', 'CHN', 2424, '11'),
+          row('Stavroula Tsolakidou', 'GRE', 2421, '11'),
+          row('Kateryna Lagno', 'RUS', 2429, '10½'),
+          row('Song Yuxin', 'CHN', 2407, '10½'),
+          row('Koneru Humpy', 'IND', 2386, '10½'),
+          row('Aleksandra Goryachkina', 'FIDE', 2469, '10'),
+          row('Anna Muzychuk', 'UKR', 2440, '10'),
+          row('Alexandra Kosteniuk', 'SUI', 2422, '10'),
+          row('Alice Lee', 'USA', 2406, '10'),
+          row('Anna Ushenina', 'UKR', 2360, '10'),
+          row('Vaishali Rameshbabu', 'IND', 2359, '10'),
+          row('Vantika Agrawal', 'IND', 2330, '10'),
+        ],
+      },
+    ],
+    next: 'The World Rapid and Blitz Championships are over. The next one is Tata Steel Chess India in Kolkata, from 7 to 10 January.',
   },
 };

@@ -25,7 +25,7 @@ function Card({ path, event }: { path: string; event: AppEvent }) {
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 10_000); return () => clearInterval(id); }, []);
   const overview = usePolled<RelayOverview>(overviewUrl(event.relay), 60_000);
   const sections = overview.data?.sections ?? [];
-  const section = sections.find((s) => s.key === defaultSection(sections, now));
+  const section = sections.find((s) => s.key === defaultSection(sections, now, 0));
   const round = section?.rounds.find((r) => r.n === defaultRound(section, now));
   const next = roundSoon(section, now);
   const boards = usePolled<RelayRoundBoards>(

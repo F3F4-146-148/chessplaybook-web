@@ -20,12 +20,11 @@ export function QuestionList({ items }: { items: QuestionAnswer[] }) {
   );
 }
 
-/** The World Blitz 2026 after its first day, on both of its days' pages. The answers say "after the first day", so they
-    stay true on the second; replace them with the final ones when the event is over. */
+/** The World Blitz 2026, on both of its days' pages: the final answers (30 December 2026). */
 export function BlitzQuestions() {
   return (
     <section className="mt-12">
-      <h2 className="mb-4 font-playfair text-2xl font-bold text-foreground sm:text-3xl">Niemann, Carlsen and the players from India</h2>
+      <h2 className="mb-4 font-playfair text-2xl font-bold text-foreground sm:text-3xl">Questions about the World Blitz 2026</h2>
       <QuestionList items={BLITZ_QUESTIONS} />
     </section>
   );
@@ -33,19 +32,23 @@ export function BlitzQuestions() {
 
 const BLITZ_QUESTIONS: QuestionAnswer[] = [
   {
+    question: 'Who won the World Blitz 2026?',
+    answer: 'Magnus Carlsen won the open title. He beat Ediz Gurel 2½-½ in the final on 30 December in Istanbul. Zhu Jiner of China won the women\'s title with 3-1 against Bodhana Sivanandan.',
+  },
+  {
     question: 'Who is Hans Niemann?',
-    answer: 'Hans Moke Niemann is an American grandmaster, born on 20 June 2003. He became a grandmaster in 2021 and is rated 2712 in blitz. After the first day of the World Blitz 2026 he leads with 10½ points from thirteen games, with nine wins, three draws and one loss, to Yu Yangyi.',
+    answer: 'Hans Moke Niemann is an American grandmaster, born on 20 June 2003. He became a grandmaster in 2021 and is rated 2712 in blitz. At the World Blitz 2026 he finished first in the Swiss with 15 points from nineteen games, and then lost the semifinal to Ediz Gurel, 2½-½.',
   },
   {
     question: 'Did Niemann play Carlsen in the World Blitz 2026?',
     answer: 'Yes, in round 13, the last of the first day, and they drew in 65 moves. Carlsen had a win on move 29 with his rook to d1, but with 15 seconds left he moved it to e3.',
   },
   {
-    question: 'Can Carlsen still win the World Blitz 2026?',
-    answer: 'Yes. After the first day he shares fourth place with 9½ points, a point behind Niemann. Six rounds are left on 30 December, and then the first four play the semifinals. Carlsen has won this title nine times, once shared.',
+    question: 'How many World Blitz titles has Carlsen won?',
+    answer: 'Ten. The first was in 2009, and the title in Istanbul is his ninth since 2012, when the event took its present form. In 2024 he shared the title with Ian Nepomniachtchi.',
   },
   {
-    question: 'How are the players from India doing?',
-    answer: 'Arjun Erigaisi is the best of them after the first day. He has 9½ points and shares fourth place with Carlsen. Praggnanandhaa, who beat Carlsen in round 7, Nihal Sarin and Pranav V, the new world rapid champion, have 9. In the women\'s section Koneru Humpy and Vaishali Rameshbabu have 7½ points from ten games, 1½ behind the leader.',
+    question: 'How did the players from India do?',
+    answer: 'Arjun Erigaisi was the best of them with 13 points from nineteen games, half a point short of the semifinals. Praggnanandhaa, who beat Carlsen in round 7, and Pranav V, the new world rapid champion, had 12½. In the women\'s section Koneru Humpy had 10½ points from fifteen games, and Vaishali Rameshbabu and Vantika Agrawal had 10.',
   },
 ];

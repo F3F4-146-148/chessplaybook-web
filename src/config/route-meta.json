@@ -125,9 +125,9 @@
   },
   "champions/blitz": {
     "title": "World Blitz Chess Champions: List of Winners by Year",
-    "description": "Every World Blitz Chess Champion, open and women's, from 2012 to Magnus Carlsen and Bibisara Assaubayeva in 2025, with host cities and most titles.",
+    "description": "Every World Blitz Chess Champion, open and women's, from 2012 to Magnus Carlsen and Zhu Jiner in 2026, with host cities and most titles.",
     "ogTitle": "World Blitz Chess Champions: Every Winner Since 2012",
-    "ogDescription": "Every World Blitz Chess Champion, open and women's, from 2012 to Magnus Carlsen and Bibisara Assaubayeva in 2025, with host cities and most titles.",
+    "ogDescription": "Every World Blitz Chess Champion, open and women's, from 2012 to Magnus Carlsen and Zhu Jiner in 2026, with host cities and most titles.",
     "keywords": "world blitz chess champion, world blitz chess championship winners, women's world blitz champion",
     "heading": "World Blitz Chess Champions",
     "body": "Every FIDE World Blitz Chess Champion, open and women's, since 2012."
@@ -533,30 +533,30 @@
     "dateModified": "2026-12-28"
   },
   "news/world-rapid-blitz-2026/blitz-day-1": {
-    "title": "Who Is Leading the World Blitz 2026? Day 1 Standings",
-    "description": "Hans Niemann leads the World Blitz 2026 after day 1. Song Yuxin leads the women, and Bodhana Sivanandan, 11 years old, is second. Results and standings.",
+    "title": "World Blitz 2026 Day 1: Standings and Results",
+    "description": "Hans Niemann led the World Blitz 2026 after day 1. Song Yuxin led the women, and Bodhana Sivanandan, 11 years old, was second. Results and standings.",
     "ogTitle": "World Blitz 2026, Day 1: Niemann Leads After Carlsen Misses a Win",
     "ogDescription": "They drew in the last round, and Bodhana Sivanandan, 11 years old, is second in the women's section.",
     "ogImage": "https://www.chessplaybook.com/assets/share/world-blitz-2026-day-1-niemann.jpg",
     "keywords": "world blitz championship 2026 day 1, world blitz 2026 standings, world blitz chess 2026 results",
     "heading": "World Blitz 2026, Day 1: Niemann Leads After Carlsen Misses a Win",
-    "body": "Hans Niemann of the USA is leading the World Blitz Championship 2026 in Istanbul with 10½ points from thirteen games. Jeffery Xiong of the USA and Ediz Gurel of Turkey are half a point behind, and Magnus Carlsen is a point behind. Song Yuxin of China is leading the women's World Blitz with 9 points from ten games. Bodhana Sivanandan of England, 11 years old, is second with 8½.",
+    "body": "Hans Niemann of the USA was leading the World Blitz Championship 2026 in Istanbul with 10½ points from thirteen games. Jeffery Xiong of the USA and Ediz Gurel of Turkey were half a point behind, and Magnus Carlsen was a point behind. Carlsen won the title the next day. Song Yuxin of China was leading the women's World Blitz with 9 points from ten games. Bodhana Sivanandan of England, 11 years old, was second with 8½. Zhu Jiner won the title.",
     "articleType": "NewsArticle",
     "datePublished": "2026-12-14",
-    "dateModified": "2026-12-29"
+    "dateModified": "2026-12-30"
   },
   "news/world-rapid-blitz-2026/blitz-day-2": {
-    "title": "Who Won the World Blitz 2026? Day 2 Knockout and Results",
-    "description": "World Blitz 2026, final day in Istanbul: who is leading, the last Swiss rounds, the semifinals and both finals, updated through the day.",
-    "ogTitle": "World Blitz 2026, Day 2: Live, the Last Rounds and the Knockout",
-    "ogDescription": "World Blitz 2026, final day in Istanbul: who is leading, the last Swiss rounds, the semifinals and both finals, updated through the day.",
-    "ogImage": "https://www.chessplaybook.com/assets/share/champion-carlsen.jpg",
+    "title": "Who Won the World Blitz 2026? Carlsen and Zhu Jiner",
+    "description": "Magnus Carlsen won the World Blitz 2026, and Zhu Jiner won the women's title against Bodhana Sivanandan, 11 years old. Both finals and the standings.",
+    "ogTitle": "World Blitz 2026, Day 2: Carlsen and Zhu Jiner Are the Champions",
+    "ogDescription": "Carlsen needs five games to get past Yu Yangyi, and an 11-year-old comes one move from the lead in the women's final.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/world-blitz-2026-day-2-carlsen.jpg",
     "keywords": "world blitz champion 2026, world blitz championship 2026 final, world blitz 2026 knockout, semifinals",
-    "heading": "World Blitz 2026, Day 2: Live, the Last Rounds and the Knockout",
-    "body": "World Blitz 2026, final day in Istanbul: who is leading, the last Swiss rounds, the semifinals and both finals, updated through the day.",
+    "heading": "World Blitz 2026, Day 2: Carlsen and Zhu Jiner Are the Champions",
+    "body": "Magnus Carlsen won the World Blitz Championship 2026 in Istanbul on 30 December. He finished second in the Swiss with 14 points, beat Yu Yangyi in the semifinal and Ediz Gurel of Turkey 2½-½ in the final. Zhu Jiner of China won the women's World Blitz Championship. She finished first in the Swiss with 12 points, and beat Bodhana Sivanandan of England, 11 years old, 3-1 in the final.",
     "articleType": "NewsArticle",
     "datePublished": "2026-12-14",
-    "dateModified": "2026-12-29"
+    "dateModified": "2026-12-30"
   },
   "news/sindarov-gukesh-head-to-head": {
     "title": "Gukesh vs Sindarov Head to Head: Full Record and All Games",

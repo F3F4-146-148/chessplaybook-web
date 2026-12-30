@@ -36,6 +36,8 @@ const LAST_DAY = EVENT_DAYS[EVENT_DAYS.length - 1].date;
 function getEventStatus(now: Date): EventStatus {
   const today = istanbulDate(now);
   const day = EVENT_DAYS.find((d) => d.date === today);
+  // Both blitz titles are decided: it is over, though the date is still the last day's (2026-12-30).
+  if (BLITZ && today >= LAST_DAY) return { isLive: false, isUpcoming: false, isFinished: true, statusText: 'Completed' };
   if (day) return { isLive: true, isUpcoming: false, isFinished: false, statusText: `Today: ${day.label}` };
   if (today > LAST_DAY) return { isLive: false, isUpcoming: false, isFinished: true, statusText: 'Completed' };
   const diff = FIRST_ROUND.getTime() - now.getTime();
@@ -50,7 +52,7 @@ function getEventStatus(now: Date): EventStatus {
 /** The day's page, first, on each of the five days (the hub's words: day label, first round in Istanbul and UTC). */
 function TodayAtTheEvent({ now }: { now: Date }) {
   const day = EVENT_DAYS.find((d) => d.date === istanbulDate(now));
-  if (!day) return null;
+  if (!day || (BLITZ && day.date === LAST_DAY)) return null;
   return (
     <Link
       to={dayPath(day.slug)}
