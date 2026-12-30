@@ -19,6 +19,7 @@ import { logGA4Event } from '@/services/analytics';
 import { AskBuyer } from '@/features/premium/AskBuyer';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
+import { PageQuestions } from '@/components/PageQuestions';
 import { useState } from 'react';
 import { useOpeningTrainerModel, type OpeningTrainerModel } from '../model/useOpeningTrainerModel';
 import { openingsLayoutArm } from '../lib/openingsLayoutArm';
@@ -394,7 +395,7 @@ function LegacyTrainerView({ m }: { m: OpeningTrainerModel }) {
   return (
     <>
       <SeoHead routeKey="openings" />
-      <div className="sr-only"><RouteHeading routeKey="openings" /></div>
+      <div className="sr-only"><RouteHeading routeKey="openings" hideBody /></div>
       {focusMode && (
         <button
           type="button"
@@ -408,6 +409,7 @@ function LegacyTrainerView({ m }: { m: OpeningTrainerModel }) {
       )}
       <Workspace
         focus={focusMode}
+        below={<PageQuestions routeKey="openings" />}
         onModeChange={setWorkspaceMode}
         board={
           <div ref={attachWheel} data-skeleton-card="board" className="w-full" role="group" aria-label="Opening trainer board" onPointerDownCapture={endDemo}>

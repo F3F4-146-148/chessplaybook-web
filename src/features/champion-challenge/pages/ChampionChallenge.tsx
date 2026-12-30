@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import RouteHeading from '@/components/RouteHeading';
+import { PageQuestions } from '@/components/PageQuestions';
 import { ChampionPicker } from '../components/ChampionPicker';
 import { HowItWorks } from '../components/HowItWorks';
 import { ChallengeSetupCard } from '../components/ChallengeSetupCard';
@@ -84,7 +85,7 @@ export default function ChampionChallenge() {
 
 
       <div className="sr-only">
-        <RouteHeading routeKey="champion-challenge" />
+        <RouteHeading routeKey="champion-challenge" hideBody />
       </div>
 
       <div className="mx-auto w-full max-w-7xl px-2 pb-6 pt-2 sm:px-4">
@@ -106,6 +107,7 @@ export default function ChampionChallenge() {
             navigate(`/champion-challenge/${champion.toLowerCase()}`, { state });
           }}
         />
+        <div className="mt-6"><PageQuestions routeKey="champion-challenge" /></div>
       </div>
     </>
   );

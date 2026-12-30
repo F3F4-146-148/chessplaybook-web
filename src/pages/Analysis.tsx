@@ -28,6 +28,7 @@ import { useBoardTheme } from '@/hooks/useBoardTheme';
 import env from '@/config/env';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
+import { PageQuestions } from '@/components/PageQuestions';
 import { readPositionDeepLink } from '@/lib/positionDeepLink';
 import { addressSearch, viewLink } from '@/app/viewState';
 import { positionFromFen } from '@/components/chess/chessLogic';
@@ -458,7 +459,7 @@ const Analysis = () => {
       </SeoHead>
       {/* The page's <h1>, from route-meta.json like the prerender's (plan P3: /analysis rendered none). `sr-only`
           because nothing may sit above the board, as on /play and /openings. */}
-      <div className="sr-only"><RouteHeading routeKey="analysis" /></div>
+      <div className="sr-only"><RouteHeading routeKey="analysis" hideBody /></div>
       {/* The board pages' look (owner, 2026-12-04, plan D: every board page): the home page's picture behind the top,
           the glass cards; focus mode on the live board drops the picture. */}
       <BoardBackdrop quiet={focusMode} />
@@ -527,6 +528,7 @@ const Analysis = () => {
           )}
           <Workspace
             focus={focusMode}
+            below={<PageQuestions routeKey="analysis" />}
             onModeChange={setWorkspaceMode}
             evalBar
             board={

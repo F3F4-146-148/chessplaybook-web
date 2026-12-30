@@ -299,6 +299,17 @@ const SERVED_TEXT_NO_JS =
   '<noscript><style>#served-text{position:static!important;width:auto!important;height:auto!important;' +
   'margin:24px!important;clip:auto!important;white-space:normal!important}</style></noscript>';
 
+/** The page's questions (PageQuestions.tsx), for a page not built at deploy time: the same words the page shows (#1306). */
+const PAGE_QUESTIONS = require('../src/config/page-questions.json');
+function servedQuestions(key) {
+  const page = PAGE_QUESTIONS[key];
+  if (!page) return '';
+  const link = (l) => (l ? ` <a href="${attr(l.to)}">${text(l.text)}</a>` : '');
+  return `<h2>${text(page.title)}</h2>`
+    + page.items.map(({ q, a, link: l }) => `<h3>${text(q)}</h3><p>${text(a)}${link(l)}</p>`).join('')
+    + (page.after ? `<p>${text(page.after.text)}${link(page.after.link)}</p>` : '');
+}
+
 function injectServedText(html, block) {
   const rootPattern = /(<div\b[^>]*\bid=["']root["'][^>]*>)/i;
   if (!rootPattern.test(html)) {
@@ -637,7 +648,7 @@ async function generate() {
     } else {
       html = injectServedText(
         html,
-        `<h1>${text(route.heading)}</h1><p>${text(route.body)}</p>`
+        `<h1>${text(route.heading)}</h1><p>${text(route.body)}</p>${servedQuestions(route.key)}`
       );
     }
 

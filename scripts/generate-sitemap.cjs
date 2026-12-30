@@ -108,7 +108,7 @@ const LASTMOD = {
     Sharing `core` would have meant one of the two dates was always wrong.
   */
   puzzles: '2026-12-29', // first line (29 Dec); one panel in the home look (#717, 4 Dec); free and unlimited (#766, 8 Dec)
-  openings: '2026-12-05', // the one-panel trainer for everyone (#739, 5 Dec); audit 2026-12-06
+  openings: '2026-12-30', // the one-panel trainer for everyone (#739, 5 Dec); audit 2026-12-06
   /*
     THE SAME KEY WENT STALE THE SAME WAY, and this is the second time.
 
@@ -131,15 +131,16 @@ const LASTMOD = {
     Workspace (layout redesign D1/D2), so one key is still right for the pair -
     and it moves when the redesign merges, since both pages change then.
   */
-  play: '2026-12-04', // /play in one panel with the guided ask (#719, 4 Dec); audit 2026-12-06
-  playOnline: '2026-11-27', // split from play (audit 2026-12-06): /play-online did not change on 4 Dec
+  play: '2026-12-30', // /play in one panel with the guided ask (#719, 4 Dec); audit 2026-12-06
+  playOnline: '2026-12-30', // split from play (audit 2026-12-06): /play-online did not change on 4 Dec
   premium: '2026-12-29', // the redesigned /premium (#663, 2 Dec); puzzles and game reports free (#766, #767, 8 Dec); reports out of "What Premium unlocks" (#1104, 21 Dec)
   /*
     /analysis, 2026-08-09 (42584789): the board is sized to the window instead of
     a constant 600px, the move list below the board was removed, and the wheel
     steps through the moves.
   */
-  analysis: '2026-12-08', // the game report free and unlimited (#767)
+  analysis: '2026-12-30', // the game report free and unlimited (#767)
+  championChallenge: '2026-12-30', // its questions (#1306)
   gameReview: '2026-12-30', // the explanation example (30 Dec); /game-review, the free game review landing page (#761)
   /*
     /leaderboard, 2026-08-20: guests appear on every board under allocated
@@ -504,7 +505,7 @@ function generateSitemap() {
   // Live since 2026-07-26.
   urls.push(createUrlEntry(
     DOMAIN + '/champion-challenge',
-    currentDate,
+    LASTMOD.championChallenge,
     'weekly',
     '0.9'
   ));

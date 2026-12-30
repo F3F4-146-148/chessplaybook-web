@@ -3116,6 +3116,15 @@ html[data-theme="light"] .game-review-store { background: hsl(var(--tonal)); col
 .game-review-example-game { margin: 0 0 8px; color: hsl(var(--muted-foreground)); }
 .game-review-example [data-reason-list] { font-size: 15px; }
 @media (min-width: 640px) { .game-review-example { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+/* The questions under a tool page (PageQuestions.tsx): two columns where there is room. */
+.home-glass.page-questions { padding: 16px; container-type: inline-size; }
+.page-questions > .game-review-h2 { margin-bottom: 6px; }
+.page-questions-lead { max-width: 52rem; margin-bottom: 20px; font-size: 16px; line-height: 1.5; color: hsl(var(--foreground) / 0.9); }
+.page-questions-list { display: grid; gap: 18px 36px; }
+@container (min-width: 720px) { .page-questions-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.page-questions-after { margin-top: 20px; font-size: 16px; line-height: 1.5; }
+.page-questions-link { color: hsl(var(--link)); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 1024px) { .home-glass.page-questions { padding: 24px; } }
 /* THE GAME REPORT IN THE BOARD PAGES' LOOK (#761, the owner's mock design-lab/game-report-mock.html, 2026-12-08).
    The card is the board pages' glass (the .workspace-card values on a board page); labels in the accent (--link: gold
    in dark, blue in light); the result once in the title row; the puzzles in a strip of their own; a visible scrollbar. */

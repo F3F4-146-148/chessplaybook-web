@@ -18,6 +18,7 @@ import { OnePanelOverlay, PanelBarButtons } from '@/features/puzzles/components/
 import { PuzzleAnalysisCard } from '@/features/puzzles/components/PuzzleAnalysisCard';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
+import { PageQuestions } from '@/components/PageQuestions';
 import { logGA4Event } from '@/services/analytics';
 import type { OpeningTrainerModel } from '../model/useOpeningTrainerModel';
 import { TrainerBoard } from './TrainerBoard';
@@ -139,9 +140,10 @@ export function OnePanelTrainerView({ m }: { m: OpeningTrainerModel }) {
   return (
     <>
       <SeoHead routeKey="openings" />
-      <div className="sr-only"><RouteHeading routeKey="openings" /></div>
+      <div className="sr-only"><RouteHeading routeKey="openings" hideBody /></div>
       <BoardBackdrop quiet={focusMode} />
       <Workspace
+        below={<PageQuestions routeKey="openings" />}
         focus={focusMode}
         onModeChange={setWorkspaceMode}
         lanes="one"

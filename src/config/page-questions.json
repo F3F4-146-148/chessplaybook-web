@@ -1,0 +1,149 @@
+{
+  "play": {
+    "title": "Play chess against the computer: questions",
+    "items": [
+      {
+        "q": "Can I play chess against the computer for free?",
+        "a": "Yes. Play as many games as you like, with no account."
+      },
+      {
+        "q": "How strong is the computer?",
+        "a": "The Master has nine levels, from 1100 to 1900. Stockfish goes from about 1200 to over 2500."
+      },
+      {
+        "q": "What is a guided game?",
+        "a": "The Master helps you while you play. If your move loses something, he warns you and you can take it back. You can ask him for a hint, or why he played his move. One guided game a day is free."
+      },
+      {
+        "q": "Can I play against Magnus Carlsen or Bobby Fischer?",
+        "a": "You can play a computer that opens the game like them. It starts with moves Carlsen or Fischer played in real games. There is one for Sindarov too."
+      },
+      {
+        "q": "Can I play without a clock?",
+        "a": "Yes. There is no clock unless you choose one: 3+0, 5+0, 10+0 or 15+10."
+      },
+      {
+        "q": "Can I see my mistakes after the game?",
+        "a": "Yes. Press Review this game when the game ends. It is free, with no daily limit."
+      }
+    ]
+  },
+  "play-online": {
+    "title": "Play chess online: questions",
+    "items": [
+      {
+        "q": "How do I play chess with a friend online?",
+        "a": "Choose the time, press Challenge a friend and pick your colour. Then create the link and send it. The game starts when your friend opens the link and accepts."
+      },
+      {
+        "q": "Do we need an account?",
+        "a": "No. You and your friend can both play as guests."
+      },
+      {
+        "q": "Which time controls are there?",
+        "a": "Bullet (1+0, 2+1), blitz (3+0, 3+2, 5+0, 5+3) and rapid (10+0, 15+10)."
+      },
+      {
+        "q": "Can I play if nobody else is online?",
+        "a": "Yes. You can play the Master, our computer opponent, instead.",
+        "link": {
+          "to": "/play",
+          "text": "Play the Master"
+        }
+      },
+      {
+        "q": "Are the games rated?",
+        "a": "You choose, rated or casual. Sign in to track your rating."
+      },
+      {
+        "q": "Can I review the game afterwards?",
+        "a": "Yes. Press Review this game when the game ends. It is free, with no daily limit."
+      }
+    ]
+  },
+  "analysis": {
+    "title": "Chess analysis board: questions",
+    "items": [
+      {
+        "q": "Is the analysis board free?",
+        "a": "Yes. There is no limit, and you don't need an account. You can see up to three engine lines."
+      },
+      {
+        "q": "How do I analyse a Chess.com or Lichess game?",
+        "a": "Paste its link or its PGN. The game opens on the board and Stockfish shows the best moves."
+      },
+      {
+        "q": "Can I set up a position?",
+        "a": "Yes. Paste its FEN, or play the moves on the board."
+      },
+      {
+        "q": "What is the difference between analysis and game review?",
+        "a": "The analysis board shows the engine's best moves in any position. The game review goes through your whole game, grades every move and explains it.",
+        "link": {
+          "to": "/game-review",
+          "text": "Free game review"
+        }
+      }
+    ]
+  },
+  "openings": {
+    "title": "Chess opening trainer: questions",
+    "items": [
+      {
+        "q": "Which openings can I learn?",
+        "a": "For White, the London and the Colle. For Black, the Caro-Kann, the French and the Najdorf against 1.e4, and the Slav against 1.d4."
+      },
+      {
+        "q": "Which opening is best for a beginner?",
+        "a": "The London or the Colle for White, because you can use the same set-up in most games. For Black, the Caro-Kann is solid and safe."
+      },
+      {
+        "q": "How does the training work?",
+        "a": "We play the opponent's moves and you play yours. If you get stuck, ask for a hint. The positions you got wrong come back later."
+      },
+      {
+        "q": "Is it free?",
+        "a": "Yes. You get one new variation and one training session a day. Premium has no daily limit."
+      }
+    ],
+    "after": {
+      "text": "Played this opening in a game?",
+      "link": {
+        "to": "/game-review",
+        "text": "Review the game for free."
+      }
+    }
+  },
+  "champion-challenge": {
+    "title": "Guess the move challenge: questions",
+    "items": [
+      {
+        "q": "How does it work?",
+        "a": "Choose a champion and play the move you like best. You get a score out of 100 and see the champion's move. You can also read what mattered in the position."
+      },
+      {
+        "q": "Which champions can I choose?",
+        "a": "All 19, from Steinitz to Sindarov. There are at least 50 positions for each."
+      },
+      {
+        "q": "Is it the same as puzzles?",
+        "a": "No. A puzzle usually has one right move. Here there are often several good moves, as in a real game."
+      },
+      {
+        "q": "Do I have to find the champion's move?",
+        "a": "No. Every legal move gets a score, so another good move scores well too."
+      },
+      {
+        "q": "Is it free?",
+        "a": "Yes. One session a day is free, with 5, 10 or 20 positions."
+      }
+    ],
+    "after": {
+      "text": "Want the same for your own games?",
+      "link": {
+        "to": "/game-review",
+        "text": "Review one for free."
+      }
+    }
+  }
+}

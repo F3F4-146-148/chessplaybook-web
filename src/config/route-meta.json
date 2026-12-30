@@ -35,7 +35,7 @@
     "ogDescription": "A free chess analysis board with Stockfish. Set up any position or load a game and see the engine's best lines.",
     "keywords": "chess analysis board, stockfish analysis board, free chess analysis",
     "heading": "Chess Analysis Board with Stockfish",
-    "body": "A free chess analysis board with Stockfish. Set up any position or load a game, play moves and see the engine's best lines."
+    "body": "Analyse any chess position with Stockfish 18, for free. Move the pieces, or paste a PGN, a FEN or a Chess.com or Lichess link."
   },
   "candidates-2026": {
     "title": "Chess Candidates Tournament 2026 Results and Standings",
@@ -63,7 +63,7 @@
     "ogDescription": "Play real positions from World Champion games. Choose your move, then see what the champion played and why.",
     "keywords": "chess training, champion challenge, play like a world champion, chess positions",
     "heading": "Guess the Move Chess Challenge",
-    "body": "Play real positions from World Champion games. Choose your move, then see what the champion played and why."
+    "body": "Guess the move a World Champion played in a real game. Then see how good your move was, and what the champion played."
   },
   "champions/fischer": {
     "title": "Bobby Fischer: Biography, Life Story and Famous Games",
@@ -604,16 +604,16 @@
     "ogDescription": "Play the Master, who plays like a person and can guide you through a game, or Stockfish up to grandmaster.",
     "keywords": "play chess vs computer, chess against stockfish, free chess game",
     "heading": "Play Chess Against the Computer",
-    "body": "Play chess against the Master, who plays like a person from 1100 to 1900, or against Stockfish from beginner to grandmaster."
+    "body": "Play chess against the Master, a computer that plays like a person rated 1100 to 1900, or against Stockfish. It is free and you don't need an account."
   },
   "play-online": {
     "title": "Play Chess Online Free with Friends, No Account Needed",
-    "description": "Play chess online against other players in real time. Bullet, blitz, rapid and classical time controls, no account required.",
+    "description": "Play chess online against other players or a friend. Bullet, blitz and rapid games, free, with no account.",
     "ogTitle": "Play Online - Chess Playbook",
-    "ogDescription": "Play chess online in real time. Bullet, blitz, rapid and classical, no account required.",
+    "ogDescription": "Play chess online against other players or a friend. Bullet, blitz and rapid games, free, with no account.",
     "keywords": "play chess online, online chess game, chess multiplayer",
     "heading": "Play Chess Online",
-    "body": "Play chess online against other players on Chess Playbook."
+    "body": "Play chess online against another player, or send a link to a friend and play together. It is free and you don't need an account."
   },
   "privacy": {
     "title": "Privacy Policy | Chess Playbook",
@@ -713,7 +713,7 @@
     "ogDescription": "Learn the London, Colle, French, Caro-Kann, Slav or Najdorf move by move, with the reason for each move.",
     "keywords": "chess opening trainer, chess repertoire, london system, colle system, french defense, caro-kann defense, slav defense, najdorf sicilian, learn chess openings",
     "heading": "Chess Opening Trainer",
-    "body": "Learn the London, Colle, French, Caro-Kann, Slav or Najdorf move by move, then train each line until you play it right first time."
+    "body": "Learn a chess opening move by move, with the reason for every move. Then practise it from memory."
   },
   "tata-steel-chess-tournament": {
     "title": "Tata Steel Chess 2027: Live Boards, Standings and Schedule",

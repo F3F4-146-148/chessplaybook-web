@@ -136,6 +136,15 @@
   row-gap: var(--gap-card);
 }
 
+/*
+  TEXT UNDER THE BOARD (`below`, owner, 2026-12-30, #1306): the one exception to "a board page fits the window". The
+  first screen is untouched; the text follows the canvas's real height and the page region scrolls to it. The room for
+  the cookie banner and the pinned actions moves to the end of the text.
+*/
+.workspace-canvas:has(+ .workspace-below) { padding-block-end: var(--pad-b); }
+.workspace-canvas.workspace-below { grid-template-rows: auto; padding-block-start: 8px; }
+.workspace-below > * { grid-column: 1 / -1; min-inline-size: 0; }
+
 /* In focus the nav is already gone: the workspace IS the focused size. */
 .workspace-canvas[data-focus] {
   --workspace-focus-slack: calc(100cqw - 100cqh);

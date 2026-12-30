@@ -88,6 +88,8 @@ export interface WorkspaceProps {
   stackedReservePx?: number;
   /** Keep room left of the board for the evaluation bar (ReviewEvalBar), so it always stands upright (workspace.css). */
   evalBar?: boolean;
+  /** Text under the board, reached by scrolling: the first screen does not change (owner, 2026-12-30, #1306). Not in focus mode. */
+  below?: ReactNode;
 }
 
 /**
@@ -316,7 +318,7 @@ function Lane({ role, lane, focus }: { role: 'activity' | 'context'; lane?: Work
   );
 }
 
-export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit, lanes = 'two', boardLines, stackedReserve, stackedReservePx, evalBar }: WorkspaceProps) {
+export function Workspace({ board, toolbar, activity, context, focus, onModeChange, stackedFit, lanes = 'two', boardLines, stackedReserve, stackedReservePx, evalBar, below }: WorkspaceProps) {
   if (lanes === 'one' && context) {
     throw new Error('Workspace: a one-lane page passes no context lane; its panel is the activity lane (board pages plan A1).');
   }
@@ -345,6 +347,12 @@ export function Workspace({ board, toolbar, activity, context, focus, onModeChan
         <Lane role="activity" lane={activity} focus={isFocus} />
         {lanes !== 'one' && <Lane role="context" lane={context} focus={isFocus} />}
       </div>
+      {/* The same grid again, for its width only: `below` is as wide as the board and its lanes, in every mode. */}
+      {below && !isFocus && (
+        <div className="workspace-canvas workspace-below" data-lanes={lanes === 'one' ? 'one' : undefined} data-board-lines={boardLines ? '' : undefined} data-eval-bar={evalBar ? '' : undefined}>
+          {below}
+        </div>
+      )}
     </div>
   );
 }

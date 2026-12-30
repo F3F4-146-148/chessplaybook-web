@@ -11,6 +11,7 @@ import { useAnchoredPopover } from '@/components/workspace/useAnchoredPopover';
 import { useChrome } from '@/app/SiteShell';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
+import { PageQuestions } from '@/components/PageQuestions';
 import { useBoardStepInput } from '@/components/chess/useBoardStepInput';
 import { GameMoveList } from '@/components/chess/GameMoveList';
 import { GameReviewActions } from '@/components/game-viewer/GameReviewActions';
@@ -844,7 +845,7 @@ export function PlayOnline() {
       {/* Both read `src/config/route-meta.json`; the `<h1>` is `sr-only` because
           nothing may sit above the board (PRD 5.2). */}
       <SeoHead routeKey="play-online" />
-      <div className="sr-only"><RouteHeading routeKey="play-online" /></div>
+      <div className="sr-only"><RouteHeading routeKey="play-online" hideBody /></div>
 
       {/* The toggle lives in the context lane's foot, which focus mode removes,
           so the exit is a fixed control with the shortcut named on it. */}
@@ -862,6 +863,7 @@ export function PlayOnline() {
 
       <Workspace
         focus={focusMode}
+        below={<PageQuestions routeKey="play-online" />}
         onModeChange={setWorkspaceMode}
         board={
           /* The wheel step-through listens on the board. */

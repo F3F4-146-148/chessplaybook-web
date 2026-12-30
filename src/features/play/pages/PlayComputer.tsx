@@ -23,6 +23,7 @@ import { PlayerCard, PLAYER_CLOCK_CLASS } from '@/components/chess/PlayWorkspace
 import { useChrome } from '@/app/SiteShell';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
+import { PageQuestions } from '@/components/PageQuestions';
 import { useBoardTheme } from '@/hooks/useBoardTheme';
 import { positionFromFen, applyMove, isPromotion, toUci } from '@/components/chess/chessLogic';
 import type { ChessPosition } from '@/components/chess/chessLogic';
@@ -1128,7 +1129,7 @@ export function PlayComputer() {
       {/* Both read `src/config/route-meta.json`; the `<h1>` is `sr-only` because
           nothing may sit above the board (PRD 5.2). */}
       <SeoHead routeKey="play" />
-      <div className="sr-only"><RouteHeading routeKey="play" /></div>
+      <div className="sr-only"><RouteHeading routeKey="play" hideBody /></div>
       <AlertDialog open={resignAsk && gameState.gameStatus === 'playing'} onOpenChange={setResignAsk}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -1161,6 +1162,7 @@ export function PlayComputer() {
 
       <Workspace
         focus={focusMode}
+        below={<PageQuestions routeKey="play" />}
         onModeChange={setWorkspaceMode}
         lanes={oneLane ? 'one' : 'two'}
         stackedFit={oneLane && (isEnded || askOpen === 'start')}
