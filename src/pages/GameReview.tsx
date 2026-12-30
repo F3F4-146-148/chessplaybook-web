@@ -1,10 +1,10 @@
 /**
- * /game-review, "Free Chess Game Review" (#761, owner 2026-12-08).
+ * /game-review, "Free Unlimited Chess Game Review" (#761, owner 2026-12-08).
  *
  * The landing page for game review searches ("chess game review free", "free chess game review"). The import box is
  * on this page, because a page that only sends people on is a doorway page to Google; the game then opens on
  * /game-review/game, the review board, with its report running (#761 D, owner 2026-12-08). Every word on the page was approved by the owner
- * on 2026-12-08, the first line and the questions on 2026-12-29 (docs/Features Development/GAME_REVIEW_PAGE_TEXT_DRAFT.md) (issue #761); the plan `docs/Master Plan - Active/M2/GAME_REVIEW_PAGE_IMPLEMENTATION_PLAN.md`
+ * on 2026-12-08, the first line, the example and the questions on 2026-12-29 and 30 (TOOL_PAGES_TEXT_DRAFT.md; docs/Features Development/GAME_REVIEW_PAGE_TEXT_DRAFT.md) (issue #761); the plan `docs/Master Plan - Active/M2/GAME_REVIEW_PAGE_IMPLEMENTATION_PLAN.md`
  * keeps the approved text.
  *
  * In the board pages' look (owner): the castle behind the top (BoardBackdrop), glass cards, gold. It scrolls: it
@@ -19,6 +19,7 @@ import { BarChart3, CircleGauge, Crown, Puzzle, Lightbulb, MousePointerClick } f
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
 import { BoardBackdrop } from '@/components/workspace/BoardBackdrop';
+import { ExplanationExample } from '@/features/game-review/ExplanationExample';
 import { ExtensionVideo } from '@/features/game-review/ExtensionVideo';
 import { ImportBox } from '@/features/game-review/ImportBox';
 import type { Player } from '@/features/game-review/playerSite';
@@ -31,7 +32,7 @@ const FEATURES = [
   { icon: BarChart3, title: 'Every move graded', text: 'Stockfish checks every move and marks it best, good, an inaccuracy, a mistake or a blunder.' },
   { icon: CircleGauge, title: 'Accuracy for both players', text: 'One number for each player, and a graph of the whole game.' },
   { icon: Puzzle, title: 'Puzzles from your mistakes', text: 'The chances you missed become puzzles you can solve right away.' },
-  { icon: Lightbulb, title: 'Explanations in plain English', text: 'Why a good move was good, and what the better move does when you went wrong.' },
+  { icon: Lightbulb, title: 'Explanations in plain English', text: 'Most moves get several reasons, not one sentence. Press a reason and the board shows it.' },
   // #761 A7 (owner's idea, 2026-12-08). "If": the report names a champion only where one played the opening often.
   { icon: Crown, title: 'Games of the World Champions', text: 'If a World Champion played your opening, see his games in it.' },
 ];
@@ -49,10 +50,12 @@ const QUESTIONS = [
   { q: 'How can I review my Chess.com games for free?', a: 'Choose Chess.com above, type your username and pick one of your latest games. For an older game, choose Paste a game and paste its link or PGN.' },
   { q: 'How can I review my Lichess games?', a: 'Choose Lichess above, type your username and pick one of your latest games.' },
   // Chess.com's plans: support.chess.com article 8562418, its table read by the owner 2026-12-29. Read it again when this page changes.
-  { q: "Is Chess Playbook's game review a free alternative to Chess.com Game Review?", a: "Yes. On Chess.com, unlimited game review needs a Platinum or Diamond membership (December 2026). On Chess Playbook it is free, with no daily limit and no account needed." },
+  { q: 'Is there a free alternative to Chess.com Game Review?', a: 'Yes. Chess Playbook reviews your Chess.com games for free, with no daily limit and no account.' },
+  { q: 'Does Chess.com Game Review have a daily limit?', a: 'A free account has a daily limit. Unlimited reviews need a Platinum or Diamond membership (December 2026). On Chess Playbook every review is free, with no daily limit.' },
   { q: "How is Chess Playbook's game review different from Lichess analysis?", a: 'Lichess analysis is free too. It marks your mistakes and shows the better move. Chess Playbook also tells you why.' },
+  // Several: 3.8 reasons a move on 115 moves of two games, 83% with two or more (2026-12-30).
   // Counted 2026-12-29: 832 of the 833 moves of 14 games got an explanation, endgames included.
-  { q: 'Does the review explain the moves in plain English?', a: 'Yes, move by move. For a mistake, you also see the better move and what it does.' },
+  { q: 'Does the review explain the moves in plain English?', a: 'Yes, move by move, usually with several reasons: what the move attacks, what it defends, which squares it opens. For a mistake, you see what it allowed and why another move is better.' },
   { q: 'Can I get puzzles made from my own games?', a: 'Yes. Chances you missed become puzzles, and you can solve them right after the review.' },
   { q: "Can I review another player's games?", a: 'Yes. Type any Chess.com or Lichess username.' },
   { q: 'Why is my latest game missing?', a: 'Only finished games of standard chess are listed, and a new one can take a while to appear. You can paste its PGN instead.' },
@@ -122,6 +125,11 @@ export default function GameReview() {
                 className="game-review-picture"
               />
             </picture>
+          </section>
+
+          <section aria-labelledby="game-review-example">
+            <h2 id="game-review-example" className="game-review-h2">What an explanation looks like</h2>
+            <ExplanationExample />
           </section>
 
           <section aria-labelledby="game-review-how">

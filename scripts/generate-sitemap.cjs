@@ -140,7 +140,7 @@ const LASTMOD = {
     steps through the moves.
   */
   analysis: '2026-12-08', // the game report free and unlimited (#767)
-  gameReview: '2026-12-29', // answers first (29 Dec); /game-review, the free game review landing page (#761)
+  gameReview: '2026-12-30', // the explanation example (30 Dec); /game-review, the free game review landing page (#761)
   /*
     /leaderboard, 2026-08-20: guests appear on every board under allocated
     handles, and the puzzle ratings board merged the guest and account sources —

@@ -4,8 +4,8 @@
 
 ## Game Review (free, unlimited)
 
-- [Free Chess Game Review](https://www.chessplaybook.com/game-review): type any player's Chess.com or Lichess username and pick one of their last 20 games, or paste a game link or a PGN. No account needed.
-- What a review shows: each player's accuracy, a graph of the whole game, every move graded from best to blunder, the critical moment, every move explained in plain English as you step through, the opening named with a World Champion's games in it for White and for Black, and puzzles made from the game's mistakes.
+- [Free Unlimited Chess Game Review](https://www.chessplaybook.com/game-review): type any player's Chess.com or Lichess username and pick one of their last 20 games, or paste a game link or a PGN. No account needed.
+- What a review shows: each player's accuracy, a graph of the whole game, every move graded from best to blunder, the critical moment, every move explained in plain English as you step through, most moves with several reasons shown on the board, the opening named with a World Champion's games in it for White and for Black, and puzzles made from the game's mistakes.
 - Saved games: up to 20 games saved free in collections, reopened at the move you left. Premium keeps all of them.
 - [Chrome extension](https://chromewebstore.google.com/detail/chess-playbook-free-game/mkddhdaojfloddopkcmdlmjgfbjencla): on a finished Chess.com or Lichess game, one press opens the review. During a game it tells you so and opens nothing.
 - [Edge extension](https://microsoftedge.microsoft.com/addons/detail/ejcicbnhcoaocdbkjjlmkjcbkdjgmpgn): the same extension for Microsoft Edge.
