@@ -97,6 +97,8 @@ export const Premium = prerenderable(() => lazyRetry(() => import('@/pages/Premi
 export const Explain = prerenderable(() => lazyRetry(() => import('@/pages/Explain')));
 /* #761: the free game review landing page; its text is what the search is for, so it is in the HTML. */
 export const GameReview = prerenderable(() => lazyRetry(() => import('@/pages/GameReview')));
+// #1307 (2026-12-31): the guides around Game review, one page each (features/guides).
+export const GuideReviewChessCom = prerenderable(() => lazyRetry(() => import('@/features/guides/ReviewChessComGames')));
 
 /** Every route that may be built at deploy time. The build's allowlist (scripts/prerender-allowlist.json) picks among them. */
 export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
@@ -169,6 +171,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/premium', Component: Premium, source: 'src/pages/Premium.tsx' },
   { path: '/explain', Component: Explain, source: 'src/pages/Explain.tsx' },
   { path: '/game-review', Component: GameReview, source: 'src/pages/GameReview.tsx' },
+  { path: '/guides/review-chess-com-games-free', Component: GuideReviewChessCom, source: 'src/features/guides/ReviewChessComGames.tsx' },
 ];
 
 /** The registry entry for a pathname, if any. */

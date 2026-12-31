@@ -14,7 +14,7 @@
  * "it is completely free"; the limit of 3 explanations a day is /explain's, not the review's).
  */
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BarChart3, CircleGauge, Crown, Puzzle, Lightbulb, MousePointerClick } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
 import RouteHeading from '@/components/RouteHeading';
@@ -156,6 +156,10 @@ export default function GameReview() {
                   <p className="game-review-text">{text}</p>
                 </div>
               ))}
+              {/* #1307: the first guide. */}
+              <p className="game-review-text">
+                <Link to="/guides/review-chess-com-games-free" className="page-questions-link">How to review more than one Chess.com game a day for free</Link>, with an example from a real game.
+              </p>
             </div>
           </section>
 

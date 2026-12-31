@@ -68,6 +68,7 @@ export const Footer = () => {
         { label: "Opening Trainer", to: "/openings" },
         { label: "Explain a Position", to: "/explain" },
         { label: "Free Game Review", to: "/game-review" },
+        { label: "Review Chess.com Games Free", to: "/guides/review-chess-com-games-free" },
         { label: "Analysis Board", to: "/analysis" },
         { label: "News & Articles", to: "/news" },
       ],
