@@ -163,6 +163,9 @@ export default function GameReview() {
               <p className="game-review-text">
                 <Link to="/guides/what-is-a-good-accuracy-in-chess" className="page-questions-link">What is a good accuracy in chess?</Link> A table by rating, from 10,072 games.
               </p>
+              <p className="game-review-text">
+                <Link to="/guides/blunder-mistake-inaccuracy" className="page-questions-link">Blunder, mistake, inaccuracy: what is the difference?</Link> The exact limits, with four real examples.
+              </p>
             </div>
           </section>
 

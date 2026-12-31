@@ -37,7 +37,9 @@ function badgeSvg(text: string): string {
     return GIFT_BADGE_SVG;
   }
   const safe = text.replace(/[^!?+=#]/g, '');
-  return '<circle class="recap-badge" cx="76" cy="24" r="27" stroke-width="5"/>'
+  // a guide colours the sign of a bad move by its grade (chessboard.css); elsewhere the badge keeps its one colour
+  const grade = ({ '?!': 'inaccuracy', '?': 'mistake', '??': 'blunder' } as Record<string, string>)[safe];
+  return `<circle class="recap-badge"${grade ? ` data-grade="${grade}"` : ''} cx="76" cy="24" r="27" stroke-width="5"/>`
     + `<text class="recap-badge-text" x="76" y="35" text-anchor="middle" font-size="32" font-weight="800">${safe}</text>`;
 }
 

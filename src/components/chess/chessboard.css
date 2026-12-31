@@ -220,6 +220,10 @@
 .chess-board-wrapper .cg-custom-svgs .wrong-move-cross { stroke: #fff; }
 /* A brilliant move's "!!" in a recap diagram (owner, 2026-11-28), in the teal readers know from move reviews. */
 .chess-board-wrapper .cg-custom-svgs .recap-badge { fill: hsl(178 73% 36%); stroke: #fff; }
+/* In a guide a bad move's sign has its grade's colour (the light theme's move-* roles: white text, both themes). */
+[data-guide-board] .cg-custom-svgs .recap-badge[data-grade="inaccuracy"] { fill: hsl(26 90% 33%); }
+[data-guide-board] .cg-custom-svgs .recap-badge[data-grade="mistake"] { fill: hsl(17 88% 36%); }
+[data-guide-board] .cg-custom-svgs .recap-badge[data-grade="blunder"] { fill: hsl(0 74% 42%); }
 .chess-board-wrapper .cg-custom-svgs .recap-badge-text { fill: #fff; font-family: Inter, system-ui, sans-serif; }
 /* The review's move-class badge (owner, 2026-12-15, as chess.com's): MoveClassIcon's colours, the class's disc with the
    mark in the page background colour (the pair contrast.test.ts holds at 4.5:1), ringed in the same colour. */

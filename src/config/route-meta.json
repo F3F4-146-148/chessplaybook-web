@@ -45,6 +45,19 @@
     "datePublished": "2026-12-31",
     "dateModified": "2026-12-31"
   },
+  "guides/blunder-mistake-inaccuracy": {
+    "title": "Blunder vs Mistake vs Inaccuracy: What Is the Difference?",
+    "description": "An inaccuracy costs a little, a mistake clearly more, a blunder a lot. The exact limits on Chess.com and Lichess, with real examples.",
+    "ogTitle": "Blunder, mistake, inaccuracy: what is the difference?",
+    "ogDescription": "The exact limits on Chess.com and Lichess, with real examples.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/game-review.jpg",
+    "keywords": "blunder vs mistake vs inaccuracy, what is a blunder in chess, inaccuracy in chess, chess mistake vs blunder",
+    "heading": "Blunder, mistake, inaccuracy: what is the difference?",
+    "body": "All three are moves that make your chances worse. An inaccuracy (?!) costs a little, a mistake (?) costs more, and a blunder (??) costs a lot. In an equal game, an inaccuracy often costs about a pawn and a blunder about a piece.",
+    "articleType": "Article",
+    "datePublished": "2026-12-31",
+    "dateModified": "2026-12-31"
+  },
   "game-review/game": {
     "title": "Your Game Review | Chess Playbook",
     "description": "The review of the game you brought: accuracy, every move graded, the turning points and puzzles from your mistakes.",
