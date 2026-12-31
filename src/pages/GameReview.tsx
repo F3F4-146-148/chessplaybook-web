@@ -160,6 +160,9 @@ export default function GameReview() {
               <p className="game-review-text">
                 <Link to="/guides/review-chess-com-games-free" className="page-questions-link">How to review more than one Chess.com game a day for free</Link>, with an example from a real game.
               </p>
+              <p className="game-review-text">
+                <Link to="/guides/what-is-a-good-accuracy-in-chess" className="page-questions-link">What is a good accuracy in chess?</Link> A table by rating, from 10,072 games.
+              </p>
             </div>
           </section>
 

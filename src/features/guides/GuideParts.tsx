@@ -9,8 +9,8 @@ import { logGA4Event } from '@/services/analytics';
 
 const MarkedBoard = lazy(() => import('@/components/chess/MarkedBoard').then((m) => ({ default: m.MarkedBoard })));
 
-export const GuideH2 = ({ children }: { children: ReactNode }) => (
-  <h2 className="mb-3 mt-12 font-playfair text-2xl font-bold text-foreground sm:text-3xl">{children}</h2>
+export const GuideH2 = ({ children, id }: { children: ReactNode; id?: string }) => (
+  <h2 id={id} className="scroll-mt-16 mb-3 mt-12 font-playfair text-2xl font-bold text-foreground sm:text-3xl">{children}</h2>
 );
 export const P = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
   <p className={`mb-4 text-base leading-7 text-foreground sm:text-lg sm:leading-8 ${className}`}>{children}</p>

@@ -99,6 +99,7 @@ export const Explain = prerenderable(() => lazyRetry(() => import('@/pages/Expla
 export const GameReview = prerenderable(() => lazyRetry(() => import('@/pages/GameReview')));
 // #1307 (2026-12-31): the guides around Game review, one page each (features/guides).
 export const GuideReviewChessCom = prerenderable(() => lazyRetry(() => import('@/features/guides/ReviewChessComGames')));
+export const GuideGoodAccuracy = prerenderable(() => lazyRetry(() => import('@/features/guides/GoodAccuracy')));
 
 /** Every route that may be built at deploy time. The build's allowlist (scripts/prerender-allowlist.json) picks among them. */
 export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
@@ -172,6 +173,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/explain', Component: Explain, source: 'src/pages/Explain.tsx' },
   { path: '/game-review', Component: GameReview, source: 'src/pages/GameReview.tsx' },
   { path: '/guides/review-chess-com-games-free', Component: GuideReviewChessCom, source: 'src/features/guides/ReviewChessComGames.tsx' },
+  { path: '/guides/what-is-a-good-accuracy-in-chess', Component: GuideGoodAccuracy, source: 'src/features/guides/GoodAccuracy.tsx' },
 ];
 
 /** The registry entry for a pathname, if any. */

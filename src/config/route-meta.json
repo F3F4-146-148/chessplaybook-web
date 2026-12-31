@@ -32,6 +32,19 @@
     "datePublished": "2026-12-31",
     "dateModified": "2026-12-31"
   },
+  "guides/what-is-a-good-accuracy-in-chess": {
+    "title": "What Is a Good Accuracy in Chess? A Table by Rating",
+    "description": "At 1200 to 1399 on Lichess, about 81 is normal and 87 is good. The accuracy of 10,000 real games by rating, for wins and losses.",
+    "ogTitle": "What is a good accuracy in chess?",
+    "ogDescription": "The accuracy of 10,000 real games by rating, for wins and losses.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/game-review.jpg",
+    "keywords": "good accuracy in chess, chess accuracy by rating, average chess accuracy, what is a good accuracy in chess",
+    "heading": "What is a good accuracy in chess?",
+    "body": "For a player rated 1200 to 1399 on Lichess, an accuracy of about 81 is normal and 87 or more is good. When these players won, 85 was normal. When they lost, 76 was normal.",
+    "articleType": "Article",
+    "datePublished": "2026-12-31",
+    "dateModified": "2026-12-31"
+  },
   "game-review/game": {
     "title": "Your Game Review | Chess Playbook",
     "description": "The review of the game you brought: accuracy, every move graded, the turning points and puzzles from your mistakes.",

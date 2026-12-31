@@ -69,6 +69,7 @@ export const Footer = () => {
         { label: "Explain a Position", to: "/explain" },
         { label: "Free Game Review", to: "/game-review" },
         { label: "Review Chess.com Games Free", to: "/guides/review-chess-com-games-free" },
+        { label: "What Is a Good Accuracy?", to: "/guides/what-is-a-good-accuracy-in-chess" },
         { label: "Analysis Board", to: "/analysis" },
         { label: "News & Articles", to: "/news" },
       ],

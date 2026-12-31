@@ -18,7 +18,7 @@ import {
   // Phase F: the homepage, Premium and Explain.
   Home, Premium, Explain,
   // #761: the free game review landing page.
-  GameReview, GuideReviewChessCom,
+  GameReview, GuideReviewChessCom, GuideGoodAccuracy,
 } from "@/app/prerenderRoutes";
 
 // Critical pages: eagerly loaded (above-the-fold, high traffic)
@@ -384,6 +384,7 @@ export function AppRoutes() {
         <Route path="/explain" element={<Explain />} />
         <Route path="/game-review" element={<GameReview />} />
         <Route path="/guides/review-chess-com-games-free" element={<GuideReviewChessCom />} />
+        <Route path="/guides/what-is-a-good-accuracy-in-chess" element={<GuideGoodAccuracy />} />
         {/* The Champion Challenge picker: a Document since #68 (owner). It has no
             board; its sessions are `/champion-challenge/:champion`, Workspaces. */}
         <Route path="/champion-challenge" element={<ChampionChallenge />} />
