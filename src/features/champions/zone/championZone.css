@@ -277,6 +277,18 @@ html[data-theme="light"] .cz-match {
 .cz-latest-foot a { display: inline-flex; align-items: center; min-height: 24px; color: hsl(var(--link)); font-weight: 600; text-decoration: none; }
 .cz-latest-foot a:hover, .cz-latest-foot a:focus-visible { text-decoration: underline; }
 .cz-latest-updated { color: hsl(var(--muted-foreground)); }
+.cz-latest-next { margin: 6px 0; display: grid; gap: 10px; }
+.cz-latest-next > div { display: grid; gap: 2px; }
+.cz-latest-next dt { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 15px; font-weight: 600; }
+.cz-latest-next dt .cz-latest-when { flex: 0 0 100%; font-weight: 400; line-height: 1.6; }
+.cz-latest-next dt a { color: hsl(var(--link)); }
+.cz-latest-next dd { margin: 0; font-size: 15px; line-height: 1.5; max-width: 46em; }
+@media (min-width: 700px) {
+  .cz-latest-next dt .cz-latest-when { flex: 0 0 11.5em; }
+  .cz-latest-next dd { padding-left: calc(11.5em * 14 / 15 + 12px); }
+}
+.cz-latest-sources { margin: 0; font-size: 13px; line-height: 1.7; color: hsl(var(--muted-foreground)); }
+.cz-latest-sources a { color: inherit; text-decoration: underline; }
 .cz-pull { margin: 1.4em 0; padding: 6px 0 6px 22px; border-left: 3px solid hsl(var(--gold-top)); clear: both; }
 .cz-pull blockquote { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 24px; line-height: 1.35; font-style: italic; }
 .cz-pull figcaption { margin-top: 8px; font-size: 14px; color: hsl(var(--foreground)); }

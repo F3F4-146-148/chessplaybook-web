@@ -7,7 +7,7 @@ import type { StoryBlock } from '../../story/types';
   aim was reported only as his team's, by one outlet).
 */
 export const SINDAROV_ESSAY: { reviewed: string; blocks: StoryBlock[] } = {
-  reviewed: '12 December 2026',
+  reviewed: '31 December 2026',
   blocks: [
     { kind: 'p', text: "Javokhir Sindarov is the world chess champion. He won the title in Geneva on 10 December 2026, two days after his 21st birthday, beating Gukesh 7½-5½. He is the 19th champion, the first from Uzbekistan, and the second youngest ever, after the man he beat." },
     { kind: 'h', text: 'From Tashkent' },

@@ -94,6 +94,17 @@ export const CHALLENGERS: Entrant[] = [
   { name: 'Alua Nurman', country: 'Kazakhstan', rating: 2460 },
 ];
 
+/** Questions people ask about the 2027 edition. The line-ups are complete since 14 Dec 2026, so a name not in them is not playing. */
+export const TATA_QUESTIONS: { q: string; a: string }[] = [
+  { q: 'Where can I watch Tata Steel Chess 2027 live?', a: 'Every game of the Masters and the Challengers will be on this page as it is played, free and without an account. In Wijk aan Zee you can also follow it in the hall.' },
+  { q: 'Is Magnus Carlsen playing in Tata Steel Chess 2027?', a: 'No, he is not in the line-up. He has won the tournament eight times, more than anyone else.' },
+  { q: 'Is Sindarov playing in Tata Steel Chess 2027?', a: 'No. The world champion was announced for the Masters and withdrew. Alireza Firouzja withdrew too. Wesley So and Arjun Erigaisi took their places.' },
+  { q: 'Is Gukesh or Praggnanandhaa playing?', a: 'No. The Indian players in the Masters are Arjun Erigaisi and Nihal Sarin. Aravindh Chithambaram plays in the Challengers.' },
+  { q: 'Who won Tata Steel Chess in 2026?', a: 'Nodirbek Abdusattorov of Uzbekistan won the Masters, and he is back to defend his title. Andy Woodward of the United States won the Challengers and plays in the Masters this year.' },
+  { q: 'Can I go and watch in Wijk aan Zee?', a: 'Yes, and entry is free, but you must register first on the organisers\u2019 site. The games are in De Moriaan, the village hall.' },
+  { q: 'Is it the same tournament as Tata Steel Chess India?', a: 'No. That is the rapid and blitz event in Kolkata, from 7 to 10 January 2027. This one is classical chess, in the Netherlands.' },
+];
+
 /** For visitors and amateur players: what is on, when, and the organisers' page for it. */
 export const AROUND_THE_BOARDS: { when: string; what: string; text: string; href: string }[] = [
   {

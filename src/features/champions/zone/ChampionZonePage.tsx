@@ -224,13 +224,32 @@ export default function ChampionZonePage({ content: c }: { content: ChampionZone
             <span className="home-eyebrow">{c.latest.eyebrow}</span>
             <div className="cz-latest-head">
               <h2 className="cz-latest-event" id="cz-latest-event">{c.latest.event}</h2>
-              <span className="cz-latest-when">{c.latest.when}</span>
+              {c.latest.when && <span className="cz-latest-when">{c.latest.when}</span>}
             </div>
             <p className="cz-latest-text">{c.latest.text}</p>
+            {c.latest.next && (
+              <dl className="cz-latest-next">
+                {c.latest.next.map((n) => (
+                  <div key={n.what}>
+                    <dt><span className="cz-latest-when">{n.when}</span>{n.to ? <Link to={n.to}>{n.what}</Link> : <strong>{n.what}</strong>}</dt>
+                    <dd>{n.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {c.latest.result && <p className="cz-latest-text">{c.latest.result}</p>}
             <p className="cz-latest-foot">
               <Link to={c.latest.link.to}>{c.latest.link.label}<ChevronRight className="inline h-4 w-4" aria-hidden /></Link>
               <span className="cz-latest-updated">Updated {c.latest.updated}</span>
             </p>
+            {c.latest.sources && (
+              <p className="cz-latest-sources">
+                Sources:{' '}
+                {c.latest.sources.map((s, i) => (
+                  <span key={s.href}>{i > 0 && ' · '}<a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></span>
+                ))}
+              </p>
+            )}
           </section>
         )}
         {/* WHO HE WAS: the essay a visitor reads first (analysis v2, section 4, item 2). "Who he is" for a living champion

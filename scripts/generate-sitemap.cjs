@@ -160,10 +160,10 @@ const LASTMOD = {
   // The World Rapid and World Blitz champions (growth W3): bump after each December edition.
   speedChampions: '2026-12-30', // the 2026 blitz champions
   championCarlsen: '2026-12-10',
-  championSindarov: '2026-12-12',
+  championSindarov: '2026-12-31',
   championStories: '2026-12-29',
   tataSteelHistory: '2026-12-22',
-  tataSteelHub: '2026-12-28',
+  tataSteelHub: '2026-12-31',
   // Event hubs: the events are over; these are archival end dates.
   worldCup2025: '2026-12-29', // the winner first (29 Dec); rounds open over the hub (plan B); round cards no longer headings
   candidates2026: '2026-12-28', // who won, at the top

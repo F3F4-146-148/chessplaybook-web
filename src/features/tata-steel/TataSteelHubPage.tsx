@@ -7,7 +7,7 @@ import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLaye
 import { parseTournamentGame, tournamentGameKey } from '@/components/tournament-template/tournamentLayerKeys';
 import { lazyRetry } from '@/app/prerenderable';
 import {
-  AROUND_THE_BOARDS, CHALLENGERS, HISTORY_PATH, HUB_PATH, MASTERS, OFFICIAL, RELAY_EVENT_TATA, ROUND_DAYS, type Entrant,
+  AROUND_THE_BOARDS, CHALLENGERS, HISTORY_PATH, HUB_PATH, MASTERS, OFFICIAL, RELAY_EVENT_TATA, ROUND_DAYS, TATA_QUESTIONS, type Entrant,
 } from './edition2027';
 import '@/features/champions/zone/championZone.css';
 import './tataSteel.css';
@@ -176,8 +176,8 @@ export default function TataSteelHubPage() {
 
         <section className="cz-section" id="schedule" aria-labelledby="schedule-h">
           <span className="home-eyebrow">16 to 31 January</span>
-          <h2 className="cz-h2" id="schedule-h">Thirteen rounds</h2>
-          <p className="cz-note">Both groups play on the same days. Times are in Wijk aan Zee (CET) and UTC.</p>
+          <h2 className="cz-h2" id="schedule-h">What time does each round start?</h2>
+          <p className="cz-note">Every round starts at 14:00 in Wijk aan Zee, except the last one, which starts at 12:00. Both groups play on the same days. Times are in Wijk aan Zee (CET) and UTC.</p>
           <div className="cz-events-wrap">
             <table className="cz-events tsh-schedule">
               <thead>
@@ -200,13 +200,17 @@ export default function TataSteelHubPage() {
               </tbody>
             </table>
           </div>
-          <p className="cz-note">The last round starts two hours earlier, at 12:00.</p>
         </section>
 
         <section className="cz-section" id="players" aria-labelledby="players-h">
           <span className="home-eyebrow">The two groups</span>
-          <h2 className="cz-h2" id="players-h">The players</h2>
-          <p className="cz-note">
+          <h2 className="cz-h2" id="players-h">Who is playing in Tata Steel Chess 2027?</h2>
+          <p className="cz-note tsh-prose">
+            Fourteen grandmasters play in the Masters: {MASTERS.slice(0, -1).map((p) => p.name).join(', ')} and{' '}
+            {MASTERS[MASTERS.length - 1].name}. Abdusattorov won in 2026 and defends his title. Fourteen more play in the
+            Challengers.
+          </p>
+          <p className="cz-note tsh-prose">
             Two round robins of fourteen: everyone plays everyone once. Sindarov and Firouzja were announced for the
             Masters and withdrew, and So, Erigaisi and Maghsoodloo joined. The winner of the Challengers is usually
             invited to the next year&rsquo;s Masters, as Andy Woodward is this year.
@@ -236,6 +240,19 @@ export default function TataSteelHubPage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="cz-section" id="questions" aria-labelledby="questions-h">
+          <span className="home-eyebrow">Questions</span>
+          <h2 className="cz-h2" id="questions-h">Questions about Tata Steel Chess 2027</h2>
+          <div className="cz-faq">
+            {TATA_QUESTIONS.map(({ q, a }) => (
+              <div key={q}>
+                <h3 className="cz-faq-q">{q}</h3>
+                <p className="cz-faq-a">{a}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className="cz-section" id="story" aria-labelledby="story-h">

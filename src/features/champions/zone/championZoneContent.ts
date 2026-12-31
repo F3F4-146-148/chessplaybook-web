@@ -66,7 +66,15 @@ export interface ChampionZoneContent {
   /** schema.org Person, without its @type. */
   person: Record<string, string>;
   /** A living champion's last event, first under the hero (Sindarov D5); updated after every event he plays. */
-  latest?: { eyebrow: string; event: string; when: string; text: string; link: { to: string; label: string }; updated: string };
+  latest?: {
+    eyebrow: string; event: string; when: string; text: string;
+    /** What he plays next, in the order of the dates, then what he does not play. */
+    next?: { when: string; what: string; text: string; to?: string }[];
+    /** His last result, after the dates. */
+    result?: string;
+    link: { to: string; label: string }; updated: string;
+    sources?: { label: string; href: string }[];
+  };
   prev: { to: string; portrait: string; ordinal: string; name: string };
   /** None for the latest champion. */
   next?: { to: string; portrait: string; ordinal: string; name: string };
