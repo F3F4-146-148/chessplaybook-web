@@ -28,7 +28,7 @@ describe('the five-menu header: the lists (#662 A1)', () => {
   });
 
   it('Analysis holds Game review first, then the board and Explain a position (#761)', () => {
-    expect(analysisItems('x').map((i) => [i.id, i.to])).toEqual([['review', '/game-review'], ['board', '/analysis'], ['explain', '/explain']]);
+    expect(analysisItems('x').map((i) => [i.id, i.to])).toEqual([['review', '/game-review'], ['board', '/analysis'], ['explain', '/explain'], ['guides', '/guides']]);
   });
 
   it('every item says what it is, in one line', () => {
@@ -66,7 +66,7 @@ describe('the five-menu header: the lists (#662 A1)', () => {
 describe('which menu is current', () => {
   it.each(['/openings', '/puzzles', '/puzzles/from-games'])('Train on %s', (p) => expect(isTrainPath(p)).toBe(true));
   it.each(['/champions', '/champions/list', '/champions/fischer/games', '/champion-challenge', '/champion-challenge/tal'])('Champions on %s', (p) => expect(isChampionsPath(p)).toBe(true));
-  it.each(['/game-review', '/game-review/game', '/analysis', '/explain'])('Game review on %s', (p) => expect(isAnalysisPath(p)).toBe(true));
+  it.each(['/game-review', '/game-review/game', '/analysis', '/explain', '/guides', '/guides/blunder-mistake-inaccuracy'])('Game review on %s', (p) => expect(isAnalysisPath(p)).toBe(true));
   it.each(['/', '/play', '/openings-x', '/championsx', '/news'])('none of them on %s', (p) => {
     expect(isTrainPath(p) || isChampionsPath(p) || isAnalysisPath(p)).toBe(false);
   });

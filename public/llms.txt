@@ -6,6 +6,7 @@
 
 - [Free Unlimited Chess Game Review](https://www.chessplaybook.com/game-review): type any player's Chess.com or Lichess username and pick one of their last 20 games, or paste a game link or a PGN. No account needed.
 - What a review shows: each player's accuracy, a graph of the whole game, every move graded from best to blunder, the critical moment, every move explained in plain English as you step through, most moves with several reasons shown on the board, the opening named with a World Champion's games in it for White and for Black, and puzzles made from the game's mistakes.
+- [Game review guides](https://www.chessplaybook.com/guides): the three guides below in one place, with an example review.
 - [How to review more than one Chess.com game a day for free](https://www.chessplaybook.com/guides/review-chess-com-games-free): what is free on Chess.com, two free ways to review the rest, and how to learn from a review, with a real game.
 - [What is a good accuracy in chess?](https://www.chessplaybook.com/guides/what-is-a-good-accuracy-in-chess): the normal and the good accuracy for each rating from 600 to 2399, for wins and losses, measured in 10,072 Lichess games.
 - [Blunder, mistake, inaccuracy: what is the difference?](https://www.chessplaybook.com/guides/blunder-mistake-inaccuracy): the exact limits on Chess.com, Lichess and Chess Playbook, what they mean in pawns, four real examples, and how many of each players make by rating.

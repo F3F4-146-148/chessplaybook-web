@@ -411,7 +411,7 @@ function generateSitemap() {
     for (const [key, meta] of Object.entries(routeMeta)) {
       if (key.startsWith('events/')) urls.push(createUrlEntry(DOMAIN + '/' + key, meta.dateModified, 'daily', '0.9'));
       // The guides around Game review (#1307).
-      if (key.startsWith('guides/')) urls.push(createUrlEntry(DOMAIN + '/' + key, meta.dateModified, 'monthly', '0.8'));
+      if (key === 'guides' || key.startsWith('guides/')) urls.push(createUrlEntry(DOMAIN + '/' + key, meta.dateModified, 'monthly', '0.8'));
     }
   }
 

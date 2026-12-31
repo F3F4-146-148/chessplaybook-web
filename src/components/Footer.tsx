@@ -68,6 +68,7 @@ export const Footer = () => {
         { label: "Opening Trainer", to: "/openings" },
         { label: "Explain a Position", to: "/explain" },
         { label: "Free Game Review", to: "/game-review" },
+        { label: "Game Review Guides", to: "/guides" },
         { label: "Review Chess.com Games Free", to: "/guides/review-chess-com-games-free" },
         { label: "What Is a Good Accuracy?", to: "/guides/what-is-a-good-accuracy-in-chess" },
         { label: "Blunder, Mistake, Inaccuracy", to: "/guides/blunder-mistake-inaccuracy" },

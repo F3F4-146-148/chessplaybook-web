@@ -19,6 +19,17 @@
     "heading": "Free Unlimited Chess Game Review",
     "body": "Review as many Chess.com and Lichess games as you like, for free. You see several reasons for most moves, in plain English. You don't need an account."
   },
+  "guides": {
+    "title": "Chess Game Review Guides: Accuracy, Blunders, Free Reviews",
+    "description": "What a good accuracy is at your rating, when a move is a blunder, and how to review more than one Chess.com game a day for free.",
+    "ogTitle": "Understand your chess game review",
+    "ogDescription": "What a good accuracy is at your rating, when a move is a blunder, and how to review more games for free.",
+    "ogImage": "https://www.chessplaybook.com/assets/share/game-review.jpg",
+    "keywords": "chess game review guide, chess accuracy, chess blunder, understand chess game review",
+    "heading": "Understand your chess game review",
+    "body": "Is my accuracy good? Why was my move a blunder? How can I review more games for free? Each guide answers one question, with positions from real games.",
+    "dateModified": "2026-12-31"
+  },
   "guides/review-chess-com-games-free": {
     "title": "How to Review More Than One Chess.com Game a Day, Free",
     "description": "A free Chess.com account gets one full Game Review a day. Two free ways to review the rest, and how to learn from a review in ten minutes, with a real game.",

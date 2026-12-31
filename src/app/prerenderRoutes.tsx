@@ -98,6 +98,7 @@ export const Explain = prerenderable(() => lazyRetry(() => import('@/pages/Expla
 /* #761: the free game review landing page; its text is what the search is for, so it is in the HTML. */
 export const GameReview = prerenderable(() => lazyRetry(() => import('@/pages/GameReview')));
 // #1307 (2026-12-31): the guides around Game review, one page each (features/guides).
+export const Guides = prerenderable(() => lazyRetry(() => import('@/features/guides/Guides')));
 export const GuideReviewChessCom = prerenderable(() => lazyRetry(() => import('@/features/guides/ReviewChessComGames')));
 export const GuideGoodAccuracy = prerenderable(() => lazyRetry(() => import('@/features/guides/GoodAccuracy')));
 export const GuideBlunderMistake = prerenderable(() => lazyRetry(() => import('@/features/guides/BlunderMistakeInaccuracy')));
@@ -173,6 +174,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/premium', Component: Premium, source: 'src/pages/Premium.tsx' },
   { path: '/explain', Component: Explain, source: 'src/pages/Explain.tsx' },
   { path: '/game-review', Component: GameReview, source: 'src/pages/GameReview.tsx' },
+  { path: '/guides', Component: Guides, source: 'src/features/guides/Guides.tsx' },
   { path: '/guides/review-chess-com-games-free', Component: GuideReviewChessCom, source: 'src/features/guides/ReviewChessComGames.tsx' },
   { path: '/guides/what-is-a-good-accuracy-in-chess', Component: GuideGoodAccuracy, source: 'src/features/guides/GoodAccuracy.tsx' },
   { path: '/guides/blunder-mistake-inaccuracy', Component: GuideBlunderMistake, source: 'src/features/guides/BlunderMistakeInaccuracy.tsx' },

@@ -6,6 +6,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { Link } from 'react-router-dom';
 import type { BoardMarks } from '@/components/chess/MarkedBoard';
 import { logGA4Event } from '@/services/analytics';
+import { GUIDES, type GuidePath } from './guideList';
 
 const MarkedBoard = lazy(() => import('@/components/chess/MarkedBoard').then((m) => ({ default: m.MarkedBoard })));
 
@@ -18,6 +19,20 @@ export const P = ({ children, className = '' }: { children: ReactNode; className
 export const Steps = ({ children }: { children: ReactNode }) => (
   <ol className="mb-5 list-decimal space-y-2 pl-6 text-base leading-7 text-foreground marker:font-semibold marker:text-link sm:text-lg sm:leading-8">{children}</ol>
 );
+
+/** The other guides, at the end of each one. */
+export function MoreGuides({ current }: { current: GuidePath }) {
+  return (
+    <>
+      <GuideH2>More guides</GuideH2>
+      <ul className="space-y-2 text-base leading-7 sm:text-lg sm:leading-8" data-more-guides>
+        {GUIDES.filter((g) => g.path !== current).map((g) => (
+          <li key={g.path}><Link to={g.path} className="text-link underline underline-offset-2">{g.title}</Link></li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 /** The way from a guide to the tool: `source` says which button, for the count of readers who go on to a review. */
 export function ReviewButton({ children, source }: { children: ReactNode; source: 'middle' | 'example' }) {

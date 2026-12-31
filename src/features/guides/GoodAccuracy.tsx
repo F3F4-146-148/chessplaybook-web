@@ -8,7 +8,7 @@
 import { Link } from 'react-router-dom';
 import SeoHead from '@/components/SeoHead';
 import { QuestionList } from '@/features/world-rapid-blitz/EventQuestions';
-import { GuideBoard, GuideH2, P, ReviewButton } from './GuideParts';
+import { GuideBoard, GuideH2, MoreGuides, P, ReviewButton } from './GuideParts';
 
 export const EASY = 'rn2kbnr/ppp1pppp/2q5/1B6/6b1/2N5/PPPP1PPP/R1BQK1NR w KQkq - 4 5';
 export const HARD = 'r2qk2r/1ppbnpp1/3p3p/2BP4/p1Q4P/P1b2N2/1PP2PP1/2KR1B1R b kq - 0 18';
@@ -105,6 +105,8 @@ export default function GoodAccuracy() {
 
       <GuideH2>Questions</GuideH2>
       <QuestionList items={QUESTIONS} />
+
+      <MoreGuides current="/guides/what-is-a-good-accuracy-in-chess" />
 
       <p className="mt-10 border-t border-border pt-5 text-sm leading-6 text-muted-foreground">
         How we measured: we took 10,072 games from August to October 2026 from the public Lichess database and measured the accuracy of both players.

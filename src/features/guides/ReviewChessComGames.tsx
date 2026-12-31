@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 import SeoHead from '@/components/SeoHead';
 import { ReasonList } from '@/features/openings/components/ReasonList';
 import { QuestionList } from '@/features/world-rapid-blitz/EventQuestions';
-import { GuideBoard, GuideH2, P, ReviewButton, Steps } from './GuideParts';
+import { GuideBoard, GuideH2, MoreGuides, P, ReviewButton, Steps } from './GuideParts';
 
 export const BEFORE = 'rn3rk1/p4pp1/1p5p/2pP1P2/2B3R1/P1N4n/1P5P/R6K w - - 0 24';
 export const FORK = 'rn3rk1/p4pp1/1p3P1p/2pP4/2B3R1/P1N5/1P3n1P/R6K w - - 1 25';
@@ -79,7 +79,7 @@ export default function ReviewChessComGames() {
       </Steps>
       <P>Lichess marks your mistakes and shows the better moves. Chess Playbook also tells you in words why a move is better.</P>
 
-      <GuideH2>How to learn from a review in ten minutes</GuideH2>
+      <GuideH2 id="ten-minutes">How to learn from a review in ten minutes</GuideH2>
       <P>A review helps most if you do some of the thinking yourself.</P>
       <Steps>
         <li><strong>Find the turning point yourself.</strong> Before you look at the review, go through the game and stop where you think it was won or lost.</li>
@@ -109,6 +109,8 @@ export default function ReviewChessComGames() {
 
       <GuideH2>Questions</GuideH2>
       <QuestionList items={QUESTIONS} />
+
+      <MoreGuides current="/guides/review-chess-com-games-free" />
 
       <p className="mt-10 border-t border-border pt-5 text-sm leading-6 text-muted-foreground">
         Sources: Chess.com&rsquo;s help pages on{' '}

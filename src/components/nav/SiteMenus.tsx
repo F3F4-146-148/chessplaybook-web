@@ -51,6 +51,8 @@ export function analysisItems(iconClass: string): NavMenuItem[] {
     { id: 'review', to: '/game-review', label: 'Game review', description: 'See the mistakes in your game', icon: <FileSearch className={`${iconClass} text-feature-puzzles`} aria-hidden="true" /> },
     { id: 'board', to: '/analysis', label: 'Analysis board', description: 'Any position, with the engine', icon: <BarChart3 className={`${iconClass} text-feature-play`} aria-hidden="true" /> },
     { id: 'explain', to: '/explain', label: 'Explain a position', description: 'Why it works, in plain English', icon: <Lightbulb className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
+    // #1307: last, what a review's numbers and grades mean.
+    { id: 'guides', to: '/guides', label: 'Game review guides', description: 'What your accuracy and blunders mean', icon: <BookOpen className={`${iconClass} text-feature-openings`} aria-hidden="true" /> },
   ];
 }
 
@@ -117,7 +119,7 @@ export function isChampionsPath(pathname: string): boolean {
 
 /** The Game review menu is current on its three pages: the game review, the analysis board, Explain a position. */
 export function isAnalysisPath(pathname: string): boolean {
-  return /^\/(game-review|analysis|explain)(\/|$)/.test(pathname);
+  return /^\/(game-review|analysis|explain|guides)(\/|$)/.test(pathname);
 }
 
 function clicked(menu: SiteMenuId) {

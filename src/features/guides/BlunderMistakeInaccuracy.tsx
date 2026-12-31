@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react';
 import SeoHead from '@/components/SeoHead';
 import { QuestionList } from '@/features/world-rapid-blitz/EventQuestions';
-import { GuideBoard, GuideH2, P, ReviewButton } from './GuideParts';
+import { GuideBoard, GuideH2, MoreGuides, P, ReviewButton } from './GuideParts';
 
 /** The position before each graded move, and the board shown: after the move and its answer. */
 export const EXAMPLES = {
@@ -135,6 +135,8 @@ export default function BlunderMistakeInaccuracy() {
 
       <GuideH2>Questions</GuideH2>
       <QuestionList items={QUESTIONS} />
+
+      <MoreGuides current="/guides/blunder-mistake-inaccuracy" />
 
       <p className="mt-10 border-t border-border pt-5 text-sm leading-6 text-muted-foreground">
         Sources: Chess.com&rsquo;s help page on{' '}
