@@ -24,7 +24,7 @@ function istanbulDate(now: Date): string {
 
 const FIRST_ROUND = new Date('2026-12-26T11:00:00Z');
 /** Said in the page's first line once the blitz is decided, until it is over. By hand until the pages of events share one list (plan step 2). */
-const NEXT_EVENT = { text: 'Tata Steel Chess India, Kolkata, 7 to 10 January', over: new Date('2027-01-11T00:00:00Z') };
+const NEXT_EVENT = { to: '/events/tata-steel-chess-india', text: 'Tata Steel Chess India, Kolkata, 7 to 10 January', over: new Date('2027-01-11T00:00:00Z') };
 const RAPID = editionWinners('rapid', 2026);
 const BLITZ = editionWinners('blitz', 2026);
 const LAST_DAY = EVENT_DAYS[EVENT_DAYS.length - 1].date;
@@ -104,7 +104,7 @@ export default function LiveEventsHub() {
               </h1>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
                 Watch the big chess tournaments live, free and without an account.
-                {(BLITZ || status.isFinished) && now < NEXT_EVENT.over && <>{' '}Next: {NEXT_EVENT.text}.</>}
+                {(BLITZ || status.isFinished) && now < NEXT_EVENT.over && <>{' '}Next: <Link to={NEXT_EVENT.to} className="text-link underline">{NEXT_EVENT.text}</Link>.</>}
               </p>
             </div>
 

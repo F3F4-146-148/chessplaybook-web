@@ -16,7 +16,7 @@ const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync
 const answer = (i: number, v: string) => act(async () => { waiting[i](v); await vi.advanceTimersByTimeAsync(0); });
 
 it('reads the blitz every 3 seconds and the others every 15', () => {
-  expect([boardsEvery('blitz-open'), boardsEvery('blitz-women-knockout'), boardsEvery('rapid-open'), boardsEvery('masters')]).toEqual([3_000, 3_000, 15_000, 15_000]);
+  expect((['blitz', 'rapid', 'classical', undefined] as const).map((pace) => boardsEvery({ pace }))).toEqual([3_000, 15_000, 15_000, 15_000]);
 });
 
 it('asks again only when the last answer is in', async () => {

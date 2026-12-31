@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT_DAYS, HUB_PATH } from '@/features/world-rapid-blitz/days';
 import { HUB_PATH as TATA_PATH, ROUND_DAYS } from '@/features/tata-steel/edition2027';
+import { EVENTS, eventPath } from '@/features/events/events';
 import { liveEventAt } from './liveCalendar';
 
 const at = (iso: string) => liveEventAt(Date.parse(iso));
@@ -17,6 +18,12 @@ describe('the live calendar', () => {
     const start = Date.parse(`${iso}T${day.utc ?? '14:00'}Z`);
     expect(liveEventAt(start)).toEqual({ path: TATA_PATH, playing: day.round !== null });
     expect(liveEventAt(start - 60_000)).toEqual({ path: TATA_PATH, playing: false });
+  });
+
+  it.each(EVENTS.flatMap((e) => e.days.map((d) => ({ path: eventPath(e), ...d }))))('is playing on $label', (d) => {
+    expect(liveEventAt(Date.parse(d.start))).toEqual({ path: d.path, playing: true });
+    expect(liveEventAt(Date.parse(d.start) - 60_000)).toEqual({ path: d.path, playing: false });
+    expect(liveEventAt(Date.parse(d.end))).toEqual({ path: d.path, playing: false });
   });
 
   it('is off outside the events', () => {

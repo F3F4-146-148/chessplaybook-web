@@ -57,6 +57,8 @@ export const FischerChampionPage = prerenderable(() => lazyRetry(() => import('@
 export const ChampionStories = prerenderable(() => lazyRetry(() => import('@/pages/ChampionStories')));
 export const TataSteelHistory = prerenderable(() => lazyRetry(() => import('@/features/tata-steel/TataSteelHistoryPage')));
 export const TataSteelHub = prerenderable(() => lazyRetry(() => import('@/features/tata-steel/TataSteelHubPage')));
+// Growth W12 (2026-12-31): one page for any event we cover, one data file each (features/events).
+export const EventPage = prerenderable(() => lazyRetry(() => import('@/features/events/EventPage')));
 // Growth W3 (2026-12-12): the World Rapid and World Blitz champions, written content only.
 export const ChampionsRapid = prerenderable(() => lazyRetry(() => import('@/pages/ChampionsRapid')));
 export const ChampionsBlitz = prerenderable(() => lazyRetry(() => import('@/pages/ChampionsBlitz')));
@@ -114,6 +116,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   { path: '/champions/stories', Component: ChampionStories, source: 'src/pages/ChampionStories.tsx' },
   { path: '/tata-steel-chess-tournament', Component: TataSteelHub, source: 'src/features/tata-steel/TataSteelHubPage.tsx' },
   { path: '/tata-steel-chess-tournament/history', Component: TataSteelHistory, source: 'src/features/tata-steel/TataSteelHistoryPage.tsx' },
+  { path: '/events/:slug', Component: EventPage, source: 'src/features/events/EventPage.tsx' },
   { path: '/champions/rapid', Component: ChampionsRapid, source: 'src/pages/ChampionsRapid.tsx' },
   { path: '/champions/blitz', Component: ChampionsBlitz, source: 'src/pages/ChampionsBlitz.tsx' },
   {

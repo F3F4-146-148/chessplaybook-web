@@ -405,6 +405,14 @@ function generateSitemap() {
     }
   }
 
+  // The event pages (growth W12, 2026-12-31): one per events/ key of route-meta.json, with its own dateModified.
+  {
+    const routeMeta = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'config', 'route-meta.json'), 'utf-8'));
+    for (const [key, meta] of Object.entries(routeMeta)) {
+      if (key.startsWith('events/')) urls.push(createUrlEntry(DOMAIN + '/' + key, meta.dateModified, 'daily', '0.9'));
+    }
+  }
+
   // Title-match build-up series. Priority above the other news pages: the
   // Sindarov-Gukesh window is the highest-intent chess search period there is,
   // and a new page needs days to weeks to be indexed.

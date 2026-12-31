@@ -17,7 +17,8 @@ describe('relay helpers', () => {
     expect(resultLabel('*', 'e2e4')).toBe('live');
     expect(resultLabel('*', null)).toBe('vs');
     expect(displayName('Carlsen, Magnus')).toBe('Magnus Carlsen');
-    expect(displayName('Erigaisi Arjun')).toBe('Erigaisi Arjun');
+    expect(displayName('Praggnanandhaa R')).toBe('Praggnanandhaa R');
+    expect(displayName('Erigaisi Arjun')).toBe('Arjun Erigaisi');
     expect(surname('Carlsen, Magnus')).toBe('Carlsen');
   });
 

@@ -133,6 +133,10 @@ const Credits = () => {
                     ). We cropped and resized it.
                   </p>
                   <p className="text-muted-foreground">
+                    The photo of the Howrah Bridge on the Tata Steel Chess India page is by Avikguru (<a href="https://commons.wikimedia.org/wiki/File:Howrah_Bridge_at_night.jpg" target="_blank" rel="noopener noreferrer" className="text-link hover:underline">Wikimedia Commons</a>,{' '}
+                    <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" className="text-link hover:underline">CC BY 3.0</a>). We cropped and resized it.
+                  </p>
+                  <p className="text-muted-foreground">
                     The photo of the Bosphorus on the World Rapid and Blitz Championship 2026 page is by SegLig (
                     <a
                       href="https://commons.wikimedia.org/wiki/File:Istanbul_skyline_01.jpg"

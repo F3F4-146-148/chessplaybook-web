@@ -140,7 +140,7 @@ function Boards({ data: read, match, onOpen }: { data: RelayRoundBoards; match?:
         {top.map((b) => <BoardCard key={b.gameId} b={b} label={match ? `Game ${matchGame(read.boards, b)}` : undefined} searched={evals.get(b.gameId) ?? null} onOpen={() => onOpen(b)} />)}
       </div>
       {/* two boards say it all: a table of the same two games under them only pushes the rest down */}
-      {data.boards.length > 2 && !match && <div className="mt-6 overflow-x-auto rounded-lg border border-border">
+      {data.boards.length > top.length && !match && <div className="mt-6 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <caption className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {data.name}, every board{data.ongoing ? ', live' : ''}
@@ -299,7 +299,7 @@ type Coming = 'live' | 'next' | null;
     women's and the open semifinals run side by side, two boards each). */
 function OtherKnockout({ section, event, onOpenGame, onLive }: { section: RelaySection; event?: string; onOpenGame: RelayLiveProps['onOpenGame']; onLive: (state: Coming) => void }) {
   const current = section.rounds.find((r) => r.n === defaultRound(section));
-  const boards = usePolled<RelayRoundBoards>(current ? roundUrl(section.key, current.n, event) : null, current && (!current.finished || matchOn(current)) ? boardsEvery(section.key) : null);
+  const boards = usePolled<RelayRoundBoards>(current ? roundUrl(section.key, current.n, event) : null, current && (!current.finished || matchOn(current)) ? boardsEvery(section) : null);
   const over = !!boards.data?.boards.length && boards.data.boards.every((b) => b.result !== '*');
   const next = roundSoon(section, Date.now(), over);
   const paired = usePolled<RelayRoundBoards>(next ? roundUrl(section.key, next.n, event) : null, 20_000);
@@ -311,6 +311,21 @@ function OtherKnockout({ section, event, onOpenGame, onLive }: { section: RelayS
     <section className="mb-10 mt-10 group-data-[other-first]/ko:order-first group-data-[other-first]/ko:mt-0" data-other-knockout={section.key}>
       <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {data.name.replace(' | ', ', ').toLowerCase()}</h3>
       <Boards data={data} match onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
+    </section>
+  );
+}
+
+/** THE OTHER SECTION'S BOARDS UNDER THE CHOSEN ONE'S (2026-12-31, a lesson of the World Blitz): in an event of ten players a
+    section, the open and the women play at the same time on five boards each, so both stand on the page without a press. */
+function OtherSection({ section, n, event, onOpenGame }: { section: RelaySection; n: number; event?: string; onOpenGame: RelayLiveProps['onOpenGame'] }) {
+  // A playoff in one section only: the other one stays on its last round.
+  const round = section.rounds.find((r) => r.n === n) ?? section.rounds.at(-1);
+  const { data } = usePolled<RelayRoundBoards>(round ? roundUrl(section.key, round.n, event) : null, round && (round.ongoing || startsSoon(round)) ? boardsEvery(section) : null);
+  if (!data?.boards.length) return null;
+  return (
+    <section className="mt-10" data-other-section={section.key}>
+      <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {data.name.toLowerCase()}</h3>
+      <Boards data={data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
     </section>
   );
 }
@@ -373,7 +388,7 @@ export function RelayLive({
   const anyLive = !!section?.rounds.some((r) => r.ongoing);
   const boards = usePolled<RelayRoundBoards>(
     section && round ? roundUrl(section.key, round.n, event) : null,
-    section && round && (round.ongoing || startsSoon(round) || (section.kind === 'knockout' && matchOn(round)) || (pairedNext && round === awaited)) ? boardsEvery(section.key) : null,
+    section && round && (round.ongoing || startsSoon(round) || (section.kind === 'knockout' && matchOn(round)) || (pairedNext && round === awaited)) ? boardsEvery(section) : null,
   );
   useEffect(() => {
     for (const read of [boards.data, pairings.data]) {
@@ -390,6 +405,7 @@ export function RelayLive({
   // Looking at an older round while a newer one is being played: say so, with the way there.
   const behind = round && newest && round.n < newest.n && isPlaying(newest.n) ? newest : null;
   const moving = boards.data?.boards.some((b) => b.lastMove);
+  const mineCount = boards.data?.boards.length ?? 0;
   const left = boards.data?.boards.filter((b) => b.result === '*').length ?? 0;
   const playing = round && !round.finished && moving && left > 0
     ? `${round.name} in play, ${left} ${left === 1 ? 'game' : 'games'} going on`
@@ -400,6 +416,10 @@ export function RelayLive({
     section?.kind === 'swiss' && (begun || shownView === 'standings') ? standingsUrl(section.key, event) : null,
     anyLive ? 60_000 : null,
   );
+
+  // Few enough boards for the other section of the same event to stand under them.
+  const small = section?.kind === 'swiss' && !!mineCount && mineCount <= TOP_BOARDS;
+  const twin = small ? sections.find((s) => s.kind === 'swiss' && s.key !== section.key && splitLabel(s.label).part && splitLabel(s.label).group === splitLabel(section.label).group) : undefined;
 
   const toRead = section && !moving && !section.rounds.some((r) => r.finished) ? beforePlay?.(section.key) : null;
 
@@ -475,9 +495,11 @@ export function RelayLive({
         </div>
       )}
       {otherFirst && section && round && <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {round.name.replace(' | ', ', ').toLowerCase()}</h3>}
+      {twin && section && round && <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {round.name.toLowerCase()}</h3>}
       {toRead && !boards.data?.boards.length ? null : boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} match={section?.kind === 'knockout'} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
         : <Note>{boards.failed ? 'This round cannot be read right now. It will try again.' : 'Loading the boards...'}</Note>}
       {toRead && !(section?.kind === 'knockout' && boards.data?.boards.length) && <div className={boards.data?.boards.length ? 'mt-6' : ''}>{toRead}</div>}
+      {twin && round && <OtherSection key={twin.key} section={twin} n={round.n} event={event} onOpenGame={onOpenGame} />}
       {section?.kind === 'knockout' && sections.filter((s) => s.kind === 'knockout' && s.key !== section.key && s.key.split('-')[0] === section.key.split('-')[0])
         .map((s) => <OtherKnockout key={s.key} section={s} event={event} onOpenGame={onOpenGame} onLive={setOther} />)}
       </div>

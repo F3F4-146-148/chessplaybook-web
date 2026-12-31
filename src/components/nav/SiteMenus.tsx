@@ -61,6 +61,7 @@ export function analysisItems(iconClass: string): NavMenuItem[] {
 export function liveItems(iconClass: string, matchTo: string): NavMenuItem[] {
   return [
     // The next event first (growth W3, owner 2026-12-14), then the finished ones, newest first.
+    { id: 'tata_steel_india', to: '/events/tata-steel-chess-india', label: 'Tata Steel India 2027', description: 'Kolkata, 7-10 January', icon: <Timer className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
     { id: 'rapid_blitz', to: '/world-rapid-blitz-championship', label: 'Rapid & Blitz 2026', description: 'Istanbul, 26-30 December', icon: <Timer className={`${iconClass} text-feature-explain`} aria-hidden="true" /> },
     { id: 'tata_steel', to: '/tata-steel-chess-tournament', label: 'Tata Steel 2027', description: 'Wijk aan Zee, 16-31 January', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },
     { id: 'match', to: matchTo, label: 'World Championship 2026', description: 'Sindarov won in Geneva', icon: <Trophy className={`${iconClass} text-feature-challenge`} aria-hidden="true" /> },

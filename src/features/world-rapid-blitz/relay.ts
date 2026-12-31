@@ -15,10 +15,10 @@ export const RELAY_EVENT = 'world-rapid-blitz-2026';
 export const rapidBlitzDelay = (section: string) => (section.startsWith('rapid') ? 5 : 2);
 
 /** How often a round's boards are read while it is on. */
-export const boardsEvery = (section: string) => (section.startsWith('blitz') ? 3_000 : 15_000);
+export const boardsEvery = (section: Pick<RelaySection, 'pace'>) => (section.pace === 'blitz' ? 3_000 : 15_000);
 
 export interface RelayRound { n: number; name: string; startsAt: number | null; finished: boolean; ongoing: boolean; roundIds: string[] }
-export interface RelaySection { key: string; label: string; kind: 'swiss' | 'knockout'; rounds: RelayRound[] }
+export interface RelaySection { key: string; label: string; kind: 'swiss' | 'knockout'; /** The server says it (relayEvents.ts). */ pace?: 'classical' | 'rapid' | 'blitz'; rounds: RelayRound[] }
 export interface RelayOverview { event: string; name: string; sections: RelaySection[]; stale: boolean }
 export interface RelayPlayer { name: string; title: string | null; rating: number | null; fed: string | null; clock: number | null }
 export interface RelayBoard { board: number; roundId: string; gameId: string; white: RelayPlayer; black: RelayPlayer; fen: string; lastMove: string | null; result: string }

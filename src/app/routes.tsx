@@ -14,7 +14,7 @@ import {
   News, CandidatesArticle2026, CandidatesArticleWomen2026, CandidatesRound1Recap2026, CandidatesRound3Recap2026,
   CandidatesConclusion2026, SindarovGukeshHeadToHead, WorldRapidBlitz2026Preview, WorldChampionship2026Conclusion, VaishaliJuWenjunTitleMatch, WorldChampionship2026Announced,
   Candidates2026Hub, LiveEventsHub, WorldCup2025Hub, WorldChampionship2026Hub, WorldChampionshipCycle, Contact, Credits,
-  WorldChampionship2026Recap, WorldRapidBlitz2026Hub, WorldRapidBlitz2026Day, TataSteelHistory, TataSteelHub,
+  WorldChampionship2026Recap, WorldRapidBlitz2026Hub, WorldRapidBlitz2026Day, TataSteelHistory, TataSteelHub, EventPage,
   // Phase F: the homepage, Premium and Explain.
   Home, Premium, Explain,
   // #761: the free game review landing page.
@@ -360,6 +360,7 @@ export function AppRoutes() {
         <Route path="/news/world-rapid-blitz-2026/:slug" element={<WorldRapidBlitz2026Day />} />
         <Route path="/world-rapid-blitz-championship" element={<WorldRapidBlitz2026Hub />} />
         <Route path="/tata-steel-chess-tournament" element={<TataSteelHub />} />
+        <Route path="/events/:slug" element={<EventPage />} />
         <Route path="/tata-steel-chess-tournament/history" element={<TataSteelHistory />} />
 
         {/* Legal & Info */}

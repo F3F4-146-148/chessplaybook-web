@@ -7,6 +7,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Radio } from 'lucide-react';
 import type { Key } from '@lichess-org/chessground/types';
+import { EVENTS as EVENTS_WITH_A_PAGE, eventPath } from '@/features/events/events';
 import { liveEventAt } from '@/features/live-events/liveCalendar';
 import {
   RELAY_EVENT, defaultRound, defaultSection, overviewUrl, rapidBlitzDelay, resultLabel, roundSoon, roundUrl, startLine, startsSoon, surname, usePolled,
@@ -18,6 +19,7 @@ const ChessBoard = lazy(() => import('@/components/chess/ChessBoard').then((m) =
 interface AppEvent { title: string; relay: string; delayMin: (section: string) => number }
 const EVENTS: Record<string, AppEvent> = {
   '/world-rapid-blitz-championship': { title: 'World Rapid and Blitz', relay: RELAY_EVENT, delayMin: rapidBlitzDelay },
+  ...Object.fromEntries(EVENTS_WITH_A_PAGE.map((e) => [eventPath(e), { title: e.name, relay: e.relay, delayMin: () => 0 }])),
 };
 
 function Card({ path, event }: { path: string; event: AppEvent }) {

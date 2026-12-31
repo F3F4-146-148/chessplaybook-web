@@ -154,6 +154,10 @@ export default function TataSteelHubPage() {
           <p className="cz-note tsh-prose">
             The games are played in De Moriaan, the village hall. Entry is free, but visitors must register first.
           </p>
+          <p className="cz-note tsh-prose">
+            The rapid and blitz event in Kolkata, from 7 to 10 January, is a different tournament:{' '}
+            <Link to="/events/tata-steel-chess-india" className="tsh-out">Tata Steel Chess India 2027</Link>.
+          </p>
         </section>
 
         <section className="cz-section" id="live" aria-labelledby="live-h">

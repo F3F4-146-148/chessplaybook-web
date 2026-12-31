@@ -32,6 +32,18 @@ export const LIVE_EVENTS: LiveEvent[] = [
     ],
   },
   {
+    // features/events/data/tata-steel-chess-india.ts
+    path: '/events/tata-steel-chess-india',
+    from: '2027-01-07T00:00Z',
+    to: '2027-01-11T00:00Z',
+    play: [
+      ['2027-01-07T08:30Z', '2027-01-07T14:30Z'],
+      ['2027-01-08T08:30Z', '2027-01-08T13:15Z'],
+      ['2027-01-09T09:30Z', '2027-01-09T12:30Z'],
+      ['2027-01-10T09:30Z', '2027-01-10T12:30Z'],
+    ],
+  },
+  {
     // features/tata-steel/edition2027.ts
     path: '/tata-steel-chess-tournament',
     from: '2027-01-16T00:00Z',

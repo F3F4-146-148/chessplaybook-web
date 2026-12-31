@@ -1,7 +1,10 @@
 /** Names and points as the event's pages print them. No imports, so scripts/events reads this file too. */
 
 /** Known by another order than their broadcast name gives (his page and our reports say Pranav V). */
-const KNOWN_AS: Record<string, string> = { 'Pranav, V': 'Pranav V' };
+const KNOWN_AS: Record<string, string> = {
+  'Pranav, V': 'Pranav V', 'Erigaisi Arjun': 'Arjun Erigaisi', 'Aravindh, Chithambaram VR.': 'Aravindh Chithambaram',
+  'Vaishali, Rameshbabu': 'Vaishali Rameshbabu',
+};
 
 /** Chinese players are named surname first, as in our reports ("Lei Tingjie"). */
 const SURNAME_FIRST = new Set([
