@@ -84,7 +84,7 @@ const appThemePrePaint: Plugin = {
           ['(min-width: 1024px)', '/assets/images/board-bg-v1/morning-1536.webp 1x']],
       };
       const links = (t: 'dark' | 'light') => pics[t].map(([m, set]) => `<link rel="preload" as="image" imagesrcset="${set}" media="${m}" fetchpriority="high">`).join('');
-      withHead = withHead.replace('</head>', `<script>if(${JSON.stringify([PUZZLES_ONE_PANEL_LIVE && '/puzzles', PLAY_ONE_PANEL_LIVE && '/play'].filter(Boolean))}.indexOf(location.pathname)>=0){document.head.insertAdjacentHTML('beforeend',document.documentElement.getAttribute('data-theme')==='light'?${JSON.stringify(links('light'))}:${JSON.stringify(links('dark'))})}</script></head>`);
+      withHead = withHead.replace('</head>', `<script>if(${JSON.stringify([PUZZLES_ONE_PANEL_LIVE && '/puzzles', PLAY_ONE_PANEL_LIVE && '/play', '/analysis'].filter(Boolean))}.indexOf(location.pathname)>=0){document.head.insertAdjacentHTML('beforeend',document.documentElement.getAttribute('data-theme')==='light'?${JSON.stringify(links('light'))}:${JSON.stringify(links('dark'))})}</script></head>`);
     }
     /* "Your day" (#662 D3): the returning mark before first paint, only while the switch is on. */
     /* The config runs in Node, where import.meta.env is not the app's: the build variable is read here directly. */

@@ -1,3 +1,4 @@
+import { ANALYSIS_CONFIG_KEY } from '@/services/analysisStorageKeys';
 import { LIMIT_KEY } from '@/features/play/guided/useGuidedGame';
 import { describe, expect, it } from 'vitest';
 import { shouldHydrate } from './hydrateCheck.js';
@@ -23,6 +24,8 @@ const REMEMBERED: Record<string, string[]> = {
   // /play (2026-11-30): what its first render reads (the keys as each module names them).
   play: ['cp_guided_on', 'cp_guided_moves_open', 'chessplaybook_sounds_enabled', MASTER_VOICE_KEY, VOLUME_KEY, LIMIT_KEY,
     'cp_master_lines', BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
+  // /analysis (2027-01-01).
+  analysis: [ANALYSIS_CONFIG_KEY, 'cp_account_linked', BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
   // E0: the round recaps' game viewer (its board theme; the analysis card left 2026-11-30).
   'news/candidates-2026-round-1': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
   'news/candidates-2026-round-3': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],

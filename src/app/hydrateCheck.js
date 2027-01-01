@@ -43,6 +43,10 @@ export function shouldHydrate(search, routeKey, storage, hash) {
     // effect, after the first render, so it changes nothing here.
     play: ['cp_guided_on', 'cp_guided_moves_open', 'chessplaybook_sounds_enabled', 'cp_master_voice', 'cp_master_volume',
       'cp_guided_limit', 'cp_master_lines', 'chessplaybook_board_theme', 'boardTheme'],
+    // /analysis (2027-01-01): the engine's saved switch (AnalysisService), a guest who has an account (GuestBadge),
+    // the board theme. A game left open is in
+    // sessionStorage, below.
+    analysis: ['analysis_config', 'cp_account_linked', 'chessplaybook_board_theme', 'boardTheme'],
     // /game-review (2026-12-18): the site and username of the player whose games were last shown (PlayerGamesPicker).
     'game-review': ['cp_import_player'],
     // The two round recaps hold a game viewer: its board theme (E0). Its analysis card left on 2026-11-30 (owner: the
@@ -61,6 +65,10 @@ export function shouldHydrate(search, routeKey, storage, hash) {
   // /play, the same (the one panel, playLayoutArm.ts).
   if (routeKey === 'play') {
     try { if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('cp_play_layout') !== null) return false; } catch (e) { return false; }
+  }
+  // /analysis: a game left open in this tab comes back on its review, not on the built page's free board.
+  if (routeKey === 'analysis') {
+    try { if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('analysis_pgn') !== null) return false; } catch (e) { return false; }
   }
   // /openings, the same (the one panel, openingsLayoutArm.ts).
   if (routeKey === 'openings') {

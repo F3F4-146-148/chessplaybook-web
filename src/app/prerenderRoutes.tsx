@@ -48,6 +48,8 @@ export const RefundPolicy = prerenderable(() => lazyRetry(() => import('@/pages/
 export const OpeningTrainer = prerenderable(() => lazyRetry(() => import('@/features/openings/pages/OpeningTrainer')));
 // /play (2026-11-30, SEO audit finding 7): its text came only after its JavaScript, LCP 4.5-7 s on a slow phone.
 export const PlayComputer = prerenderable(() => lazyRetry(() => import('@/features/play/pages/PlayComputer')));
+// /analysis (2027-01-01): the slowest page, LCP 4.3 s on a slow phone, because its board and picture came only after its JavaScript.
+export const Analysis = prerenderable(() => lazyRetry(() => import('@/pages/Analysis')));
 export const PuzzleTrainer = prerenderable(() => lazyRetry(() => import('@/features/puzzles/components/TrainerLayoutSkeleton')));
 // Phase D, the champion pages (2026-11-19): their written content, and the roster bundled. The games come from the API
 // after load, into a table-sized frame; a query string (?eco=, filters) is built from scratch by the head check.
@@ -116,6 +118,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
     // either costs only time.
     preloadImages: [{ href: '/assets/master-v4/master-presenting-half-600.webp', media: '(min-width: 760px) and (min-height: 460px) and (min-aspect-ratio: 1/1)' }],
   },
+  { path: '/analysis', Component: Analysis, source: 'src/pages/Analysis.tsx' },
   { path: '/puzzles', Component: PuzzleTrainer, source: 'src/features/puzzles/components/TrainerLayoutSkeleton.tsx' },
   { path: '/champions/list', Component: ChampionsList, source: 'src/pages/ChampionsList.tsx' },
   { path: '/champions/stories', Component: ChampionStories, source: 'src/pages/ChampionStories.tsx' },
