@@ -11,6 +11,7 @@ import { lazyRetry } from '@/app/prerenderable';
 import { renderNow } from '@/app/buildClock';
 import NotFound from '@/pages/NotFound';
 import { EventBrief } from './EventBrief';
+import { EventTools } from './EventTools';
 import { calendarUrl, localTime, stageOf, utcTime, yourTime } from './eventStage';
 import { eventBySlug, eventPath } from './events';
 import type { ChessEvent, EventField } from './eventTypes';
@@ -171,6 +172,8 @@ function Event({ event }: { event: ChessEvent }) {
             findExample={`${event.fields[0].players[0].name.split(' ').at(-1)}...`}
           />
         </section>
+
+        <EventTools event={event} heading={<H2>{over ? 'Try it yourself' : 'While you wait'}</H2>} />
 
         <section className="mt-12 scroll-mt-[calc(var(--nav-block,64px)+16px)]" id="schedule">
           <H2>{over ? 'The days' : 'When does each day start?'}</H2>

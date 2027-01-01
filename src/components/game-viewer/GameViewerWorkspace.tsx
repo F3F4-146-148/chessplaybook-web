@@ -4,6 +4,7 @@ import type { Key } from '@lichess-org/chessground/types';
 import { BarChart3, ChevronLeft, ChevronRight, Circle, ListOrdered, Minimize2, Trophy, List, Radio, User } from 'lucide-react';
 import { ChessBoard } from '@/components/chess/ChessBoard';
 import { EndCard, KingResults, ResultPoints } from './BoardResult';
+import { PLAIN_REVIEW, reviewQuestion } from './reviewQuestion';
 import { BoardControls } from '@/components/chess/BoardControls';
 import { GameMoveList } from '@/components/chess/GameMoveList';
 import { PlayerCard, PLAYER_CLOCK_CLASS } from '@/components/chess/PlayWorkspaceCards';
@@ -236,6 +237,15 @@ export function GameViewerWorkspace({
     setReviewing(true);
     review.onAutoReportStarted?.();
   }, [review?.autoReport]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reviewLabel = analyticsSurface === 'live_game' ? reviewQuestion(result, pgn) : PLAIN_REVIEW;
+  /* From the card on the board: on a phone the review opens below the fold, so the page goes to it. */
+  const goToReview = useRef(false);
+  const reviewFromEndCard = () => { setEndCard(false); goToReview.current = true; setReviewing(true); };
+  useEffect(() => {
+    if (!reviewing || !goToReview.current) return;
+    goToReview.current = false;
+    if (workspaceMode?.mode === 'stacked') document.querySelector('[data-review-panel]')?.closest('.workspace-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [reviewing, workspaceMode]);
   const [reviewBoard, setReviewBoard] = useState<GameReviewBoardView | null>(null);
   const showReview = reviewing && canReview && !!model && !!reviewInfo;
   const reviewDraws = showReview && reviewBoard ? reviewBoard : null;
@@ -339,7 +349,8 @@ export function GameViewerWorkspace({
             {analyticsSurface === 'live_game' && result && !reviewDraws && (
               <>
                 {ply === last && last >= 0 && <KingResults fen={fen} orientation={orientation} result={result} />}
-                {endCard && <EndCard result={result} white={players.white.name} black={players.black.name} onClose={() => setEndCard(false)} />}
+                {endCard && <EndCard result={result} white={players.white.name} black={players.black.name} onClose={() => setEndCard(false)}
+                  review={canReview ? { label: reviewLabel, onOpen: reviewFromEndCard } : undefined} />}
               </>
             )}
             {reviewDraws
@@ -399,7 +410,7 @@ export function GameViewerWorkspace({
                       {canReview && (
                         <button type="button" onClick={() => setReviewing(true)} className="card-btn w-full justify-center gap-[0.35em]" data-viewer-review-open>
                           <BarChart3 className="shrink-0 text-link" aria-hidden />
-                          <span className="truncate">Review this game</span>
+                          <span className="truncate">{reviewLabel}</span>
                         </button>
                       )}
                       {review && (

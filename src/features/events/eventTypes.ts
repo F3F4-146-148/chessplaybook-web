@@ -51,6 +51,8 @@ export interface ChessEvent {
   fieldsNote: string;
   past: { columns: string[]; years: PastYear[]; note: string } | null;
   questions: EventQuestion[];
+  /** A World Champion who plays here: his Champion Challenge is offered (`champion` is its address). */
+  challenge?: { champion: string; name: string; short: string };
   /** Our next event: a reason to come back. */
   next: { to: string; label: string; text: string };
   photo: { src: string; width: number; height: number; alt: string; credit: string } | null;

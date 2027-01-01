@@ -61,13 +61,22 @@ export function KingResults({ fen, orientation, result }: { fen: string; orienta
   );
 }
 
-export function EndCard({ result, white, black, onClose }: { result: GameResult; white: string; black: string; onClose: () => void }) {
+/** `review`: the game's review, one press away at the moment it ends (#1308). */
+export function EndCard({ result, white, black, onClose, review }: { result: GameResult; white: string; black: string; onClose: () => void; review?: { label: string; onOpen: () => void } }) {
   const winner = result === '1-0' ? white : result === '0-1' ? black : null;
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center p-4" onClick={onClose} data-end-card>
-      <div className="relative w-full max-w-[17rem] rounded-xl border border-border bg-card px-10 py-4 text-center shadow-2xl" role="status">
+      <div className="relative w-full max-w-[17rem] rounded-xl border border-border bg-card py-4 text-center shadow-2xl">
+        <div className="px-10" role="status">
         <p className="text-3xl font-bold tabular-nums text-foreground">{POINTS[result].score}</p>
         <p className="mt-1 text-base font-semibold text-foreground">{winner ? `${winner} won` : 'The game is a draw'}</p>
+        </div>
+        {review && (
+          <button type="button" onClick={(e) => { e.stopPropagation(); review.onOpen(); }} data-end-card-review
+            className="mx-auto mt-3 inline-flex min-h-11 items-center justify-center rounded-md border border-primary/60 bg-primary/10 px-4 text-sm font-semibold text-foreground transition-colors hover:bg-primary/20">
+            {review.label}
+          </button>
+        )}
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-1 top-1 inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground">
           <X className="h-5 w-5" aria-hidden />
         </button>

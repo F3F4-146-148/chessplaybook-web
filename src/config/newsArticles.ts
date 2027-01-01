@@ -142,7 +142,7 @@ export const newsArticles: NewsArticle[] = [
     category: 'Title Match Build-up',
     title: 'The Champion Is Ranked 26th: Sindarov vs Gukesh, Head-to-Head',
     excerpt:
-      'The challenger is the world number 4. The reigning World Champion is 26th, has lost 91 points from his peak, and just finished last and winless at home in Chennai. Every game they have played, and the uncomfortable question underneath it.',
+      'Written before the 2026 title match. The challenger, Sindarov, was the world number 4. The champion, Gukesh, was 26th and had just finished last in Chennai without a win. Every game they had played against each other.',
     date: '27 July 2026',
     href: '/news/sindarov-gukesh-head-to-head',
     image: '/assets/news/title-matches-2026/sindarov-portrait.webp',

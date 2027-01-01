@@ -27,3 +27,10 @@ it('says who won, or that it is a draw, until it is closed', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(close).toHaveBeenCalled();
 });
+
+it('offers the review, and opening it is not closing the card', () => {
+  const close = vi.fn(), open = vi.fn();
+  render(<EndCard result="1-0" white="A" black="B" onClose={close} review={{ label: 'Where did Black go wrong?', onOpen: open }} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Where did Black go wrong?' }));
+  expect([open.mock.calls.length, close.mock.calls.length]).toEqual([1, 0]);
+});
