@@ -7,7 +7,7 @@ import { WorkspaceKindLayout } from "@/app/WorkspaceKindLayout";
 // `lazyRetry` (a chunk that fails on a flaky connection retries) and the prerendered pages, defined once with their
 // loaders (prerender plan A5): see prerenderRoutes.tsx.
 import {
-  lazyRetry, Terms, Privacy, RefundPolicy, OpeningTrainer, PuzzleTrainer, PlayComputer, Analysis,
+  lazyRetry, Terms, Privacy, RefundPolicy, OpeningTrainer, PuzzleTrainer, PlayComputer, Analysis, PlayOnline, ChampionChallenge,
   ChampionsList, ChampionGames, ChampionBestGames, FischerChampionPage, CarlsenChampionPage, SindarovChampionPage, ChampionStories,
   ChampionsRapid, ChampionsBlitz,
   // Phase E: the articles, hubs and fixed-text pages.
@@ -34,12 +34,10 @@ const CoursesAndBooks = lazy(() => lazyRetry(() => import("@/pages/CoursesAndBoo
 const SetPassword = lazy(() => lazyRetry(() => import("@/pages/SetPassword")));
 /* #467: the account's Premium, managed, and the plans for a free account. Personal: noindex, not built. */
 const Membership = lazy(() => lazyRetry(() => import("@/pages/Membership")));
-const PlayOnline = lazy(() => lazyRetry(() => import("@/features/online/pages/PlayOnline")));
 const PuzzleProgress = lazy(() => lazyRetry(() => import("@/features/puzzles/pages/PuzzleProgress")));
 const PuzzlePlan = lazy(() => lazyRetry(() => import("@/features/puzzles/pages/PuzzlePlan")));
 const PuzzlesFromGames = lazy(() => lazyRetry(() => import("@/features/game-puzzles/pages/PuzzlesFromGames")));
 const GameReviewBoard = lazy(() => lazyRetry(() => import("@/features/game-review/GameReviewBoard")));
-const ChampionChallenge = lazy(() => lazyRetry(() => import("@/features/champion-challenge/pages/ChampionChallenge")));
 const ChallengeSessionPage = lazy(() => lazyRetry(() => import("@/features/champion-challenge/pages/ChallengeSessionPage")));
 
 // Dev-only design prototype. Both the lazy() and its dynamic import() live

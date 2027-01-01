@@ -47,6 +47,9 @@ export function shouldHydrate(search, routeKey, storage, hash) {
     // the board theme. A game left open is in
     // sessionStorage, below.
     analysis: ['analysis_config', 'cp_account_linked', 'chessplaybook_board_theme', 'boardTheme'],
+    // /play-online (2027-01-01): sound, a guest who has an account (GuestBadge), the board theme. Its time control, rated
+    // switch and last finished game are below.
+    'play-online': ['chessplaybook_sounds_enabled', 'cp_account_linked', 'chessplaybook_board_theme', 'boardTheme'],
     // /game-review (2026-12-18): the site and username of the player whose games were last shown (PlayerGamesPicker).
     'game-review': ['cp_import_player'],
     // The two round recaps hold a game viewer: its board theme (E0). Its analysis card left on 2026-11-30 (owner: the
@@ -69,6 +72,20 @@ export function shouldHydrate(search, routeKey, storage, hash) {
   // /analysis: a game left open in this tab comes back on its review, not on the built page's free board.
   if (routeKey === 'analysis') {
     try { if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('analysis_pgn') !== null) return false; } catch (e) { return false; }
+  }
+  // /play-online: a game finished in this tab comes back on its result. The page saves its time control and rated switch on
+  // every visit, chosen or not, so a saved default is the built page and only another value rebuilds it.
+  if (routeKey === 'play-online') {
+    try {
+      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('chessplaybook_last_game') !== null) return false;
+      var tc = storage ? storage.getItem('lastTimeControl') : null;
+      var rated = storage ? storage.getItem('lastRatedPreference') : null;
+      if ((tc !== null && tc !== '10+0') || (rated !== null && rated !== 'true')) return false;
+    } catch (e) { return false; }
+  }
+  // /champion-challenge: the chosen length is kept on the history entry (React Router's `usr`), which a reload keeps.
+  if (routeKey === 'champion-challenge') {
+    try { if (typeof history !== 'undefined' && history.state && history.state.usr && history.state.usr.length) return false; } catch (e) { return false; }
   }
   // /openings, the same (the one panel, openingsLayoutArm.ts).
   if (routeKey === 'openings') {

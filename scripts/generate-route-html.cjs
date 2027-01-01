@@ -285,7 +285,7 @@ function setCanonical(html, href) {
 /**
  * Inject crawlable body text into the #root element.
  *
- * A page not built at deploy time (/play-online, /analysis, ...) is served with its
+ * A page not built at deploy time (/leaderboard, ...) is served with its
  * heading and one line. Until 2026-12-29 they sat inside a <noscript>, which Bing
  * does not count: it reported "h1 tag missing". Now they are ordinary page text,
  * hidden the way the page's own `sr-only` heading is (one clipped pixel, out of the

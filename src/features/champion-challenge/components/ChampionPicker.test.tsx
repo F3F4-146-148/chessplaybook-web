@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { chessDataService } from '@/services/ChessDataService';
+import { CHAMPION_ROSTER } from '@/features/champions/championRoster';
 import * as challengeApi from '../services/ChampionChallengeApi';
 import {
   championPlayerFixture,
@@ -14,9 +14,6 @@ afterEach(() => vi.restoreAllMocks());
 
 function arrangeLoadedPicker() {
   vi.spyOn(challengeApi, 'fetchChampions').mockResolvedValue(championRosterFixture);
-  vi.spyOn(chessDataService, 'loadPlayers').mockResolvedValue({
-    [TEST_CHAMPION]: championPlayerFixture,
-  });
 }
 
 describe('ChampionPicker', () => {
@@ -36,7 +33,14 @@ describe('ChampionPicker', () => {
     expect(portrait).not.toHaveClass('object-cover');
     expect(portrait.parentElement).toHaveClass('w-28', 'border-r');
     expect(action).toHaveTextContent('Challenge');
-    expect(screen.getByText('64 positions')).toBeVisible();
+    expect(await screen.findByText('64 positions')).toBeVisible();
+  });
+
+  it('draws every champion before the server answers, and says nothing about the counts yet', () => {
+    vi.spyOn(challengeApi, 'fetchChampions').mockReturnValue(new Promise(() => {}));
+    const { container } = render(<ChampionPicker length={10} onSelect={vi.fn()} />, { wrapper: MemoryRouter });
+    expect(screen.getAllByRole('button')).toHaveLength(Object.keys(CHAMPION_ROSTER).length);
+    expect(container.textContent).not.toMatch(/Loading|positions/);
   });
 
   it('keeps the explicit CTA as the only champion-selection action', async () => {
@@ -47,19 +51,19 @@ describe('ChampionPicker', () => {
     fireEvent.click(await screen.findByRole('button', {
       name: `Take the ${championPlayerFixture.fullName} challenge`,
     }));
+    await screen.findByText('64 positions');
     expect(onSelect).toHaveBeenCalledOnce();
-    expect(onSelect).toHaveBeenCalledWith(TEST_CHAMPION, 20, championPlayerFixture);
+    expect(onSelect).toHaveBeenCalledWith(TEST_CHAMPION, 20, CHAMPION_ROSTER[TEST_CHAMPION]);
     const actions = screen.getAllByRole('button');
     expect(actions).toHaveLength(championRosterFixture.length);
     expect(actions.map(button => button.getAttribute('aria-label'))).toEqual([
+      'Take the Magnus Carlsen challenge',
       `Take the ${championPlayerFixture.fullName} challenge`,
-      'Take the Carlsen challenge',
     ]);
   });
 
   it('keeps an honest empty state when the server has no challenges', async () => {
     vi.spyOn(challengeApi, 'fetchChampions').mockResolvedValue([]);
-    vi.spyOn(chessDataService, 'loadPlayers').mockResolvedValue({});
     render(<ChampionPicker length={10} onSelect={vi.fn()} />, { wrapper: MemoryRouter });
 
     await waitFor(() => {
@@ -69,11 +73,11 @@ describe('ChampionPicker', () => {
 
   it('keeps an honest error state when the challenge roster fails', async () => {
     vi.spyOn(challengeApi, 'fetchChampions').mockRejectedValue(new Error('offline'));
-    vi.spyOn(chessDataService, 'loadPlayers').mockResolvedValue({});
     render(<ChampionPicker length={10} onSelect={vi.fn()} />, { wrapper: MemoryRouter });
 
     const message = await screen.findByText(/Could not load the challenge list/);
     expect(message).toHaveClass('text-destructive');
+    expect(screen.getAllByRole('img')).toHaveLength(Object.keys(CHAMPION_ROSTER).length); // the cards stay
     expect(message.closest('.surface-card')).not.toBeNull();
   });
 });

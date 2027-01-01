@@ -102,6 +102,7 @@
     <!--
       Preload the champion roster on the two pages built from it.
 
+      (Since 2027-01-01 only its sessions, /champion-challenge/<champion>: the picker's roster is bundled.)
       Both render nothing until this lands, but they reach it very differently:
       /champions is bundled into index.js and fetches it as soon as that runs,
       while /champion-challenge is a lazy route, so its fetch could not start
@@ -109,7 +110,7 @@
       chunks still in flight. Starting the request during HTML parse removes
       that gap and costs nothing on pages that never ask for it.
     -->
-    <script>if(/^\/(champions|champion-challenge)(\/|$)/.test(location.pathname)){document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="/assets/players/players_list.json" as="fetch" type="application/json" crossorigin>')}</script>
+    <script>if(/^\/(champions(\/|$)|champion-challenge\/)/.test(location.pathname)){document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="/assets/players/players_list.json" as="fetch" type="application/json" crossorigin>')}</script>
 
     <!--
       /puzzles: start the daily-puzzle request during HTML parse (PZ-013).

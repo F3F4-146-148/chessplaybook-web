@@ -26,6 +26,8 @@ const REMEMBERED: Record<string, string[]> = {
     'cp_master_lines', BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
   // /analysis (2027-01-01).
   analysis: [ANALYSIS_CONFIG_KEY, 'cp_account_linked', BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
+  // /play-online (2027-01-01).
+  'play-online': ['chessplaybook_sounds_enabled', 'cp_account_linked', BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
   // E0: the round recaps' game viewer (its board theme; the analysis card left 2026-11-30).
   'news/candidates-2026-round-1': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
   'news/candidates-2026-round-3': [BOARD_THEME_STORAGE_KEY, LEGACY_BOARD_THEME_STORAGE_KEY],
@@ -74,6 +76,30 @@ describe('shouldHydrate', () => {
       sessionStorage.removeItem(OPENINGS_LAYOUT_KEY);
     }
     expect(shouldHydrate('', 'openings', storageWith({}))).toBe(true);
+  });
+
+  it('takes over /play-online with its saved defaults, and rebuilds it for a choice or a finished game', () => {
+    const saved = (tc: string, rated: string) => storageWith({ lastTimeControl: tc, lastRatedPreference: rated });
+    expect(shouldHydrate('', 'play-online', saved('10+0', 'true'))).toBe(true);
+    expect(shouldHydrate('', 'play-online', saved('3+2', 'true'))).toBe(false);
+    expect(shouldHydrate('', 'play-online', saved('10+0', 'false'))).toBe(false);
+    expect(shouldHydrate('?challenge=abc', 'play-online', storageWith({}))).toBe(false);
+    try {
+      sessionStorage.setItem('chessplaybook_last_game', '{}');
+      expect(shouldHydrate('', 'play-online', storageWith({}))).toBe(false);
+    } finally {
+      sessionStorage.removeItem('chessplaybook_last_game');
+    }
+  });
+
+  it('rebuilds /champion-challenge when a reload kept a chosen length', () => {
+    try {
+      history.replaceState({ usr: { length: 20 } }, '');
+      expect(shouldHydrate('', 'champion-challenge', storageWith({}))).toBe(false);
+    } finally {
+      history.replaceState(null, '');
+    }
+    expect(shouldHydrate('', 'champion-challenge', storageWith({}))).toBe(true);
   });
 
   it('reads no storage as a first visit, and a storage that throws as a returning one', () => {

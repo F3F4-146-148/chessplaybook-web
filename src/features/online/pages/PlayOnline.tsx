@@ -169,6 +169,11 @@ function formatResult(payload: GameEndPayload, playerColor: 'white' | 'black') {
   return { headline: youWon ? 'You win!' : 'You lose', detail };
 }
 
+/** The time control last used. Guarded: the page is also rendered at build time, where there is no storage. */
+function loadTimeControlName(): string | null {
+  try { return localStorage.getItem('lastTimeControl'); } catch { return null; }
+}
+
 function loadRatedPref(): boolean {
   try {
     const v = localStorage.getItem('lastRatedPreference');
@@ -304,8 +309,7 @@ export function PlayOnline() {
       const match = PRESETS.find(p => p.name === savedSession.presetName);
       if (match) return match;
     }
-    const saved = localStorage.getItem('lastTimeControl');
-    return PRESETS.find(p => p.name === saved) ?? PRESETS[6]; // 10+0 default
+    return PRESETS.find(p => p.name === loadTimeControlName()) ?? PRESETS[6]; // 10+0 default (hydrateCheck.js names it)
   });
   const [rated, setRated] = useState(() => savedSession?.rated ?? loadRatedPref());
 
@@ -378,6 +382,10 @@ export function PlayOnline() {
       if (searchParams.has('challenge')) setSearchParams({});
     }
   }, [location.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The first connection is not a reconnection (owner, 2027-01-01): the built page shows this word until it is made.
+  const everConnectedRef = useRef(false);
+  if (isConnected) everConnectedRef.current = true;
 
   // Debounced reconnect banner
   const [showReconnectBanner, setShowReconnectBanner] = useState(false);
@@ -937,7 +945,7 @@ export function PlayOnline() {
                   {/* keyed by the status (#652): a new element per status, so Chrome's translation never freezes the old word */}
                   <span key={isConnected ? 'on' : connectionState === 'failed' ? 'failed' : 'off'} className={`ml-auto inline-flex shrink-0 items-center gap-[0.3em] text-[0.8em] ${isConnected ? 'text-live' : 'text-warning'}`}>
                     {isConnected ? <Wifi /> : <WifiOff />}
-                    {isConnected ? 'Connected' : connectionState === 'failed' ? 'Offline' : 'Reconnecting'}
+                    {isConnected ? 'Connected' : connectionState === 'failed' ? 'Offline' : everConnectedRef.current ? 'Reconnecting' : 'Connecting'}
                   </span>
                 </span>
                 <span className="card-row text-[0.86em]">{selectedPreset.name} · {rated ? 'Rated' : 'Casual'}</span>

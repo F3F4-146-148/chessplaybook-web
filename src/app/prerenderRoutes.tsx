@@ -50,6 +50,9 @@ export const OpeningTrainer = prerenderable(() => lazyRetry(() => import('@/feat
 export const PlayComputer = prerenderable(() => lazyRetry(() => import('@/features/play/pages/PlayComputer')));
 // /analysis (2027-01-01): the slowest page, LCP 4.3 s on a slow phone, because its board and picture came only after its JavaScript.
 export const Analysis = prerenderable(() => lazyRetry(() => import('@/pages/Analysis')));
+// /play-online and /champion-challenge (2027-01-01), the same: LCP 6.7 s and 6.0 s, their text came only after their JavaScript.
+export const PlayOnline = prerenderable(() => lazyRetry(() => import('@/features/online/pages/PlayOnline')));
+export const ChampionChallenge = prerenderable(() => lazyRetry(() => import('@/features/champion-challenge/pages/ChampionChallenge')));
 export const PuzzleTrainer = prerenderable(() => lazyRetry(() => import('@/features/puzzles/components/TrainerLayoutSkeleton')));
 // Phase D, the champion pages (2026-11-19): their written content, and the roster bundled. The games come from the API
 // after load, into a table-sized frame; a query string (?eco=, filters) is built from scratch by the head check.
@@ -119,6 +122,8 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
     preloadImages: [{ href: '/assets/master-v4/master-presenting-half-600.webp', media: '(min-width: 760px) and (min-height: 460px) and (min-aspect-ratio: 1/1)' }],
   },
   { path: '/analysis', Component: Analysis, source: 'src/pages/Analysis.tsx' },
+  { path: '/play-online', Component: PlayOnline, source: 'src/features/online/pages/PlayOnline.tsx' },
+  { path: '/champion-challenge', Component: ChampionChallenge, source: 'src/features/champion-challenge/pages/ChampionChallenge.tsx' },
   { path: '/puzzles', Component: PuzzleTrainer, source: 'src/features/puzzles/components/TrainerLayoutSkeleton.tsx' },
   { path: '/champions/list', Component: ChampionsList, source: 'src/pages/ChampionsList.tsx' },
   { path: '/champions/stories', Component: ChampionStories, source: 'src/pages/ChampionStories.tsx' },
