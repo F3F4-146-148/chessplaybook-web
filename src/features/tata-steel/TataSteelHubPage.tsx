@@ -216,8 +216,8 @@ export default function TataSteelHubPage() {
             invited to the next year&rsquo;s Masters, as Andy Woodward is this year.
           </p>
           <div className="tsh-fields">
-            <Field title="Masters" players={MASTERS} href={OFFICIAL.masters} note="Ratings as the organisers announced them on 14 December 2026." />
-            <Field title="Challengers" players={CHALLENGERS} href={OFFICIAL.challengers} note="Ratings as the organisers announced them on 13 November 2026." />
+            <Field title="Masters" players={MASTERS} href={OFFICIAL.masters} note="Ratings from FIDE’s list of January 2027." />
+            <Field title="Challengers" players={CHALLENGERS} href={OFFICIAL.challengers} note="Ratings from FIDE’s list of January 2027." />
           </div>
         </section>
 
@@ -281,7 +281,9 @@ export default function TataSteelHubPage() {
           <h2 className="tsh-h3" id="sources-h">Sources</h2>
           <ul>
             <li>The schedule, the venue and the events around the boards: the organisers&rsquo; <a href={OFFICIAL.programme} target="_blank" rel="noopener noreferrer">event programme</a> (read on 22 December 2026)</li>
-            <li>The line-ups and ratings: the organisers&rsquo; announcements of 13 November and 14 December 2026</li>
+            <li>The line-ups: the organisers&rsquo; announcements of 13 November and 14 December 2026</li>
+            <li>Ratings: <a href="https://ratings.fide.com/" target="_blank" rel="noopener noreferrer">FIDE</a>&rsquo;s standard list of January 2027</li>
+            <li>Time control and tiebreaks: the organisers&rsquo; <a href={OFFICIAL.format} target="_blank" rel="noopener noreferrer">format page</a> (read on 1 January 2027)</li>
             <li>Photos: the amateurs in the hall by Jurriaan Hoefsmit, the flags before the old church by the Tata Steel Chess Tournament (credits on the <Link to="/credits#tata-steel-photos">credits page</Link>)</li>
           </ul>
         </section>

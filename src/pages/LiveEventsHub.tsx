@@ -7,6 +7,7 @@ import SeoHead from '@/components/SeoHead';
 import { MATCH_PATH } from '@/features/world-championship/match';
 import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-rapid-blitz/days';
 import { editionWinners } from '@/features/champions/speedChampions';
+import { TATA_INDIA, TATA_WIJK } from '@/features/events/nextEvents';
 import { renderNow } from '@/app/buildClock';
 
 interface EventStatus {
@@ -23,8 +24,8 @@ function istanbulDate(now: Date): string {
 }
 
 const FIRST_ROUND = new Date('2026-12-26T11:00:00Z');
-/** Said in the page's first line once the blitz is decided, until it is over. By hand until the pages of events share one list (plan step 2). */
-const NEXT_EVENT = { to: '/events/tata-steel-chess-india', text: 'Tata Steel Chess India, Kolkata, 7 to 10 January', over: new Date('2027-01-11T00:00:00Z') };
+/** Said in the page's first line once the blitz is decided; each event leaves the line when it is over. */
+const NEXT_EVENTS = [TATA_INDIA, TATA_WIJK];
 const RAPID = editionWinners('rapid', 2026);
 const BLITZ = editionWinners('blitz', 2026);
 const LAST_DAY = EVENT_DAYS[EVENT_DAYS.length - 1].date;
@@ -77,6 +78,7 @@ export default function LiveEventsHub() {
   // Built into its HTML since 2026-12-23 (SEO audit 10): the first render reads the build's time, as the built page did,
   // and the effect moves it to the real time at once, then every minute.
   const [now, setNow] = useState(renderNow);
+  const next = NEXT_EVENTS.filter((e) => now < e.over);
   const status = getEventStatus(now);
 
   useEffect(() => {
@@ -104,7 +106,11 @@ export default function LiveEventsHub() {
               </h1>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
                 Watch the big chess tournaments live, free and without an account.
-                {(BLITZ || status.isFinished) && now < NEXT_EVENT.over && <>{' '}Next: <Link to={NEXT_EVENT.to} className="text-link underline">{NEXT_EVENT.text}</Link>.</>}
+                {(BLITZ || status.isFinished) && next.length > 0 && (
+                  <>{' '}Next: {next.map((e, i) => (
+                    <span key={e.to}>{i > 0 && ', then '}<Link to={e.to} className="text-link underline">{e.line}</Link></span>
+                  ))}.</>
+                )}
               </p>
             </div>
 

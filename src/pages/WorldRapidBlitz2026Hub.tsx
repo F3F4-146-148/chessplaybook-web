@@ -12,6 +12,7 @@ import { RelayLive } from '@/features/world-rapid-blitz/RelayLive';
 import { rapidBlitzDelay } from '@/features/world-rapid-blitz/relay';
 import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLayerAddress';
 import { parseTournamentGame, tournamentGameKey } from '@/components/tournament-template/tournamentLayerKeys';
+import { TATA_INDIA, TATA_WIJK } from '@/features/events/nextEvents';
 import { lazyRetry } from '@/app/prerenderable';
 
 /* A game opens over the hub at #game=<roundId>.<gameId>; its board and poll load only then. */
@@ -191,6 +192,15 @@ const WorldRapidBlitz2026Hub = () => {
             won the blitz on 30 December, in <Link to={dayPath('blitz-day-2')} className="text-link underline">semifinals and a
             final of four games each</Link>. The prize fund was &euro;1,050,000. Javokhir Sindarov, the new World Champion, did
             not play.
+          </p>
+        </section>
+
+        <section className="mt-12" data-next-events>
+          <H2>What comes next</H2>
+          <p className="text-base leading-7 text-muted-foreground">
+            <Link to={TATA_INDIA.to} className="text-link underline">{TATA_INDIA.name}</Link> in Kolkata, 7 to 10 January, with
+            Arjun Erigaisi, Ian Nepomniachtchi and Hans Niemann. <Link to={TATA_WIJK.to} className="text-link underline">{TATA_WIJK.name}</Link>{' '}
+            in Wijk aan Zee, 16 to 31 January, with Erigaisi and Niemann again.
           </p>
         </section>
 

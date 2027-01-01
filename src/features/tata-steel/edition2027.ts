@@ -17,6 +17,7 @@ export const OFFICIAL = {
   programme: `${SITE}/event-program`,
   masters: `${SITE}/masters`,
   challengers: `${SITE}/challengers`,
+  format: `${SITE}/format`,
   commentary: `${SITE}/event-program/live-commentary-cafe-de-zon`,
   festival: `${SITE}/event-program/tata-steel-chess-festival`,
   rapidBlitz: `${SITE}/rapid-blitz`,
@@ -58,45 +59,47 @@ export interface Entrant {
   note?: string;
 }
 
-/** The Masters, by rating as the organisers announced it on 14 Dec 2026 (the December list). */
+/** The Masters, as announced on 14 Dec 2026, by rating: FIDE's standard list of January 2027 (its download, read 1 Jan 2027). */
 export const MASTERS: Entrant[] = [
+  { name: 'Nodirbek Abdusattorov', country: 'Uzbekistan', rating: 2760, note: 'Defending champion' },
   { name: 'Wesley So', country: 'United States', rating: 2757, note: 'Winner in 2017' },
   { name: 'Anish Giri', country: 'Netherlands', rating: 2756, note: 'Winner in 2023' },
-  { name: 'Nodirbek Abdusattorov', country: 'Uzbekistan', rating: 2751, note: 'Defending champion' },
   { name: 'Vincent Keymer', country: 'Germany', rating: 2750 },
   { name: 'Arjun Erigaisi', country: 'India', rating: 2724 },
+  { name: 'Amin Tabatabaei', country: 'Iran', rating: 2723 },
   { name: 'Jorden van Foreest', country: 'Netherlands', rating: 2722, note: 'Winner in 2021' },
   { name: 'Levon Aronian', country: 'United States', rating: 2720, note: 'Winner in 2012 and 2014' },
-  { name: 'Amin Tabatabaei', country: 'Iran', rating: 2720 },
   { name: 'Yagiz Kaan Erdogmus', country: 'Türkiye', rating: 2719 },
   { name: 'Hans Niemann', country: 'United States', rating: 2712 },
-  { name: 'Nihal Sarin', country: 'India', rating: 2711 },
-  { name: 'Parham Maghsoodloo', country: 'Iran', rating: 2705 },
-  { name: 'Frederik Svane', country: 'Germany', rating: 2657 },
-  { name: 'Andy Woodward', country: 'United States', rating: 2635, note: 'Winner of the Challengers 2026' },
+  { name: 'Parham Maghsoodloo', country: 'Iran', rating: 2711 },
+  { name: 'Nihal Sarin', country: 'India', rating: 2706 },
+  { name: 'Frederik Svane', country: 'Germany', rating: 2679 },
+  { name: 'Andy Woodward', country: 'United States', rating: 2637, note: 'Winner of the Challengers 2026' },
 ];
 
-/** The Challengers, by rating as the organisers announced it on 13 Nov 2026 (the November list). */
+/** The Challengers, as announced on 13 Nov 2026, by rating: the same FIDE list. */
 export const CHALLENGERS: Entrant[] = [
-  { name: 'Aravindh Chithambaram', country: 'India', rating: 2673 },
+  { name: 'Aravindh Chithambaram', country: 'India', rating: 2672 },
   { name: 'Nikolas Theodorou', country: 'Greece', rating: 2639 },
+  { name: 'Ihor Samunenkov', country: 'Ukraine', rating: 2639 },
   { name: 'Mukhiddin Madaminov', country: 'Uzbekistan', rating: 2612 },
-  { name: 'Ihor Samunenkov', country: 'Ukraine', rating: 2610 },
-  { name: 'Vaclav Finek', country: 'Czech Republic', rating: 2609 },
-  { name: 'Casper Schoppen', country: 'Netherlands', rating: 2561 },
+  { name: 'Vaclav Finek', country: 'Czech Republic', rating: 2598 },
   { name: 'Zhu Jiner', country: 'China', rating: 2559 },
-  { name: 'Max Warmerdam', country: 'Netherlands', rating: 2553 },
-  { name: 'Bibisara Assaubayeva', country: 'Kazakhstan', rating: 2532 },
-  { name: 'Christian Gloeckler', country: 'Germany', rating: 2523 },
-  { name: 'Dau Khuong Duy', country: 'Vietnam', rating: 2511 },
-  { name: 'Sergey Sklokin-Bagiyan', country: 'Armenia', rating: 2498 },
-  { name: 'Alice Lee', country: 'United States', rating: 2474 },
-  { name: 'Alua Nurman', country: 'Kazakhstan', rating: 2460 },
+  { name: 'Max Warmerdam', country: 'Netherlands', rating: 2558 },
+  { name: 'Casper Schoppen', country: 'Netherlands', rating: 2557 },
+  { name: 'Bibisara Assaubayeva', country: 'Kazakhstan', rating: 2537 },
+  { name: 'Christian Gloeckler', country: 'Germany', rating: 2510 },
+  { name: 'Dau Khuong Duy', country: 'Vietnam', rating: 2509 },
+  { name: 'Sergey Sklokin-Bagiyan', country: 'Armenia', rating: 2500 },
+  { name: 'Alice Lee', country: 'United States', rating: 2478 },
+  { name: 'Alua Nurman', country: 'Kazakhstan', rating: 2440 },
 ];
 
 /** Questions people ask about the 2027 edition. The line-ups are complete since 14 Dec 2026, so a name not in them is not playing. */
 export const TATA_QUESTIONS: { q: string; a: string }[] = [
   { q: 'Where can I watch Tata Steel Chess 2027 live?', a: 'Every game of the Masters and the Challengers will be on this page as it is played, free and without an account. In Wijk aan Zee you can also follow it in the hall.' },
+  { q: 'What is the time control at Tata Steel Chess 2027?', a: 'Each player has 120 minutes for the first 40 moves and 30 minutes for the rest of the game. From move 41 there are 30 extra seconds for every move. Players may not agree to a draw before Black\u2019s 40th move, unless the arbiter allows it.' },
+  { q: 'What happens if players tie for first place?', a: 'In the Masters the tied players play blitz for the title on the last day, with 3 minutes each and 2 seconds a move. Two players play two games. If they are still level, they play single games until one of them wins. Three players all play each other, and four play semifinals and a final. In the Challengers there are no extra games. The result between the tied players counts first.' },
   { q: 'Is Magnus Carlsen playing in Tata Steel Chess 2027?', a: 'No, he is not in the line-up. He has won the tournament eight times, more than anyone else.' },
   { q: 'Is Sindarov playing in Tata Steel Chess 2027?', a: 'No. The world champion was announced for the Masters and withdrew. Alireza Firouzja withdrew too. Wesley So and Arjun Erigaisi took their places.' },
   { q: 'Is Gukesh or Praggnanandhaa playing?', a: 'No. The Indian players in the Masters are Arjun Erigaisi and Nihal Sarin. Aravindh Chithambaram plays in the Challengers.' },

@@ -4,6 +4,7 @@ import SeoHead from '@/components/SeoHead';
 import { QuickAnswer } from '@/components/QuickAnswer';
 import { editionWinners } from '@/features/champions/speedChampions';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
+import { TATA_INDIA, TATA_WIJK } from '@/features/events/nextEvents';
 
 /**
  * THE WORLD RAPID AND BLITZ 2026 PREVIEW (growth W3 A3, 2026-12-12). Every fact from the facts sheet
@@ -227,6 +228,11 @@ const WorldRapidBlitz2026Preview = () => (
         <p>
           We will cover every day here, with a short report each evening and a full story on the day each title is decided,
           28 December for rapid and 30 December for blitz.
+        </p>
+        <p>
+          After this event: <Link to={TATA_INDIA.to} className="text-link underline">{TATA_INDIA.name}</Link> in Kolkata, 7 to
+          10 January, and <Link to={TATA_WIJK.to} className="text-link underline">{TATA_WIJK.name}</Link> in Wijk aan Zee,
+          16 to 31 January.
         </p>
       </Section>
 

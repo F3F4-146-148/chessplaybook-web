@@ -10,6 +10,7 @@ import { MarkedBoard } from '@/components/chess/MarkedBoard';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { ShortPlayer } from '@/features/world-championship/RecapShort';
 import { logGA4Event } from '@/services/analytics';
+import { TATA_INDIA, TATA_WIJK } from '@/features/events/nextEvents';
 import NotFound from './NotFound';
 
 /**
@@ -177,10 +178,18 @@ function Report({ report }: { report: DayReport }) {
 
       <section className="mt-10">
         <H2>What comes next</H2>
-        <p className="text-base leading-7 text-muted-foreground">{report.next}</p>
+        <p className="text-base leading-7 text-muted-foreground"><NextText text={report.next} /></p>
       </section>
     </>
   );
+}
+
+/** The last report names the next event, and the name is its link. */
+function NextText({ text }: { text: string }) {
+  const name = 'Tata Steel Chess India';
+  const at = text.indexOf(name);
+  if (at === -1) return <>{text}</>;
+  return <>{text.slice(0, at)}<Link to={TATA_INDIA.to} className="text-link underline">{name}</Link>{text.slice(at + name.length)}</>;
 }
 
 const WorldRapidBlitz2026Day = () => {
@@ -248,6 +257,10 @@ const WorldRapidBlitz2026Day = () => {
             favourites are in our <Link to={PREVIEW_PATH} className="text-link underline">preview</Link>, and every
             champion since 2012 on the <Link to="/champions/rapid" className="text-link underline">World Rapid Champions</Link>{' '}
             and <Link to="/champions/blitz" className="text-link underline">World Blitz Champions</Link> pages.
+          </p>
+          <p className="mt-4 text-base leading-7 text-muted-foreground">
+            After this event: <Link to={TATA_INDIA.to} className="text-link underline">{TATA_INDIA.name}</Link> in Kolkata, 7 to 10 January,
+            and <Link to={TATA_WIJK.to} className="text-link underline">{TATA_WIJK.name}</Link> in Wijk aan Zee, 16 to 31 January.
           </p>
         </section>
 

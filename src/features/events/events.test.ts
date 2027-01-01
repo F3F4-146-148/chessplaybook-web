@@ -4,6 +4,10 @@ import { eventLines } from './eventLines';
 import { calendarUrl, localTime, stageOf, utcTime } from './eventStage';
 import { EVENTS } from './events';
 import type { ChessEvent } from './eventTypes';
+import { TATA_INDIA, TATA_WIJK } from './nextEvents';
+import { TATA_STEEL_CHESS_INDIA } from './data/tata-steel-chess-india';
+import { CHALLENGERS, HUB_PATH, MASTERS } from '@/features/tata-steel/edition2027';
+import { DAY_REPORTS } from '@/features/world-rapid-blitz/dayReports';
 
 /** Every text a visitor reads, by where it is. */
 function texts(value: unknown, path = ''): [string, string][] {
@@ -71,5 +75,20 @@ describe('who is leading in Kolkata', () => {
   it('never gives points that hold a playoff (2026, women: 12 from 20 games)', () => {
     expect(eventLines(kolkata, [section('india-blitz-women', 18, 19, 0, ['Tiebreaks'])], { 'india-blitz-women': [p('Yip, Carissa', 12)] }))
       .toEqual(['Blitz, women: all 18 rounds are played, and a playoff for first place was played.']);
+  });
+});
+
+describe('the events after the World Rapid and Blitz', () => {
+  it('links the Kolkata page by its own name and address', () => {
+    expect(TATA_INDIA.to).toBe(`/events/${TATA_STEEL_CHESS_INDIA.slug}`);
+    expect(TATA_INDIA.name).toBe(TATA_STEEL_CHESS_INDIA.name);
+    expect(TATA_WIJK.to).toBe(HUB_PATH);
+    // The last report names it in its text, where the name becomes the link.
+    expect(DAY_REPORTS['blitz-day-2'].next).toContain('Tata Steel Chess India');
+  });
+
+  it('keeps every table of players in order of rating', () => {
+    for (const list of [MASTERS, CHALLENGERS]) expect(list.map((p) => p.rating)).toEqual(list.map((p) => p.rating).sort((a, b) => b - a));
+    for (const f of TATA_STEEL_CHESS_INDIA.fields) expect(f.players.map((p) => p.rapid)).toEqual(f.players.map((p) => p.rapid).sort((a, b) => b - a));
   });
 });

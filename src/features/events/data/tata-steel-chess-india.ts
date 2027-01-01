@@ -1,6 +1,6 @@
 /*
   TATA STEEL CHESS INDIA 2027, Kolkata, 7 to 10 January (growth W12, plan EVENT_PAGE_IMPLEMENTATION_PLAN). Facts read on 31 Dec
-  2026 from the organisers' site: /information/ (timetable, Kolkata time), /players/ (FIDE's December ratings), /archive/ (winners;
+  2026 from the organisers' site: /information/ (timetable, Kolkata time), /players/ (FIDE's January 2027 ratings, read again 1 Jan 2027), /archive/ (winners;
   the same names on Wikipedia, whose edition numbers count the cancelled 2020 one: 2027 is the 8th). The timetable has no split
   between open and women: they play at the same time, as Lichess's 2026 broadcasts show. Not published: the 2027 prize fund.
 */
@@ -51,36 +51,36 @@ export const TATA_STEEL_CHESS_INDIA: ChessEvent = {
     {
       title: 'Open',
       players: [
-        { name: 'Arjun Erigaisi', country: 'India', rapid: 2741, blitz: 2788, note: 'Rapid winner in 2021, blitz winner in 2022' },
-        { name: 'Ian Nepomniachtchi', country: 'FIDE', rapid: 2731, blitz: 2734 },
-        { name: 'Nihal Sarin', country: 'India', rapid: 2712, blitz: 2721, note: 'Rapid winner in 2022 and 2026' },
+        { name: 'Arjun Erigaisi', country: 'India', rapid: 2739, blitz: 2792, note: 'Rapid winner in 2021, blitz winner in 2022' },
+        { name: 'Ian Nepomniachtchi', country: 'FIDE', rapid: 2727, blitz: 2725 },
+        { name: 'Nihal Sarin', country: 'India', rapid: 2696, blitz: 2722, note: 'Rapid winner in 2022 and 2026' },
         { name: 'Viswanathan Anand', country: 'India', rapid: 2694, blitz: 2706, note: 'Blitz winner in 2018' },
-        { name: 'Hans Niemann', country: 'United States', rapid: 2694, blitz: 2712 },
-        { name: 'Daniil Dubov', country: 'FIDE', rapid: 2677, blitz: 2779 },
-        { name: 'Aravindh Chithambaram', country: 'India', rapid: 2612, blitz: 2562 },
-        { name: 'Aydin Suleymanli', country: 'Azerbaijan', rapid: 2581, blitz: 2566 },
-        { name: 'Pranesh Munirethinam', country: 'India', rapid: 2552, blitz: 2589 },
-        { name: 'Faustino Oro', country: 'Argentina', rapid: 2538, blitz: 2561 },
+        { name: 'Hans Niemann', country: 'United States', rapid: 2693, blitz: 2728 },
+        { name: 'Daniil Dubov', country: 'FIDE', rapid: 2672, blitz: 2750 },
+        { name: 'Aravindh Chithambaram', country: 'India', rapid: 2610, blitz: 2564 },
+        { name: 'Aydin Suleymanli', country: 'Azerbaijan', rapid: 2588, blitz: 2582 },
+        { name: 'Pranesh Munirethinam', country: 'India', rapid: 2578, blitz: 2611 },
+        { name: 'Faustino Oro', country: 'Argentina', rapid: 2538, blitz: 2586 },
       ],
     },
     {
       title: 'Women',
       players: [
-        { name: 'Aleksandra Goryachkina', country: 'FIDE', rapid: 2492, blitz: 2469, note: 'Rapid winner in 2024' },
-        { name: 'Harika Dronavalli', country: 'India', rapid: 2449, blitz: 2355 },
-        { name: 'Koneru Humpy', country: 'India', rapid: 2431, blitz: 2386, note: 'Blitz only' },
-        { name: 'Stavroula Tsolakidou', country: 'Greece', rapid: 2419, blitz: 2421 },
-        { name: 'Kateryna Lagno', country: 'FIDE', rapid: 2417, blitz: 2429, note: 'Rapid winner in 2026, blitz winner in 2024' },
-        { name: 'Eline Roebers', country: 'Netherlands', rapid: 2380, blitz: 2403 },
-        { name: 'Carissa Yip', country: 'United States', rapid: 2363, blitz: 2302, note: 'Blitz winner in 2026' },
-        { name: 'Nurgyul Salimova', country: 'Bulgaria', rapid: 2321, blitz: 2414 },
-        { name: 'Vantika Agrawal', country: 'India', rapid: 2318, blitz: 2330 },
-        { name: 'Savitha Shri', country: 'India', rapid: 2305, blitz: 2231 },
-        { name: 'Rakshitta Ravi', country: 'India', rapid: 2133, blitz: 2229, note: 'Rapid only' },
+        { name: 'Aleksandra Goryachkina', country: 'FIDE', rapid: 2482, blitz: 2461, note: 'Rapid winner in 2024' },
+        { name: 'Koneru Humpy', country: 'India', rapid: 2438, blitz: 2397, note: 'Blitz only' },
+        { name: 'Kateryna Lagno', country: 'FIDE', rapid: 2430, blitz: 2432, note: 'Rapid winner in 2026, blitz winner in 2024' },
+        { name: 'Harika Dronavalli', country: 'India', rapid: 2424, blitz: 2349 },
+        { name: 'Stavroula Tsolakidou', country: 'Greece', rapid: 2406, blitz: 2429 },
+        { name: 'Eline Roebers', country: 'Netherlands', rapid: 2386, blitz: 2375 },
+        { name: 'Carissa Yip', country: 'United States', rapid: 2354, blitz: 2340, note: 'Blitz winner in 2026' },
+        { name: 'Nurgyul Salimova', country: 'Bulgaria', rapid: 2348, blitz: 2377 },
+        { name: 'Savitha Shri', country: 'India', rapid: 2305, blitz: 2262 },
+        { name: 'Vantika Agrawal', country: 'India', rapid: 2304, blitz: 2352 },
+        { name: 'Rakshitta Ravi', country: 'India', rapid: 2176, blitz: 2225, note: 'Rapid only' },
       ],
     },
   ],
-  fieldsNote: 'Rapid and blitz ratings from FIDE\u2019s list of December 2026. Nepomniachtchi, Dubov, Lagno and Goryachkina play under the FIDE flag.',
+  fieldsNote: 'Rapid and blitz ratings from FIDE\u2019s list of January 2027. Nepomniachtchi, Dubov, Lagno and Goryachkina play under the FIDE flag.',
   past: {
     columns: ['Rapid, open', 'Blitz, open', 'Rapid, women', 'Blitz, women'],
     years: [
@@ -97,6 +97,9 @@ export const TATA_STEEL_CHESS_INDIA: ChessEvent = {
   questions: [
     { question: 'Where can I watch Tata Steel Chess India live?', answer: 'Every game will be on this page as it is played, free and without an account. The organisers\u2019 live commentary is on the Chess.com Events channel on YouTube.' },
     { question: 'Is Viswanathan Anand playing?', answer: 'Yes. Anand plays both the rapid and the blitz. He won the blitz here in 2018 and was second in the rapid in 2026.' },
+    { question: 'Is Magnus Carlsen playing Tata Steel Chess India 2027?', answer: 'No. He won both the rapid and the blitz on his last visit, in 2024.' },
+    { question: 'Is Gukesh or Praggnanandhaa playing?', answer: 'No, neither is in the line-up. Anand, Arjun Erigaisi and Nihal Sarin play.' },
+    { question: 'When are the pairings announced?', answer: 'They are drawn on Wednesday 6 January at 17:00 in Kolkata (11:30 UTC), the evening before the first round.' },
     { question: 'Is it the same tournament as Tata Steel Chess in Wijk aan Zee?', answer: 'No. This is the rapid and blitz event in Kolkata, India. The classical tournament in Wijk aan Zee in the Netherlands is from 15 to 31 January 2027.' },
     { question: 'Can I go and watch in Kolkata?', answer: 'Yes, and entry is free. Passes are given out at the Dhono Dhanyo Auditorium on each day of play, first come, first served.' },
     { question: 'Who won Tata Steel Chess India in 2026?', answer: 'Nihal Sarin won the rapid and Wesley So the blitz. In the women\u2019s events Kateryna Lagno won the rapid and Carissa Yip the blitz.' },

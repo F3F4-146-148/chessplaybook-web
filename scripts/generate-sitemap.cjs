@@ -88,7 +88,7 @@ const LASTMOD = {
   core: '2026-07-27',
   explain: '2026-12-29', // its first line (#1306)
   // /live-events has its own date since 2026-12-21: it leads with the Rapid and Blitz, the 2026 match under Completed (#1102).
-  liveEvents: '2026-12-29',
+  liveEvents: '2027-01-01',
   /*
     THE HOMEPAGE HAS ITS OWN DATE, and it has to (Codex review, 2026-08-06).
 
@@ -163,7 +163,7 @@ const LASTMOD = {
   championSindarov: '2026-12-31',
   championStories: '2026-12-29',
   tataSteelHistory: '2026-12-22',
-  tataSteelHub: '2026-12-31',
+  tataSteelHub: '2027-01-01',
   // Event hubs: the events are over; these are archival end dates.
   worldCup2025: '2026-12-29', // the winner first (29 Dec); rounds open over the hub (plan B); round cards no longer headings
   candidates2026: '2026-12-28', // who won, at the top
