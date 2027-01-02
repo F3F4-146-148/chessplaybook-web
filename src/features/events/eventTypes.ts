@@ -27,11 +27,16 @@ export interface EventDay {
 
 export interface EventPlayer { name: string; country: string; rapid?: number; blitz?: number; note?: string }
 export interface EventField { title: string; players: EventPlayer[] }
+export interface StoryPhoto { src: string; width: number; height: number; alt: string; credit: string; licence: string; licenceUrl: string; source: string }
+export interface StoryPart { title: string; text: string[]; photo?: StoryPhoto }
 export interface PastYear { year: number; winners: string[] }
 
 export interface ChessEvent {
   slug: string;
   relay: string;
+  /** The edition before, whose games stand on the page until play begins, marked with their year (owner, 2027-01-02: a page without
+      boards does not feel like a chess site). */
+  lastYear?: { relay: string; year: number; name: string };
   name: string;
   /** Above the title: "Kolkata, 7 to 10 January 2027". */
   eyebrow: string;
@@ -47,6 +52,9 @@ export interface ChessEvent {
   format: string[];
   /** "Who is playing in <name>?", answered in sentences above the lists. */
   playing: string[];
+  /** The preview: who to watch and why, a photo beside each part (owner, 2027-01-02). Shown until the event is over; its photos are
+      credited here and on /credits. */
+  story?: StoryPart[];
   fields: EventField[];
   fieldsNote: string;
   past: { columns: string[]; years: PastYear[]; note: string } | null;

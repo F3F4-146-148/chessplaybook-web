@@ -5,6 +5,7 @@ import { HOME_PORTRAIT_OVERRIDES, PLAYER_PORTRAIT_CREDITS, PORTRAIT_CREDITS } fr
 import { CARLSEN_PHOTO_CREDITS } from '@/features/champions/zone/content/carlsen/photoCredits';
 import { SINDAROV_PHOTO_CREDITS } from '@/features/champions/zone/content/sindarov/photoCredits';
 import { TATA_STEEL_PHOTO_CREDITS } from '@/features/tata-steel/photoCredits';
+import { TATA_STEEL_CHESS_INDIA } from '@/features/events/data/tata-steel-chess-india';
 import { HOME_V2_LIVE } from '@/design/designFlags';
 
 const Credits = () => {
@@ -136,6 +137,19 @@ const Credits = () => {
                     The photo of the Howrah Bridge on the Tata Steel Chess India page is by Avikguru (<a href="https://commons.wikimedia.org/wiki/File:Howrah_Bridge_at_night.jpg" target="_blank" rel="noopener noreferrer" className="text-link hover:underline">Wikimedia Commons</a>,{' '}
                     <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" className="text-link hover:underline">CC BY 3.0</a>). We cropped and resized it.
                   </p>
+                  <p className="text-muted-foreground">
+                    The photos of the players on the same page are from Wikimedia Commons. We resized them, and those made from a CC BY-SA photo are shared under the same licence.
+                  </p>
+                  <ul className="space-y-2 text-sm">
+                    {(TATA_STEEL_CHESS_INDIA.story ?? []).flatMap((part) => part.photo ?? []).map((photo) => (
+                      <li key={photo.src} className="flex flex-wrap gap-x-2 gap-y-0.5 text-muted-foreground">
+                        <span className="font-semibold text-foreground">{photo.alt}</span>
+                        <span>Photo: {photo.credit}</span>
+                        <a href={photo.licenceUrl} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">{photo.licence}</a>
+                        <a href={photo.source} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">Source<ExternalLink className="w-3 h-3" aria-hidden="true" /></a>
+                      </li>
+                    ))}
+                  </ul>
                   <p className="text-muted-foreground">
                     The photo of the Bosphorus on the World Rapid and Blitz Championship 2026 page is by SegLig (
                     <a

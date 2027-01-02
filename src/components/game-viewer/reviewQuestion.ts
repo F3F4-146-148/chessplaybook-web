@@ -19,9 +19,13 @@ export function lastEval(pgn: string): number | null {
 }
 
 export function reviewQuestion(result: GameResult | undefined, pgn: string): string {
+  return reviewQuestionAt(result, lastEval(pgn));
+}
+
+/** The same for a game known by its result and its last evaluation in pawns for White (a small board of the event's page). */
+export function reviewQuestionAt(result: GameResult | undefined, pawns: number | null): string {
   if (result === '1/2-1/2') return 'Did anyone miss a win?';
   if (result !== '1-0' && result !== '0-1') return PLAIN_REVIEW;
-  const pawns = lastEval(pgn);
   if (pawns !== null && (result === '1-0' ? pawns : -pawns) < 1) return PLAIN_REVIEW;
   return `Where did ${result === '1-0' ? 'Black' : 'White'} go wrong?`;
 }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
@@ -6,8 +6,9 @@ import { RelayLive } from '@/features/world-rapid-blitz/RelayLive';
 import { useHubLayerEvent, useLayerAddress } from '@/features/game-layer/useLayerAddress';
 import { parseTournamentGame, tournamentGameKey } from '@/components/tournament-template/tournamentLayerKeys';
 import { lazyRetry } from '@/app/prerenderable';
+import { renderNow } from '@/app/buildClock';
 import {
-  AROUND_THE_BOARDS, CHALLENGERS, HISTORY_PATH, HUB_PATH, MASTERS, OFFICIAL, RELAY_EVENT_TATA, ROUND_DAYS, TATA_QUESTIONS, type Entrant,
+  AROUND_THE_BOARDS, CHALLENGERS, HISTORY_PATH, HUB_PATH, LAST_YEAR_UNTIL, MASTERS, OFFICIAL, RELAY_EVENT_TATA, RELAY_LAST_YEAR, ROUND_DAYS, TATA_QUESTIONS, type Entrant,
 } from './edition2027';
 import '@/features/champions/zone/championZone.css';
 import './tataSteel.css';
@@ -104,9 +105,17 @@ export default function TataSteelHubPage() {
   const layer = useLayerAddress();
   const { open, close } = layer;
   const game = parseTournamentGame(layer.params.get('game'));
-  const openGame = useCallback((roundId: string, gameId: string) => open({ game: tournamentGameKey(roundId, gameId) }), [open]);
-  const closeGame = useCallback(() => close(['game']), [close]);
+  const openGame = useCallback((roundId: string, gameId: string, review?: boolean) => open({ game: tournamentGameKey(roundId, gameId), review: review ? '1' : null }), [open]);
+  const closeGame = useCallback(() => close(['game', 'review']), [close]);
   useHubLayerEvent(RELAY_EVENT_TATA, 'game', game ? tournamentGameKey(game.roundId, game.gameId) : null);
+
+  // The first render reads the build's time, as the built page did; then the real one, every minute, so an open page moves on.
+  const [now, setNow] = useState(() => renderNow().getTime());
+  useEffect(() => {
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <div className="cz-page tsh-page">
@@ -174,32 +183,38 @@ export default function TataSteelHubPage() {
           </div>
         </section>
 
+        {now < LAST_YEAR_UNTIL && (
+          <section className="cz-section" id="last-year" aria-labelledby="last-year-h" data-last-year>
+            <span className="home-eyebrow">January 2026</span>
+            <h2 className="cz-h2" id="last-year-h">Last year&rsquo;s games: Tata Steel Chess 2026</h2>
+            <p className="cz-note tsh-prose">
+              These games were played in 2026. Open any of them to play through the moves and see its review. The 2027
+              boards take their place when play begins.
+            </p>
+            <div className="tsh-live">
+              <RelayLive
+                onOpenGame={openGame}
+                event={RELAY_LAST_YEAR}
+                year={2026}
+                before="The games of Tata Steel Chess 2026 appear here."
+                official={OFFICIAL_RESULTS}
+                findExample="Giri, NED..."
+              />
+            </div>
+          </section>
+        )}
+
         <section className="cz-section" id="schedule" aria-labelledby="schedule-h">
           <span className="home-eyebrow">16 to 31 January</span>
           <h2 className="cz-h2" id="schedule-h">What time does each round start?</h2>
-          <p className="cz-note">Every round starts at 14:00 in Wijk aan Zee, except the last one, which starts at 12:00. Both groups play on the same days. Times are in Wijk aan Zee (CET) and UTC.</p>
-          <div className="cz-events-wrap">
-            <table className="cz-events tsh-schedule">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Round</th>
-                  <th scope="col" className="cz-num">CET</th>
-                  <th scope="col" className="cz-num">UTC</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ROUND_DAYS.map((d) => (
-                  <tr key={d.date} className={d.round === null ? 'tsh-rest' : undefined}>
-                    <td>{d.weekday} {d.date}</td>
-                    <td>{d.round === null ? 'Rest day' : `Round ${d.round}`}</td>
-                    <td className="cz-num">{d.cet ?? ''}</td>
-                    <td className="cz-num">{d.utc ?? ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <p className="cz-note tsh-prose">
+            Every round starts at 14:00 in Wijk aan Zee (13:00 UTC), except the last one, which starts at 12:00 (11:00 UTC).
+            Both groups play on the same days.
+          </p>
+          <p className="cz-note tsh-prose">
+            Rounds 1 to 5 are from 16 to 20 January, rounds 6 to 8 from 22 to 24, rounds 9 and 10 on 26 and 27, and rounds
+            11 to 13 from 29 to 31 January.
+          </p>
         </section>
 
         <section className="cz-section" id="players" aria-labelledby="players-h">
@@ -290,7 +305,7 @@ export default function TataSteelHubPage() {
       </div>
 
       <Suspense fallback={null}>
-        {game && <RelayGameLayer roundId={game.roundId} gameId={game.gameId} onClose={closeGame} />}
+        {game && <RelayGameLayer roundId={game.roundId} gameId={game.gameId} review={layer.params.has('review')} onClose={closeGame} />}
       </Suspense>
     </div>
   );

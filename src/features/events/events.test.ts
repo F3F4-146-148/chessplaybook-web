@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { RelaySection, RelayStanding } from '@/features/world-rapid-blitz/relay';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import responsiveImages from '@/config/responsiveImages.json';
 import { eventLines } from './eventLines';
 import { calendarUrl, localTime, stageOf, utcTime } from './eventStage';
 import { EVENTS } from './events';
@@ -11,7 +14,7 @@ import { DAY_REPORTS } from '@/features/world-rapid-blitz/dayReports';
 
 /** Every text a visitor reads, by where it is. */
 function texts(value: unknown, path = ''): [string, string][] {
-  if (typeof value === 'string') return /\.(href|url|src|to|slug|relay|start|end)$/.test(path) ? [] : [[path, value]];
+  if (typeof value === 'string') return /\.(href|url|src|to|slug|relay|start|end|licenceUrl|source)$/.test(path) ? [] : [[path, value]];
   if (value && typeof value === 'object') return Object.entries(value).flatMap(([k, v]) => texts(v, `${path}.${k}`));
   return [];
 }
@@ -32,6 +35,12 @@ describe.each(EVENTS)('$slug', (event) => {
   it('names every player of its lists in its answer', () => {
     const said = event.playing.join(' ');
     expect(event.fields.flatMap((f) => f.players).filter((p) => !said.includes(p.name))).toEqual([]);
+  });
+  it('has every photo of its story in the files, in the small sizes too', () => {
+    for (const photo of (event.story ?? []).flatMap((s) => s.photo ?? [])) {
+      expect(existsSync(join(process.cwd(), 'public', photo.src)), photo.src).toBe(true);
+      expect((responsiveImages as Record<string, number[]>)[photo.src], photo.src).toContain(480);
+    }
   });
   it('gives each past year one winner a column', () => {
     for (const y of event.past?.years ?? []) expect(y.winners).toHaveLength(event.past!.columns.length);

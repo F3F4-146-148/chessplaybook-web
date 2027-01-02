@@ -14,7 +14,7 @@ import { EventBrief } from './EventBrief';
 import { EventTools } from './EventTools';
 import { calendarUrl, localTime, stageOf, utcTime, yourTime } from './eventStage';
 import { eventBySlug, eventPath } from './events';
-import type { ChessEvent, EventField } from './eventTypes';
+import type { ChessEvent, EventField, StoryPart } from './eventTypes';
 
 /* A game opens over the page at #game=<roundId>.<gameId>; its board and poll load only then. */
 const RelayGameLayer = lazy(() => lazyRetry(() =>
@@ -100,6 +100,26 @@ function Field({ field }: { field: EventField }) {
   );
 }
 
+/** A photo stands whole beside its part, the text around it; the next part starts under both. */
+function Story({ parts }: { parts: StoryPart[] }) {
+  return (
+    <div className="mb-8 space-y-8" data-event-story>
+      {parts.map(({ title, text, photo }) => (
+        <section key={title} className="flow-root">
+          <h3 className="mb-3 font-playfair text-xl font-bold text-foreground sm:text-2xl">{title}</h3>
+          {photo && (
+            <figure className="float-right mb-2 ml-4 w-[42%] max-w-[180px] sm:ml-6">
+              <ResponsivePhoto src={photo.src} width={photo.width} height={photo.height} sizes="(min-width: 440px) 180px, 42vw" alt={photo.alt} className="h-auto w-full rounded-lg" />
+              <figcaption className="mt-1.5 text-xs leading-5 text-muted-foreground">{photo.alt}. Photo: {photo.credit}, <a href={photo.licenceUrl} className="whitespace-nowrap underline" target="_blank" rel="noopener noreferrer">{photo.licence}</a></figcaption>
+            </figure>
+          )}
+          <div className="space-y-3 text-base leading-7 text-foreground">{text.map((p) => <p key={p}>{p}</p>)}</div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 function PastWinners({ past }: { past: NonNullable<ChessEvent['past']> }) {
   return (
     <>
@@ -125,8 +145,8 @@ function Event({ event }: { event: ChessEvent }) {
   const layer = useLayerAddress();
   const { open, close } = layer;
   const game = parseTournamentGame(layer.params.get('game'));
-  const openGame = useCallback((roundId: string, gameId: string) => open({ game: tournamentGameKey(roundId, gameId) }), [open]);
-  const closeGame = useCallback(() => close(['game']), [close]);
+  const openGame = useCallback((roundId: string, gameId: string, review?: boolean) => open({ game: tournamentGameKey(roundId, gameId), review: review ? '1' : null }), [open]);
+  const closeGame = useCallback(() => close(['game', 'review']), [close]);
   useHubLayerEvent(event.relay, 'game', game ? tournamentGameKey(game.roundId, game.gameId) : null);
 
   // The first render reads the build's time, as the built page did; then the real one, every minute, so an open page moves on.
@@ -173,6 +193,23 @@ function Event({ event }: { event: ChessEvent }) {
           />
         </section>
 
+        {stage === 'before' && event.lastYear && (
+          <section className="mt-12 scroll-mt-[calc(var(--nav-block,64px)+16px)]" id="last-year" data-last-year>
+            <H2>Last year&rsquo;s games: {event.lastYear.name}</H2>
+            <p className="mb-4 text-base leading-7 text-muted-foreground">
+              These games were played in {event.lastYear.year}. Open any of them to play through the moves and see its review. The {event.lastYear.year + 1} boards take their place when play begins.
+            </p>
+            <RelayLive
+              onOpenGame={openGame}
+              event={event.lastYear.relay}
+              year={event.lastYear.year}
+              before={`The games of ${event.lastYear.name} appear here.`}
+              official={{ href: event.organiser.url, owner: 'The organisers\u2019', label: 'official results', site: 'the organisers\u2019 site' }}
+              findExample="Anand..."
+            />
+          </section>
+        )}
+
         <EventTools event={event} heading={<H2>{over ? 'Try it yourself' : 'While you wait'}</H2>} />
 
         <section className="mt-12 scroll-mt-[calc(var(--nav-block,64px)+16px)]" id="schedule">
@@ -181,10 +218,11 @@ function Event({ event }: { event: ChessEvent }) {
           <div className="mt-4 space-y-3 text-base leading-7 text-muted-foreground">{event.format.map((p) => <p key={p}>{p}</p>)}</div>
         </section>
 
-        <section className="mt-12">
+        <section className="mt-12 scroll-mt-[calc(var(--nav-block,64px)+16px)]" id="players">
           <H2>{`Who ${over ? 'played' : 'is playing'} in ${event.name}?`}</H2>
-          {/* the answer in sentences first: an assistant quotes a sentence, not a table */}
-          <div className="mb-4 space-y-3 text-base leading-7 text-foreground">{event.playing.map((p) => <p key={p}>{p}</p>)}</div>
+          {/* the answer in sentences first: an assistant quotes a sentence, not a table. Before play the page's first lines name everyone. */}
+          {(stage !== 'before' || !event.story) && <div className="mb-6 space-y-3 text-base leading-7 text-foreground">{event.playing.map((p) => <p key={p}>{p}</p>)}</div>}
+          {event.story && !over && <Story parts={event.story} />}
           <div className="grid items-start gap-4 sm:grid-cols-2">{event.fields.map((f) => <Field key={f.title} field={f} />)}</div>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">{event.fieldsNote}</p>
         </section>
@@ -223,7 +261,7 @@ function Event({ event }: { event: ChessEvent }) {
       </div>
 
       <Suspense fallback={null}>
-        {game && <RelayGameLayer roundId={game.roundId} gameId={game.gameId} onClose={closeGame} />}
+        {game && <RelayGameLayer roundId={game.roundId} gameId={game.gameId} review={layer.params.has('review')} onClose={closeGame} />}
       </Suspense>
     </div>
   );

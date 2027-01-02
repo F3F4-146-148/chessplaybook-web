@@ -9,6 +9,9 @@
 export const HUB_PATH = '/tata-steel-chess-tournament';
 export const HISTORY_PATH = '/tata-steel-chess-tournament/history';
 export const RELAY_EVENT_TATA = 'tata-steel-2027';
+/** Last year's games stand on the hub until the night before round 1 (owner, 2027-01-02), twelve hours before its start. */
+export const RELAY_LAST_YEAR = 'tata-steel-2026';
+export const LAST_YEAR_UNTIL = Date.parse('2027-01-16T01:00:00Z');
 
 const SITE = 'https://tatasteelchess.com/en';
 export const OFFICIAL = {

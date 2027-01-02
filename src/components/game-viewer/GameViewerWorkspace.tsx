@@ -133,6 +133,8 @@ export interface GameViewerWorkspaceProps {
   exportExtra?: ReactNode;
   /** #898: half-moves played after each step (a saved game keeps its move left). */
   onPlyChange?: (played: number) => void;
+  /** Open on the game's review, as if its button had been pressed. */
+  startReview?: boolean;
 }
 
 const LINES_MIN_HEIGHT = 480;
@@ -143,7 +145,7 @@ const onHeight = (changed: () => void) => {
 
 export function GameViewerWorkspace({
   pgn, info, players, goTo, live = false, initialPly, review, analyticsSurface, boardLabel, onPositionChange, movesMedia, result, pgnExport,
-  exportExtra, onPlyChange,
+  exportExtra, onPlyChange, startReview = false,
 }: GameViewerWorkspaceProps) {
   const parsed = useMemo(() => parseGame(pgn), [pgn]);
   const model = parsed.ok ? parsed.game : null;
@@ -229,7 +231,7 @@ export function GameViewerWorkspace({
     };
   }, [review, live, model, result]);
   const canReview = !!reviewInfo && !!model && plies.length > 0 && isStartPosition(model.startFen);
-  const [reviewing, setReviewing] = useState(() => !!review?.autoReport);
+  const [reviewing, setReviewing] = useState(() => !!review?.autoReport || startReview);
   const autoStartedRef = useRef(false);
   useEffect(() => {
     if (!review?.autoReport || autoStartedRef.current) return;
@@ -239,10 +241,10 @@ export function GameViewerWorkspace({
   }, [review?.autoReport]); // eslint-disable-line react-hooks/exhaustive-deps
   const reviewLabel = analyticsSurface === 'live_game' ? reviewQuestion(result, pgn) : PLAIN_REVIEW;
   /* From the card on the board: on a phone the review opens below the fold, so the page goes to it. */
-  const goToReview = useRef(false);
+  const goToReview = useRef(startReview);
   const reviewFromEndCard = () => { setEndCard(false); goToReview.current = true; setReviewing(true); };
   useEffect(() => {
-    if (!reviewing || !goToReview.current) return;
+    if (!reviewing || !goToReview.current || !workspaceMode) return;
     goToReview.current = false;
     if (workspaceMode?.mode === 'stacked') document.querySelector('[data-review-panel]')?.closest('.workspace-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [reviewing, workspaceMode]);

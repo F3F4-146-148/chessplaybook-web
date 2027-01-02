@@ -186,8 +186,29 @@ it('shows every game of a semifinal, the live one first, with the match score ab
     : { event: 'e', name: 'E', stale: false, sections: [{ key: 'blitz-women-knockout', label: 'Blitz, women knockout', kind: 'knockout', rounds: [{ n: 1, name: 'Semifinals', startsAt: T0 - 60 * MIN, finished: false, ongoing: true, roundIds: ['r1'] }] }] } })));
   render(<RelayLive onOpenGame={() => {}} />);
   await pass(100);
-  const games = screen.getAllByRole('button', { name: / against / });
+  const games = screen.getAllByRole('button', { name: /^Game \d: .* against / });
   expect(games).toHaveLength(8);
   expect(games[0].getAttribute('aria-label')).toMatch(/^Game 4: Bodhana against Lu, in play/);
   expect(document.querySelector('[data-match-scores]')?.textContent).toContain('Bodhana3Lu0After 3 games');
+});
+
+/** One blitz round of last year's edition: a game over, a game in play with Black to move, one not started. */
+it('marks last year on every board, asks what a finished game answers, and boxes the clock of the side to move', async () => {
+  const withClocks = (g: ReturnType<typeof game>, board: number, side: 'w' | 'b') => ({ ...g, board, gameId: `b${board}`, fen: `8/8/8/8/8/8/8/8 ${side} - - 0 1`, white: { ...g.white, clock: 6_000 }, black: { ...g.black, clock: 9_000 } });
+  round3 = [withClocks(game(3, 'e2e4', '0-1'), 1, 'w'), withClocks(game(3, 'e2e4', '*'), 2, 'b'), withClocks(game(3, null, '*'), 3, 'w')];
+  const opened: unknown[][] = [];
+  render(<RelayLive year={2026} onOpenGame={(...a) => opened.push(a)} />);
+  await pass(100);
+  expect(select().value).toBe('4'); // an edition that is over opens on its last round
+  fireEvent.change(select(), { target: { value: '3' } });
+  await pass(35_000);
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-board-card]')];
+  expect(cards.map((c) => within(c).getByText(/^Board/).textContent)).toEqual(['Board 1 \u00b7 2026', 'Board 2 \u00b7 2026', 'Board 3 \u00b7 2026']);
+  expect(cards.map((c) => c.querySelector('[data-board-action]')?.textContent ?? null)).toEqual(['Where did White go wrong?', 'Watch this game', null]);
+  // the black clock stands first, above the board
+  expect(cards.map((c) => [...c.querySelectorAll('[data-clock]')].map((k) => k.getAttribute('data-clock')))).toEqual([['waiting', 'waiting'], ['to-move', 'waiting'], ['waiting', 'waiting']]);
+  expect(screen.getByText('Final standings, 2026')).toBeTruthy();
+  fireEvent.click(within(cards[0]).getByText('Where did White go wrong?'));
+  fireEvent.click(within(cards[1]).getByText('Watch this game'));
+  expect(opened).toEqual([['r3', 'b1', true], ['r3', 'b2', undefined]]);
 });

@@ -84,8 +84,8 @@ const WorldRapidBlitz2026Hub = () => {
   const layer = useLayerAddress();
   const { open, close } = layer;
   const game = parseTournamentGame(layer.params.get('game'));
-  const openGame = useCallback((roundId: string, gameId: string) => open({ game: tournamentGameKey(roundId, gameId) }), [open]);
-  const closeGame = useCallback(() => close(['game']), [close]);
+  const openGame = useCallback((roundId: string, gameId: string, review?: boolean) => open({ game: tournamentGameKey(roundId, gameId), review: review ? '1' : null }), [open]);
+  const closeGame = useCallback(() => close(['game', 'review']), [close]);
   useHubLayerEvent('world-rapid-blitz-2026', 'game', game ? tournamentGameKey(game.roundId, game.gameId) : null);
 
   return (
@@ -246,7 +246,7 @@ const WorldRapidBlitz2026Hub = () => {
     </div>
 
     <Suspense fallback={null}>
-      {game && <RelayGameLayer roundId={game.roundId} gameId={game.gameId} onClose={closeGame} />}
+      {game && <RelayGameLayer roundId={game.roundId} gameId={game.gameId} review={layer.params.has('review')} onClose={closeGame} />}
     </Suspense>
   </>
   );

@@ -27,7 +27,7 @@
  */
 export const VIEW_KEYS: ReadonlySet<string> = new Set([
   // a game or round opened over its hub (one page per collection)
-  'game', 'ply', 'round',
+  'game', 'ply', 'round', 'review',
   // the games list's filters and sort
   'search', 'result', 'color', 'date-from', 'date-to', 'opponent', 'opening', 'event', 'length', 'eco', 'best',
   'quality', 'sort', 'order', 'ecoFrom', 'ecoTo', 'ecoLabel', 'classical',

@@ -18,6 +18,9 @@ import {
 import { useBoardEvals } from './boardEvals';
 import { RelayBar, RelayControls, RelayStatus, splitLabel } from './RelayControls';
 import { evalLabel, whiteShare, type ReviewEval } from '@/features/game-review/reviewBoardEval';
+import { reviewQuestionAt } from '@/components/game-viewer/reviewQuestion';
+import type { GameResult } from '@/components/game-viewer/BoardResult';
+import { logGA4Event } from '@/services/analytics';
 
 const ChessBoard = lazy(() => import('@/components/chess/ChessBoard').then((m) => ({ default: m.ChessBoard })));
 
@@ -57,32 +60,50 @@ function EvalBar({ evaluation }: { evaluation: ReviewEval | null }) {
   );
 }
 
+/** The clock of the side to move is in a gold box (owner, 2027-01-02: bold digits alone were not seen), as on the board's own
+    page. The other clock has the same box without a colour, so nothing moves when the turn passes. */
 function PlayerLine({ p, toMove }: { p: RelayBoard['white']; toMove: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-2 text-sm">
+    <div className="flex items-center justify-between gap-2 text-sm">
       <span className="min-w-0 truncate text-foreground">
         {p.title && <span className="mr-1 text-xs font-semibold text-link">{p.title}</span>}
         <span className="sm:hidden">{surname(p.name)}</span><span className="hidden sm:inline">{displayName(p.name)}</span>
         {p.rating !== null && <span className="ml-1 text-xs text-muted-foreground">{p.rating}</span>}
       </span>
       {p.clock !== null && (
-        <span className={`shrink-0 tabular-nums text-xs ${toMove ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{clockLabel(p.clock)}</span>
+        <span className={`shrink-0 rounded px-1.5 py-0.5 text-[13px] font-semibold leading-tight tabular-nums ${toMove ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`} data-clock={toMove ? 'to-move' : 'waiting'}>{clockLabel(p.clock)}{toMove && <span className="sr-only"> to move</span>}</span>
       )}
     </div>
   );
 }
 
-function BoardCard({ b, label = `Board ${b.board}`, searched, onOpen }: { b: RelayBoard; label?: string; searched: ReviewEval | null; onOpen: () => void }) {
+/** Under a small board: a game in play says it can be watched, a finished one asks what its review answers (owner, 2027-01-02).
+    Its place is kept before the first move too, so no board moves when a game starts or ends. */
+function BoardAction({ b, searched, onOpen, onReview }: { b: RelayBoard; searched: ReviewEval | null; onOpen: () => void; onReview: () => void }) {
+  const box = 'flex min-h-11 w-full items-center justify-center rounded-md px-2 py-1 text-center text-[13px] font-semibold leading-tight sm:min-h-9';
+  if (b.lastMove === null) return <div className={box} aria-hidden />;
+  const names = `${displayName(b.white.name)} against ${displayName(b.black.name)}`;
+  const words = inPlay(b) ? 'Watch this game' : reviewQuestionAt(b.result as GameResult, searched && (searched.mate === null ? searched.cp / 100 : Math.sign(searched.mate) * 100));
+  return (
+    <button type="button" onClick={inPlay(b) ? onOpen : onReview} aria-label={`${words} ${names}`} data-board-action={inPlay(b) ? 'watch' : 'review'}
+      className={`${box} border transition-colors ${inPlay(b) ? 'border-border text-foreground hover:border-primary/60' : 'border-primary/50 bg-primary/20 text-foreground hover:bg-primary/30'}`}>
+      {words}
+    </button>
+  );
+}
+
+function BoardCard({ b, label, searched, onOpen, onReview }: { b: RelayBoard; label: string; searched: ReviewEval | null; onOpen: () => void; onReview: () => void }) {
   const whiteToMove = b.fen.split(' ')[1] !== 'b';
   const live = inPlay(b);
   const evaluation = boardEval(b, searched);
   const number = live && evaluation ? evalLabel(evaluation) : '';
   const lastMove = b.lastMove && b.lastMove.length >= 4 ? [b.lastMove.slice(0, 2), b.lastMove.slice(2, 4)] as Key[] : undefined;
   return (
+    <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/60" data-board-card>
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full flex-col gap-1.5 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/60"
+      className="flex w-full flex-col gap-1.5 rounded text-left"
       aria-label={`${label}: ${displayName(b.white.name)} against ${displayName(b.black.name)}, ${live ? `in play${number ? `, evaluation ${number}` : ''}` : b.result === '*' ? 'not started' : resultLabel(b.result)}. Open the game.`}
     >
       <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -105,6 +126,8 @@ function BoardCard({ b, label = `Board ${b.board}`, searched, onOpen }: { b: Rel
       </div>
       <PlayerLine p={b.white} toMove={live && whiteToMove} />
     </button>
+      <BoardAction b={b} searched={searched} onOpen={onOpen} onReview={onReview} />
+    </div>
   );
 }
 
@@ -126,7 +149,11 @@ function MatchScores({ boards }: { boards: RelayBoard[] }) {
   );
 }
 
-function Boards({ data: read, match, onOpen }: { data: RelayRoundBoards; match?: boolean; onOpen: (b: RelayBoard) => void }) {
+function Boards({ data: read, match, year, onOpen }: { data: RelayRoundBoards; match?: boolean; year?: number; onOpen: (b: RelayBoard, review?: boolean) => void }) {
+  const review = (b: RelayBoard) => {
+    logGA4Event({ name: 'event_tool_clicked', params: { to: 'board_review', from: window.location.pathname } });
+    onOpen(b, true);
+  };
   const [all, setAll] = useState(false);
   const data = useMemo(() => (match ? { ...read, boards: matchOrder(read.boards) } : read), [read, match]);
   const top = useMemo(() => (match ? data.boards : data.boards.slice(0, TOP_BOARDS)), [data.boards, match]);
@@ -137,7 +164,7 @@ function Boards({ data: read, match, onOpen }: { data: RelayRoundBoards; match?:
     <div>
       {match && <MatchScores boards={data.boards} />}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {top.map((b) => <BoardCard key={b.gameId} b={b} label={match ? `Game ${matchGame(read.boards, b)}` : undefined} searched={evals.get(b.gameId) ?? null} onOpen={() => onOpen(b)} />)}
+        {top.map((b) => <BoardCard key={b.gameId} b={b} label={`${match ? `Game ${matchGame(read.boards, b)}` : `Board ${b.board}`}${year ? ` \u00b7 ${year}` : ''}`} searched={evals.get(b.gameId) ?? null} onOpen={() => onOpen(b)} onReview={() => review(b)} />)}
       </div>
       {/* two boards say it all: a table of the same two games under them only pushes the rest down */}
       {data.boards.length > top.length && !match && <div className="mt-6 overflow-x-auto rounded-lg border border-border">
@@ -188,12 +215,12 @@ function Boards({ data: read, match, onOpen }: { data: RelayRoundBoards; match?:
 
 /** THE STANDINGS IN SIGHT (owner, 2026-12-27: the switch alone "is not very visible"): the first places between the controls
     and the boards, three on a phone and five from there up; a press opens the whole table. */
-function Leaders({ players, onAll }: { players: RelayStanding[] | null; onAll: () => void }) {
+function Leaders({ players, year, onAll }: { players: RelayStanding[] | null; year?: number; onAll: () => void }) {
   if (players?.length === 0) return null;
   return (
     <button type="button" onClick={onAll} className="group mt-3 block w-full rounded-xl border border-border bg-card px-4 py-2.5 text-left transition-colors hover:border-primary/60" data-leaders>
       <span className="flex items-center justify-between gap-3">
-        <span className="text-base font-semibold text-foreground">Standings</span>
+        <span className="text-base font-semibold text-foreground">{year ? `Final standings, ${year}` : 'Standings'}</span>
         <span className="inline-flex items-center gap-0.5 text-sm font-medium text-link group-hover:underline">See all{players ? ` ${players.length}` : ''}<ChevronRight className="h-4 w-4" aria-hidden /></span>
       </span>
       <span className="mt-1 flex min-h-6 flex-wrap gap-x-4 text-sm sm:justify-between leading-6">
@@ -272,7 +299,8 @@ function Standings({ players, findExample }: { players: RelayStanding[]; findExa
 }
 
 export interface RelayLiveProps {
-  onOpenGame: (roundId: string, gameId: string) => void;
+  /** `review`: on its review, not on its moves. */
+  onOpenGame: (roundId: string, gameId: string, review?: boolean) => void;
   /** The relay's event key (backend relayEvents.ts); the World Rapid and Blitz by default. */
   event?: string;
   /** What the section says before the event has any rounds. */
@@ -285,6 +313,8 @@ export interface RelayLiveProps {
   whileWaiting?: (section: RelaySection, before: RelayRound) => React.ReactNode;
   /** Something to read in a section that has not begun: in place of the empty round, then under the first pairings. */
   beforePlay?: (sectionKey: string) => React.ReactNode;
+  /** An earlier edition shown on the next one's page: its year stands on every board and on the standings. */
+  year?: number;
   /** The standings search box's example. */
   findExample?: string;
 }
@@ -310,14 +340,14 @@ function OtherKnockout({ section, event, onOpenGame, onLive }: { section: RelayS
   return (
     <section className="mb-10 mt-10 group-data-[other-first]/ko:order-first group-data-[other-first]/ko:mt-0" data-other-knockout={section.key}>
       <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {data.name.replace(' | ', ', ').toLowerCase()}</h3>
-      <Boards data={data} match onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
+      <Boards data={data} match onOpen={(b, review) => onOpenGame(b.roundId, b.gameId, review)} />
     </section>
   );
 }
 
 /** THE OTHER SECTION'S BOARDS UNDER THE CHOSEN ONE'S (2026-12-31, a lesson of the World Blitz): in an event of ten players a
     section, the open and the women play at the same time on five boards each, so both stand on the page without a press. */
-function OtherSection({ section, n, event, onOpenGame }: { section: RelaySection; n: number; event?: string; onOpenGame: RelayLiveProps['onOpenGame'] }) {
+function OtherSection({ section, n, event, year, onOpenGame }: { section: RelaySection; n: number; event?: string; year?: number; onOpenGame: RelayLiveProps['onOpenGame'] }) {
   // A playoff in one section only: the other one stays on its last round.
   const round = section.rounds.find((r) => r.n === n) ?? section.rounds.at(-1);
   const { data } = usePolled<RelayRoundBoards>(round ? roundUrl(section.key, round.n, event) : null, round && (round.ongoing || startsSoon(round)) ? boardsEvery(section) : null);
@@ -325,7 +355,7 @@ function OtherSection({ section, n, event, onOpenGame }: { section: RelaySection
   return (
     <section className="mt-10" data-other-section={section.key}>
       <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {data.name.toLowerCase()}</h3>
-      <Boards data={data} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
+      <Boards data={data} year={year} onOpen={(b, review) => onOpenGame(b.roundId, b.gameId, review)} />
     </section>
   );
 }
@@ -341,6 +371,7 @@ export function RelayLive({
   delayMin = () => 0,
   whileWaiting,
   beforePlay,
+  year,
 }: RelayLiveProps) {
   const overview = usePolled<RelayOverview>(overviewUrl(event), 60_000);
   const sections = useMemo(() => overview.data?.sections.filter((s) => s.rounds.length > 0) ?? [], [overview.data]);
@@ -348,7 +379,7 @@ export function RelayLive({
   const [roundN, setRoundN] = useState<number | null>(null);
   const [view, setView] = useState<'boards' | 'standings'>('boards');
 
-  const section = sections.find((s) => s.key === sectionKey) ?? sections.find((s) => s.key === defaultSection(sections));
+  const section = sections.find((s) => s.key === sectionKey) ?? (year ? sections[0] : sections.find((s) => s.key === defaultSection(sections)));
   // When the knockout opens in place of the Swiss, the page moves to it whatever tab the visitor had pressed (owner,
   // 2026-12-30). From one knockout to the other a pressed tab stays.
   const autoKind = sections.find((s) => s.key === defaultSection(sections))?.kind;
@@ -361,7 +392,8 @@ export function RelayLive({
   // the picker (owner, 2026-12-29). Until the pairings are out it stays on the round before. Our data calls a round "ongoing" from its planned time, and its games can start long after that
   // (2026-12-26: round 3 was empty 25 minutes after its time), so a round read without a move is kept in `stillRound`.
   const [stillRound, setStillRound] = useState<string | null>(null);
-  const current = section?.rounds.find((r) => r.n === defaultRound(section));
+  // An edition that is over opens on its last round with every board, never on a tie-break of two players.
+  const current = year ? section?.rounds.filter((r) => !/tie-?break|play-?off/i.test(r.name)).at(-1) : section?.rounds.find((r) => r.n === defaultRound(section));
   const [doneRound, setDoneRound] = useState<string | null>(null);
   const awaited = roundSoon(section, Date.now(), !!current && doneRound === `${section?.key}-${current.n}`) ?? (section && current && stillRound === `${section.key}-${current.n}` ? current : null);
   const pairings = usePolled<RelayRoundBoards>(section && awaited ? roundUrl(section.key, awaited.n, event) : null, 20_000);
@@ -479,7 +511,7 @@ export function RelayLive({
             isPlaying={isPlaying}
           />
           {shownView === 'boards' && section.kind === 'swiss' && begun && !standings.failed && (
-            <Leaders players={standings.data ? standings.data.players ?? [] : null} onAll={() => setView('standings')} />
+            <Leaders players={standings.data ? standings.data.players ?? [] : null} year={year} onAll={() => setView('standings')} />
           )}
         </>
       )}
@@ -496,10 +528,10 @@ export function RelayLive({
       )}
       {otherFirst && section && round && <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {round.name.replace(' | ', ', ').toLowerCase()}</h3>}
       {twin && section && round && <h3 className="mb-4 font-playfair text-xl font-bold text-foreground">{splitLabel(section.label).part}: {round.name.toLowerCase()}</h3>}
-      {toRead && !boards.data?.boards.length ? null : boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} match={section?.kind === 'knockout'} onOpen={(b) => onOpenGame(b.roundId, b.gameId)} />
+      {toRead && !boards.data?.boards.length ? null : boards.data ? <Boards key={`${section?.key}-${round?.n}`} data={boards.data} match={section?.kind === 'knockout'} year={year} onOpen={(b, review) => onOpenGame(b.roundId, b.gameId, review)} />
         : <Note>{boards.failed ? 'This round cannot be read right now. It will try again.' : 'Loading the boards...'}</Note>}
       {toRead && !(section?.kind === 'knockout' && boards.data?.boards.length) && <div className={boards.data?.boards.length ? 'mt-6' : ''}>{toRead}</div>}
-      {twin && round && <OtherSection key={twin.key} section={twin} n={round.n} event={event} onOpenGame={onOpenGame} />}
+      {twin && round && <OtherSection key={twin.key} section={twin} n={round.n} event={event} year={year} onOpenGame={onOpenGame} />}
       {section?.kind === 'knockout' && sections.filter((s) => s.kind === 'knockout' && s.key !== section.key && s.key.split('-')[0] === section.key.split('-')[0])
         .map((s) => <OtherKnockout key={s.key} section={s} event={event} onOpenGame={onOpenGame} onLive={setOther} />)}
       </div>

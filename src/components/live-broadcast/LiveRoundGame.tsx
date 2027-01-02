@@ -46,6 +46,8 @@ export interface LiveRoundGameProps {
   /** Fetch this game alone (3 KB) instead of the whole round: a big open section's round is 460 KB (W3, 2026-12-14).
       `pick` then sees that one game. */
   gameId?: string;
+  /** Open a finished game on its review. */
+  startReview?: boolean;
 }
 
 function defaultInfo(game: LiveGame) {
@@ -58,7 +60,7 @@ function defaultInfo(game: LiveGame) {
   };
 }
 
-export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defaultInfo, onGame, player, loadingView, movesMedia, picker, gameId }: LiveRoundGameProps) {
+export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defaultInfo, onGame, player, loadingView, movesMedia, picker, gameId, startReview }: LiveRoundGameProps) {
   const [game, setGame] = useState<LiveGame | null>(null);
   const [missing, setMissing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -168,6 +170,7 @@ export function LiveRoundGame({ roundId, pick, goTo, waiting, back, info = defau
         live={live}
         initialPly={live ? 'latest' : 'start'}
         analyticsSurface="live_game"
+        startReview={startReview && !live}
         boardLabel={`Chess board, ${game.white.name} against ${game.black.name}, ${live ? 'live' : 'finished'}`}
         movesMedia={movesMedia}
         /* Copy and Download the broadcast's PGN as it is now, clocks included (owner, 2026-12-02: a reader asked). */
