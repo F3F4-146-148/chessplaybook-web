@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, ExternalLink, FileText, Timer, Trophy, Zap } from 'lucide-react';
+import { ChevronRight, FileText, Timer, Trophy, Zap } from 'lucide-react';
 import SeoHead from '@/components/SeoHead';
 import { ResponsivePhoto } from '@/components/ResponsivePhoto';
 import { EVENT_DAYS, HUB_PATH, PREVIEW_PATH, dayPath } from '@/features/world-rapid-blitz/days';
@@ -22,7 +22,7 @@ const RelayGameLayer = lazy(() => lazyRetry(() =>
 /**
  * THE WORLD RAPID AND BLITZ 2026 HUB, /world-rapid-blitz-championship (growth W3 B2, brought forward by the owner on
  * 2026-12-14 so the address is indexed before the event). One permanent address for the event (analysis 7.4): this
- * edition now, the next edition's page from January, when 2026 moves to an archive.
+ * edition until the next one has its dates and place; only then does 2026 move to an archive (owner, 2 Jan 2027).
  *
  * What it holds before the event: the four titles, the defending champions, the five days with their first round in
  * Istanbul time and UTC (each day its own page), how to follow, and the links. Standings (D2, a backend route) and the
@@ -215,14 +215,6 @@ const WorldRapidBlitz2026Hub = () => {
           />
           <figcaption className="mt-2 text-xs text-muted-foreground">The Bosphorus, Istanbul. Photo: SegLig, Wikimedia Commons, CC BY 4.0.</figcaption>
         </figure>
-
-        <section className="mt-12">
-          <H2>How to follow it</H2>
-          <p className="text-base leading-7 text-muted-foreground">
-            Each evening we report on the day on its own page, linked above. The games and FIDE&rsquo;s official standings are
-            on <a href="https://worldrapidandblitz.fide.com/" className="inline-flex items-center gap-1 text-link underline" target="_blank" rel="noopener noreferrer">FIDE&rsquo;s event site<ExternalLink className="h-3.5 w-3.5" aria-hidden /></a>.
-          </p>
-        </section>
 
         <section className="mt-12">
           <H2>Read more</H2>
